@@ -1,33 +1,21 @@
-{
-    "dependencies": [
-        {
-            "source": "https://github.com/NilsSve/Library-RDCToolsLib.git",
-            "sws": "RDC-Windows-Sub-Classes-Library.sws",
-            "version": "1.0.19"
-        },
-        {
-            "source": "https://github.com/NilsSve/Library-DFAbout.git",
-            "sws": "RDC-DFAbout-Library.sws",
-            "version": "1.0.7"
-        },
-        {
-            "source": "https://github.com/NilsSve/Library-vwin32fh.git",
-            "sws": "StudioLibrary/vWin32fh-Library-DF26.0.sws",
-            "version": "1.0.1"
-        },
-        {
-            "source": "https://github.com/NilsSve/Library-DFUnit.git",
-            "sws": "RDC-DFUnit-Library.sws",
-            "version": "0.1.0"
-        }
-    ],
-    "df": 26.0,
-    "projects": [
-        "DUFCodeGenerator.src",
-        "DUFSQLConnections.src",
-        "DUFTestProgram.src",
-        "ReadDFDriverDefXML.src",
-        "DUFSQLRepairUtility.src",
-        "UnitTests.src"
-    ]
-}
+[Properties]
+Version=26.0
+[WorkspacePaths]
+ConfigFile=.\Programs\Config.ws
+[Conditionals]
+Is$WebApp=False
+Is$Win64=True
+[Libraries]
+Lib1=..\DFAbout\RDC-DFAbout-Library.sws
+Lib2=..\RDCToolsLib\RDC-Windows-Sub-Classes-Library.sws
+Lib3=..\vwin32fh\StudioLibrary\vWin32fh-Library-DF26.0.sws
+Lib4=..\DFUnit\RDC-DFUnit-Library.sws
+[Projects]
+Project0=DUFCodeGenerator.src
+Project1=DUFSQLConnections.src
+Project2=DUFTestProgram.src
+Project3=ReadDFDriverDefXML.src
+Project4=DUFSQLRepairUtility.src
+Project5=UnitTests.src
+[ProjectParameters]
+DUFSQLRepairUtility.src=C:\Projects\DF20\ROW_TEST\Data\FILELIST.CFG
