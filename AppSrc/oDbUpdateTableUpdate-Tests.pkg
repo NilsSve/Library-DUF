@@ -9,6 +9,7 @@
 // switched off, counted otherwise. A test that expects a clean run asserts that the count is 0.
 
 Use DFUnit\Fixturing\Fixture.pkg
+Use vWin32fh.pkg
 Use cDbUpdateFunctionLibrary.pkg
 Use cDbUpdateHandler.h.pkg
 Use cDbUpdateIntFileBackup.pkg
@@ -137,6 +138,7 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
     Procedure TearDown
         Handle hoWorkspace
         String sFolder sTable
+        Integer iVoid
 
         Get phoWorkspace of ghoApplication to hoWorkspace
         Get psFolder to sFolder
@@ -152,12 +154,14 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
             Send EraseTableFiles sFolder (psTable(Self))
             // A test that renames its table: the files of the new name, and a folder that stood in their way.
             Get psOtherTable to sTable
+            // vRemoveDirectory: the ".dat" folder is there only in a test that put one in the way, and
+            // Remove_Directory of a folder that is not there is DataFlex error 4358 (DFUnit 0.1.2 reports it).
             If (sTable <> "") Begin
                 Send EraseTableFiles sFolder sTable
-                Remove_Directory (sFolder + "\" + sTable + ".dat")
+                Move (vRemoveDirectory(sFolder + "\" + sTable + ".dat")) to iVoid
             End
             EraseFile (sFolder + "\Filelist.cfg")
-            Remove_Directory sFolder
+            Move (vRemoveDirectory(sFolder)) to iVoid
         End
         Set psFolder to ""
         Set psOtherTable to ""

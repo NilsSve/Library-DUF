@@ -8,6 +8,7 @@
 // is compared, the test says only whether it was equal.
 
 Use DFUnit\Fixturing\Fixture.pkg
+Use vWin32fh.pkg
 Use cSQLConnectionIniFile.pkg
 
 Object oSQLConnectionIniFile_Tests is a cTestFixture
@@ -25,14 +26,22 @@ Object oSQLConnectionIniFile_Tests is a cTestFixture
     End_Function
 
     // A workspace folder with Programs and AppSrc, and the lines handed in as its key file.
+    // The folders are made only when they are not there: a test can make a workspace that Setup already
+    // made, and Make_Directory on a folder that exists is a DataFlex error (4358), which DFUnit 0.1.2 reports.
     Procedure MakeTestWorkspace String sName String[] asKeyFile
         String sHome
         Integer iCh iLine
 
         Get TestWorkspace sName to sHome
-        Make_Directory sHome
-        Make_Directory (sHome + "Programs")
-        Make_Directory (sHome + "AppSrc")
+        If (vFolderExists(sHome) = False) Begin
+            Make_Directory sHome
+        End
+        If (vFolderExists(sHome + "Programs") = False) Begin
+            Make_Directory (sHome + "Programs")
+        End
+        If (vFolderExists(sHome + "AppSrc") = False) Begin
+            Make_Directory (sHome + "AppSrc")
+        End
         Get Seq_New_Channel to iCh
         Direct_Output channel iCh (sHome + "AppSrc\LoginEncryptionKey.inc")
         For iLine from 0 to (SizeOfArray(asKeyFile) - 1)
@@ -42,14 +51,19 @@ Object oSQLConnectionIniFile_Tests is a cTestFixture
         Send Seq_Release_Channel iCh
     End_Procedure
 
+    // Everything a test can leave in a test workspace - the key file, and the SQLConnections.ini a test wrote
+    // into Programs - then the three folders. With the vWin32fh calls a file or folder that is not there is
+    // no error; EraseFile and Remove_Directory raise DataFlex error 4358 for it, which DFUnit 0.1.2 reports.
     Procedure RemoveTestWorkspace String sName
         String sHome
+        Integer iVoid
 
         Get TestWorkspace sName to sHome
-        EraseFile (sHome + "AppSrc\LoginEncryptionKey.inc")
-        Remove_Directory (sHome + "AppSrc")
-        Remove_Directory (sHome + "Programs")
-        Remove_Directory sHome
+        Move (vDeleteFile(sHome + "AppSrc\LoginEncryptionKey.inc")) to iVoid
+        Move (vDeleteFile(sHome + "Programs\" + CS_SQLIniFileName)) to iVoid
+        Move (vRemoveDirectory(sHome + "AppSrc")) to iVoid
+        Move (vRemoveDirectory(sHome + "Programs")) to iVoid
+        Move (vRemoveDirectory(sHome)) to iVoid
     End_Procedure
 
     // The key file as the Studio writes it: a comment line and the Set line.
