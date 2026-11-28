@@ -178,19 +178,54 @@
             <div class="main-content">
                 
 <h1 class="rvps4"><span class="rvts0"><span class="rvts18">How to use the Database Update Framework</span></span></h1>
-<p class="rvps2"><span class="rvts14">Be sure to first follow these instructions:&nbsp;</span><span class="rvts6"> </span><a class="rvts17" href="FirstTimeSetup.html">First Time Setup</a><span class="rvts6"> </span><span class="rvts14">and</span><span class="rvts6"> </span><a class="rvts17" href="WorkspaceSetup.html">Workspace Setup</a><span class="rvts14">.</span></p>
+<p class="rvps2"><span class="rvts13">Be sure to first follow these instructions:</span><span class="rvts6">&nbsp; </span><a class="rvts16" href="FirstTimeSetup.html">First Time Setup</a><span class="rvts6"> </span><span class="rvts13">and</span><span class="rvts6"> </span><a class="rvts16" href="WorkspaceSetup.html">Workspace Setup</a><span class="rvts13">.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts12">Already on SQL?</span></p>
-<p class="rvps2"><span class="rvts12">If your database already has been converted to SQL, use the program "DUF Code Generator" to auto-generate DUF code from your development database. Read more about it in the help under "Tools" - "DUF Code Generator".</span></p>
+<p class="rvps2"><span class="rvts12">Recommended: let the DUF Code Generator write the update code</span></p>
+<p class="rvps2"><span class="rvts12">For every database revision, make the changes in your development database (with the Studio's Table Editor, or any other way), and then run the</span><span class="rvts6"> </span><a class="rvts17" href="DUFCodeGenerator.html">DUF Code Generator</a><span class="rvts12">. It reads the development database and writes a "code image" of it: a cDbUpdateVersion package that brings each customer database to the same structure - tables, columns, indexes and relations - including the conversion of embedded tables to SQL. Add the package with a "Use" statement inside the cDbUpdateHandler object, as described in the</span><span class="rvts6"> </span><a class="rvts17" href="DUFCodeGenerator.html">DUF Code Generator</a><span class="rvts6"> </span><span class="rvts12">topic.</span></p>
+<p class="rvps2"><span class="rvts12">Hand-written code in an OnUpdate event is then only needed for what a structure cannot say, e.g. to fill a new column with values computed from other data.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Recommended setup: a separate update program</span></p>
+<p class="rvps2"><span class="rvts6">Put the cDbUpdateHandler object in a small program of its own, instead of in your main program:</span></p>
+<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts12">It compiles against any database.</span><span class="rvts6"> Your main program's data dictionaries and views use the new columns. Compiled against a database that is not updated yet, such a reference compiles fine and then fails when the program runs. The update program never names the new columns.</span></p>
+<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts12">Faster compiles.</span><span class="rvts6"> The generated packages are large; they stay out of the main program.</span></p>
+<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts12">Installers and scripts</span><span class="rvts6"> can run the update program on its own, with /duf-quiet, and read the result from the exit code (see </span><a class="rvts16" href="WhatsNewinVersion1013.html">What's New in Version 1.0.13</a><span class="rvts6">).</span></p>
+<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts12">One update program serves all programs</span><span class="rvts6"> of an application.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">The update program, e.g. MyAppUpdate.src:</span></p>
+<p class="rvps2"><span class="rvts6">Use cApplication.pkg</span></p>
+<p class="rvps2"><span class="rvts6">Use cDbUpdateHandler.pkg</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Object oApplication is a cApplication</span></p>
+<p class="rvps2"><span class="rvts6">End_Object</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Object oDbUpdateHandler is a cDbUpdateHandler</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Set piDbVersionFileNumber to 200 &nbsp;// The Filelist slot of the DbVersion table</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // Use DUF_MultipleTables1_1.pkg &nbsp;// the previous generated package - commented out</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Use DUF_MultipleTables1_2.pkg &nbsp; &nbsp; // the newest generated package</span></p>
+<p class="rvps2"><span class="rvts6">End_Object</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">In the main program, right after the cApplication object:</span></p>
+<p class="rvps2"><span class="rvts6">Open DbVersion</span></p>
+<p class="rvps2"><span class="rvts6">If (DbVersion.DatabaseVersion &lt; 1.2) Begin &nbsp;// the version of the newest package</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; String sPath</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Get psProgramPath of (phoWorkspace(ghoApplication)) to sPath</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Runprogram Background (sPath + "\MyAppUpdate.exe")</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Send Exit_Application</span></p>
+<p class="rvps2"><span class="rvts6">End</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">The main program starts the update program and ends; after the update the user starts the main program again. Keep the version number in the check and the newest Use line in the update program in step.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">A simple application with one program can instead keep the cDbUpdateHandler object in the main program, right after the cApplication object, as in the steps and samples below.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts12">Steps for making database updates:</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">1.</span><span class="rvts6">Drag a </span><a class="rvts17" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts6"> object from the Studio's </span><span class="rvts13">Database Update Framework</span><span class="rvts6"> </span><a class="rvts17" href="Studio.chm::/ClassPalette_pnl.htm">Class Palette</a><span class="rvts6"> group, and drop it to the source code right after the cApplication object. Be sure to be in "source code mode" or the Studio's designer will complain that the object cannot be dropped on a non-data aware object.</span></p>
-<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">2.</span><span class="rvts6">The DbVersion.DatabaseVersion table/field keeps the current database version. Set </span><span class="rvts13">piDbVersionFileNumber</span><span class="rvts6"> of the cDbUpdateHandler object to the Filelist slot of the DbVersion table (with pbAutoCreateDbVersionTable True, the default, the table is created there when it does not exist). This value will be updated by the cDbUpdateVersion class as soon as a successful </span><a class="rvts17" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts6"> update has finished. A table of your own can be used instead (pbUseCustomDbVersion), but is more work to do so.</span></p>
-<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">3.</span><span class="rvts6">Place </span><a class="rvts17" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts6"> objects within the cDbUpdateHandler container object, as siblings. Add one object for each database revision. You can drag </span><a class="rvts17" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts6"> objects from the </span><span class="rvts12">Database Update Framework</span><span class="rvts6"> class palette and drop them within the cDbUpdateHandler container object.</span></p>
-<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">4.</span><span class="rvts6">In each </span><a class="rvts17" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts6"> object set the database update version property </span><a class="rvts17" href="PropertiesforcDbUpdateVersion.html">pnVersionNumber</a><span class="rvts6"> to a consecutive number. Then use the </span><a class="rvts17" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts6"> event to put code to update the database, or enter a "Use" statement with a package filename that contains an </span><a class="rvts17" href="EventsforcDbUpdateVersion.html">OnUpdate procedure</a><span class="rvts6">. </span><span class="rvts14">The</span><span class="rvts6"> </span><a class="rvts17" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts6"> </span><span class="rvts14">event is automatically fired when the object is created</span><span class="rvts6">. The code can consist of structural database changes as well as code to change/update data, whatever is needed.</span></p>
+<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">1.</span><span class="rvts6">Drag a </span><a class="rvts16" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts6"> object from the Studio's </span><span class="rvts12">Database Update Framework</span><span class="rvts6"> </span><a class="rvts16" href="Studio.chm::/ClassPalette_pnl.htm">Class Palette</a><span class="rvts6"> group, and drop it to the source code right after the cApplication object. Be sure to be in "source code mode" or the Studio's designer will complain that the object cannot be dropped on a non-data aware object.</span></p>
+<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">2.</span><span class="rvts6">The DbVersion.DatabaseVersion table/field keeps the current database version. Set </span><span class="rvts12">piDbVersionFileNumber</span><span class="rvts6"> of the cDbUpdateHandler object to the Filelist slot of the DbVersion table (with pbAutoCreateDbVersionTable True, the default, the table is created there when it does not exist). This value will be updated by the cDbUpdateVersion class as soon as a successful </span><a class="rvts16" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts6"> update has finished. A table of your own can be used instead (pbUseCustomDbVersion), but is more work to do so.</span></p>
+<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">3.</span><span class="rvts6">Place </span><a class="rvts16" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts6"> objects within the cDbUpdateHandler container object, as siblings. Add one object for each database revision - the recommended way is to let the </span><a class="rvts16" href="DUFCodeGenerator.html">DUF Code Generator</a><span class="rvts6"> write each one as a package. You can also drag </span><a class="rvts16" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts6"> objects from the </span><span class="rvts12">Database Update Framework</span><span class="rvts6"> class palette and drop them within the cDbUpdateHandler container object.</span></p>
+<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">4.</span><span class="rvts6">In each </span><a class="rvts16" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts6"> object set the database update version property </span><a class="rvts16" href="PropertiesforcDbUpdateVersion.html">pnVersionNumber</a><span class="rvts6"> to a consecutive number. Then use the </span><a class="rvts16" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts6"> event to put code to update the database, or enter a "Use" statement with a package filename that contains an </span><a class="rvts16" href="EventsforcDbUpdateVersion.html">OnUpdate procedure</a><span class="rvts6">. </span><span class="rvts13">The</span><span class="rvts6"> </span><a class="rvts16" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts6"> </span><span class="rvts13">event is automatically fired when the object is created</span><span class="rvts6">. The code can consist of structural database changes as well as code to change/update data, whatever is needed.</span></p>
 <p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">5.</span><span class="rvts6">Compile and run your program.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">The cDbUpdateFunctionLibrary has been imported to the cDbUpdateHandler class and thus all of those functions can be used in both the cDbUpdateHandler and the cDbUpdateVersion objects without any need to create an object of the cDbUpdateFunctionLibrary class.</span></p>
@@ -198,20 +233,20 @@
 <p class="rvps2"><span class="rvts6">Functions are available for converting tables to SQL, create new SQL tables, connect to existing SQL tables, add/edit columns/fields and at the same time initialize the new column with a value, add/change indexes and much much more. These functions are "re-entrant" in their design, meaning that if it has been executed before, it will not be run again. So in short; functions first checks if it is OK to execute before attempting to make any changes.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Note</span></p>
-<p class="rvps2"><span class="rvts14">If you are using DataFlex 19 or later and have placed a cConnection object inside the cApplication object, those "Managed Connection" settings will automatically be picked up by the framework. The connections can be set up with the DataFlex SQL Connection Manager or, optionally, with the DUF SQL Connections tool, which can set a few more properties. An alternative is to set those properties in the cDbUpdateHandler object.</span></p>
+<p class="rvps2"><span class="rvts12">Note</span></p>
+<p class="rvps2"><span class="rvts13">If you are using DataFlex 19 or later and have placed a cConnection object inside the cApplication object, those "Managed Connection" settings will automatically be picked up by the framework. The connections can be set up with the DataFlex SQL Connection Manager or, optionally, with the DUF SQL Connections tool, which can set a few more properties. An alternative is to set those properties in the cDbUpdateHandler object.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Sample Code 1</span></p>
+<p class="rvps2"><span class="rvts12">Sample Code 1</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">To convert the whole Order Entry Sample Application - including data - to an </span><span class="rvts12">IBM DB2 database</span><span class="rvts6"> you would add the following code.</span></p>
-<p class="rvps2"><span class="rvts6">If you are using </span><span class="rvts12">Microsoft SQL Server</span><span class="rvts6"> </span><span class="rvts14">see Sample Code 2</span><span class="rvts6"> below.</span></p>
+<p class="rvps2"><span class="rvts6">If you are using </span><span class="rvts12">Microsoft SQL Server</span><span class="rvts6"> </span><span class="rvts13">see Sample Code 2</span><span class="rvts6"> below.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">Object oApplication is a cApplication</span></p>
 <p class="rvps2"><span class="rvts6">End_Object</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts6">// </span><span class="rvts14">These are needed to keep the compiler happy;</span></p>
+<p class="rvps2"><span class="rvts6">// </span><span class="rvts13">These are needed to keep the compiler happy;</span></p>
 <p class="rvps2"><span class="rvts6">Declare_Datafile Customer</span></p>
 <p class="rvps2"><span class="rvts6">Declare_Datafile Invt</span></p>
 <p class="rvps2"><span class="rvts6">Declare_Datafile OrderDtl</span></p>
@@ -221,14 +256,14 @@
 <p class="rvps2"><span class="rvts6">Declare_Datafile Users</span></p>
 <p class="rvps2"><span class="rvts6">Declare_Datafile Vendor</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Object oDbUpdateHandler is an cDbUpdateHandler</span><span class="rvts6">&nbsp;</span><br/><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts13">Set piDbVersionFileNumber to 200 &nbsp;// The Filelist slot of the DbVersion table</span></p>
+<p class="rvps2"><span class="rvts12">Object oDbUpdateHandler is an cDbUpdateHandler</span><span class="rvts6">&nbsp;</span><br/><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts12">Set piDbVersionFileNumber to 200 &nbsp;// The Filelist slot of the DbVersion table</span></p>
 <p class="rvps2"><span class="rvts6"></span><br/><span class="rvts6">&nbsp; &nbsp; Object oUpdateVersion1 is a cDbUpdateVersion</span><br/><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.0</span><br/><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set pbUseConnectionID to True</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set pbCopyData to False</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set pbRecnum to False</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set pbToANSI to False</span></p>
-<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set psDriverID to </span><span class="rvts13">DB2_DRV_ID</span><span class="rvts6"> // (The default driver is DATAFLEX_ID)</span></p>
-<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts14">// DB2 specific settings;</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; // Note: These are only necessary to set if not set in the SQL connection.</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set psDriverID to </span><span class="rvts12">DB2_DRV_ID</span><span class="rvts6"> // (The default driver is DATAFLEX_ID)</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts13">// DB2 specific settings;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts13">// Note: These are only necessary to set if not set in the SQL connection.</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set psBaseTableSpace&nbsp; to "USERSPACE1"</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set psIndexTableSpace to "USERSPACE1"</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set psLongTableSpace&nbsp; to "USERSPACE1"</span></p>
@@ -245,16 +280,16 @@
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Users.File_Number&nbsp; &nbsp; &nbsp; to bOK</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Vendor.File_Number &nbsp; &nbsp; to bOK</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; End_Object</span><br/><span class="rvts6"></span><br/><span class="rvts13">End_Object</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; End_Object</span><br/><span class="rvts6"></span><br/><span class="rvts12">End_Object</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Comments:</span><span class="rvts6"> The above code would the first time it is run;</span></p>
+<p class="rvps2"><span class="rvts12">Comments:</span><span class="rvts6"> The above code would the first time it is run;</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Check that nobody else is using the database</span></p>
 <p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Inform the user that the database needs to be updated (unless the pbSilentMode = True, which can be good if this is e.g. a webapp.)</span></p>
 <p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Lock the database so nobody else can start the program until it has finished the update(s).</span></p>
 <p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Close all open tables</span></p>
-<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Convert all the sample tables to MS-SQL and populate each SQL table with data. See the </span><a class="rvts17" href="ApiTableConvertToSQL_Ex.html">ApiTableConvertToSQL_Ex</a><span class="rvts6"> function for parameters and usage.</span></p>
+<p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Convert all the sample tables to MS-SQL and populate each SQL table with data. See the </span><a class="rvts16" href="ApiTableConvertToSQL_Ex.html">ApiTableConvertToSQL_Ex</a><span class="rvts6"> function for parameters and usage.</span></p>
 <p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Update the DbVersion.DatabaseVersion with the "1.0" value to notify the framework that this piece of code has been run successfully.</span></p>
 <p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Show a log if any errors occurred during update.</span></p>
 <p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Unlock database and continue running the program, now with MS-SQL data.</span></p>
@@ -265,9 +300,9 @@
 <p class="rvps2"><span class="rvts6">The assumption above is that a SQL database already exists and the database was specified in the SQL connection (DataFlex SQL Connection Manager or DUF SQL Connections) - or a cConnection has been setup in the cApplication object. If the database doesn't exist yet you first need to create it with a "database management software" that is native to the database used. However, if you are using Microsoft SQL you can create the database with the framework. See "Sample Code 2".</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Sample Code 2</span></p>
+<p class="rvps2"><span class="rvts12">Sample Code 2</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts6">// </span><span class="rvts14">These are needed to keep the compiler happy;</span></p>
+<p class="rvps2"><span class="rvts6">// </span><span class="rvts13">These are needed to keep the compiler happy;</span></p>
 <p class="rvps2"><span class="rvts6">Declare_Datafile Customer</span></p>
 <p class="rvps2"><span class="rvts6">Declare_Datafile Invt</span></p>
 <p class="rvps2"><span class="rvts6">Declare_Datafile OrderDtl</span></p>
@@ -279,21 +314,21 @@
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts6">&nbsp; &nbsp; Set piDbVersionFileNumber to 200 &nbsp;// The Filelist slot of the DbVersion table</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts14">// Optionally you may create an MS-SQL database, in case it doesn't exist yet:</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; // This option is only available for MS-SQL.</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate MSSQLDRV_ID "OrderEntry" True True to bOK</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Nope, that didn't work. Program will now exit."</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; End_Procedure</span><span class="rvts6">&nbsp; &nbsp;&nbsp;</span><br/><span class="rvts6"></span><br/><span class="rvts6">&nbsp; &nbsp; Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts13">// Optionally you may create an MS-SQL database, in case it doesn't exist yet:</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts13">// This option is only available for MS-SQL.</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts13">Procedure OnPreUpdate</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts13">Boolean bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts13">Get SqlDatabaseCreate MSSQLDRV_ID "OrderEntry" True True to bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts13">If (bOK = False) Begin</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts13">Send Info_Box "Nope, that didn't work. Program will now exit."</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts13">Send Exit_Application</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts13">End</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts13">End_Procedure</span><span class="rvts6">&nbsp; &nbsp;&nbsp;</span><br/><span class="rvts6"></span><br/><span class="rvts6">&nbsp; &nbsp; Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; // Add your code to the OnUpdate event</span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts12">// Add your code to the OnUpdate event</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Customer.File_Number &nbsp; to bOK</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Invt.File_Number &nbsp; &nbsp; &nbsp; to bOK</span></p>
@@ -304,39 +339,39 @@
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Users.File_Number&nbsp; &nbsp; &nbsp; to bOK</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Vendor.File_Number &nbsp; &nbsp; to bOK</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; End_Procedure</span><br/><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; End_Object</span><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span><br/><span class="rvts6">&nbsp; &nbsp; End_Object</span><br/><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Object oDbUpdateVersion1.1 is a cDbUpdateVersion</span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.1</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.1</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnRename Customer.File_Number "Purchases" "YearlyPurchases" to bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnRename Customer.File_Number "Purchases" "YearlyPurchases" to bOK</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // The "1" parameter will initialize all current records with a 1 for the new field.</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnAdd Customer.File_Number "IsPrinted" SQL_CHAR 4 0 True "1" to bOK</span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; End_Procedure</span><br/><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; End_Object</span><br/><span class="rvts6"></span><br/><span class="rvts13">&nbsp; &nbsp; // ...or put your update code (Procedure OnUpdate) in a separate package:</span><br/><span class="rvts6">&nbsp; &nbsp; Object oDbUpdateVersion1.3 is a cDbUpdateVersion</span><br/><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.3</span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; Use MyDbUpdateVersion1.3.pkg</span><br/><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; End_Object</span><br/><span class="rvts6"></span><br/><span class="rvts6">End_Object</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span><br/><span class="rvts6">&nbsp; &nbsp; End_Object</span><br/><span class="rvts6"></span><br/><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts12">// ...or put your update code (Procedure OnUpdate) in a separate package:</span><br/><span class="rvts6">&nbsp; &nbsp; Object oDbUpdateVersion1.3 is a cDbUpdateVersion</span><br/><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.3</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Use MyDbUpdateVersion1.3.pkg</span><br/><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts12">:</span><br/><span class="rvts6">&nbsp; &nbsp; End_Object</span><br/><span class="rvts6"></span><br/><span class="rvts6">End_Object</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Sample Code 3</span></p>
+<p class="rvps2"><span class="rvts12">Sample Code 3</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts6">&nbsp; &nbsp; Set piDbVersionFileNumber to 200 &nbsp;// The Filelist slot of the DbVersion table</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send ApiTableConvertAllAddException MyHistoryTable.File_Number</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // This will convert all tables in your Filelist.cfg to SQL, except for those</span></p>
-<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // tables added with the ApiTableConvertAllAddException message:</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts12">// This will convert all tables in your Filelist.cfg to SQL, except for those</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts12">// tables added with the ApiTableConvertAllAddException message:</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send ApiTableConvertALLToSQL</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; &nbsp; &nbsp; End_Procedure</span><br/><span class="rvts13">&nbsp;</span><span class="rvts6"> &nbsp; End_Object</span><br/><span class="rvts6">&nbsp;&nbsp;</span><br/><span class="rvts6">End_Object</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span><br/><span class="rvts6">&nbsp; &nbsp; End_Object</span><br/><span class="rvts6">&nbsp;&nbsp;</span><br/><span class="rvts6">End_Object</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Next Topic</span></p>
+<p class="rvps2"><span class="rvts12">Next Topic</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><a class="rvts17" href="cDbUpdateHandler.html">cDbUpdateHandler</a></p>
+<p class="rvps2"><a class="rvts16" href="cDbUpdateHandler.html">cDbUpdateHandler</a></p>
 
             </div>
             

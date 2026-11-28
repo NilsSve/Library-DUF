@@ -177,88 +177,88 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">SqlUtilEnumerateColumns - </span></span><span class="rvts0"><a class="rvts73" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts85">Enumerates SQL columns/fields for the passed table name and driver ID.</span></p>
-<p class="rvps2"><span class="rvts85"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Parameters</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts59"> sTableName, </span><a class="rvts56" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts59"> sDriverID</span><br/><span class="rvts59"><br/></span></p>
-<div class="rvps6">
-<table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Parameter</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Description</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">sDriverID</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">MSSQLDRV_ID, DB2_DRV_ID, ODBC_DRV_ID, ORAFLEX, SQLFLEX, MDSPgSQL or MDSMySQL</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">sTableName</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">The literal name of the SQL data table</span></p>
-  </td>
- </tr>
-</table>
-</div>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Syntax</span></p>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Function SQLUtilEnumerateColumns String sDriverID String sTableName Returns String[]</span></p>
-<div class="rvps2">
-<table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
- <tr style="vertical-align: top;">
-  <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts59">Call:</span></p>
-  </td>
-  <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts29">Get SQLUtilEnumerateServers MSSQLDRV_ID sTableName to sMyColumnArray</span></p>
-  </td>
- </tr>
-</table>
-</div>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Description</span></p>
-<p class="rvps13"><span class="rvts50">Use it to retrieve all SQL columns/Fields for a named data table and e.g. fill a comboform. </span><span class="rvts59">The return value is a string array. It relies on the SQLConnection string settings.</span></p>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts84"><br/></span></p>
-<p class="rvps2"><span class="rvts84">Example</span></p>
-<p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps9"><span class="rvts78">Procedure Combo_Fill_List</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; String[] sColumnsArray &nbsp;</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; String sTableName sDriverID</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Integer iCount iSize</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Send Delete_Data</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Get psDriverID of ghoSQLConnectionHandler to sDriverID</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Get Value &nbsp; &nbsp; &nbsp;of oSQLTableName_cf &nbsp; &nbsp; &nbsp; &nbsp;to sTableName</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Get SQLUtilEnumerateColumns of ghoDbUpdateFunctionLibrary sDriverID sTableName to sColumnsArray</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Move (SizeOfArray(sColumnsArray)) to iSize</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Decrement iSize</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; For iCount from 0 to iSize</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Send Combo_Add_Item sColumnsArray[iCount]</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Loop&nbsp;</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; If (iSize &gt; 1) Begin</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Set Current_Item to 1</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; End</span></p>
-<p class="rvps9"><span class="rvts78">End_Procedure</span></p>
-<p class="rvps9"><span class="rvts78"><br/></span></p>
-<p class="rvps9"><span class="rvts78">Procedure OnDropDown</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Send Combo_Fill_List</span></p>
-<p class="rvps9"><span class="rvts78">End_Procedure &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts78"><br/></span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">SqlUtilEnumerateColumns - </span></span><span class="rvts0"><a class="rvts69" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts6">Enumerates SQL columns/fields for the passed table name and driver ID.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Internal:</span><span class="rvts6"> since the DataFlex 2023 version of DUF this is an internal function of cBaseDbUpdateFuncLib, named </span><span class="rvts12">_SqlUtilEnumerateColumns</span><span class="rvts6">. It is not part of the public interface and may change without notice.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Type:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Parameters:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sDriverID, </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sTableName</span><br/><span class="rvts6"><br/></span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Parameter</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sDriverID</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">MSSQLDRV_ID, DB2_DRV_ID, ODBC_DRV_ID, ORAFLEX, SQLFLEX, MDSPgSQL or MDSMySQL</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sTableName</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The literal name of the SQL data table</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Syntax</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Function _SqlUtilEnumerateColumns String sDriverID String sTableName Returns String[]</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Call:</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Get _SqlUtilEnumerateColumns MSSQLDRV_ID sTableName to sMyColumnArray</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Description</span></p>
+<p class="rvps2"><span class="rvts6">Use it to retrieve all SQL columns/Fields for a named data table and e.g. fill a comboform. The return value is a string array. It relies on the SQLConnection string settings.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Example</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Procedure Combo_Fill_List</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; String[] sColumnsArray &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; String sTableName sDriverID</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Integer iCount iSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Send Delete_Data</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Get psDriverID of ghoSQLConnectionHandler to sDriverID</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Get Value&nbsp; &nbsp; &nbsp; of oSQLTableName_cf&nbsp; &nbsp; &nbsp; &nbsp; to sTableName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts12">&nbsp; &nbsp; Get _SqlUtilEnumerateColumns of ghoDbUpdateFunctionLibrary sDriverID sTableName to sColumnsArray</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Move (SizeOfArray(sColumnsArray)) to iSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Decrement iSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; For iCount from 0 to iSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Send Combo_Add_Item sColumnsArray[iCount]</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Loop&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; If (iSize &gt; 1) Begin</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Set Current_Item to 1</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; End</span></p>
+<p class="rvps2"><span class="rvts6">End_Procedure</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Procedure OnDropDown</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Send Combo_Fill_List</span></p>
+<p class="rvps2"><span class="rvts6">End_Procedure</span></p>
 
             </div>
             

@@ -177,15 +177,15 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Properties for </span></span><span class="rvts0"><a class="rvts68" href="cDbUpdateVersion.html">cDbUpdateVersion</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Properties for </span></span><span class="rvts0"><a class="rvts69" href="cDbUpdateVersion.html">cDbUpdateVersion</a></span></h1>
 <div class="rvps2">
 <table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Name</span></p>
+   <p class="rvps2"><span class="rvts12">Name</span></p>
   </td>
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Description</span></p>
+   <p class="rvps2"><span class="rvts12">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -193,7 +193,7 @@
    <p class="rvps2"><span class="rvts6">pnVersionNumber</span></p>
   </td>
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Must be set</span><span class="rvts6">, in each cDbUpdateVersion object, to the next consecutive number. The OnUpdate event runs only when it is higher than the version stored in the version table (see piDbVersionFileNumber of </span><a class="rvts17" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts6">). An object without a version number, or out of order (1.2 before 1.1), stops the program with a set-up error.</span></p>
+   <p class="rvps2"><span class="rvts12">Must be set</span><span class="rvts6">, in each cDbUpdateVersion object, to the next consecutive number. The OnUpdate event runs only when it is higher than the version stored in the version table (see piDbVersionFileNumber of </span><a class="rvts16" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts6">). An object without a version number, or out of order (1.2 before 1.1), stops the program with a set-up error.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -201,21 +201,21 @@
    <p class="rvps2"><span class="rvts6">pbVersionUpdate</span></p>
   </td>
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts14">Private</span><span class="rvts6">. It is used by class logic to indicate if the OnUpdate event was triggered, thus an actual change of the database was made.</span></p>
+   <p class="rvps2"><span class="rvts13">Private</span><span class="rvts6">. It is used by class logic to indicate if the OnUpdate event was triggered, thus an actual change of the database was made.</span></p>
   </td>
  </tr>
 </table>
 </div>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Converting to SQL</span></p>
+<p class="rvps2"><span class="rvts12">Converting to SQL</span></p>
 <div class="rvps2">
 <table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Name</span></p>
+   <p class="rvps2"><span class="rvts12">Name</span></p>
   </td>
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Description</span></p>
+   <p class="rvps2"><span class="rvts12">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -231,7 +231,7 @@
    <p class="rvps2"><span class="rvts6">pbToANSI</span></p>
   </td>
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts6">DataFlex data is stored in OEM format. Non-DataFlex back ends may expect the data to be stored in ANSI format. When defining the conversion options you can define the table character format to be used in the converted table. For more information on this subject, see </span><a class="rvts17" href="Character_Formats_(OEM_or_ANSI).htm">Character Formats (OEM or ANSI)</a><span class="rvts6">. Default True.</span></p>
+   <p class="rvps2"><span class="rvts6">DataFlex data is stored in OEM format. Non-DataFlex back ends may expect the data to be stored in ANSI format. When defining the conversion options you can define the table character format to be used in the converted table. For more information on this subject, see </span><a class="rvts16" href="Character_Formats_(OEM_or_ANSI).htm">Character Formats (OEM or ANSI)</a><span class="rvts6">. Default True.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -247,7 +247,7 @@
    <p class="rvps2"><span class="rvts6">pbUseConnectionID</span></p>
   </td>
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts6">If True (the default); uses the Connection ID of the SQL connection (DFConnId.ini, or SQLConnections.ini of the optional </span><a class="rvts17" href="DUFSQLConnectionsTool.html">DUF SQL Connections</a><span class="rvts6"> tool).</span></p>
+   <p class="rvps2"><span class="rvts6">If True (the default); uses the Connection ID of the SQL connection (DFConnId.ini, or SQLConnections.ini of the optional </span><a class="rvts16" href="DUFSQLConnectionsTool.html">DUF SQL Connections</a><span class="rvts6"> tool).</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -285,15 +285,15 @@
 </table>
 </div>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Updating a table to its description (ApiTableUpdate)</span></p>
+<p class="rvps2"><span class="rvts12">Updating a table to its description (ApiTableUpdate)</span></p>
 <div class="rvps2">
 <table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Name</span></p>
+   <p class="rvps2"><span class="rvts12">Name</span></p>
   </td>
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Description</span></p>
+   <p class="rvps2"><span class="rvts12">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -331,16 +331,16 @@
 </table>
 </div>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Default values and nullability of new SQL columns</span></p>
+<p class="rvps2"><span class="rvts12">Default values and nullability of new SQL columns</span></p>
 <p class="rvps2"><span class="rvts6">What the SQL driver gives a new column of each type: its default value and whether it may be NULL. Blank (the default value settings) or False (the nullable settings) leaves the driver's own setting; the values are relayed to the SQL connection.</span></p>
 <div class="rvps2">
 <table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Name</span></p>
+   <p class="rvps2"><span class="rvts12">Name</span></p>
   </td>
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Description</span></p>
+   <p class="rvps2"><span class="rvts12">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -363,7 +363,7 @@
 </div>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts14">Sample of the Studio's Properties Panel:</span></p>
+<p class="rvps2"><span class="rvts13">Sample of the Studio's Properties Panel:</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><img alt="Image" style="padding : 1px;" src="lib/cDbUpdateVersionDB2Properties.png"></p>
 

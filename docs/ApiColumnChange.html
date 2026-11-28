@@ -177,93 +177,92 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">ApiColumnChange - </span></span><span class="rvts0"><a class="rvts73" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts85">Changes a table's column type and/or length.</span></p>
-<p class="rvps2"><span class="rvts85"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Parameters</span><span class="rvts61">:</span><span class="rvts59"> </span><span class="rvts56">Handle</span><span class="rvts59"> hTable, </span><a class="rvts56" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts59"> sColumnName, </span><a class="rvts56" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts59"> iDataType, </span><a class="rvts56" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts59"> iLength, </span><span class="rvts56">Integer</span><span class="rvts59"> &nbsp;iDecimals</span><br/><span class="rvts59"><br/></span></p>
-<div class="rvps6">
-<table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Parameter</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Description</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">hTable</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">A file handle to the table name. Same as the Filelist.cfg slot number. Note: If instead need to pass the table name as a string you can use the SQLColumnChangeByTableName function.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">sColumnName</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">The column name to be changed</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">iDataType</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">Any of the framework replacement data type constants or &nbsp;SQL data types. Note: Do </span><span class="rvts61">NOT</span><span class="rvts59"> use any of the standard DataFlex data types, such as DF_ASCII, DF_BCD, DF_DATE etc. See </span><a class="rvts56" href="MappingofSQLDataTypes.html">Mapping of SQL Data Types.</a></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">iLength</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">Optional. The length of the column. Only applicable for some field types like e.g. DF_BCD_DUF, DF_DATE_DUF or DF_ASCII_DUF.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">iDecimals</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">Optional. The precision of the column, aka number of decimals. Only applicable for some field types like e.g. DF_BCD_DUF or DF_ASCII_DUF.</span></p>
-  </td>
- </tr>
-</table>
-</div>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Syntax</span></p>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Function ApiColumnChange Handle hTable String sColumnName Integer iDataType Integer iLength</span></p>
-<div class="rvps2">
-<table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
- <tr style="vertical-align: top;">
-  <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts59">Call:</span></p>
-  </td>
-  <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts29">Get ApiColumnChange SysTable.File_Number "ColumnName" DF_ASCII_DUF 30</span></p>
-  </td>
- </tr>
-</table>
-</div>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Description</span></p>
-<p class="rvps13"><span class="rvts50">Use it to change an existing table column. The iDataType can be any of the </span><a class="rvts56" href="%5CConnectivity.chm::/sql_server_type_mappings.htm">data types defined in DataFlex</a><span class="rvts50">. The iLength and iDecimals parameter are optional, unless a data type that are not "fixed" in length is passed.</span></p>
-<p class="rvps2"><span class="rvts83">Note</span><span class="rvts61">: </span><span class="rvts59">If you want to change a field/column for an SQL table, use the SQLColumnChange function instead.</span><br/><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts84"><br/></span></p>
-<p class="rvps2"><span class="rvts84">Example</span></p>
-<p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps9"><span class="rvts78">Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Get ApiColumnChange Order.File_Number "NewColumnName" DF_ASCII_DUF 75 to bOK</span></p>
-<p class="rvps9"><span class="rvts78"><br/></span></p>
-<p class="rvps9"><span class="rvts78">End_Procedure</span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">ApiColumnChange - </span></span><span class="rvts0"><a class="rvts69" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts6">Changes a table's column type and/or length.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Type:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Parameters:</span><span class="rvts6"> Handle hTable, </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sColumnName, </span><a class="rvts16" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts6"> iDataType, </span><a class="rvts16" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts6"> iLength, </span><a class="rvts16" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts6"> iDecimals</span><br/><span class="rvts6"><br/></span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Parameter</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">hTable</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">A file handle to the table name. Same as the Filelist.cfg slot number. Note: If instead need to pass the table name as a string you can use the SQLColumnChangeByTableName function.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sColumnName</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The column name to be changed</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">iDataType</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Any of the framework replacement data type constants or&nbsp; SQL data types. Note: Do </span><span class="rvts12">NOT</span><span class="rvts6"> use any of the standard DataFlex data types, such as DF_ASCII, DF_BCD, DF_DATE etc. See </span><a class="rvts16" href="MappingofSQLDataTypes.html">Mapping of SQL Data Types.</a></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">iLength</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Optional. The length of the column. Only applicable for some field types like e.g. DF_BCD_DUF, DF_DATE_DUF or DF_ASCII_DUF.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">iDecimals</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Optional. The precision of the column, aka number of decimals. Only applicable for some field types like e.g. DF_BCD_DUF or DF_ASCII_DUF.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Syntax</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Function ApiColumnChange Handle hTable String sColumnName Integer iDataType Integer iLength Integer iDecimals Returns Boolean</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Call:</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Get ApiColumnChange SysTable.File_Number "ColumnName" DF_ASCII_DUF 30 to bOK</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Description</span></p>
+<p class="rvps2"><span class="rvts6">Use it to change an existing table column. The iDataType can be any of the </span><a class="rvts16" href="%5CConnectivity.chm::/sql_server_type_mappings.htm">data types defined in DataFlex</a><span class="rvts6">. The iLength and iDecimals parameter are optional, unless a data type that are not "fixed" in length is passed.</span></p>
+<p class="rvps2"><span class="rvts12">Note:</span><span class="rvts6"> If you want to change a field/column for an SQL table, use the SQLColumnChange function instead.</span><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Example</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Procedure OnUpdate</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts12">&nbsp; &nbsp; Get ApiColumnChange Order.File_Number "NewColumnName" DF_ASCII_DUF 75 to bOK</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">End_Procedure</span></p>
 
             </div>
             

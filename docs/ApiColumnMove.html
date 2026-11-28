@@ -177,101 +177,100 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">ApiColumnMove - </span></span><span class="rvts0"><a class="rvts73" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts85">To move a column within a table.</span></p>
-<p class="rvps2"><span class="rvts85"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Parameters</span><span class="rvts61">:</span><span class="rvts59"> </span><span class="rvts56">Handle</span><span class="rvts59"> hTable, </span><a class="rvts56" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts59"> iOldColumnNumber, </span><a class="rvts56" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts59"> iNewColumnNumber</span><br/><span class="rvts59"><br/></span></p>
-<div class="rvps6">
-<table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Parameter</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Description</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">hTable</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">The table number as referenced to by Filelist.cfg</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">iOld</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">The current field number</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">iNew</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">The new field number to move to</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">bIsSQLType</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">Pass True if the iOld field number is an SQL field/column</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">iLength</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">The length for the field in the new position</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">iPrecision</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">The precision for the field in the new position</span></p>
-  </td>
- </tr>
-</table>
-</div>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Syntax</span></p>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Function ApiColumnMove Handle hTable Integer iOldColumn Integer iNewColumn Boolan bIsSQL Integer iLength Integer iPrecision Returns Boolean</span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">ApiColumnMove - </span></span><span class="rvts0"><a class="rvts69" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts6">To move a column within a table.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Type:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Parameters:</span><span class="rvts6"> Handle hTable, </span><a class="rvts16" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts6"> iOld, </span><a class="rvts16" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts6"> iNew, </span><a class="rvts16" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts6"> bIsSQLType, </span><a class="rvts16" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts6"> iLength, </span><a class="rvts16" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts6"> iPrecision</span><br/><span class="rvts6"><br/></span></p>
 <div class="rvps2">
-<table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
-  <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts59">Call:</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Parameter</span></p>
   </td>
-  <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts29">Get ApiColumnMove Customer.File_Number 1 10 True 200 0 to bOK</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">hTable</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The table number as referenced to by Filelist.cfg</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">iOld</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The current field number</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">iNew</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The new field number to move to</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">bIsSQLType</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Pass True if the iOld field number is an SQL field/column</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">iLength</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The length for the field in the new position</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">iPrecision</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The precision for the field in the new position</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Description</span></p>
-<p class="rvps13"><span class="rvts50">Use it to move an existing field to another position in a table.</span></p>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts84"><br/></span></p>
-<p class="rvps2"><span class="rvts84">Example</span></p>
-<p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps9"><span class="rvts78">Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Get </span><span class="rvts29">ApiColumnMove</span><span class="rvts79"> Customers.File_Number 3 5 False 12 2 to bOK</span><span class="rvts78"> &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts78"><br/></span></p>
-<p class="rvps9"><span class="rvts78">End_Procedure</span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Syntax</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Function ApiColumnMove Handle hTable Integer iOld Integer iNew Boolean bIsSQLType Integer iLength Integer iPrecision Returns Boolean</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Call:</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Get ApiColumnMove Customer.File_Number 1 10 True 200 0 to bOK</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Description</span></p>
+<p class="rvps2"><span class="rvts6">Use it to move an existing field to another position in a table.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Example</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Procedure OnUpdate</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts12">&nbsp; &nbsp; Get ApiColumnMove Customers.File_Number 3 5 False 12 2 to bOK</span><span class="rvts6">&nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">End_Procedure</span></p>
 
             </div>
             

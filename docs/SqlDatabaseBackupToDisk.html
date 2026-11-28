@@ -11,9 +11,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="favicon.ico"/>
 
-  <title>ApiTableAttachtToSQL</title>
+  <title>SqlDatabaseBackupToDisk</title>
   <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
-  <meta name="keywords" content=",ApiTableAttachToSQL">
+  <meta name="keywords" content="SqlUtilBackupDatabaseToDisk">
 
 
 
@@ -22,11 +22,11 @@
 
   <!-- Twitter Card data -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="ApiTableAttachtToSQL">
+  <meta name="twitter:title" content="SqlDatabaseBackupToDisk">
   <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
 
   <!-- Open Graph data -->
-  <meta property="og:title" content="ApiTableAttachtToSQL" />
+  <meta property="og:title" content="SqlDatabaseBackupToDisk" />
   <meta property="og:type" content="article" />
   <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
   <meta property="og:site_name" content="The Database Update Framework" /> 
@@ -165,9 +165,9 @@
 
     <article>
         <div id="topic-content" class="container-fluid" 
-		  data-hnd-id="ApiTableAttachtToSQL"
-		  data-hnd-context="66"
-		  data-hnd-title="ApiTableAttachtToSQL"
+		  data-hnd-id="SqlDatabaseBackupToDisk"
+		  data-hnd-context="103"
+		  data-hnd-title="SqlDatabaseBackupToDisk"
 		>
             
 
@@ -177,76 +177,82 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">ApiTableAttachToSQL - </span></span><span class="rvts0"><a class="rvts73" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts59">To attach to an existing SQL table. &nbsp;This might not do what you think - Here's what it does:</span></p>
-<p class="rvps2"><span class="rvts59">- It checks that the passed hTable TableName in filelist.cfg is exactly the same as at the SQL back-end.</span></p>
-<p class="rvps2"><span class="rvts59">- If that is True; it creates an .int file for it and changes Filelist.cfg to point to the SQL table.</span></p>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts59">Typical usage for this function is when an entry exists in the Filelist for a table and the table already exists in SQL.</span><span class="rvts85">&nbsp;</span></p>
-<p class="rvps2"><span class="rvts85"><br/></span></p>
-<p class="rvps2"><span class="rvts85"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Parameters</span><span class="rvts61">: </span><span class="rvts56">Handle</span><span class="rvts59"> hTable </span><a class="rvts56" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts59"> bUseConnID</span><br/><span class="rvts59"><br/></span></p>
-<div class="rvps6">
-<table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Parameter</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Description</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">hTable</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">A file handle to the table name. Same as the Filelist.cfg slot number.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">bUseConnectionID</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">Pass a True if connection ID should be used for the .int file</span></p>
-  </td>
- </tr>
-</table>
-</div>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Syntax</span></p>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Function ApiTableAttachToSQL Handle hTable Boolean bUseConnID</span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">SqlDatabaseBackupToDisk - </span></span><span class="rvts0"><a class="rvts69" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts6">Backs up an SQL database. Either to a particular folder or to the default SQL backup folder.</span><br/><span class="rvts6"></span><br/><span class="rvts12">Type:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts6"></span><br/><span class="rvts12">Parameters:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sDatabase, </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sBackupName, </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sPath, </span><a class="rvts16" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts6"> bShowProgress, </span><a class="rvts16" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts6"> bCreateFolderHere</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
 <div class="rvps2">
-<table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
-  <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts59">Call:</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Parameter</span></p>
   </td>
-  <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts29">Get ApiTableAttachToSQL Suppliers.File_Number True to bOK</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sDatabase</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The name of the SQL database</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sBackupName</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The name of the backup file.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sPath</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The path to the folder to backup to. If left empty the default SQL backup folder will be used. The folder is a folder </span><span class="rvts12">on the server</span><span class="rvts6">: the SQL server writes the file.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">bShowProgress</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Optional. If the backup progress should be shown or not. If the ghoStatusPanel is active - the info will be shown there. Else Showln is used to display the progress percentage.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">bCreateFolderHere</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Optional, default True. True creates the sPath folder on this computer first, if it does not exist. That is only right when the SQL server runs on this computer; pass False when it runs elsewhere.</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Description</span></p>
-<p class="rvps13"><span class="rvts50">Use it to connect a table to SQL. The file handle is the same as the file number in Filelist.cfg.</span></p>
-<p class="rvps2"><span class="rvts84"><br/></span></p>
-<p class="rvps2"><span class="rvts84">Example 1</span></p>
-<p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps9"><span class="rvts78">Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; </span><span class="rvts29">Set pnVersionNumber to 1.0</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp;&nbsp;</span><span class="rvts79"> &nbsp; &nbsp;Get </span><span class="rvts29">ApiTableAttachToSQL</span><span class="rvts79"> Employees.File_Number True to bOK</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts78"><br/></span></p>
-<p class="rvps9"><span class="rvts78">End_Object</span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Syntax</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Function SqlDatabaseBackupToDisk String sDatabase String sBackupName String sPath Boolean bShowProgress Boolean bCreateFolderHere Returns Boolean</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Call:</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Get SqlDatabaseBackupToDisk "OrderEntry" "OrderEntry" "T:\Backups\SQLBackups" False to bOK</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Description</span></p>
+<p class="rvps2"><span class="rvts6">Uses embedded SQL (ESQL) script code to backup the specified SQL database. This can be performed while the database is in use. The fourth and fifth parameters are optional. Returns True if successful.</span></p>
+<p class="rvps2"><span class="rvts6">The backup before an update (pbBackupBeforeUpdate in </span><a class="rvts16" href="PropertiesforcDbUpdateHandler.html">Properties for cDbUpdateHandler</a><span class="rvts6">) uses this function, with bCreateFolderHere = False.</span></p>
+<p class="rvps2"><span class="rvts55">Note: Currently only available for the Microsoft SQL Server database, but could be improved with SQL script files for other back-ends.</span></p>
 
             </div>
             

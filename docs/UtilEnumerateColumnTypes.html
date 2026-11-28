@@ -177,80 +177,80 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">UtilEnumerateColumnTypes - </span></span><span class="rvts0"><a class="rvts73" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts85">To enumerate data types. Pass the driver ID and the database type ID. Returns a struct array.</span></p>
-<p class="rvps2"><span class="rvts85"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Parameters</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts59"> sDriverID, </span><a class="rvts56" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts59"> iDbType</span><br/><span class="rvts59"><br/></span></p>
-<div class="rvps6">
-<table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Parameter</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Description</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">sDriverID</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">DataFlex, MSSQLDRV_ID, DB2_DRV_ID, ODBC_DRV_ID, ORAFLEX, SQLFLEX, MDSPgSQL or MDSMySQL</span><a class="rvts75" href="Connectivity.chm::/sql_server_type_mappings.htm">.</a></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">iDbType</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">Database type; Microsoft SQL Server, IBM DB2, Oracle, MySQL or PostgreSQL.&nbsp;</span></p>
-   <p class="rvps11"><span class="rvts59">This is a enumeration type and can be any of; EN_DbTypeDataFlex, EN_DbTypeMSSQL, EN_DbTypeMySQL, EN_DbTypeOracle, EN_DbTypeDB2 or EN_DbTypePostgre.</span></p>
-  </td>
- </tr>
-</table>
-</div>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Syntax</span></p>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Function UtilEnumerateColumnTypes String sDriverID Integer iDbType Returns tColumnType[]</span></p>
-<div class="rvps2">
-<table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
- <tr style="vertical-align: top;">
-  <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts59">Call:</span></p>
-  </td>
-  <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts29">Get UtilEnumerateColumnTypes DataFlex_ID EN_DbTypeDataFlex to MyColumnTypeArray</span></p>
-  </td>
- </tr>
-</table>
-</div>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Description</span></p>
-<p class="rvps13"><span class="rvts50">To get a list of all relevant data types for a particular driver and database. See also: </span><a class="rvts56" href="tColumnType.html">tColumnType</a><span class="rvts50"> struct.&nbsp;</span></p>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts84"><br/></span></p>
-<p class="rvps2"><span class="rvts84">Example</span></p>
-<p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps9"><span class="rvts78">Procedure OnClick</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; tColumnType[] ColumnTypes</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Integer iSize iCount</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Get </span><span class="rvts29">UtilEnumerateColumnTypes</span><span class="rvts79"> MSSQLDRV_ID EN_DbTypeMSSQL to </span><span class="rvts78">ColumnTypes</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Move (SizeOfArray(ColumnTypes)) to iSize</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Decrement iSize</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; For iCount from 0 to iSize</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Showln ColumnTypes.</span><span class="rvts29">sType</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp;</span><span class="rvts78">Showln ColumnTypes.</span><span class="rvts29">iType</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp;</span><span class="rvts78">Showln ColumnTypes.</span><span class="rvts29">sPrecision</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp;</span><span class="rvts78">Showln ColumnTypes.</span><span class="rvts29">bFixedSize</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp;</span><span class="rvts78">Showln ColumnTypes.</span><span class="rvts29">sDFType</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp;</span><span class="rvts78">Showln ColumnTypes.</span><span class="rvts29">iDFType</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp;Loop</span></p>
-<p class="rvps9"><span class="rvts78">End_Procedure</span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">UtilEnumerateColumnTypes - </span></span><span class="rvts0"><a class="rvts69" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts6">To enumerate data types. Pass the driver ID and the database type ID. Returns a struct array.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Internal:</span><span class="rvts6"> since the DataFlex 2023 version of DUF this is an internal function of cBaseDbUpdateFuncLib, named </span><span class="rvts12">_UtilEnumerateColumnTypes</span><span class="rvts6">. It is not part of the public interface and may change without notice.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Type:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Parameters:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sDriverID, </span><a class="rvts16" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts6"> iDbType</span><br/><span class="rvts6"><br/></span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Parameter</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sDriverID</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">DATAFLEX_ID, MSSQLDRV_ID, DB2_DRV_ID, ODBC_DRV_ID, ORAFLEX, SQLFLEX, MDSPgSQL or MDSMySQL</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">iDbType</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Database type; Microsoft SQL Server, IBM DB2, Oracle, MySQL or PostgreSQL.&nbsp; This is a enumeration type and can be any of; EN_DbTypeDataFlex, EN_DbTypeMSSQL, EN_DbTypeMySQL, EN_DbTypeOracle, EN_DbTypeDB2 or EN_DbTypePostgre.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Syntax</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Function _UtilEnumerateColumnTypes String sDriverID Integer iDbType Returns tColumnType[]</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Call:</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Get _UtilEnumerateColumnTypes DATAFLEX_ID EN_DbTypeDataFlex to MyColumnTypeArray</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Description</span></p>
+<p class="rvps2"><span class="rvts6">To get a list of all relevant data types for a particular driver and database. See also: </span><a class="rvts16" href="tColumnType.html">tColumnType</a><span class="rvts6"> struct.&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Example</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Procedure OnClick</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; tColumnType[] ColumnTypes</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Integer iSize iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts12">&nbsp; &nbsp; Get _UtilEnumerateColumnTypes of ghoDbUpdateFunctionLibrary MSSQLDRV_ID EN_DbTypeMSSQL to ColumnTypes</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Move (SizeOfArray(ColumnTypes)) to iSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Decrement iSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; For iCount from 0 to iSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Showln ColumnTypes[iCount].sSQLType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Showln ColumnTypes[iCount].iSQLType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Showln ColumnTypes[iCount].sPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Showln ColumnTypes[iCount].bCanEditSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Showln ColumnTypes[iCount].sDataFlexType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Showln ColumnTypes[iCount].iDataFlexType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Loop</span></p>
+<p class="rvps2"><span class="rvts6">End_Procedure</span></p>
 
             </div>
             

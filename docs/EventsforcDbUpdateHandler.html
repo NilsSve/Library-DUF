@@ -177,15 +177,15 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Events for </span></span><span class="rvts0"><a class="rvts68" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Events for </span></span><span class="rvts0"><a class="rvts69" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
 <div class="rvps2">
 <table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Name</span></p>
+   <p class="rvps2"><span class="rvts12">Name</span></p>
   </td>
   <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
-   <p class="rvps2"><span class="rvts13">Description</span></p>
+   <p class="rvps2"><span class="rvts12">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -247,29 +247,29 @@
 </table>
 </div>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts13">Sample Code</span></p>
+<p class="rvps2"><span class="rvts12">Sample Code</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts6">&nbsp; &nbsp; Set piDbVersionFileNumber to 200 &nbsp;// The Filelist slot of the DbVersion table</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts14">// You can create a database prior making any updates in case it doesn't exist:</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; // Note: This option is only available for MS-SQL.</span></p>
-<p class="rvps2"><span class="rvts12">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate MSSQLDRV_ID "OrderEntry" True True to bOK</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Nope, that didn't work. Program will now exit."</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; End_Procedure</span><span class="rvts6"> &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts13">// You can create a database prior making any updates in case it doesn't exist:</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; // Note: This option is only available for MS-SQL.</span></p>
+<p class="rvps2"><span class="rvts55">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate MSSQLDRV_ID "OrderEntry" True True to bOK</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Nope, that didn't work. Program will now exit."</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; End_Procedure</span><span class="rvts6"> &nbsp; &nbsp;</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // To find a database version record if the standard DbVersion table&nbsp;</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // should *not* be used (pbUseCustomDbVersion True). You can here use your own table logic.</span></p>
-<p class="rvps2"><span class="rvts12">&nbsp; &nbsp; Procedure OnFindVersionRecord</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Open MyTable</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Move xx to MyTable.Column1</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Move yy to MyTable.Column2</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Find LE MyTable by Index.1</span></p>
-<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; End_Procedure</span><span class="rvts6">&nbsp; &nbsp;&nbsp;</span><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts55">&nbsp; &nbsp; Procedure OnFindVersionRecord</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Open MyTable</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Move xx to MyTable.Column1</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Move yy to MyTable.Column2</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Find LE MyTable by Index.1</span></p>
+<p class="rvps2"><span class="rvts13">&nbsp; &nbsp; End_Procedure</span><span class="rvts6">&nbsp; &nbsp;&nbsp;</span><br/><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // Called once when the update begins (pbUseDataTableLog True).</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Procedure OnErrorWriteHeader_DataTable DateTime dtUpdateStart</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
@@ -292,7 +292,7 @@
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; End_Procedure</span></p>
 <p class="rvps2"><span class="rvts6"></span><br/><span class="rvts6">...</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts6">NOTE: the struct of an error (see </span><a class="rvts17" href="tDbUpdateError.html">tDbUpdateError</a><span class="rvts6"> for all its members):</span></p>
+<p class="rvps2"><span class="rvts6">NOTE: the struct of an error (see </span><a class="rvts16" href="tDbUpdateError.html">tDbUpdateError</a><span class="rvts6"> for all its members):</span></p>
 <p class="rvps2"><span class="rvts6">Struct tDbUpdateError</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Number&nbsp; nUpdateVersion</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Integer iError</span></p>

@@ -178,46 +178,46 @@
             <div class="main-content">
                 
 <h1 class="rvps4"><span class="rvts0"><span class="rvts18">tSQLConnection - The Database Update Framework</span></span></h1>
-<p class="rvps13"><span class="rvts59">See Also: </span><a class="rvts100" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts59">, </span><a class="rvts100" href="Struct.htm">Struct</a><span class="rvts59">&nbsp;</span></p>
-<h3 class="rvps22"><span class="rvts0"><span class="rvts55">Purpose</span></span></h3>
-<p class="rvps13"><span class="rvts59">tSQLConnection is a </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts59"> used by some members of the </span><a class="rvts56" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts59"> class, but mainly by the </span><a class="rvts56" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><span class="rvts59"> and </span><a class="rvts56" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><span class="rvts59"> classes.</span></p>
-<p class="rvps13"><span class="rvts59">&nbsp;</span></p>
-<h3 class="rvps22"><span class="rvts0"><span class="rvts55">Type Declaration</span></span></h3>
-<p class="rvps20"><span class="rvts29">Struct tSQLConnection</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; Boolean bEnabled &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 1. There can only be one active/enabled connection at a time.</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sConnectionID &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 2. The name of the connection ID. &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; Integer iDbType &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // 3. Database type; "MS-SQL Server", "DB2", "Oracle", "MySQL", "PostgreSQL"</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sDriverID &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 4. Name of the driver. E.g. MSSQLDRV_ID, DB2_DRV_ID, ODBC_DRV_ID,</span></p>
-<p class="rvps20"><span class="rvts59">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// &nbsp; &nbsp; &nbsp; &nbsp;ORAFLEX, SQLFLEX, MDSPgSQL or MDSMySQL.</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sServer &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 5. SQL Server/DSN/ODBC source name</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sDatabase &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 6. SQL Database</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sConnectionString &nbsp; &nbsp; &nbsp; &nbsp;// 7. Full connection string as is needed by e.g. the login command.</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; Boolean bTrusted &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 8. Trusted connection (then is UID &amp; PWD not used) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sUserID &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 9. User ID</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sPassword &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 10. Password</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sSchema &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 11. DB2 (and perhaps ODBC specific)</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sBaseTableSpace &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 12. DB2 specific</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sLongTableSpace &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 13. DB2 specific</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; String sIndexTableSpace &nbsp; &nbsp; &nbsp; &nbsp; // 14. DB2 specific&nbsp;</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; Boolean bSilentLogin &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 15. True=Silent login. (i.e. don't show Database login</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // &nbsp; &nbsp; dialog if program login to fails). Same as driver "Options" parameter.</span></p>
-<p class="rvps20"><span class="rvts29">&nbsp; &nbsp; Boolean bError &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 16. Is set to true on any error when reading values to the struct.</span></p>
-<p class="rvps20"><span class="rvts29">End_Struct &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps20"><span class="rvts29"><br/></span></p>
-<h4 class="rvps23"><span class="rvts0"><span class="rvts61">&nbsp;</span></span></h4>
-<h3 class="rvps22"><span class="rvts0"><span class="rvts55">Syntax</span></span></h3>
-<p class="rvps20"><span class="rvts29">Use cDbUpdateFunctionLibrary.pkg</span></p>
-<p class="rvps20"><span class="rvts29">:</span></p>
-<p class="rvps20"><span class="rvts29">tSQLConnection {variableName}</span></p>
-<p class="rvps13"><span class="rvts59">&nbsp;</span></p>
-<h3 class="rvps22"><span class="rvts0"><span class="rvts55">Declaring variables</span></span></h3>
-<p class="rvps13"><span class="rvts59">To declare tSQLIniFileConnection variables, use the name of the type (tSQLIniFileConnection) followed by the variable name.</span></p>
-<p class="rvps20"><span class="rvts29">tSQLIniFileConnection SQLConnection</span></p>
-<p class="rvps13"><span class="rvts59">See </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts59"> for more details of instantiating struct types.</span></p>
-<h3 class="rvps22"><span class="rvts0"><span class="rvts55"><br/></span></span></h3>
-<h3 class="rvps22"><span class="rvts0"><span class="rvts55">Example</span></span></h3>
-<p class="rvps9"><span class="rvts78"><br/></span></p>
-<p class="rvps9"><span class="rvts78"><br/></span></p>
+<p class="rvps13"><span class="rvts60">See Also: </span><a class="rvts100" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts60">, </span><a class="rvts100" href="Struct.htm">Struct</a><span class="rvts60">&nbsp;</span></p>
+<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Purpose</span></span></h3>
+<p class="rvps13"><span class="rvts60">tSQLConnection is a </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts60"> used by some members of the </span><a class="rvts57" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts60"> class, but mainly by the </span><a class="rvts57" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><span class="rvts60"> and </span><a class="rvts57" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><span class="rvts60"> classes.</span></p>
+<p class="rvps13"><span class="rvts60">&nbsp;</span></p>
+<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Type Declaration</span></span></h3>
+<p class="rvps19"><span class="rvts29">Struct tSQLConnection</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bEnabled &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 1. There can only be one active/enabled connection at a time.</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sConnectionID &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 2. The name of the connection ID. &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Integer iDbType &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // 3. Database type; "MS-SQL Server", "DB2", "Oracle", "MySQL", "PostgreSQL"</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sDriverID &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 4. Name of the driver. E.g. MSSQLDRV_ID, DB2_DRV_ID, ODBC_DRV_ID,</span></p>
+<p class="rvps19"><span class="rvts60">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// &nbsp; &nbsp; &nbsp; &nbsp;ORAFLEX, SQLFLEX, MDSPgSQL or MDSMySQL.</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sServer &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 5. SQL Server/DSN/ODBC source name</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sDatabase &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 6. SQL Database</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sConnectionString &nbsp; &nbsp; &nbsp; &nbsp;// 7. Full connection string as is needed by e.g. the login command.</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bTrusted &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 8. Trusted connection (then is UID &amp; PWD not used) &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sUserID &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 9. User ID</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sPassword &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 10. Password</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sSchema &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 11. DB2 (and perhaps ODBC specific)</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sBaseTableSpace &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 12. DB2 specific</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sLongTableSpace &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 13. DB2 specific</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String sIndexTableSpace &nbsp; &nbsp; &nbsp; &nbsp; // 14. DB2 specific&nbsp;</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bSilentLogin &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 15. True=Silent login. (i.e. don't show Database login</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // &nbsp; &nbsp; dialog if program login to fails). Same as driver "Options" parameter.</span></p>
+<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bError &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// 16. Is set to true on any error when reading values to the struct.</span></p>
+<p class="rvps19"><span class="rvts29">End_Struct &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps19"><span class="rvts29"><br/></span></p>
+<h4 class="rvps22"><span class="rvts0"><span class="rvts62">&nbsp;</span></span></h4>
+<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Syntax</span></span></h3>
+<p class="rvps19"><span class="rvts29">Use cDbUpdateFunctionLibrary.pkg</span></p>
+<p class="rvps19"><span class="rvts29">:</span></p>
+<p class="rvps19"><span class="rvts29">tSQLConnection {variableName}</span></p>
+<p class="rvps13"><span class="rvts60">&nbsp;</span></p>
+<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Declaring variables</span></span></h3>
+<p class="rvps13"><span class="rvts60">To declare tSQLIniFileConnection variables, use the name of the type (tSQLIniFileConnection) followed by the variable name.</span></p>
+<p class="rvps19"><span class="rvts29">tSQLIniFileConnection SQLConnection</span></p>
+<p class="rvps13"><span class="rvts60">See </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts60"> for more details of instantiating struct types.</span></p>
+<h3 class="rvps21"><span class="rvts0"><span class="rvts56"><br/></span></span></h3>
+<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Example</span></span></h3>
+<p class="rvps9"><span class="rvts79"><br/></span></p>
+<p class="rvps9"><span class="rvts79"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 
             </div>

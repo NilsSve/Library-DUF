@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="favicon.ico"/>
 
-  <title>UtilLowestAllowedMSSQLDRV_And_ClientVersion</title>
+  <title>MinMSSQLDRV_And_ClientVersion</title>
   <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
   <meta name="keywords" content="UtilLowestAllowedMSSQLDRV_And_ClientVersion">
 
@@ -22,11 +22,11 @@
 
   <!-- Twitter Card data -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="UtilLowestAllowedMSSQLDRV_And_ClientVersion">
+  <meta name="twitter:title" content="MinMSSQLDRV_And_ClientVersion">
   <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
 
   <!-- Open Graph data -->
-  <meta property="og:title" content="UtilLowestAllowedMSSQLDRV_And_ClientVersion" />
+  <meta property="og:title" content="MinMSSQLDRV_And_ClientVersion" />
   <meta property="og:type" content="article" />
   <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
   <meta property="og:site_name" content="The Database Update Framework" /> 
@@ -165,9 +165,9 @@
 
     <article>
         <div id="topic-content" class="container-fluid" 
-		  data-hnd-id="UtilLowestAllowedMSSQLDRV_And_Cl"
+		  data-hnd-id="MinMSSQLDRV_And_ClientVersion"
 		  data-hnd-context="160"
-		  data-hnd-title="UtilLowestAllowedMSSQLDRV_And_ClientVersion"
+		  data-hnd-title="MinMSSQLDRV_And_ClientVersion"
 		>
             
 
@@ -177,86 +177,89 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">UtilLowestAllowedMSSQLDRV_And_ClientVersion</span></span></h1>
-<p class="rvps2"><span class="rvts85">To check that the client machine has the correct database driver and database client version installed. Returns a multi-line string with the machines database driver and client software information.</span></p>
-<p class="rvps2"><span class="rvts85"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Parameters</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts59"> sDriverVersion, </span><a class="rvts56" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts59"> iClientVersion</span><br/><span class="rvts59"><br/></span></p>
-<div class="rvps6">
-<table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Parameter</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts70">Description</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">sDriverVersion</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">A string value with the lowest version of the DAW database driver allowed.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">iClientVersion</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">An integer value representing the lowest allowed SQL Client version software on the machine.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">bShowErrorDialog</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">Pass True to show an error dialog informing about the wrong version(s).</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">bExitProgram</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts59">Pass a True to make the program exit if the version criteria is not met.</span></p>
-  </td>
- </tr>
-</table>
-</div>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Syntax</span></p>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Function UtilLowestAllowedMSSQLDRV_And_ClientVersion String </span><span class="rvts59">sDriverVersion</span><span class="rvts29"> Integer </span><span class="rvts59">iClientVersion</span><span class="rvts29"> Boolean bShowErrorDialog Boolean bExitProgram Returns String</span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">MinMSSQLDRV_And_ClientVersion - </span></span><span class="rvts0"><a class="rvts69" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts6">To check that the client machine has the correct database driver and database client version installed. Returns a multi-line string with the machines database driver and client software information.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Type:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Parameters:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sDriverVersion, </span><a class="rvts16" href="LanguageGuide.chm::/Integer_Type.htm">Integer</a><span class="rvts6"> iClientVersion, </span><a class="rvts16" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts6"> bShowErrorDialog, </span><a class="rvts16" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts6"> bExitProgram</span><br/><span class="rvts6"><br/></span></p>
 <div class="rvps2">
-<table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
-  <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts59">Call:</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Parameter</span></p>
   </td>
-  <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts29">Get UtilLowestAllowedMSSQLDRV_And_ClientVersion "6.3.0.13" 10 True True to sVersionInfo</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sDriverVersion</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">A string value with the lowest version of the DAW database driver allowed.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">iClientVersion</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">An integer value representing the lowest allowed SQL Client version software on the machine, e.g. SQLSERVER2019CLIENT.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">bShowErrorDialog</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Pass True to show an error dialog informing about the wrong version(s).</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">bExitProgram</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Pass a True to make the program exit if the version criteria is not met.</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps2"><span class="rvts84">Example</span></p>
-<p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps9"><span class="rvts78">Object oDbUpdateHandler is a cDbUpdateHandler</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set piDbVersionFileNumber &nbsp;to 1</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set phoDbUpdateHandler of ghoApplication to Self</span></p>
-<p class="rvps9"><span class="rvts78"><br/></span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Procedure OnCreate</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; String sVersionInfo &nbsp;</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get UtilLowestAllowedMSSQLDRV_And_ClientVersion "6.3.0.13" 10 True True to sVersionInfo</span></p>
-<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts78"><br/></span></p>
-<p class="rvps9"><span class="rvts78">End_Object</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Syntax</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Function MinMSSQLDRV_And_ClientVersion String sDriverVersion Integer iClientVersion Boolean bShowErrorDialog Boolean bExitProgram Returns String</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Call:</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Get MinMSSQLDRV_And_ClientVersion "24.0.29.10" SQLSERVER2019CLIENT True True to sVersionInfo</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Description</span></p>
+<p class="rvps2"><span class="rvts6">This function was earlier named UtilLowestAllowedMSSQLDRV_And_ClientVersion.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Example</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Object oDbUpdateHandler is a cDbUpdateHandler</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Set piDbVersionFileNumber&nbsp; to 1</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Set phoDbUpdateHandler of ghoApplication to Self</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Procedure OnCreate</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; String sVersionInfo &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get MinMSSQLDRV_And_ClientVersion "24.0.29.10" SQLSERVER2019CLIENT True True to sVersionInfo</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">End_Object</span></p>
 
             </div>
             
