@@ -177,80 +177,80 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">ApiTableConvertToSQL_Ex - </span></span><span class="rvts0"><a class="rvts74" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts90">&nbsp;</span><span class="rvts86">To convert a table from the current workspace (Filelist.cfg) to an SQL database back-end. The target is the database that has been set as the "enabled" connection with the </span><a class="rvts25" href="DUFSQLConnectionsTool.html">SQLConnections tool</a><a class="rvts95" href="DUFSQLConnectionsTool.html"> </a><a class="rvts92" href="DUFSQLConnectionsTool.html">or with the DataFlex "SQL Connection Manager" program if DataFlex 19.0 or later.</a></p>
-<p class="rvps2"><span class="rvts86"><br/></span></p>
-<p class="rvps2"><span class="rvts84">Type</span><span class="rvts62">:</span><span class="rvts60"> </span><a class="rvts57" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts60"><br/></span></p>
-<p class="rvps2"><span class="rvts84"></span><br/><span class="rvts84">Parameters</span><span class="rvts62">: </span><span class="rvts57">Handle</span><span class="rvts60"> hTable </span><a class="rvts57" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts60"> sDriverID </span><a class="rvts57" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts60"> bUseConnectionID </span><a class="rvts57" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts60"> bToAnsi </span><a class="rvts57" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts60"> bRecnum </span><a class="rvts57" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts60"> bCopyData</span><br/><span class="rvts60"><br/></span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">ApiTableConvertToSQL_Ex - </span></span><span class="rvts0"><a class="rvts77" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts91">&nbsp;</span><span class="rvts87">To convert a table from the current workspace (Filelist.cfg) to an SQL database back-end. The target is the database that has been set as the "enabled" connection with the </span><a class="rvts25" href="DUFSQLConnectionsTool.html">SQLConnections tool</a><a class="rvts96" href="DUFSQLConnectionsTool.html"> </a><a class="rvts93" href="DUFSQLConnectionsTool.html">or with the DataFlex "SQL Connection Manager" program if DataFlex 19.0 or later.</a></p>
+<p class="rvps2"><span class="rvts87"><br/></span></p>
+<p class="rvps2"><span class="rvts86">Type</span><span class="rvts66">:</span><span class="rvts56"> </span><a class="rvts59" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts56"><br/></span></p>
+<p class="rvps2"><span class="rvts86"></span><br/><span class="rvts86">Parameters</span><span class="rvts66">: </span><span class="rvts59">Handle</span><span class="rvts56"> hTable </span><a class="rvts59" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts56"> sDriverID </span><a class="rvts59" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts56"> bUseConnectionID </span><a class="rvts59" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts56"> bToAnsi </span><a class="rvts59" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts56"> bRecnum </span><a class="rvts59" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts56"> bCopyData</span><br/><span class="rvts56"><br/></span></p>
 <div class="rvps6">
 <table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts71">Parameter</span></p>
+   <p class="rvps18"><span class="rvts57">Parameter</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts71">Description</span></p>
+   <p class="rvps18"><span class="rvts57">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">hTable</span></p>
+   <p class="rvps11"><span class="rvts56">hTable</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">A file handle to the table name. Same as the Filelist.cfg slot number.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">sDriverID</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">The database driver ID</span></p>
+   <p class="rvps11"><span class="rvts56">A file handle to the table name. Same as the Filelist.cfg slot number.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">bUseConnectionID</span></p>
+   <p class="rvps11"><span class="rvts56">sDriverID</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">If the .int file should use a connection ID</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">bToAnsi</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">If the SQL table should use ANSI format</span></p>
+   <p class="rvps11"><span class="rvts56">The database driver ID</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">bRecnum</span></p>
+   <p class="rvps11"><span class="rvts56">bUseConnectionID</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">If the table should be converted as a recnum table</span></p>
+   <p class="rvps11"><span class="rvts56">If the .int file should use a connection ID</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">bCopyData</span></p>
+   <p class="rvps11"><span class="rvts56">bToAnsi</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">If all data from the embedded table should be copied to the newly created SQL table</span></p>
+   <p class="rvps11"><span class="rvts56">If the SQL table should use ANSI format</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts56">bRecnum</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts56">If the table should be converted as a recnum table</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts56">bCopyData</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts56">If all data from the embedded table should be copied to the newly created SQL table</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts84"><br/></span></p>
-<p class="rvps2"><span class="rvts84">Syntax</span></p>
-<p class="rvps2"><span class="rvts84"><br/></span></p>
+<p class="rvps2"><span class="rvts86"><br/></span></p>
+<p class="rvps2"><span class="rvts86">Syntax</span></p>
+<p class="rvps2"><span class="rvts86"><br/></span></p>
 <p class="rvps9"><span class="rvts29">Function ApiTableConvertToSQL_Ex Handle hTable String sDriverID Boolean bUseConnectionID Boolean bToAnsi Boolean bRecnum Boolean bCopyData</span></p>
 <div class="rvps2">
 <table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts60">Call:</span></p>
+   <p class="rvps2"><span class="rvts56">Call:</span></p>
   </td>
   <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
    <p class="rvps2"><span class="rvts29">Get ApiTableConvertToSQL_Ex OrdHea.File_Number MSSQLDRV_ID True True True True to bOK</span></p>
@@ -258,45 +258,45 @@
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts60"><br/></span></p>
-<p class="rvps2"><span class="rvts84"></span><br/><span class="rvts84">Description</span></p>
-<p class="rvps13"><span class="rvts50">Use it to convert a table to SQL. The file handle is the same as the file number in Filelist.cfg.</span></p>
-<p class="rvps2"><span class="rvts84">Note</span><span class="rvts62">: </span><span class="rvts60">You must have setup a SQL connection for the workspace with the help of the Database Update Framework's </span><a class="rvts57" href="DUFSQLConnectionsTool.html">SQLConnections tool</a><span class="rvts60">. Or have setup a Maintained connection, if using DataFlex 19 or later. Important to note is that if you have setup an SQL connection with a maintained connection and you are using another SQL back-end then Microsoft SQL Server you </span><span class="rvts62">must</span><span class="rvts60"> setup additional properties in the cDbUpdateVersion object, or by also creating an SQL connection record with the SQLConnection tool.</span></p>
-<p class="rvps2"><span class="rvts60"><br/></span></p>
-<p class="rvps2"><span class="rvts60">There is a variant of this function where you - instead of passing a series of parameters you set a series of properties. See: </span><a class="rvts57" href="ApiTableConvertToSQL.html">ApiTableConvertToSQL</a><br/><span class="rvts60"><br/></span></p>
-<p class="rvps11"><span class="rvts67">Important:</span><span class="rvts66"> If the table exist on the SQL back-end but the Filelist entry doesn't have a driver ID prefix - the Filelist entry will be adjusted to point to the SQL table. So the Filelist RootName will be adjusted with a driver prefix. E.g. "Customer" will be changed to "MSSQLDRV:Customer".</span></p>
-<p class="rvps18"><a class="rvts96" href="SQLTableConvertToEmbedded.html">It will </a><a class="rvts97" href="SQLTableConvertToEmbedded.html">not</a><a class="rvts96" href="SQLTableConvertToEmbedded.html"> convert an embedded table to SQL that already exists on the SQL back-end. You need then instead use the </a><a class="rvts97" href="SQLTableConvertToEmbedded.html">ApiTableAttachToSQL </a><a class="rvts96" href="SQLTableConvertToEmbedded.html">function. The reason for this is that the framework is re-entrance enabled - meaning that it should be able to run the same code twice by resetting the </a><span class="rvts58">pnVersionNumber</span><a class="rvts96" href="SQLTableConvertToEmbedded.html"> value without bringing mayhem to the SQL database.</a></p>
-<p class="rvps2"><span class="rvts91"><br/></span></p>
-<p class="rvps2"><span class="rvts85">Example 1</span></p>
 <p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps9"><span class="rvts79">// </span><span class="rvts94">This sample is for a Microsoft SQL Server</span></p>
-<p class="rvps9"><span class="rvts79">Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
-<p class="rvps9"><span class="rvts79"><br/></span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp;&nbsp;</span><span class="rvts80"> &nbsp; &nbsp;Get </span><span class="rvts29">ApiTableConvertToSQL_Ex</span><span class="rvts80"> Customer.File_Number MSSQLDRV_ID True True True True to bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts79"><br/></span></p>
-<p class="rvps9"><span class="rvts79">End_Object</span></p>
+<p class="rvps2"><span class="rvts86"></span><br/><span class="rvts86">Description</span></p>
+<p class="rvps15"><span class="rvts50">Use it to convert a table to SQL. The file handle is the same as the file number in Filelist.cfg.</span></p>
+<p class="rvps2"><span class="rvts86">Note</span><span class="rvts66">: </span><span class="rvts56">You must have setup a SQL connection for the workspace with the help of the Database Update Framework's </span><a class="rvts59" href="DUFSQLConnectionsTool.html">SQLConnections tool</a><span class="rvts56">. Or have setup a Maintained connection, if using DataFlex 19 or later. Important to note is that if you have setup an SQL connection with a maintained connection and you are using another SQL back-end then Microsoft SQL Server you </span><span class="rvts66">must</span><span class="rvts56"> setup additional properties in the cDbUpdateVersion object, or by also creating an SQL connection record with the SQLConnection tool.</span></p>
+<p class="rvps2"><span class="rvts56"><br/></span></p>
+<p class="rvps2"><span class="rvts56">There is a variant of this function where you - instead of passing a series of parameters you set a series of properties. See: </span><a class="rvts59" href="ApiTableConvertToSQL.html">ApiTableConvertToSQL</a><br/><span class="rvts56"><br/></span></p>
+<p class="rvps11"><span class="rvts71">Important:</span><span class="rvts70"> If the table exist on the SQL back-end but the Filelist entry doesn't have a driver ID prefix - the Filelist entry will be adjusted to point to the SQL table. So the Filelist RootName will be adjusted with a driver prefix. E.g. "Customer" will be changed to "MSSQLDRV:Customer".</span></p>
+<p class="rvps20"><a class="rvts97" href="SQLTableConvertToEmbedded.html">It will </a><a class="rvts98" href="SQLTableConvertToEmbedded.html">not</a><a class="rvts97" href="SQLTableConvertToEmbedded.html"> convert an embedded table to SQL that already exists on the SQL back-end. You need then instead use the </a><a class="rvts98" href="SQLTableConvertToEmbedded.html">ApiTableAttachToSQL </a><a class="rvts97" href="SQLTableConvertToEmbedded.html">function. The reason for this is that the framework is re-entrance enabled - meaning that it should be able to run the same code twice by resetting the </a><span class="rvts63">pnVersionNumber</span><a class="rvts97" href="SQLTableConvertToEmbedded.html"> value without bringing mayhem to the SQL database.</a></p>
+<p class="rvps2"><span class="rvts92"><br/></span></p>
+<p class="rvps2"><span class="rvts62">Example 1</span></p>
+<p class="rvps2"><span class="rvts60"><br/></span></p>
+<p class="rvps9"><span class="rvts61">// </span><span class="rvts95">This sample is for a Microsoft SQL Server</span></p>
+<p class="rvps9"><span class="rvts61">Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
+<p class="rvps9"><span class="rvts61"><br/></span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp;&nbsp;</span><span class="rvts82"> &nbsp; &nbsp;Get </span><span class="rvts29">ApiTableConvertToSQL_Ex</span><span class="rvts82"> Customer.File_Number MSSQLDRV_ID True True True True to bOK</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps9"><span class="rvts61"><br/></span></p>
+<p class="rvps9"><span class="rvts61">End_Object</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts85">Example 2</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps9"><span class="rvts79">// </span><span class="rvts94">This sample is for an IBM DB2 database</span></p>
-<p class="rvps9"><span class="rvts79">Object oDbUpdateVersion1_1 is a cDbUpdateVersion</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Set pnVersionNumber to 1.1</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Set psBaseTableSpace to "USERINFO1"</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Set psIndexTableSpace to "USERINFO1"</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Set psLongTableSpace to "USERINFO1"</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Set psSchema to "DBO"</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp;&nbsp;</span><span class="rvts80"> &nbsp; &nbsp;Get </span><span class="rvts29">ApiTableConvertToSQL_Ex</span><span class="rvts80"> OrdHea.File_Number DB2_DRV_ID True True True True to bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts79"><br/></span></p>
-<p class="rvps9"><span class="rvts79">End_Object</span></p>
+<p class="rvps2"><span class="rvts62">Example 2</span></p>
+<p class="rvps2"><span class="rvts60"><br/></span></p>
+<p class="rvps9"><span class="rvts61">// </span><span class="rvts95">This sample is for an IBM DB2 database</span></p>
+<p class="rvps9"><span class="rvts61">Object oDbUpdateVersion1_1 is a cDbUpdateVersion</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Set pnVersionNumber to 1.1</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Set psBaseTableSpace to "USERINFO1"</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Set psIndexTableSpace to "USERINFO1"</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Set psLongTableSpace to "USERINFO1"</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Set psSchema to "DBO"</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp;&nbsp;</span><span class="rvts82"> &nbsp; &nbsp;Get </span><span class="rvts29">ApiTableConvertToSQL_Ex</span><span class="rvts82"> OrdHea.File_Number DB2_DRV_ID True True True True to bOK</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps9"><span class="rvts61"><br/></span></p>
+<p class="rvps9"><span class="rvts61">End_Object</span></p>
 
             </div>
             

@@ -178,57 +178,57 @@
             <div class="main-content">
                 
 <h1 class="rvps4"><span class="rvts0"><span class="rvts18">tAPITableNameInfo - The Database Update Framework</span></span></h1>
-<p class="rvps13"><span class="rvts60">See Also: </span><a class="rvts100" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts60">, </span><a class="rvts100" href="Struct.htm">Struct</a><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Purpose</span></span></h3>
-<p class="rvps13"><span class="rvts60">tAPITableNameInfo is a </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts60"> used for some members of the </span><a class="rvts57" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts60"> class. The struct can be passed as a parameter to the e.g. ApiTableUpdate function to make it easier (less code writing) to create a new table.</span></p>
-<p class="rvps13"><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Type Declaration</span></span></h3>
-<p class="rvps19"><span class="rvts29">Struct tAPITableNameInfo</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Integer iTableNumber</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String &nbsp;sRootName</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String &nbsp;sLogicalName</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String &nbsp;sDisplayName</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String &nbsp;sDriverID</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bIsAlias</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bIsSQL</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bIsSystemFile</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bShouldChange</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bCancel</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bError</span></p>
-<p class="rvps19"><span class="rvts29">End_Struct</span></p>
-<p class="rvps19"><span class="rvts29"><br/></span></p>
-<h4 class="rvps22"><span class="rvts0"><span class="rvts62">&nbsp;</span></span></h4>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Struct Members</span></span></h3>
-<p class="rvps13"><span class="rvts62">iTableNumber</span></p>
-<p class="rvps23"><span class="rvts60">The Filelist.cfg table number (file slot number).</span></p>
-<p class="rvps13"><span class="rvts62">sRootName</span></p>
-<p class="rvps23"><span class="rvts60">The Filelist.cfg root name.</span></p>
-<p class="rvps13"><span class="rvts62">sLogicalName</span></p>
-<p class="rvps23"><span class="rvts60">The Filelist.cfg logical name.</span></p>
-<p class="rvps13"><span class="rvts62">sDisplayName</span></p>
-<p class="rvps23"><span class="rvts60">The Filelist.cfg display name.</span></p>
-<p class="rvps13"><span class="rvts62">sDriverID</span></p>
-<p class="rvps23"><span class="rvts60">The driver ID; MSSQLDRV_ID, DB2_DRV_ID, ODBC_DRV_ID etc.</span></p>
-<p class="rvps13"><span class="rvts62">bIsAlias</span></p>
-<p class="rvps23"><span class="rvts60">Boolean parameter. Pass a True if this is an Alias table in Filelist.cfg</span></p>
-<p class="rvps13"><span class="rvts62">bIsSystemFile</span></p>
-<p class="rvps23"><span class="rvts60">Boolean parameter. Pass a True if this is a system table (can only have 1 record).</span></p>
-<p class="rvps13"><span class="rvts62">bShouldChange</span></p>
-<p class="rvps23"><span class="rvts60">Boolean parameter. Internal usage.</span></p>
-<p class="rvps13"><span class="rvts62">bCancel</span></p>
-<p class="rvps23"><span class="rvts60">Boolean parameter. Internal usage.</span></p>
-<p class="rvps13"><span class="rvts62">bError</span></p>
-<p class="rvps23"><span class="rvts60">Boolean parameter. Internal usage.</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56"><br/></span></span></h3>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Syntax</span></span></h3>
-<p class="rvps19"><span class="rvts29">Use cDbUpdateFunctionLibrary.pkg</span></p>
-<p class="rvps19"><span class="rvts29">:</span></p>
-<p class="rvps19"><span class="rvts29">tAPITableNameInfo {variableName}</span></p>
-<p class="rvps13"><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Declaring variables</span></span></h3>
-<p class="rvps13"><span class="rvts60">To declare tAPITableNameInfo variables, use the name of the type (tAPITableNameInfo) followed by the variable name.</span></p>
-<p class="rvps19"><span class="rvts29">tAPITableNameInfo[] aAPITableNameInfo</span></p>
-<p class="rvps13"><span class="rvts60">See </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts60"> for more details of instantiating struct types.</span></p>
+<p class="rvps15"><span class="rvts56">See Also: </span><a class="rvts101" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts56">, </span><a class="rvts101" href="Struct.htm">Struct</a><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Purpose</span></span></h3>
+<p class="rvps15"><span class="rvts56">tAPITableNameInfo is a </span><a class="rvts101" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts56"> used for some members of the </span><a class="rvts59" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts56"> class. The struct can be passed as a parameter to the e.g. ApiTableUpdate function to make it easier (less code writing) to create a new table.</span></p>
+<p class="rvps15"><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Type Declaration</span></span></h3>
+<p class="rvps21"><span class="rvts29">Struct tAPITableNameInfo</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Integer iTableNumber</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; String &nbsp;sRootName</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; String &nbsp;sLogicalName</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; String &nbsp;sDisplayName</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; String &nbsp;sDriverID</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Boolean bIsAlias</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Boolean bIsSQL</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Boolean bIsSystemFile</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Boolean bShouldChange</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Boolean bCancel</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Boolean bError</span></p>
+<p class="rvps21"><span class="rvts29">End_Struct</span></p>
+<p class="rvps21"><span class="rvts29"><br/></span></p>
+<h4 class="rvps24"><span class="rvts0"><span class="rvts66">&nbsp;</span></span></h4>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Struct Members</span></span></h3>
+<p class="rvps15"><span class="rvts66">iTableNumber</span></p>
+<p class="rvps25"><span class="rvts56">The Filelist.cfg table number (file slot number).</span></p>
+<p class="rvps15"><span class="rvts66">sRootName</span></p>
+<p class="rvps25"><span class="rvts56">The Filelist.cfg root name.</span></p>
+<p class="rvps15"><span class="rvts66">sLogicalName</span></p>
+<p class="rvps25"><span class="rvts56">The Filelist.cfg logical name.</span></p>
+<p class="rvps15"><span class="rvts66">sDisplayName</span></p>
+<p class="rvps25"><span class="rvts56">The Filelist.cfg display name.</span></p>
+<p class="rvps15"><span class="rvts66">sDriverID</span></p>
+<p class="rvps25"><span class="rvts56">The driver ID; MSSQLDRV_ID, DB2_DRV_ID, ODBC_DRV_ID etc.</span></p>
+<p class="rvps15"><span class="rvts66">bIsAlias</span></p>
+<p class="rvps25"><span class="rvts56">Boolean parameter. Pass a True if this is an Alias table in Filelist.cfg</span></p>
+<p class="rvps15"><span class="rvts66">bIsSystemFile</span></p>
+<p class="rvps25"><span class="rvts56">Boolean parameter. Pass a True if this is a system table (can only have 1 record).</span></p>
+<p class="rvps15"><span class="rvts66">bShouldChange</span></p>
+<p class="rvps25"><span class="rvts56">Boolean parameter. Internal usage.</span></p>
+<p class="rvps15"><span class="rvts66">bCancel</span></p>
+<p class="rvps25"><span class="rvts56">Boolean parameter. Internal usage.</span></p>
+<p class="rvps15"><span class="rvts66">bError</span></p>
+<p class="rvps25"><span class="rvts56">Boolean parameter. Internal usage.</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60"><br/></span></span></h3>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Syntax</span></span></h3>
+<p class="rvps21"><span class="rvts29">Use cDbUpdateFunctionLibrary.pkg</span></p>
+<p class="rvps21"><span class="rvts29">:</span></p>
+<p class="rvps21"><span class="rvts29">tAPITableNameInfo {variableName}</span></p>
+<p class="rvps15"><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Declaring variables</span></span></h3>
+<p class="rvps15"><span class="rvts56">To declare tAPITableNameInfo variables, use the name of the type (tAPITableNameInfo) followed by the variable name.</span></p>
+<p class="rvps21"><span class="rvts29">tAPITableNameInfo[] aAPITableNameInfo</span></p>
+<p class="rvps15"><span class="rvts56">See </span><a class="rvts101" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts56"> for more details of instantiating struct types.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 
             </div>

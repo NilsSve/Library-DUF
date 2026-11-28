@@ -178,57 +178,57 @@
             <div class="main-content">
                 
 <h1 class="rvps4"><span class="rvts0"><span class="rvts18">tSQLErrorArray - The Database Update Framework</span></span></h1>
-<p class="rvps13"><span class="rvts60">See Also: </span><a class="rvts100" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts60">, </span><a class="rvts100" href="Struct.htm">Struct</a><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Purpose</span></span></h3>
-<p class="rvps13"><span class="rvts60">tSqlErrorArray is a </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts60"> used for some members of the </span><a class="rvts57" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts60"> class. Internal usage. Used by the SQLShowErrorList message to show all errors generated after a database update has taken place.</span></p>
-<p class="rvps13"><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Type Declaration</span></span></h3>
-<p class="rvps19"><span class="rvts29">Struct tSQLErrorArray</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp;&nbsp;&nbsp;&nbsp;String[] &nbsp;sSqlErrorArray</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp;&nbsp;&nbsp;&nbsp;Integer[] iSqlErrorArray</span></p>
-<p class="rvps19"><span class="rvts29">End_Struct</span></p>
-<h4 class="rvps22"><span class="rvts0"><span class="rvts62">&nbsp;</span></span></h4>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Struct Members</span></span></h3>
-<p class="rvps13"><span class="rvts62">sSQLErrorArray</span></p>
-<p class="rvps23"><span class="rvts60">Sting error messages.</span></p>
-<p class="rvps13"><span class="rvts62">iSQLErrorArray</span></p>
-<p class="rvps23"><span class="rvts60">Integer error messages.</span></p>
-<p class="rvps13"><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Syntax</span></span></h3>
-<p class="rvps19"><span class="rvts29">Use cDbUpdateFunctionLibrary.pkg</span></p>
-<p class="rvps19"><span class="rvts29">:</span></p>
-<p class="rvps19"><span class="rvts29">tSQLErrorArray {variableName}</span></p>
-<p class="rvps13"><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Declaring variables</span></span></h3>
-<p class="rvps13"><span class="rvts60">To declare tSqlErrorArray variables, use the name of the type (tSqlErrorArray) followed by the variable name.</span></p>
-<p class="rvps19"><span class="rvts29">tSQLErrorArray SQLErrorArray</span></p>
-<p class="rvps13"><span class="rvts60">See </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts60"> for more details of instantiating struct types.</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56"><br/></span></span></h3>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Example</span></span></h3>
-<p class="rvps9"><span class="rvts79"><br/></span></p>
-<p class="rvps9"><span class="rvts79">Procedure SQLShowErrorList</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; tSQLErrorArray aSqlErrorArray&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Integer iRows iCount iCh iErrorNum</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; String sPath sFileName sErrorTxt</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Get psHome of (phoWorkspace(ghoApplication)) to sPath</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Get vFolderFormat sPath to sPath</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Move "SQLErrorLog.txt" &nbsp;to sFileName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Get Seq_Open_Output_Channel (sPath + sFileName) to iCh</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get paSqlErrorArray to aSqlErrorArray</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(aSqlErrorArray.sSqlErrorArray)) to iRows</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iRows</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iRows</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move aSqlErrorArray.sSqlErrorArray[iCount] to sErrorTxt</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move aSqlErrorArray.iSqlErrorArray[iCount] to iErrorNum</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh "Error No: " iErrorNum " Error Text: " sErrorTxt</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Send Seq_Close_Channel iCh</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Runprogram Background "Notepad.exe" (sPath + sFileName)</span></p>
-<p class="rvps9"><span class="rvts79">End_Procedure</span></p>
+<p class="rvps15"><span class="rvts56">See Also: </span><a class="rvts101" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts56">, </span><a class="rvts101" href="Struct.htm">Struct</a><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Purpose</span></span></h3>
+<p class="rvps15"><span class="rvts56">tSqlErrorArray is a </span><a class="rvts101" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts56"> used for some members of the </span><a class="rvts59" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts56"> class. Internal usage. Used by the SQLShowErrorList message to show all errors generated after a database update has taken place.</span></p>
+<p class="rvps15"><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Type Declaration</span></span></h3>
+<p class="rvps21"><span class="rvts29">Struct tSQLErrorArray</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp;&nbsp;&nbsp;&nbsp;String[] &nbsp;sSqlErrorArray</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp;&nbsp;&nbsp;&nbsp;Integer[] iSqlErrorArray</span></p>
+<p class="rvps21"><span class="rvts29">End_Struct</span></p>
+<h4 class="rvps24"><span class="rvts0"><span class="rvts66">&nbsp;</span></span></h4>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Struct Members</span></span></h3>
+<p class="rvps15"><span class="rvts66">sSQLErrorArray</span></p>
+<p class="rvps25"><span class="rvts56">Sting error messages.</span></p>
+<p class="rvps15"><span class="rvts66">iSQLErrorArray</span></p>
+<p class="rvps25"><span class="rvts56">Integer error messages.</span></p>
+<p class="rvps15"><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Syntax</span></span></h3>
+<p class="rvps21"><span class="rvts29">Use cDbUpdateFunctionLibrary.pkg</span></p>
+<p class="rvps21"><span class="rvts29">:</span></p>
+<p class="rvps21"><span class="rvts29">tSQLErrorArray {variableName}</span></p>
+<p class="rvps15"><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Declaring variables</span></span></h3>
+<p class="rvps15"><span class="rvts56">To declare tSqlErrorArray variables, use the name of the type (tSqlErrorArray) followed by the variable name.</span></p>
+<p class="rvps21"><span class="rvts29">tSQLErrorArray SQLErrorArray</span></p>
+<p class="rvps15"><span class="rvts56">See </span><a class="rvts101" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts56"> for more details of instantiating struct types.</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60"><br/></span></span></h3>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Example</span></span></h3>
+<p class="rvps9"><span class="rvts61"><br/></span></p>
+<p class="rvps9"><span class="rvts61">Procedure SQLShowErrorList</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; tSQLErrorArray aSqlErrorArray&nbsp;</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Integer iRows iCount iCh iErrorNum</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; String sPath sFileName sErrorTxt</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Get psHome of (phoWorkspace(ghoApplication)) to sPath</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Get vFolderFormat sPath to sPath</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Move "SQLErrorLog.txt" &nbsp;to sFileName</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Get Seq_Open_Output_Channel (sPath + sFileName) to iCh</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp; Get paSqlErrorArray to aSqlErrorArray</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(aSqlErrorArray.sSqlErrorArray)) to iRows</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iRows</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iRows</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move aSqlErrorArray.sSqlErrorArray[iCount] to sErrorTxt</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move aSqlErrorArray.iSqlErrorArray[iCount] to iErrorNum</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh "Error No: " iErrorNum " Error Text: " sErrorTxt</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Send Seq_Close_Channel iCh</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Runprogram Background "Notepad.exe" (sPath + sFileName)</span></p>
+<p class="rvps9"><span class="rvts61">End_Procedure</span></p>
 <p class="rvps9"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts37">This message could be called after a database update has been done to display the error log. Note that this is send automatically by the </span><a class="rvts57" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts37"> class logic, if used.</span></p>
+<p class="rvps2"><span class="rvts37">This message could be called after a database update has been done to display the error log. Note that this is send automatically by the </span><a class="rvts59" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts37"> class logic, if used.</span></p>
 
             </div>
             

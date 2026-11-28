@@ -178,34 +178,34 @@
             <div class="main-content">
                 
 <h1 class="rvps4"><span class="rvts0"><span class="rvts18">tSQLScriptArray - The Database Update Framework</span></span></h1>
-<p class="rvps13"><span class="rvts60">See Also: </span><a class="rvts100" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts60">, </span><a class="rvts100" href="Struct.htm">Struct</a><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Purpose</span></span></h3>
-<p class="rvps13"><span class="rvts60">tSQLScriptArray is a </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts60"> used for some members of the </span><a class="rvts57" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts60"> class.</span></p>
-<p class="rvps13"><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Type Declaration</span></span></h3>
-<p class="rvps19"><span class="rvts29">Struct tSQLScriptArray</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; String[] sSQLScriptArray</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Boolean bArgumentSizeChanged</span></p>
-<p class="rvps19"><span class="rvts29">&nbsp; &nbsp; Integer iOrgArgumentSize</span></p>
-<p class="rvps19"><span class="rvts29">End_Struct</span></p>
-<h4 class="rvps22"><span class="rvts0"><span class="rvts62">&nbsp;</span></span></h4>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Struct Members</span></span></h3>
-<p class="rvps13"><span class="rvts62">sSQLScriptArray</span></p>
-<p class="rvps23"><span class="rvts60">When the sScriptArray is returned from the SQLReadScriptFromResource the array string contains one line for each SQL script line. Comments and blank lines are stripped from the result.</span></p>
-<p class="rvps13"><span class="rvts62">bArgumentSizeChanged</span></p>
-<p class="rvps23"><span class="rvts60">When the bArgumentSizeChanged is True the iOrgArgumentSize member will contain the Argument_Size that was in effect before the last change.</span></p>
-<p class="rvps13"><span class="rvts62">iOrgArgumentSize</span></p>
-<p class="rvps23"><span class="rvts60">The numeric value of the original DataFlex Argument_Size. This value controls the length of a locally declared string variable. The default length is 64KB. The Argument_Size might get changed if the SQL script file is larger than 64KB temporarily, but will be restored automatically.</span></p>
-<p class="rvps13"><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Syntax</span></span></h3>
-<p class="rvps19"><span class="rvts29">Use cDbUpdateFunctionLibrary.pkg</span></p>
-<p class="rvps19"><span class="rvts29">:</span></p>
-<p class="rvps19"><span class="rvts29">tSQLScriptArray {variableName}</span></p>
-<p class="rvps13"><span class="rvts60">&nbsp;</span></p>
-<h3 class="rvps21"><span class="rvts0"><span class="rvts56">Declaring variables</span></span></h3>
-<p class="rvps13"><span class="rvts60">To declare tSQLScriptArray variables, use the name of the type (tSQLScriptArray) followed by the variable name.</span></p>
-<p class="rvps19"><span class="rvts29">tSQLScriptArray SQLScriptArray</span></p>
-<p class="rvps13"><span class="rvts60">See </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts60"> for more details of instantiating struct types.</span></p>
+<p class="rvps15"><span class="rvts56">See Also: </span><a class="rvts101" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts56">, </span><a class="rvts101" href="Struct.htm">Struct</a><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Purpose</span></span></h3>
+<p class="rvps15"><span class="rvts56">tSQLScriptArray is a </span><a class="rvts101" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts56"> used for some members of the </span><a class="rvts59" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts56"> class.</span></p>
+<p class="rvps15"><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Type Declaration</span></span></h3>
+<p class="rvps21"><span class="rvts29">Struct tSQLScriptArray</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; String[] sSQLScriptArray</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Boolean bArgumentSizeChanged</span></p>
+<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Integer iOrgArgumentSize</span></p>
+<p class="rvps21"><span class="rvts29">End_Struct</span></p>
+<h4 class="rvps24"><span class="rvts0"><span class="rvts66">&nbsp;</span></span></h4>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Struct Members</span></span></h3>
+<p class="rvps15"><span class="rvts66">sSQLScriptArray</span></p>
+<p class="rvps25"><span class="rvts56">When the sScriptArray is returned from the SQLReadScriptFromResource the array string contains one line for each SQL script line. Comments and blank lines are stripped from the result.</span></p>
+<p class="rvps15"><span class="rvts66">bArgumentSizeChanged</span></p>
+<p class="rvps25"><span class="rvts56">When the bArgumentSizeChanged is True the iOrgArgumentSize member will contain the Argument_Size that was in effect before the last change.</span></p>
+<p class="rvps15"><span class="rvts66">iOrgArgumentSize</span></p>
+<p class="rvps25"><span class="rvts56">The numeric value of the original DataFlex Argument_Size. This value controls the length of a locally declared string variable. The default length is 64KB. The Argument_Size might get changed if the SQL script file is larger than 64KB temporarily, but will be restored automatically.</span></p>
+<p class="rvps15"><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Syntax</span></span></h3>
+<p class="rvps21"><span class="rvts29">Use cDbUpdateFunctionLibrary.pkg</span></p>
+<p class="rvps21"><span class="rvts29">:</span></p>
+<p class="rvps21"><span class="rvts29">tSQLScriptArray {variableName}</span></p>
+<p class="rvps15"><span class="rvts56">&nbsp;</span></p>
+<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Declaring variables</span></span></h3>
+<p class="rvps15"><span class="rvts56">To declare tSQLScriptArray variables, use the name of the type (tSQLScriptArray) followed by the variable name.</span></p>
+<p class="rvps21"><span class="rvts29">tSQLScriptArray SQLScriptArray</span></p>
+<p class="rvps15"><span class="rvts56">See </span><a class="rvts101" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts56"> for more details of instantiating struct types.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 
             </div>

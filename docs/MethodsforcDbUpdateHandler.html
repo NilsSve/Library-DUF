@@ -177,26 +177,26 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Methods for </span></span><span class="rvts0"><a class="rvts74" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Methods for </span></span><span class="rvts0"><a class="rvts77" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
 <div class="rvps2">
 <table width="100%" style="border-width: 0px; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts71">Name</span></p>
+   <p class="rvps3"><span class="rvts57">Name</span></p>
   </td>
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts71">Type</span></p>
+   <p class="rvps3"><span class="rvts57">Type</span></p>
   </td>
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts71">Description</span></p>
+   <p class="rvps3"><span class="rvts57">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts58">SaveUpdateIntFiles</span></p>
+   <p class="rvps2"><span class="rvts63">SaveUpdateIntFiles</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts60">Function</span></p>
+   <p class="rvps2"><span class="rvts56">Function</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
    <p class="rvps2"><span class="rvts37">If pbUseIntFilesBackup = True, it will read and save all .int files as a backup copy to the IntFilesTable.</span></p>
@@ -204,10 +204,10 @@
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts58">RestoreIntFiles</span></p>
+   <p class="rvps2"><span class="rvts63">RestoreIntFiles</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts60">Function</span></p>
+   <p class="rvps2"><span class="rvts56">Function</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
    <p class="rvps2"><span class="rvts37">This will update the Filelist.cfg on disk and .ini files with the content of the IntFilesTable.</span></p>
@@ -215,10 +215,10 @@
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts58">SetupConnectionString</span></p>
+   <p class="rvps2"><span class="rvts63">SetupConnectionString</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts60">Procedure</span></p>
+   <p class="rvps2"><span class="rvts56">Procedure</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
    <p class="rvps2"><span class="rvts37">Called when the object is created. It searches the psDriver for a valid connection strings and sets the psConnectionString, which is used to login to the database. If no such connection has been setup prior to this object, you need manually to set the psConnectionString property.</span></p>
@@ -226,32 +226,32 @@
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts58">Error_Report</span></p>
+   <p class="rvps2"><span class="rvts63">Error_Report</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts60">Procedure</span></p>
+   <p class="rvps2"><span class="rvts56">Procedure</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts60">The standard error handler is replaced with a custom one while the update is doing its job. While the database is updated all errors are collected in the struct array paDbUpdateErrorArray property.</span></p>
+   <p class="rvps2"><span class="rvts56">The standard error handler is replaced with a custom one while the update is doing its job. While the database is updated all errors are collected in the struct array paDbUpdateErrorArray property.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts58">CreateSQLConnection</span></p>
+   <p class="rvps2"><span class="rvts63">CreateSQLConnection</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts60">Procedure</span></p>
+   <p class="rvps2"><span class="rvts56">Procedure</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts60">Can be used to create a connection ID (of the cCLIHandle class) if not previously done before this object is created, or to override the Connection ID info that is specified in the driver .int file.</span></p>
+   <p class="rvps2"><span class="rvts56">Can be used to create a connection ID (of the cCLIHandle class) if not previously done before this object is created, or to override the Connection ID info that is specified in the driver .int file.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts58">OpenErrorLogFile</span></p>
+   <p class="rvps2"><span class="rvts63">OpenErrorLogFile</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts60">Procedure</span></p>
+   <p class="rvps2"><span class="rvts56">Procedure</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
    <p class="rvps2"><span class="rvts37">Opens the error log file if one was created, in Notepad.exe.</span></p>
@@ -259,10 +259,10 @@
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts58">ReinitializeFramework</span></p>
+   <p class="rvps2"><span class="rvts63">ReinitializeFramework</span></p>
   </td>
   <td style="padding: 1px; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts60">Procedure</span></p>
+   <p class="rvps2"><span class="rvts56">Procedure</span></p>
   </td>
   <td style="padding: 1px; vertical-align: middle;">
    <p class="rvps2"><span class="rvts37">Use it from your code to start processing the cDbUpdateVersion object's OnUpdate events again. Perhaps after psDataPath and psFileListPath of the cWorkspace object has been changed while running your program.</span></p>
@@ -270,8 +270,8 @@
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts70"><br/></span></p>
-<p class="rvps2"><span class="rvts72">For all other methods see: </span><a class="rvts73" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts72">. All of those functions are available from a cDbUpdateHandler object.</span></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts75">For all other methods see: </span><a class="rvts76" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts75">. All of those functions are available from a cDbUpdateHandler object.</span></p>
 
             </div>
             

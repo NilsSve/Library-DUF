@@ -177,242 +177,241 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">ApiTableCreate - </span></span><span class="rvts0"><a class="rvts74" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts86">Creates a new Table.</span></p>
-<p class="rvps2"><span class="rvts86"><br/></span></p>
-<p class="rvps2"><span class="rvts84">Type</span><span class="rvts62">:</span><span class="rvts60"> </span><a class="rvts57" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts60"><br/></span></p>
-<p class="rvps2"><span class="rvts84"></span><br/><span class="rvts84">Parameters</span><span class="rvts62">: </span><span class="rvts57">Handle</span><span class="rvts60"> hTable </span><a class="rvts57" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts60"> sRootName </span><a class="rvts57" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts60"> sDisplayName </span><a class="rvts57" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts60"> sLogicalName </span><a class="rvts57" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts60"> bUseConnectionID </span><a class="rvts57" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts60"> bANSI </span><a class="rvts57" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts60"> bRecnum&nbsp;</span><br/><span class="rvts60"><br/></span></p>
-<div class="rvps6">
-<table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts71">Parameter</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts71">Description</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">hTable</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">A file handle to the table name. Same as the Filelist.cfg slot number.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">sRoot</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">The root name of the table</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">sDisplay</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">The display name of the table</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">sTableName</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">The table name or logical name of the table</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">bUseConnectionID</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">Should a connection ID be used (if SQL driver) for the .int file</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">bANSI</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">Should the table be created to contain ANSI data</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">bRecnum</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">Should the table use a Recnum field</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">tAPIColumn[]</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts60">Optional. A tAPIColumn struct array with field/column specifications</span></p>
-  </td>
- </tr>
-</table>
-</div>
-<p class="rvps2"><span class="rvts84"><br/></span></p>
-<p class="rvps2"><span class="rvts84">Syntax</span></p>
-<p class="rvps2"><span class="rvts84"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Function ApiTableCreate Integer hTable String sRootName String sDisplayName String sTableName Boolean bUseConnectionID Boolean bANSI Boolean bRecnum tAPIColumn[] APIColumn</span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">ApiTableCreate - </span></span><span class="rvts0"><a class="rvts73" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts6">Creates a new Table.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Type:</span><span class="rvts6"> </span><a class="rvts16" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Parameters:</span><span class="rvts6"> Handle hTable, </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sRootName, </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sDisplayName, </span><a class="rvts16" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts6"> sLogicalName, </span><a class="rvts16" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts6"> bUseConnectionID, </span><a class="rvts16" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts6"> bANSI, </span><a class="rvts16" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts6"> bRecnum, tAPIColumn[] aColumns&nbsp;</span><br/><span class="rvts6"><br/></span></p>
 <div class="rvps2">
-<table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
-  <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts60">Call:</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Parameter</span></p>
   </td>
-  <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts29">Get ApiTableCreate hTable "MyTable" "MyTable" "MyTable" True True True to bOK</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">hTable</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">A file handle to the table name. Same as the Filelist.cfg slot number.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sRootName</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The root name of the table</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sDisplayName</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The display name of the table</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">sLogicalName</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The table name or logical name of the table</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">bUseConnectionID</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Should a connection ID be used (if SQL driver) for the .int file</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">bANSI</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Should the table be created to contain ANSI data</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">bRecnum</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Should the table use a Recnum field</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">aColumns</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Optional. A tAPIColumn struct array with field/column specifications</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts60"><br/></span></p>
-<p class="rvps2"><span class="rvts84"></span><br/><span class="rvts84">Description</span></p>
-<p class="rvps13"><span class="rvts50">Use it to create a new table. The file handle should be a free file slot from Filelist.cfg. You can use the function NextFreeFilelistSlot to get one of those.</span></p>
-<p class="rvps2"><span class="rvts84">Note</span><span class="rvts62">: </span><span class="rvts60">If you want to remove a table use the ApiTableRemove function.</span><br/><span class="rvts60"><br/></span></p>
-<p class="rvps2"><span class="rvts85"><br/></span></p>
-<p class="rvps2"><span class="rvts85">Example 1</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps9"><span class="rvts79">Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Handle hTable</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts80">&nbsp; &nbsp; Get NextFreeFilelistSlot to hTable</span></p>
-<p class="rvps9"><span class="rvts80">&nbsp; &nbsp; Get ApiTableCreate hTable "Sales" "Sales" "Sales" True True True to bOK</span></p>
-<p class="rvps9"><span class="rvts79"><br/></span></p>
-<p class="rvps9"><span class="rvts79">End_Procedure</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts85">Example 2</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps9"><span class="rvts79">// Perhaps a bit more realistic example: &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">Object oDbUpdateVersion1.1 is a cDbUpdateVersion</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Set pnVersionNumber to 1.1</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; // This will create three new tables; MapConfig, MapGroup &amp; MapLayer.</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; // MapLayer relates to MapGroup and MapConfig is a system table</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; tAPIColumn[] APIColumn APIEmpty</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Integer iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 to iCount &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // New table: MapConfig First column:</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "Longitude" &nbsp; &nbsp;to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_CHAR &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 15 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Second column</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "Latitude" &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_CHAR &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 15 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Third column</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "ZoomFactor" &nbsp; to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_INTEGER &nbsp; &nbsp;to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 10 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableCreate 3010 "MapConfig" "MapConfig" "MapConfig" True True True APIColumn to bOK&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableChangeAttribute 3010 DF_FILE_IS_SYSTEM_FILE True to bOK</span></p>
-<p class="rvps9"><span class="rvts79"><br/></span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Reset variables</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move APIEmpty to APIColumn</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp;to iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // New table: MapGroup - First column</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "ID" &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_INTEGER &nbsp; &nbsp;to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 10 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move C_tAPIColumn_Identity to APIColumn[iCount].iOptions</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Second column</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "Group" &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_CHAR &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 30 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableCreate 3011 "MapGroup" "MapGroup" "MapGroup" True True False APIColumn to bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // No need to create an index here as the "ID" column already has been set to a primary key (C_tAPIColumn_Identity)</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Reset variables</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move APIEmpty to APIColumn</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp;to iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // New table: MapLayer - First column</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "ID" &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_INTEGER &nbsp; &nbsp;to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 10 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move C_tAPIColumn_Identity to APIColumn[iCount].iOptions</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Second column</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "GroupID" &nbsp; &nbsp; &nbsp;to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_INTEGER &nbsp; &nbsp;to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 10 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Third column</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "DisplayLayer" to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_CHAR &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 30 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Fourth column</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "RealLayer" &nbsp; &nbsp;to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_CHAR &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 30 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Fifth column</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "Visible" &nbsp; &nbsp; &nbsp;to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_TINYINT &nbsp; &nbsp;to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 3 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Six column</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move "Active" &nbsp; &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_TINYINT &nbsp; &nbsp;to APIColumn[iCount].iType</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 3 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iLength&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;to APIColumn[iCount].iPrecision</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Create table</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableCreate 3012 "MapLayer" "MapLayer" "MapLayer" True True True APIColumn to bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Create indexes</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // No need to create an index for the "ID" column as it has been set to be the primary key (C_tAPIColumn_Identity)</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get APIIndexCreateByFieldNames 3012 2 "GROUPID,ID" &nbsp; &nbsp; &nbsp;to bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get APIIndexCreateByFieldNames 3012 3 "DisplayLayer,ID" to bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get APIIndexCreateByFieldNames 3012 4 "RealLayer,ID" &nbsp; &nbsp;to bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get APIIndexCreateByFieldNames 3012 5 "Visible,ID" &nbsp; &nbsp; &nbsp;to bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get APIIndexCreateByFieldNames 3012 6 "Active,ID" &nbsp; &nbsp; &nbsp; to bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; // Relate MapLayer.GroupID -&gt; MapGroup.ID</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableRelate 3012 3011 2 1 to bOK</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts79">&nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts79">End_Object</span></p>
+<p class="rvps2"><span class="rvts12">Syntax</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Function ApiTableCreate Handle hTable String sRootName String sDisplayName String sLogicalName Boolean bUseConnectionID Boolean bANSI Boolean bRecnum tAPIColumn[] aColumns Returns Boolean</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Call:</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts12">Get ApiTableCreate hTable "MyTable" "MyTable" "MyTable" True True True to bOK</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts12">Description</span></p>
+<p class="rvps2"><span class="rvts6">Use it to create a new table. The file handle should be a free file slot from Filelist.cfg. You can use the function NextFreeFilelistSlot to get one of those. Returns True if successful.</span></p>
+<p class="rvps2"><span class="rvts12">Note:</span><span class="rvts6"> If you want to remove a table use the ApiTableRemove function.</span><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Example 1</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Procedure OnUpdate</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Handle hTable</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts12">&nbsp; &nbsp; Get NextFreeFilelistSlot to hTable</span></p>
+<p class="rvps2"><span class="rvts12">&nbsp; &nbsp; Get ApiTableCreate hTable "Sales" "Sales" "Sales" True True True to bOK</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">End_Procedure</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts12">Example 2</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">// Perhaps a bit more realistic example: &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">Object oDbUpdateVersion1.1 is a cDbUpdateVersion</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Set pnVersionNumber to 1.1</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // This will create three new tables; MapConfig, MapGroup &amp; MapLayer.</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // MapLayer relates to MapGroup and MapConfig is a system table</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; tAPIColumn[] APIColumn APIEmpty</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Integer iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0 to iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // New table: MapConfig First column:</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "Longitude"&nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_CHAR &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 15 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Second column</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "Latitude" &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_CHAR &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 15 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Third column</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "ZoomFactor" &nbsp; to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_INTEGER&nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 10 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableCreate 3010 "MapConfig" "MapConfig" "MapConfig" True True True APIColumn to bOK&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableChangeAttribute 3010 DF_FILE_IS_SYSTEM_FILE True to bOK</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Reset variables</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move APIEmpty to APIColumn</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; to iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // New table: MapGroup - First column</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "ID" &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_INTEGER&nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 10 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move C_tAPIColumn_Identity to APIColumn[iCount].iOptions</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Second column</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "Group"&nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_CHAR &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 30 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableCreate 3011 "MapGroup" "MapGroup" "MapGroup" True True False APIColumn to bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // No need to create an index here as the "ID" column already has been set to a primary key (C_tAPIColumn_Identity)</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Reset variables</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move APIEmpty to APIColumn</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; to iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // New table: MapLayer - First column</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "ID" &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_INTEGER&nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 10 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move C_tAPIColumn_Identity to APIColumn[iCount].iOptions</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Second column</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "GroupID"&nbsp; &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_INTEGER&nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 10 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Third column</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "DisplayLayer" to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_CHAR &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 30 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Fourth column</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "RealLayer"&nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_CHAR &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 30 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Fifth column</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "Visible"&nbsp; &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_TINYINT&nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 3&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Six column</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move "Active" &nbsp; &nbsp; &nbsp; to APIColumn[iCount].sFieldName</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move SQL_TINYINT&nbsp; &nbsp; to APIColumn[iCount].iType</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 3&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iLength&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move 0&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; to APIColumn[iCount].iPrecision</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Increment iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Create table</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableCreate 3012 "MapLayer" "MapLayer" "MapLayer" True True True APIColumn to bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Create indexes</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // No need to create an index for the "ID" column as it has been set to be the primary key (C_tAPIColumn_Identity)</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get APIIndexCreateByFieldNames 3012 2 "GROUPID,ID"&nbsp; &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get APIIndexCreateByFieldNames 3012 3 "DisplayLayer,ID" to bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get APIIndexCreateByFieldNames 3012 4 "RealLayer,ID"&nbsp; &nbsp; to bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get APIIndexCreateByFieldNames 3012 5 "Visible,ID"&nbsp; &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get APIIndexCreateByFieldNames 3012 6 "Active,ID" &nbsp; &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; // Relate MapLayer.GroupID -&gt; MapGroup.ID</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableRelate 3012 3011 2 1 to bOK</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp;&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">End_Object</span></p>
 
             </div>
             
