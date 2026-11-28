@@ -171,17 +171,17 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Undo a Conversion - The Database Update Framework</span></span></h1>
-<p class="rvps2"><span class="rvts11">If you have </span><span class="rvts50">made a conversion from Embedded (.dat) to SQL</span><span class="rvts11"> of one or more tables and you want to "undo" these changes and to be able to run the conversion again, here's what you can try;</span></p>
-<p class="rvps2"><span class="rvts11"><br/></span></p>
-<p class="rvps2"><span class="rvts14">Note: Remember that the following will only work if you left your original .dat files intact.</span></p>
-<p class="rvps2"><span class="rvts11"><br/></span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">1.</span><span class="rvts11">Delete the SQL tables you have converted with the framework with an SQL back-end tool like the Microsoft SQL Management Studio.</span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">2.</span><span class="rvts11">Compile and run the framework's DUF Test program. On the fourth tab-page titled "Utility Functions", see the bottom-most group titled "Remove Database Identifications". You can drag &amp; drop a filelist.cfg on to that group. As you have made a conversion with the framework from embedded to SQL your filelist.cfg will contain references to the SQL tables. When you press the "GO" button all of those references will be removed, making the filelist.cfg point to your .dat files again.</span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">3.</span><span class="rvts11">Start DbExplorer and reset the DbVersion table value back to its previous value (which may be zero). (Else the conversion won't be run again).</span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">4.</span><span class="rvts11">Run the conversion again by starting your program which will convert from embedded to SQL.</span></p>
-<p class="rvps2"><span class="rvts11"><br/></span></p>
-<p class="rvps2"><span class="rvts11"><br/></span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Undo a Conversion - The Database Update Framework</span></span></h1>
+<p class="rvps2"><span class="rvts37">If you have </span><span class="rvts39">made a conversion from Embedded (.dat) to SQL</span><span class="rvts37"> of one or more tables and you want to "undo" these changes and to be able to run the conversion again, here's what you can try;</span></p>
+<p class="rvps2"><span class="rvts37"><br/></span></p>
+<p class="rvps2"><span class="rvts49">Note: Remember that the following will only work if you left your original .dat files intact.</span></p>
+<p class="rvps2"><span class="rvts37"><br/></span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">1.</span><span class="rvts37">Delete the SQL tables you have converted with the framework with an SQL back-end tool like the Microsoft SQL Management Studio.</span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">2.</span><span class="rvts37">Compile and run the framework's DUF Test program. On the fourth tab-page titled "Utility Functions", see the bottom-most group titled "Remove Database Identifications". You can drag &amp; drop a filelist.cfg on to that group. As you have made a conversion with the framework from embedded to SQL your filelist.cfg will contain references to the SQL tables. When you press the "GO" button all of those references will be removed, making the filelist.cfg point to your .dat files again.</span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">3.</span><span class="rvts37">Start DbExplorer and reset the DbVersion table value back to its previous value (which may be zero). (Else the conversion won't be run again).</span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">4.</span><span class="rvts37">Run the conversion again by starting your program which will convert from embedded to SQL.</span></p>
+<p class="rvps2"><span class="rvts37"><br/></span></p>
+<p class="rvps2"><span class="rvts37"><br/></span></p>
 
             </div>
             

@@ -171,86 +171,86 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Class: cDbUpdateVersion</span></span></h1>
-<p class="rvps14"><span class="rvts74">See Also: </span><a class="rvts65" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
-<p class="rvps2"><a class="rvts65" href="PropertiesforcDbUpdateVersion.html"><br/></a></p>
-<p class="rvps2"><a class="rvts65" href="PropertiesforcDbUpdateVersion.html">Properties</a><span class="rvts74"> &nbsp;</span><a class="rvts65" href="EventsforcDbUpdateVersion.html">Events</a><span class="rvts74"> &nbsp;</span><a class="rvts65" href="MethodsforcDbUpdateVersion.html">Methods</a></p>
-<p class="rvps2"><span class="rvts78"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Hierarchy</span></p>
-<p class="rvps14"><a class="rvts65" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts64">---</span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts64">------</span><span class="rvts79">cDbUpdateVersion</span><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts64">------</span><a class="rvts22" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts64">---------</span><a class="rvts22" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts64">---------</span><a class="rvts22" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
-<p class="rvps2"><span class="rvts63"><br/></span></p>
-<p class="rvps2"><span class="rvts63"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Library</span><span class="rvts66">: </span><span class="rvts74">Windows Application Class Library</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Package</span><span class="rvts66">: </span><span class="rvts74">cDbUpdateVersion.pkg</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Description</span></p>
-<p class="rvps11"><span class="rvts60"><br/></span></p>
-<p class="rvps11"><span class="rvts60">This is a child class of the </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><a class="rvts85" href="cDbUpdateHandler.html"> </a><a class="rvts20" href="cDbUpdateHandler.html">class.</a><span class="rvts60">&nbsp;</span></p>
-<p class="rvps11"><span class="rvts60">Put an object of this class inside the </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts60"> object. Set the </span><a class="rvts22" href="PropertiesforcDbUpdateVersion.html">pnVersionNumber</a><span class="rvts60"> to a consecutive database version number. Place your update code in the </span><a class="rvts22" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts60"> event to alter the database.</span></p>
-<p class="rvps11"><span class="rvts60">Add one </span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts60"> object for each update of the database and specify its database version by setting the </span><a class="rvts22" href="PropertiesforcDbUpdateVersion.html">pnVersionNumber</a><span class="rvts60"> property.</span></p>
-<p class="rvps11"><span class="rvts60"><br/></span></p>
-<p class="rvps11"><span class="rvts60">To aid when adding database update code for the OnUpdate event the function library </span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts60"> has been imported to the cDbUpdateHandler class, thus making all those functions easily accessible from within the OnUpdate event. The library contains a whole range of functions for easy manipulation of the database and it can be expanded by the developer if needed.</span></p>
-<p class="rvps11"><span class="rvts60">See </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts60"> for more info about the container object</span><span class="rvts74">.</span></p>
-<p class="rvps11"><span class="rvts74">See </span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDatabaseFunctionsLibrary</a><span class="rvts74"> for more info about all functions available to this class, including specialized SQL functions.</span></p>
-<p class="rvps11"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts73">Important</span></p>
-<p class="rvps11"><span class="rvts60"><br/></span></p>
-<p class="rvps11"><span class="rvts75">The order of each cDbUpdateVersion objects is important and the pnVersionNumber for each and one of them *must* be consecutive! So a cDbUpdateVersion object with a pnVersionNumber = 1.5 must come after (below) a cDbUpdateVersion object with a pnVersionNumber = 1.4 setting, or the "pnVersionNumber = 1.4" object's Update code won't get executed.</span></p>
-<p class="rvps11"><span class="rvts63"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Note</span></p>
-<p class="rvps11"><span class="rvts60"><br/></span></p>
-<p class="rvps11"><span class="rvts74">When converting embedded tables to SQL there are two different interfaces; one geared at being more </span><span class="rvts75">Object Oriented</span><span class="rvts74"> and the other is a function that takes on a series of parameters to do the same thing. Compare below the 1.0 example that uses the ApiTableConvertToSQL function and also sets a series of object properties</span><span class="rvts42"> </span><span class="rvts74">- versus - the 1.1 sample that uses the ApiTableConvertToSQL_Ex (Extended) function to do it all in one line of code. The reason here being that if e.g. the DB2 database is used there are a lot of more info that is needed for the conversion process to succeed.</span></p>
-<p class="rvps11"><span class="rvts74"><br/></span></p>
-<p class="rvps11"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Sample</span></p>
-<p class="rvps11"><span class="rvts66"><br/></span></p>
-<p class="rvps13"><span class="rvts42">// </span><span class="rvts71">These are needed to keep the compiler happy;</span></p>
-<p class="rvps13"><span class="rvts42">Declare_Datafile Customer</span></p>
-<p class="rvps13"><span class="rvts42">Declare_Datafile Invt</span></p>
-<p class="rvps13"><span class="rvts42">Declare_Datafile OrderDtl</span></p>
-<p class="rvps13"><span class="rvts42">Declare_Datafile OrderHea</span></p>
-<p class="rvps13"><span class="rvts42">Declare_Datafile OrdSys</span></p>
-<p class="rvps13"><span class="rvts42">Declare_Datafile SalesP</span></p>
-<p class="rvps13"><span class="rvts42">Declare_Datafile Users</span></p>
-<p class="rvps13"><span class="rvts42">Declare_Datafile Vendor</span></p>
-<p class="rvps13"><span class="rvts42"><br/></span></p>
-<p class="rvps13"><span class="rvts42">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts42">&nbsp; &nbsp; Set&nbsp;</span></p>
-<p class="rvps13"><span class="rvts42"></span><br/><span class="rvts42">&nbsp; &nbsp; </span><span class="rvts43">Object oUpdateVersion1 is a cDbUpdateVersion</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Set pbUseConnectionID to True</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Set pbCopyData to True</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Set pbRecnum to True</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Set pbToANSI to True</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; // If the psDriverID is not set it is read from the SQLConnections.ini file.</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; // Add update code to the OnUpdate event</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Invt.File_Number &nbsp; &nbsp; &nbsp; to bOK</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrderHea.File_Number &nbsp; to bOK</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrderDtl.File_Number &nbsp; to bOK</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrdSys.File_Number &nbsp; &nbsp; to bOK</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL SalesP.File_Number &nbsp; &nbsp; to bOK</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Vendor.File_Number &nbsp; &nbsp; to bOK</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; End_Object</span><br/><span class="rvts42">&nbsp;</span><br/><span class="rvts42">&nbsp; &nbsp; Object oDbUpdateVersion2 is a cDbUpdateVersion</span></p>
-<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">Set pnVersionNumber to 2</span></p>
-<p class="rvps13"><span class="rvts43"><br/></span></p>
-<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">Procedure OnUpdate</span></p>
-<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">Boolean bOK</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // Alternate table conversion function that instead of setting properties like in&nbsp;</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // above passes a series of parameters.</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts43">Get ApiTableConvertToSQL_Ex Users.File_Number MSSQLDRV_ID True True True True to bOK</span></p>
-<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnRename Customer.File_Number "Purchases" "YearlyPurchases" MSSQLDRV_ID to bOK</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnAdd Customer.File_Number "IsPrinted" DF_BCD_DUF 4 0 True "1" to bOK</span></p>
-<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">End_Procedure</span><br/><span class="rvts43">&nbsp; &nbsp; </span><span class="rvts42">End_Object</span></p>
-<p class="rvps13"><span class="rvts42"><br/></span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Object oUpdateVersion3 is a cDbUpdateVersion</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 3</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Use VersionUpdate3.pkg</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts42">&nbsp; &nbsp; End_Object</span><br/><span class="rvts43">&nbsp;</span><br/><span class="rvts42">End_Object</span></p>
-<p class="rvps2"><span class="rvts63"><br/></span></p>
-<p class="rvps2"><span class="rvts63"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Next Topic</span></p>
-<p class="rvps5"><span class="rvts11"><br/></span></p>
-<p class="rvps5"><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Class: cDbUpdateVersion</span></span></h1>
+<p class="rvps13"><span class="rvts59">See Also: </span><a class="rvts58" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
+<p class="rvps2"><a class="rvts58" href="PropertiesforcDbUpdateVersion.html"><br/></a></p>
+<p class="rvps2"><a class="rvts58" href="PropertiesforcDbUpdateVersion.html">Properties</a><span class="rvts59"> &nbsp;</span><a class="rvts58" href="EventsforcDbUpdateVersion.html">Events</a><span class="rvts59"> &nbsp;</span><a class="rvts58" href="MethodsforcDbUpdateVersion.html">Methods</a></p>
+<p class="rvps2"><span class="rvts62"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Hierarchy</span></p>
+<p class="rvps13"><a class="rvts58" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts57">---</span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts57">------</span><span class="rvts63">cDbUpdateVersion</span><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts57">------</span><a class="rvts56" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts57">---------</span><a class="rvts56" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts57">---------</span><a class="rvts56" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Library</span><span class="rvts61">: </span><span class="rvts59">Windows Application Class Library</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Package</span><span class="rvts61">: </span><span class="rvts59">cDbUpdateVersion.pkg</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Description</span></p>
+<p class="rvps6"><span class="rvts50"><br/></span></p>
+<p class="rvps6"><span class="rvts50">This is a child class of the </span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><a class="rvts75" href="cDbUpdateHandler.html"> </a><a class="rvts76" href="cDbUpdateHandler.html">class.</a><span class="rvts50">&nbsp;</span></p>
+<p class="rvps6"><span class="rvts50">Put an object of this class inside the </span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts50"> object. Set the </span><a class="rvts56" href="PropertiesforcDbUpdateVersion.html">pnVersionNumber</a><span class="rvts50"> to a consecutive database version number. Place your update code in the </span><a class="rvts56" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts50"> event to alter the database.</span></p>
+<p class="rvps6"><span class="rvts50">Add one </span><a class="rvts56" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts50"> object for each update of the database and specify its database version by setting the </span><a class="rvts56" href="PropertiesforcDbUpdateVersion.html">pnVersionNumber</a><span class="rvts50"> property.</span></p>
+<p class="rvps6"><span class="rvts50"><br/></span></p>
+<p class="rvps6"><span class="rvts50">To aid when adding database update code for the OnUpdate event the function library </span><a class="rvts56" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts50"> has been imported to the cDbUpdateHandler class, thus making all those functions easily accessible from within the OnUpdate event. The library contains a whole range of functions for easy manipulation of the database and it can be expanded by the developer if needed.</span></p>
+<p class="rvps6"><span class="rvts50">See </span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts50"> for more info about the container object</span><span class="rvts59">.</span></p>
+<p class="rvps6"><span class="rvts59">See </span><a class="rvts56" href="cDbUpdateFunctionLibrary.html">cDatabaseFunctionsLibrary</a><span class="rvts59"> for more info about all functions available to this class, including specialized SQL functions.</span></p>
+<p class="rvps6"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts77">Important</span></p>
+<p class="rvps6"><span class="rvts50"><br/></span></p>
+<p class="rvps6"><span class="rvts65">The order of each cDbUpdateVersion objects is important and the pnVersionNumber for each and one of them *must* be consecutive! So a cDbUpdateVersion object with a pnVersionNumber = 1.5 must come after (below) a cDbUpdateVersion object with a pnVersionNumber = 1.4 setting, or the "pnVersionNumber = 1.4" object's Update code won't get executed.</span></p>
+<p class="rvps6"><span class="rvts55"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Note</span></p>
+<p class="rvps6"><span class="rvts50"><br/></span></p>
+<p class="rvps6"><span class="rvts59">When converting embedded tables to SQL there are two different interfaces; one geared at being more </span><span class="rvts65">Object Oriented</span><span class="rvts59"> and the other is a function that takes on a series of parameters to do the same thing. Compare below the 1.0 example that uses the ApiTableConvertToSQL function and also sets a series of object properties</span><span class="rvts29"> </span><span class="rvts59">- versus - the 1.1 sample that uses the ApiTableConvertToSQL_Ex (Extended) function to do it all in one line of code. The reason here being that if e.g. the DB2 database is used there are a lot of more info that is needed for the conversion process to succeed.</span></p>
+<p class="rvps6"><span class="rvts59"><br/></span></p>
+<p class="rvps6"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Sample</span></p>
+<p class="rvps6"><span class="rvts61"><br/></span></p>
+<p class="rvps9"><span class="rvts29">// </span><span class="rvts64">These are needed to keep the compiler happy;</span></p>
+<p class="rvps9"><span class="rvts29">Declare_Datafile Customer</span></p>
+<p class="rvps9"><span class="rvts29">Declare_Datafile Invt</span></p>
+<p class="rvps9"><span class="rvts29">Declare_Datafile OrderDtl</span></p>
+<p class="rvps9"><span class="rvts29">Declare_Datafile OrderHea</span></p>
+<p class="rvps9"><span class="rvts29">Declare_Datafile OrdSys</span></p>
+<p class="rvps9"><span class="rvts29">Declare_Datafile SalesP</span></p>
+<p class="rvps9"><span class="rvts29">Declare_Datafile Users</span></p>
+<p class="rvps9"><span class="rvts29">Declare_Datafile Vendor</span></p>
+<p class="rvps9"><span class="rvts29"><br/></span></p>
+<p class="rvps9"><span class="rvts29">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts29">&nbsp; &nbsp; Set&nbsp;</span></p>
+<p class="rvps9"><span class="rvts29"></span><br/><span class="rvts29">&nbsp; &nbsp; </span><span class="rvts30">Object oUpdateVersion1 is a cDbUpdateVersion</span><br/><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1</span><br/><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pbUseConnectionID to True</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pbCopyData to True</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pbRecnum to True</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pbToANSI to True</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; // If the psDriverID is not set it is read from the SQLConnections.ini file.</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; // Add update code to the OnUpdate event</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Invt.File_Number &nbsp; &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrderHea.File_Number &nbsp; to bOK</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrderDtl.File_Number &nbsp; to bOK</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrdSys.File_Number &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL SalesP.File_Number &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Vendor.File_Number &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; End_Object</span><br/><span class="rvts29">&nbsp;</span><br/><span class="rvts29">&nbsp; &nbsp; Object oDbUpdateVersion2 is a cDbUpdateVersion</span></p>
+<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts29">Set pnVersionNumber to 2</span></p>
+<p class="rvps9"><span class="rvts30"><br/></span></p>
+<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts29">Procedure OnUpdate</span></p>
+<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts29">Boolean bOK</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // Alternate table conversion function that instead of setting properties like in&nbsp;</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // above passes a series of parameters.</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts30">Get ApiTableConvertToSQL_Ex Users.File_Number MSSQLDRV_ID True True True True to bOK</span></p>
+<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnRename Customer.File_Number "Purchases" "YearlyPurchases" MSSQLDRV_ID to bOK</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnAdd Customer.File_Number "IsPrinted" DF_BCD_DUF 4 0 True "1" to bOK</span></p>
+<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts29">End_Procedure</span><br/><span class="rvts30">&nbsp; &nbsp; </span><span class="rvts29">End_Object</span></p>
+<p class="rvps9"><span class="rvts29"><br/></span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Object oUpdateVersion3 is a cDbUpdateVersion</span><br/><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 3</span><br/><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Use VersionUpdate3.pkg</span><br/><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts29">&nbsp; &nbsp; End_Object</span><br/><span class="rvts30">&nbsp;</span><br/><span class="rvts29">End_Object</span></p>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Next Topic</span></p>
+<p class="rvps11"><span class="rvts37"><br/></span></p>
+<p class="rvps11"><a class="rvts56" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></p>
 
             </div>
             

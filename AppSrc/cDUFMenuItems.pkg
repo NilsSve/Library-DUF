@@ -99,7 +99,7 @@ Class cDUFHelpMenuItem is a cCJHelpMenuItem
 
     Procedure Construct_Object
         Forward Send Construct_Object
-        Property String psOnlineHelpURL "http://www.rdctools.com/HTMLHelpDUF/Developer5.htm"
+        Property String psOnlineHelpURL "https://nilssve.github.io/Library-DUF/"
         Set peControlType to xtpControlSplitButtonPopup
         Set psToolTip to C_$Help
         Set psDescription to "Local HTML Help"

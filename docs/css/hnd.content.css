@@ -59,634 +59,601 @@ a.rvts10, span.rvts10
 }
 span.rvts11
 {
- font-size: 8pt;
+ font-size: 12pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #ffffff;
 }
 span.rvts12
 {
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
 }
 span.rvts13
 {
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
  font-weight: bold;
 }
 span.rvts14
 {
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
  font-style: italic;
 }
 span.rvts15
 {
- font-family: 'Verdana', 'Geneva', sans-serif;
+ font-size: 14pt;
  font-style: italic;
  font-weight: bold;
- color: #000000;
 }
 span.rvts16
 {
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
+ font-size: 14pt;
+ font-style: italic;
  font-weight: bold;
 }
-span.rvts17
+a.rvts17, span.rvts17
 {
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #000080;
-}
-a.rvts18, span.rvts18
-{
- font-size: 8pt;
  color: #0000ff;
  text-decoration: underline;
 }
-a.rvts19, span.rvts19
-{
- font-size: 9pt;
- color: #0000ff;
- text-decoration: underline;
-}
-a.rvts20, span.rvts20
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000000;
- text-decoration: none;
-}
-a.rvts21, span.rvts21
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #0000ff;
- text-decoration: none;
-}
-a.rvts22, span.rvts22
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #0000ff;
- text-decoration: underline;
-}
-span.rvts23
+span.rvts18
 {
  font-size: 12pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
  color: #ffffff;
 }
-span.rvts24
-{
- font-size: 8pt;
- font-style: italic;
-}
-span.rvts25
-{
- font-size: 8pt;
-}
-span.rvts26
-{
- font-style: italic;
- font-weight: bold;
- color: #000000;
-}
-span.rvts27
-{
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #000000;
-}
-span.rvts28
-{
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000000;
-}
-span.rvts29 /* Font Style */
+span.rvts19 /* Font Style */
 {
  font-family: 'Tahoma', 'Geneva', sans-serif;
  font-style: italic;
  color: #c0c0c0;
 }
-a.rvts30, span.rvts30 /* Font Style */
+a.rvts20, span.rvts20 /* Font Style */
 {
  font-family: 'Tahoma', 'Geneva', sans-serif;
  font-style: italic;
  color: #6666ff;
  text-decoration: underline;
 }
-span.rvts31
+span.rvts21
 {
- font-size: 12pt;
+ font-family: 'Courier New', 'Courier', monospace;
+}
+span.rvts22
+{
+ font-family: 'Courier New', 'Courier', monospace;
+}
+span.rvts23
+{
+ font-family: 'Courier New', 'Courier', monospace;
+ font-weight: bold;
+}
+span.rvts24
+{
+ font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #ffffff;
 }
-span.rvts32
+a.rvts25, span.rvts25
 {
- font-weight: bold;
-}
-span.rvts33
-{
- font-style: italic;
-}
-a.rvts34, span.rvts34
-{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
  color: #0000ff;
  text-decoration: underline;
 }
+span.rvts26
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+}
+span.rvts27
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+}
+span.rvts28
+{
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #000080;
+}
+span.rvts29
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ color: #000000;
+}
+span.rvts30
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ font-weight: bold;
+ color: #000000;
+}
+span.rvts31
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #000080;
+}
+span.rvts32
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: transparent;
+}
+span.rvts33
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: transparent;
+}
+span.rvts34
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: transparent;
+}
 span.rvts35
 {
+ font-size: 9pt;
  font-family: 'Courier New', 'Courier', monospace;
+ color: transparent;
 }
 span.rvts36
 {
- font-family: 'Courier New', 'Courier', monospace;
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
 }
 span.rvts37
 {
- font-family: 'Courier New', 'Courier', monospace;
- font-weight: bold;
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
 }
 a.rvts38, span.rvts38
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
  color: #0000ff;
  text-decoration: underline;
 }
 span.rvts39
 {
- font-size: 9pt;
+ font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
 }
-span.rvts40
-{
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
-}
-span.rvts41
-{
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000080;
-}
-span.rvts42
-{
- font-size: 9pt;
- font-family: 'Courier New', 'Courier', monospace;
- color: #000000;
-}
-span.rvts43
-{
- font-size: 9pt;
- font-family: 'Courier New', 'Courier', monospace;
- font-weight: bold;
- color: #000000;
-}
-span.rvts44
+a.rvts40, span.rvts40
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #0000ff;
+ text-decoration: underline;
+}
+span.rvts41
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: transparent;
+}
+a.rvts42, span.rvts42
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: transparent;
+ text-decoration: underline;
+}
+a.rvts43, span.rvts43
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: transparent;
+ text-decoration: underline;
+}
+a.rvts44, span.rvts44
+{
+ font-family: 'Verdana', 'Geneva', sans-serif;
  color: #000080;
+ text-decoration: underline;
 }
 span.rvts45
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- color: transparent;
+ font-style: italic;
+ font-weight: bold;
 }
 span.rvts46
 {
- font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
- color: transparent;
+ color: #000000;
 }
 span.rvts47
 {
- font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- color: transparent;
 }
 span.rvts48
-{
- font-size: 9pt;
- font-family: 'Courier New', 'Courier', monospace;
- color: transparent;
-}
-a.rvts49, span.rvts49
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-style: italic;
  font-weight: bold;
- color: #0000ff;
- text-decoration: underline;
+ color: #000000;
+}
+span.rvts49
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
 }
 span.rvts50
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
+ color: #000000;
 }
-a.rvts51, span.rvts51
+span.rvts51
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
+ font-style: italic;
+ color: #000000;
+}
+a.rvts52, span.rvts52
+{
+ font-style: italic;
  color: #0000ff;
  text-decoration: underline;
 }
-span.rvts52
+span.rvts53
 {
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- font-weight: bold;
- color: transparent;
-}
-a.rvts53, span.rvts53
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- font-weight: bold;
- color: transparent;
- text-decoration: underline;
-}
-a.rvts54, span.rvts54
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: transparent;
- text-decoration: underline;
-}
-a.rvts55, span.rvts55
-{
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000080;
- text-decoration: underline;
-}
-span.rvts56
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
+ font-size: 13pt;
  font-weight: bold;
 }
-span.rvts57
+span.rvts54
 {
- font-family: 'Verdana', 'Geneva', sans-serif;
+ font-size: 13pt;
  font-weight: bold;
- color: #000000;
 }
-span.rvts58
-{
- font-family: 'Verdana', 'Geneva', sans-serif;
-}
-span.rvts59
+span.rvts55
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
  font-weight: bold;
- color: #000000;
+ color: #000080;
 }
-span.rvts60
+a.rvts56, span.rvts56
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #0000ff;
+ text-decoration: underline;
+}
+span.rvts57
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #0000ff;
+}
+a.rvts58, span.rvts58
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #0000ff;
+ text-decoration: underline;
+}
+span.rvts59
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  color: #000000;
+}
+a.rvts60, span.rvts60
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #000000;
+ text-decoration: underline;
 }
 span.rvts61
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
+ font-weight: bold;
  color: #000000;
 }
 span.rvts62
-{
- font-size: 12pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #000080;
-}
-span.rvts63
-{
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #000080;
-}
-span.rvts64
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #0000ff;
-}
-a.rvts65, span.rvts65
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  color: #0000ff;
  text-decoration: underline;
 }
+span.rvts63
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #000000;
+}
+span.rvts64
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ font-style: italic;
+ color: #000000;
+}
+span.rvts65
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #000000;
+}
 span.rvts66
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
  font-weight: bold;
  color: #000000;
 }
 span.rvts67
 {
  font-size: 12pt;
- font-family: 'Times New Roman', 'Times', serif;
- color: #000000;
-}
-span.rvts68
-{
- font-style: italic;
- font-weight: bold;
-}
-span.rvts69
-{
- font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
  color: #000080;
 }
-span.rvts70
+span.rvts68
 {
- font-style: italic;
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
+ color: #000080;
+}
+a.rvts69, span.rvts69
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #0000ff;
+ text-decoration: underline;
+}
+a.rvts70, span.rvts70
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #ffffff;
+ text-decoration: underline;
 }
 span.rvts71
 {
  font-size: 9pt;
  font-family: 'Courier New', 'Courier', monospace;
  font-style: italic;
+ font-weight: bold;
  color: #000000;
 }
-a.rvts72, span.rvts72
+span.rvts72
 {
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- color: #0000ff;
- text-decoration: underline;
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
 }
 span.rvts73
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- font-weight: bold;
- color: #000080;
-}
-span.rvts74
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
  color: #000000;
 }
-span.rvts75
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- color: #000000;
-}
-span.rvts76
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- font-weight: bold;
- color: #000000;
-}
-a.rvts77, span.rvts77
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000000;
- text-decoration: underline;
-}
-span.rvts78
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #0000ff;
- text-decoration: underline;
-}
-span.rvts79
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #000000;
-}
-span.rvts80
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #000080;
-}
-a.rvts81, span.rvts81
-{
- font-size: 12pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #ffffff;
- text-decoration: underline;
-}
-span.rvts82
-{
- font-size: 9pt;
- font-family: 'Courier New', 'Courier', monospace;
- font-style: italic;
- font-weight: bold;
- color: #000000;
-}
-span.rvts83
-{
- font-size: 9pt;
- font-family: 'Courier New', 'Courier', monospace;
-}
-a.rvts84, span.rvts84
+a.rvts74, span.rvts74
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  color: #000000;
  text-decoration: underline;
 }
-a.rvts85, span.rvts85
+a.rvts75, span.rvts75
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  color: #000080;
  text-decoration: none;
 }
-span.rvts86
+a.rvts76, span.rvts76
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #000000;
+ text-decoration: none;
+}
+span.rvts77
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: #000080;
+}
+span.rvts78
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-style: italic;
  color: #000000;
 }
-a.rvts87, span.rvts87
+a.rvts79, span.rvts79
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  color: #0000ff;
+ text-decoration: none;
+}
+span.rvts80
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ font-weight: bold;
+}
+a.rvts81, span.rvts81
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #0000ff;
+ text-decoration: none;
+}
+a.rvts82, span.rvts82
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #000080;
+ text-decoration: underline;
+}
+span.rvts83
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #000000;
+}
+span.rvts84
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #000000;
+}
+span.rvts85
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #000000;
+}
+span.rvts86
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: #000000;
+}
+a.rvts87, span.rvts87
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #ffffff;
  text-decoration: none;
 }
 span.rvts88
 {
  font-size: 9pt;
- font-family: 'Courier New', 'Courier', monospace;
- font-weight: bold;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #000000;
 }
-a.rvts89, span.rvts89
+span.rvts89
 {
  font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000080;
- text-decoration: underline;
 }
-span.rvts90
+a.rvts90, span.rvts90
 {
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #000000;
+ font-size: 8pt;
+ color: #0000ff;
+ text-decoration: underline;
 }
 span.rvts91
 {
- font-size: 9pt;
+ font-size: 12pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
- color: #000000;
 }
 span.rvts92
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000000;
-}
-span.rvts93
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
  font-style: italic;
  font-weight: bold;
  color: #000000;
 }
-a.rvts94, span.rvts94
+a.rvts93, span.rvts93
 {
- font-size: 12pt;
+ font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #ffffff;
+ color: #000000;
  text-decoration: none;
+}
+span.rvts94
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #000000;
 }
 span.rvts95
 {
  font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
+ font-family: 'Courier New', 'Courier', monospace;
  font-style: italic;
- color: #000000;
 }
-span.rvts96
-{
- font-size: 12pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
-}
-span.rvts97
+a.rvts96, span.rvts96
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- font-weight: bold;
- color: #000000;
-}
-a.rvts98, span.rvts98
-{
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000000;
+ color: #0000ff;
  text-decoration: none;
 }
-span.rvts99
+a.rvts97, span.rvts97
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000000;
-}
-span.rvts100
-{
- font-size: 9pt;
- font-family: 'Courier New', 'Courier', monospace;
  font-style: italic;
+ color: #000000;
+ text-decoration: none;
+}
+a.rvts98, span.rvts98
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: #000000;
+ text-decoration: none;
+}
+a.rvts99, span.rvts99
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #000000;
+ text-decoration: none;
+}
+a.rvts100, span.rvts100
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #0000ff;
+ text-decoration: underline;
 }
 a.rvts101, span.rvts101
 {
  font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #0000ff;
- text-decoration: none;
-}
-a.rvts102, span.rvts102
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- color: #000000;
- text-decoration: none;
-}
-a.rvts103, span.rvts103
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- font-weight: bold;
- color: #000000;
- text-decoration: none;
-}
-a.rvts104, span.rvts104
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #000000;
- text-decoration: none;
-}
-a.rvts105, span.rvts105
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #0000ff;
- text-decoration: underline;
-}
-a.rvts106, span.rvts106
-{
- font-size: 9pt;
  font-family: 'Courier New', 'Courier', monospace;
  color: #0000ff;
  text-decoration: underline;
 }
-span.rvts107
+span.rvts102
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
@@ -694,51 +661,45 @@ span.rvts107
  color: #000000;
  background-color: #ffffff;
 }
-span.rvts108
+span.rvts103
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
  color: #0000ff;
 }
-span.rvts109
+span.rvts104
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
 }
-span.rvts110
+span.rvts105
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
 }
-span.rvts111
+span.rvts106
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
  color: #000080;
 }
-span.rvts112
+span.rvts107
 {
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
  color: #000080;
 }
-span.rvts113
+span.rvts108
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
  color: #000000;
 }
-a.rvts114, span.rvts114
-{
- font-style: italic;
- color: #0000ff;
- text-decoration: underline;
-}
-a.rvts115, span.rvts115
+a.rvts109, span.rvts109
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
@@ -746,51 +707,14 @@ a.rvts115, span.rvts115
  text-decoration: none;
  border-bottom: solid 1px #3366ff;
 }
-span.rvts116
+span.rvts110
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-style: italic;
  font-weight: bold;
 }
-span.rvts117
-{
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
-}
-span.rvts118
-{
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000000;
-}
-a.rvts119, span.rvts119
-{
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #0000ff;
- text-decoration: underline;
-}
-span.rvts120
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
- color: #000000;
-}
-span.rvts121
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-weight: bold;
-}
-span.rvts122
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- font-weight: bold;
- color: #ff6600;
-}
-span.rvts123
+span.rvts111
 {
  font-family: 'Courier New', 'Courier', monospace;
 }
@@ -815,13 +739,13 @@ p,ul,ol /* Paragraph Style */
 }
 .rvps4
 {
- margin: 0px 0px 0px 72px;
+ text-align: left;
+ text-indent: 0px;
+ background: #40545d;
+ padding: 0px 0px 0px 0px;
+ margin: 10px 4px 23px 4px;
 }
 .rvps5
-{
- margin: 0px 0px 0px 24px;
-}
-.rvps6
 {
  text-align: left;
  text-indent: 0px;
@@ -829,23 +753,11 @@ p,ul,ol /* Paragraph Style */
  padding: 0px 0px 0px 0px;
  margin: 16px 0px 4px 0px;
 }
-.rvps7
+.rvps6
 {
- text-align: left;
- text-indent: 0px;
- background: #40545d;
- padding: 0px 0px 0px 0px;
- margin: 10px 4px 23px 4px;
+ margin: 0px 0px 0px 48px;
 }
-.rvps8
-{
- margin: 0px 10px 0px 0px;
-}
-.rvps9
-{
- margin: 0px 0px 0px 280px;
-}
-.rvps10 /* Paragraph Style */
+.rvps7 /* Paragraph Style */
 {
  text-align: center;
  border-color: #c0c0c0;
@@ -856,25 +768,25 @@ p,ul,ol /* Paragraph Style */
  padding: 2px 0px 2px 0px;
  margin: 7px 0px 7px 0px;
 }
-.rvps11
-{
- margin: 0px 0px 0px 48px;
-}
-.rvps12
+.rvps8
 {
  white-space: nowrap;
 }
-.rvps13
+.rvps9
 {
  background: #ffffe0;
  padding: 0px 5px 0px 0px;
  margin: 0px 0px 0px 38px;
 }
-.rvps14
+.rvps10
 {
- margin: 8px 0px 8px 38px;
+ margin: 0px 0px 0px 72px;
 }
-.rvps15
+.rvps11
+{
+ margin: 0px 0px 0px 24px;
+}
+.rvps12
 {
  text-align: left;
  text-indent: 0px;
@@ -882,79 +794,79 @@ p,ul,ol /* Paragraph Style */
  padding: 0px 0px 0px 0px;
  margin: 16px 0px 4px 0px;
 }
-.rvps16
+.rvps13
 {
- margin: 0px 0px 0px 96px;
+ margin: 8px 0px 8px 38px;
 }
-.rvps17
-{
- margin: 0px 0px 0px 144px;
-}
-.rvps18
+.rvps14
 {
  break-inside: avoid;
  background: #ffffe0;
  padding: 0px 5px 0px 0px;
  margin: 0px 0px 0px 38px;
 }
-.rvps19
+.rvps15
 {
  break-inside: avoid;
  margin: 0px 5px 0px 38px;
 }
-.rvps20
+.rvps16
 {
  text-align: center;
  margin: 0px 0px 0px 24px;
 }
-.rvps21
+.rvps17
 {
  margin: 8px 0px 8px 0px;
 }
-.rvps22
+.rvps18
 {
  margin: 0px 0px 0px 48px;
 }
-.rvps23
+.rvps19
 {
  margin: 8px 0px 8px 24px;
 }
-.rvps24
+.rvps20
 {
  background: #ffffe0;
  padding: 0px 5px 0px 5px;
  margin: 0px 0px 0px 38px;
 }
-.rvps25
+.rvps21
 {
  margin: 8px 0px 8px 14px;
 }
-.rvps26
+.rvps22
 {
  text-align: left;
  text-indent: 0px;
  padding: 0px 0px 0px 0px;
  margin: 8px 0px 3px 14px;
 }
-.rvps27
+.rvps23
 {
  text-align: left;
  text-indent: 0px;
  padding: 0px 0px 0px 0px;
  margin: 0px 0px 3px 19px;
 }
-.rvps28
+.rvps24
 {
  margin: 8px 0px 8px 78px;
 }
-.rvps29
+.rvps25
 {
 }
-.rvps30
+.rvps26
+{
+ margin: 0px 0px 0px 96px;
+}
+.rvps27
 {
  margin: 0px 0px 0px 12px;
 }
-.rvps31
+.rvps28
 {
  text-align: left;
  text-indent: 0px;
@@ -963,10 +875,10 @@ p,ul,ol /* Paragraph Style */
  margin: 16px 0px 4px 0px;
 }
 /* ========== Lists ========== */
-.list0 {text-indent: 0px; padding: 0; margin: 0 0 0 24px; list-style-position: outside; list-style-type: disc;}
-.list1 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside; list-style-type: circle;}
-.list2 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside; list-style-type: square;}
-.list3 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside; list-style-type: disc;}
+.list0 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside; list-style-type: disc;}
+.list1 {text-indent: 0px; padding: 0; margin: 0 0 0 24px; list-style-position: outside; list-style-type: disc;}
+.list2 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside; list-style-type: circle;}
+.list3 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside; list-style-type: square;}
 .list4 {text-indent: 0px; padding: 0; margin: 0 0 0 24px; list-style-position: outside;}
 .list5 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside;}
 .list6 {text-indent: 0px; padding: 0; margin: 0 0 0 115px; list-style-position: outside; list-style-type: disc;}

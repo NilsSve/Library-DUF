@@ -171,65 +171,65 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Class: cDbUpdateLogFile</span></span></h1>
-<p class="rvps14"><span class="rvts74">See Also: </span><a class="rvts65" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
-<p class="rvps2"><a class="rvts65" href="PropertiesforcDbUpdateVersion.html"><br/></a></p>
-<p class="rvps2"><a class="rvts65" href="PropertiesforcDbUpdateLogFile.html">Properties</a><span class="rvts74"> &nbsp;</span><span class="rvts64">Events</span><span class="rvts74"> &nbsp;</span><a class="rvts65" href="MethodsforcDbUpdateLogFile.html">Methods</a></p>
-<p class="rvps2"><span class="rvts78"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Hierarchy</span></p>
-<p class="rvps14"><a class="rvts65" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts64">---</span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts64">------</span><a class="rvts104" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts64">------</span><a class="rvts22" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts64">---------</span><a class="rvts22" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts64">---------</span><a class="rvts22" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
-<p class="rvps14"><span class="rvts11"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Library</span><span class="rvts66">: </span><span class="rvts74">Windows Application Class Library</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Package</span><span class="rvts66">: </span><span class="rvts74">cDbUpdateLogFile.pkg</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Description</span></p>
-<p class="rvps11"><span class="rvts60">Child class to the</span><a class="rvts85" href="cDbUpdateHandler.html"> </a><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts60"> </span><a class="rvts20" href="cDbUpdateHandler.html">class. </a><span class="rvts60">An instance of this class is automatically created by the c</span><span class="rvts11">DbUpdateHandler</span><span class="rvts44"> class.</span></p>
-<p class="rvps11"><span class="rvts60">The </span><a class="rvts22" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><span class="rvts60"> class controls how error and status messages are handled. While an update is taking place all error messages are redirected to the error handler in the cDbUpdateHandler container object. There all errors and status messages are saved to a struct array. After all updates have been done the CreateErrorLogFile message of this class is called, passing the struct array.</span></p>
-<p class="rvps11"><span class="rvts60">The default is to write the data to the text log file "DbUpdateLog.txt". However, this logic was all placed in a class of its own so it should be easier for a developer to augment how and to where error and status messages should be saved and shown, as it is less likely that this class will change much. If the data instead should be saved to a data table just augment the CreateErrorLogFile message of this class.</span></p>
-<p class="rvps11"><span class="rvts60"><br/></span></p>
-<p class="rvps11"><span class="rvts60">See </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts60"> for more info about the container object</span><span class="rvts74">.</span></p>
-<p class="rvps11"><span class="rvts74"><br/></span></p>
-<p class="rvps11"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Sample (Actual code)</span></p>
-<p class="rvps11"><span class="rvts66"><br/></span></p>
-<p class="rvps13"><span class="rvts42">Procedure CreateErrorLogFile tDbUpdateErrorArray aDbUpdateErrorArray</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; String sPath sFileName</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Integer iCount iSize iCh</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Boolean bExists</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; DateTime dtCurrentDateTime</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Get Seq_New_Channel to iCh</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; If (iCh = DF_SEQ_CHANNEL_NOT_AVAILABLE) Begin</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; End &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps13"><span class="rvts42"><br/></span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Move (SizeOfArray(aDbUpdateErrorArray.iDbUpdateErrorArray)) to iSize</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Decrement iSize</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Get psDataPath of (phoWorkspace(ghoApplication)) to sPath</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Get vFolderFormat sPath to sPath</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Get psDbUpdateLogFile to sFileName</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Move (sPath + sFileName) to sFileName</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Move (CurrentDateTime()) to dtCurrentDateTime</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Append_Output channel iCh sFileName</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh ""</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh "Database Updated Date &amp; Time: " dtCurrentDateTime</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh "Error: " (Character(09)) " Error Text:"&nbsp;</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh aDbUpdateErrorArray.iDbUpdateErrorArray[iCount];</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; (Character(09)) aDbUpdateErrorArray.sDbUpdateErrorArray[iCount]</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Loop &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Close_Output channel iCh</span></p>
-<p class="rvps13"><span class="rvts42"><br/></span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Send Seq_Release_Channel iCh</span></p>
-<p class="rvps13"><span class="rvts42">End_Procedure</span></p>
-<p class="rvps2"><span class="rvts63"><br/></span></p>
-<p class="rvps2"><span class="rvts63"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Next Topic</span></p>
-<p class="rvps5"><span class="rvts11"><br/></span></p>
-<p class="rvps5"><a class="rvts22" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Class: cDbUpdateLogFile</span></span></h1>
+<p class="rvps13"><span class="rvts59">See Also: </span><a class="rvts58" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
+<p class="rvps2"><a class="rvts58" href="PropertiesforcDbUpdateVersion.html"><br/></a></p>
+<p class="rvps2"><a class="rvts58" href="PropertiesforcDbUpdateLogFile.html">Properties</a><span class="rvts59"> &nbsp;</span><span class="rvts57">Events</span><span class="rvts59"> &nbsp;</span><a class="rvts58" href="MethodsforcDbUpdateLogFile.html">Methods</a></p>
+<p class="rvps2"><span class="rvts62"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Hierarchy</span></p>
+<p class="rvps13"><a class="rvts58" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts57">---</span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts57">------</span><a class="rvts99" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts57">------</span><a class="rvts56" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts57">---------</span><a class="rvts56" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts57">---------</span><a class="rvts56" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
+<p class="rvps13"><span class="rvts37"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Library</span><span class="rvts61">: </span><span class="rvts59">Windows Application Class Library</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Package</span><span class="rvts61">: </span><span class="rvts59">cDbUpdateLogFile.pkg</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Description</span></p>
+<p class="rvps6"><span class="rvts50">Child class to the</span><a class="rvts75" href="cDbUpdateHandler.html"> </a><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts50"> </span><a class="rvts76" href="cDbUpdateHandler.html">class. </a><span class="rvts50">An instance of this class is automatically created by the c</span><span class="rvts37">DbUpdateHandler</span><span class="rvts31"> class.</span></p>
+<p class="rvps6"><span class="rvts50">The </span><a class="rvts56" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><span class="rvts50"> class controls how error and status messages are handled. While an update is taking place all error messages are redirected to the error handler in the cDbUpdateHandler container object. There all errors and status messages are saved to a struct array. After all updates have been done the CreateErrorLogFile message of this class is called, passing the struct array.</span></p>
+<p class="rvps6"><span class="rvts50">The default is to write the data to the text log file "DbUpdateLog.txt". However, this logic was all placed in a class of its own so it should be easier for a developer to augment how and to where error and status messages should be saved and shown, as it is less likely that this class will change much. If the data instead should be saved to a data table just augment the CreateErrorLogFile message of this class.</span></p>
+<p class="rvps6"><span class="rvts50"><br/></span></p>
+<p class="rvps6"><span class="rvts50">See </span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts50"> for more info about the container object</span><span class="rvts59">.</span></p>
+<p class="rvps6"><span class="rvts59"><br/></span></p>
+<p class="rvps6"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Sample (Actual code)</span></p>
+<p class="rvps6"><span class="rvts61"><br/></span></p>
+<p class="rvps9"><span class="rvts29">Procedure CreateErrorLogFile tDbUpdateErrorArray aDbUpdateErrorArray</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; String sPath sFileName</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Integer iCount iSize iCh</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Boolean bExists</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; DateTime dtCurrentDateTime</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Get Seq_New_Channel to iCh</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; If (iCh = DF_SEQ_CHANNEL_NOT_AVAILABLE) Begin</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; End &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps9"><span class="rvts29"><br/></span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Move (SizeOfArray(aDbUpdateErrorArray.iDbUpdateErrorArray)) to iSize</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Decrement iSize</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Get psDataPath of (phoWorkspace(ghoApplication)) to sPath</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Get vFolderFormat sPath to sPath</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Get psDbUpdateLogFile to sFileName</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Move (sPath + sFileName) to sFileName</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Move (CurrentDateTime()) to dtCurrentDateTime</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Append_Output channel iCh sFileName</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh ""</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh "Database Updated Date &amp; Time: " dtCurrentDateTime</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh "Error: " (Character(09)) " Error Text:"&nbsp;</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh aDbUpdateErrorArray.iDbUpdateErrorArray[iCount];</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; (Character(09)) aDbUpdateErrorArray.sDbUpdateErrorArray[iCount]</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Loop &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Close_Output channel iCh</span></p>
+<p class="rvps9"><span class="rvts29"><br/></span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Send Seq_Release_Channel iCh</span></p>
+<p class="rvps9"><span class="rvts29">End_Procedure</span></p>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Next Topic</span></p>
+<p class="rvps11"><span class="rvts37"><br/></span></p>
+<p class="rvps11"><a class="rvts56" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a></p>
 
             </div>
             

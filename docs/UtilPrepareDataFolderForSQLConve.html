@@ -171,92 +171,92 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">UtilPrepareDataFolderForSQLConversion</span></span></h1>
-<p class="rvps2"><span class="rvts92">To prepare the embedded database (*.Dat files) for conversion to SQL.</span></p>
-<p class="rvps2"><span class="rvts92"><br/></span></p>
-<p class="rvps2"><span class="rvts90">Type</span><span class="rvts66">:</span><span class="rvts74"> </span><a class="rvts22" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts90"></span><br/><span class="rvts90">Parameters</span><span class="rvts66">:</span><span class="rvts74"> </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts74"> bMoveMiscFilesToBackup, </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts74"> bFixALLBogusFilelistEntries </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts74"> bConvertTo30Format </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><br/><span class="rvts74">bRepairAndReindex </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts74"> bFixBogusDates Returns Boolean</span></p>
-<div class="rvps11">
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">UtilPrepareDataFolderForSQLConversion</span></span></h1>
+<p class="rvps2"><span class="rvts85">To prepare the embedded database (*.Dat files) for conversion to SQL.</span></p>
+<p class="rvps2"><span class="rvts85"><br/></span></p>
+<p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Parameters</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts59"> bMoveMiscFilesToBackup, </span><a class="rvts56" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts59"> bFixALLBogusFilelistEntries </span><a class="rvts56" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts59"> bConvertTo30Format </span><a class="rvts56" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><br/><span class="rvts59">bRepairAndReindex </span><a class="rvts56" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts59"> bFixBogusDates Returns Boolean</span></p>
+<div class="rvps6">
 <table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps20"><span class="rvts80">Parameter</span></p>
+   <p class="rvps16"><span class="rvts68">Parameter</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps20"><span class="rvts80">Description</span></p>
+   <p class="rvps16"><span class="rvts68">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">bMoveMiscFilesToBackup</span></p>
+   <p class="rvps11"><span class="rvts59">bMoveMiscFilesToBackup</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">To move files that doesn't belong in the Data folder to a sub-backup folder</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">bFixALLBogusFilelistEntries</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">Removes Filelist.cfg entries with no .Dat or .int file in the Data folder.</span></p>
+   <p class="rvps11"><span class="rvts59">To move files that doesn't belong in the Data folder to a sub-backup folder</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">bConvertTo30Format</span></p>
+   <p class="rvps11"><span class="rvts59">bFixALLBogusFilelistEntries</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">Converts Embedded .dat tables from 2.3 to 3.0/4.0 format. Needed to properly repair/reindex of .Dat tables</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">bRepairAndReindex</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">Repairs and reindex all tables in Filelist.cfg</span></p>
+   <p class="rvps11"><span class="rvts59">Removes Filelist.cfg entries with no .Dat or .int file in the Data folder.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">bFixBogusDates</span></p>
+   <p class="rvps11"><span class="rvts59">bConvertTo30Format</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">Inserts a lowest allowed date value for all tables and all columns/fields that is of Date type.</span></p>
+   <p class="rvps11"><span class="rvts59">Converts Embedded .dat tables from 2.3 to 3.0/4.0 format. Needed to properly repair/reindex of .Dat tables</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts59">bRepairAndReindex</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts59">Repairs and reindex all tables in Filelist.cfg</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts59">bFixBogusDates</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts59">Inserts a lowest allowed date value for all tables and all columns/fields that is of Date type.</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts90"><br/></span></p>
-<p class="rvps2"><span class="rvts90">Syntax</span></p>
-<p class="rvps2"><span class="rvts90"><br/></span></p>
-<p class="rvps13"><span class="rvts42">Function UtilPrepareDataFolderForSQLConversion Boolean </span><span class="rvts74">bMoveMiscFilesToBackup</span><span class="rvts42"> Boolean </span><span class="rvts74">bConvertTo30Format</span><span class="rvts42"> Boolean </span><span class="rvts74">bRepairAndReindex</span><span class="rvts42"> Boolean </span><span class="rvts74">bFixBogusDates</span><span class="rvts42"> Returns Boolean</span></p>
+<p class="rvps2"><span class="rvts83"><br/></span></p>
+<p class="rvps2"><span class="rvts83">Syntax</span></p>
+<p class="rvps2"><span class="rvts83"><br/></span></p>
+<p class="rvps9"><span class="rvts29">Function UtilPrepareDataFolderForSQLConversion Boolean </span><span class="rvts59">bMoveMiscFilesToBackup</span><span class="rvts29"> Boolean </span><span class="rvts59">bConvertTo30Format</span><span class="rvts29"> Boolean </span><span class="rvts59">bRepairAndReindex</span><span class="rvts29"> Boolean </span><span class="rvts59">bFixBogusDates</span><span class="rvts29"> Returns Boolean</span></p>
 <div class="rvps2">
 <table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts74">Call:</span></p>
+   <p class="rvps2"><span class="rvts59">Call:</span></p>
   </td>
   <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts42">Get UtilPrepareDataFolderForSQLConversion True True True True True to bOK</span></p>
+   <p class="rvps2"><span class="rvts29">Get UtilPrepareDataFolderForSQLConversion True True True True True to bOK</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts90"><br/></span></p>
-<p class="rvps2"><span class="rvts91">Example</span></p>
-<p class="rvps2"><span class="rvts63"><br/></span></p>
-<p class="rvps13"><span class="rvts83">Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
-<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
-<p class="rvps13"><span class="rvts42"><br/></span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp;&nbsp;</span><span class="rvts88"> &nbsp; &nbsp;Get </span><span class="rvts42">UtilPrepareDataFolderForSQLConversion</span><span class="rvts88"> </span><span class="rvts83">True True True True True to bOK</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps13"><span class="rvts83"><br/></span></p>
-<p class="rvps13"><span class="rvts83">End_Object</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts83"><br/></span></p>
+<p class="rvps2"><span class="rvts84">Example</span></p>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps9"><span class="rvts72">Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
+<p class="rvps9"><span class="rvts29"><br/></span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp;&nbsp;</span><span class="rvts80"> &nbsp; &nbsp;Get </span><span class="rvts29">UtilPrepareDataFolderForSQLConversion</span><span class="rvts80"> </span><span class="rvts72">True True True True True to bOK</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps9"><span class="rvts72"><br/></span></p>
+<p class="rvps9"><span class="rvts72">End_Object</span></p>
 
             </div>
             

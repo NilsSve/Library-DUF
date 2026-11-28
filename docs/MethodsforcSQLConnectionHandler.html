@@ -171,98 +171,98 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Methods for </span></span><span class="rvts0"><a class="rvts81" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Methods for </span></span><span class="rvts0"><a class="rvts70" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a></span></h1>
 <div class="rvps2">
 <table width="100%" style="border-width: 0px; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts80">Name</span></p>
+   <p class="rvps3"><span class="rvts68">Name</span></p>
   </td>
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts80">Description</span></p>
+   <p class="rvps3"><span class="rvts68">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts64">CreateSQLConnection</span></p>
+   <p class="rvps2"><span class="rvts57">CreateSQLConnection</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts74">It will call the CreateConnectionID of the cCLIHandler class that will be used to open SQL tables. Note that you normally don't need to send this message as it is made automatically by the Database Update Framework.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts64">ConstructConnectionString</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts74">Constructs a proper connection string. Pass; sServer, sDatabase, bTrusted, sUserID and sPassword.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts64">AutoSetConnectionID</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts74">Called when the object is constructed. It will check the psDriverID for a ConnectionID and save it as the psConnectionID property. It is used whenever a login to the database is needed.</span></p>
+   <p class="rvps2"><span class="rvts59">It will call the CreateConnectionID of the cCLIHandler class that will be used to open SQL tables. Note that you normally don't need to send this message as it is made automatically by the Database Update Framework.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts64">DeComposeConnectionString</span></p>
+   <p class="rvps2"><span class="rvts57">ConstructConnectionString</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts74">Takes a connection string as parameter and returns a tSQLConnectionSettings struct with the; sConnectionID, sServer, sDatabase, sUser, sPassword and bTrusted parameters.</span></p>
+   <p class="rvps2"><span class="rvts59">Constructs a proper connection string. Pass; sServer, sDatabase, bTrusted, sUserID and sPassword.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts64">ParseKeyWord</span></p>
+   <p class="rvps2"><span class="rvts57">AutoSetConnectionID</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts74">Sub function used to extract keywords from a connection string.</span></p>
+   <p class="rvps2"><span class="rvts59">Called when the object is constructed. It will check the psDriverID for a ConnectionID and save it as the psConnectionID property. It is used whenever a login to the database is needed.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts64">RedirectConnection</span></p>
+   <p class="rvps2"><span class="rvts57">DeComposeConnectionString</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts74">Redirects a database connection. Pass the old connection string and a new one. Makes changes to the cCLIHandler object.</span></p>
+   <p class="rvps2"><span class="rvts59">Takes a connection string as parameter and returns a tSQLConnectionSettings struct with the; sConnectionID, sServer, sDatabase, sUser, sPassword and bTrusted parameters.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts64">RemoveExistingConnectionID</span></p>
+   <p class="rvps2"><span class="rvts57">ParseKeyWord</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts74">This is needed when the connection ID in the SQLConnections.ini file also exists in e.g. the MSSQLDRV.ini file. It is then needed to delete that one before creating a new one from the SQLConnections.ini file. Else an error will be raised that the ID already exists.</span></p>
+   <p class="rvps2"><span class="rvts59">Sub function used to extract keywords from a connection string.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts64">ExistingConnectionSettings</span></p>
+   <p class="rvps2"><span class="rvts57">RedirectConnection</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts74">Returns a tSQLConnectionsSettings struct with all of the current connection settings for the passed driver ID and connection ID.</span></p>
+   <p class="rvps2"><span class="rvts59">Redirects a database connection. Pass the old connection string and a new one. Makes changes to the cCLIHandler object.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts64">UpdateConnectionString</span></p>
+   <p class="rvps2"><span class="rvts57">RemoveExistingConnectionID</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts74">This will update the connection settings of the cCLIHandler object. Pass a tSQLConnectionSettings struct.</span></p>
+   <p class="rvps2"><span class="rvts59">This is needed when the connection ID in the SQLConnections.ini file also exists in e.g. the MSSQLDRV.ini file. It is then needed to delete that one before creating a new one from the SQLConnections.ini file. Else an error will be raised that the ID already exists.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts57">ExistingConnectionSettings</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts59">Returns a tSQLConnectionsSettings struct with all of the current connection settings for the passed driver ID and connection ID.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts57">UpdateConnectionString</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts59">This will update the connection settings of the cCLIHandler object. Pass a tSQLConnectionSettings struct.</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts62"><br/></span></p>
-<p class="rvps2"><span class="rvts62"><br/></span></p>
-<p class="rvps2"><span class="rvts62"><br/></span></p>
-<p class="rvps2"><span class="rvts62"><br/></span></p>
-<p class="rvps2"><span class="rvts62"><br/></span></p>
-<p class="rvps2"><span class="rvts62"><br/></span></p>
-<p class="rvps2"><span class="rvts62"><br/></span></p>
+<p class="rvps2"><span class="rvts67"><br/></span></p>
+<p class="rvps2"><span class="rvts67"><br/></span></p>
+<p class="rvps2"><span class="rvts67"><br/></span></p>
+<p class="rvps2"><span class="rvts67"><br/></span></p>
+<p class="rvps2"><span class="rvts67"><br/></span></p>
+<p class="rvps2"><span class="rvts67"><br/></span></p>
+<p class="rvps2"><span class="rvts67"><br/></span></p>
 
             </div>
             

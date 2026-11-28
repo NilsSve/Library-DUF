@@ -171,105 +171,105 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">&nbsp;DUF Code Generator</span></span></h1>
-<p class="rvps14"><span class="rvts74">See Also: </span><a class="rvts65" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">&nbsp;DUF Code Generator</span></span></h1>
+<p class="rvps13"><span class="rvts59">See Also: </span><a class="rvts58" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
 <p class="rvps2"><img alt="" style="width : 600px; height : 504px; padding : 1px; margin : 20px 20px;" src="lib/DUFCodeGenerator.png"></p>
-<p class="rvps2"><span class="rvts74">The Code Generator is intended to be used after the initial first inclusion of the framework. So if your program was using e.g. the DataFlex embedded database, you first need to create a cDbUpdateVersion object where tables are converted to SQL. For the next database revision you can use the Code Generator to make the customer database identical to the current development database.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts74">The Database Update Framework (DUF) Code Generator program is a tool that can create a snap-shot of the development database by generating database update code (DUF) to an cDbUpdteVersion object package (*.pkg file). This generated file should be compiled into your main program with a "Use" statement inside the cDbUpdateHandler object, as the last line. When run at customer site the logic will check if an update of the customer's database is needed and then automatically make necessary database changes.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts66">Important: See also </span><a class="rvts51" href="Howtheautomaticupdateworks.html">How the automatic update works</a><span class="rvts66"> for an explanation on how the inner logic works for auto-generated packages, and potential pitfalls.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts74">As an option it can compare two databases and create a report with differences. See also: "How to use the tool - </span><a class="rvts115" href="DUFCodeGenerator.html#Compare_Databases">Compare Databases</a><span class="rvts74">" below.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts75">Note that you must have used the "DUF SQL Connections" tool to specify the SQL login details properly before any Filelist.cfg with SQL tables can be used/opened properly.</span></p>
-<p class="rvps2"><span class="rvts75"><br/></span></p>
-<p class="rvps29"><span class="rvts111">How to use the tool - Code Generator</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts66">Select FROM Filelist.cfg</span></p>
-<p class="rvps2"><span class="rvts74">Press F4 or click the [...] button on the end of the form, to select a Filelist.cfg from your development Data folder. The "Select Tables" grid will automatically be filled with all tables read from the selected Filelist.cfg.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts66">Select Tables</span></p>
-<p class="rvps2"><span class="rvts74">Right-click the grid and select "Select All" to select all tables from the Filelist.cfg. This is the recommended procedure, and it will generate DUF code for all tables. However, there might be occations where it is not suitable to select all tables and thus you are in control on what to select</span><span class="rvts75">.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts66">Configure Code Generation</span></p>
-<p class="rvps2"><span class="rvts74">It is recommended to leave all flags in the "Configure Code Generation" as they are.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts66">Configure Generated File Name</span></p>
-<p class="rvps2"><span class="rvts74">The next pnVersionNumber was read from the DbVersion table when the Filelist.cfg was selected. The DbVersion table was/should have been created by the Database Update Framework the first time it was added to your program and it was compiled &amp; run for the first time. The value was incremented to the next decimal value (+ .1). This version number is used to create the suggested file name for the DUF code to be created.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts74">Click the "Generate Code!" button and the file will get created for you. All you have to do now is to include the package into your main program.&nbsp;</span></p>
-<p class="rvps2"><span class="rvts75">NOTE: After testing the newly created file, you might want to remark the line "Use</span><span class="rvts100">DUF_MultipleTablesXXX.pkg</span><span class="rvts75">" until release date to avoid including the file each time the program is compiled as the compile otherwise will take considerably more time.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts74">Example;</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps13"><span class="rvts83">Object oDbUpdateHandler is a cDbUpdateHandler</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Set piDbVersionFileNumber &nbsp;to 38</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Set pbAutoCreateDbVersionTable to True</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Set pbCheckDataFlexUserCount to False</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Set psCollation to "Latin1_General_CS_AS"</span></p>
-<p class="rvps13"><span class="rvts83"><br/></span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; String sDatabase sDriverID sCollation</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Set DF_DATABASE_DEFAULT_DEFAULT_DATE_DUF &nbsp; &nbsp; to CS_DUFLowestSQLDateValue</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Set DF_DATABASE_DEFAULT_DEFAULT_DATETIME_DUF to CS_DUFLowestSQLDateValue&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Get psDriverID &nbsp; &nbsp;to sDriverID</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Move "MyDatabase" to sDatabase &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate sDriverID sDatabase True True to bOK</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box ("Something went wrong and the SQL database '" + sDatabase + "' could NOT be created.\n\n Is 'Microsoft SQL Server' installed properly, and is the SQLConnections.ini file pointing to 'master'?\n\nThe program will now exit.")</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Get psCollation to sCollation</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; If (sCollation &lt;&gt; "Latin1_General_CS_AS") Begin</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCollationChange sDatabase 'Latin1_General_CS_AS' to bOK</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps13"><span class="rvts83"><br/></span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Object oDbUpdateVersion1_0 is a cDbUpdateVersion</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate &nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps13"><span class="rvts83"><br/></span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send ApiTableConvertALLToSql &nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // These tables are _not_ automatically converted to SQL by the&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // ApiTableConvertALLToSql message, so lets convert them now.</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL &nbsp;38 to bOK</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL 253 to bOK</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL 254 to bOK</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get UtilMoveAllEmbeddedToBackupFolder to bOK &nbsp; &nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; End_Object</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; Use DUF_MultipleTables1_1.pkg</span></p>
-<p class="rvps13"><span class="rvts83"><br/></span></p>
-<p class="rvps13"><span class="rvts83">End_Object &nbsp; &nbsp;</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts66">Helper - Create local program button</span></p>
-<p class="rvps2"><span class="rvts74">This button can be used to create a local help program that includes the generated package file. It is only intented to be used internally in development. The purpose is to propagate database changes between developers that has their own copy of the development database. So if programmer A has added or changed a table/field/index/relation, that particular table can be selected from the "Select Tables" grid. Then the "Generate Code!" and "Helper Create local program" buttons. Programmer A can then provide that code to programmer B, that only needs to compile &amp; run the program to automatically update his copy of the database with the changes made by programmer A.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts66">Folder - Open containing folder</span></p>
-<p class="rvps2"><span class="rvts74">Opens Windows Exlorer and selects the newly created package file.</span></p>
-<p class="rvps29"><span class="rvts111"><br/></span></p>
-<p class="rvps29"><span class="rvts111"></span><br/><span class="rvts111">How to use the tool - </span><a name="Compare_Databases"></a><span class="rvts111">Compare Databases</span></p>
-<p class="rvps29"><span class="rvts111"><br/></span></p>
-<p class="rvps2"><span class="rvts74">The routine can compare two databases that are present on the same machine or network. It can compare a DataFlex embedded database to an SQL version, or any combination of these. In short the format of the two databases to compare doesn't matter. The routine was written to test the "Code Generator" logic, so while being correct the presented compare result might be slightly wrong at times and can't fully be trusted.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts74">Just select the two Filelist.cfg files for the development and "customer" copy and click the "Compare Databases!" button.</span></p>
-<p class="rvps2"><span class="rvts75">Note that you must have used the "DUF SQL Connections" tool to specify the SQL login details properly before any Filelist.cfg can be used properly.</span></p>
-<p class="rvps2"><span class="rvts90"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Next Topic</span></p>
-<p class="rvps5"><span class="rvts22"><br/></span></p>
-<p class="rvps5"><a class="rvts22" href="DUFTestProgram.html">DbUpdateFrameworkTests program</a></p>
+<p class="rvps2"><span class="rvts59">The Code Generator is intended to be used after the initial first inclusion of the framework. So if your program was using e.g. the DataFlex embedded database, you first need to create a cDbUpdateVersion object where tables are converted to SQL. For the next database revision you can use the Code Generator to make the customer database identical to the current development database.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts59">The Database Update Framework (DUF) Code Generator program is a tool that can create a snap-shot of the development database by generating database update code (DUF) to an cDbUpdteVersion object package (*.pkg file). This generated file should be compiled into your main program with a "Use" statement inside the cDbUpdateHandler object, as the last line. When run at customer site the logic will check if an update of the customer's database is needed and then automatically make necessary database changes.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts61">Important: See also </span><a class="rvts40" href="Howtheautomaticupdateworks.html">How the automatic update works</a><span class="rvts61"> for an explanation on how the inner logic works for auto-generated packages, and potential pitfalls.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts59">As an option it can compare two databases and create a report with differences. See also: "How to use the tool - </span><a class="rvts109" href="DUFCodeGenerator.html#Compare_Databases">Compare Databases</a><span class="rvts59">" below.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts65">Note that you must have used the "DUF SQL Connections" tool to specify the SQL login details properly before any Filelist.cfg with SQL tables can be used/opened properly.</span></p>
+<p class="rvps2"><span class="rvts65"><br/></span></p>
+<p class="rvps25"><span class="rvts106">How to use the tool - Code Generator</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts61">Select FROM Filelist.cfg</span></p>
+<p class="rvps2"><span class="rvts59">Press F4 or click the [...] button on the end of the form, to select a Filelist.cfg from your development Data folder. The "Select Tables" grid will automatically be filled with all tables read from the selected Filelist.cfg.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts61">Select Tables</span></p>
+<p class="rvps2"><span class="rvts59">Right-click the grid and select "Select All" to select all tables from the Filelist.cfg. This is the recommended procedure, and it will generate DUF code for all tables. However, there might be occations where it is not suitable to select all tables and thus you are in control on what to select</span><span class="rvts65">.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts61">Configure Code Generation</span></p>
+<p class="rvps2"><span class="rvts59">It is recommended to leave all flags in the "Configure Code Generation" as they are.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts61">Configure Generated File Name</span></p>
+<p class="rvps2"><span class="rvts59">The next pnVersionNumber was read from the DbVersion table when the Filelist.cfg was selected. The DbVersion table was/should have been created by the Database Update Framework the first time it was added to your program and it was compiled &amp; run for the first time. The value was incremented to the next decimal value (+ .1). This version number is used to create the suggested file name for the DUF code to be created.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts59">Click the "Generate Code!" button and the file will get created for you. All you have to do now is to include the package into your main program.&nbsp;</span></p>
+<p class="rvps2"><span class="rvts65">NOTE: After testing the newly created file, you might want to remark the line "Use</span><span class="rvts95">DUF_MultipleTablesXXX.pkg</span><span class="rvts65">" until release date to avoid including the file each time the program is compiled as the compile otherwise will take considerably more time.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts59">Example;</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps9"><span class="rvts72">Object oDbUpdateHandler is a cDbUpdateHandler</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set piDbVersionFileNumber &nbsp;to 38</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set pbAutoCreateDbVersionTable to True</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set pbCheckDataFlexUserCount to False</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set psCollation to "Latin1_General_CS_AS"</span></p>
+<p class="rvps9"><span class="rvts72"><br/></span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; String sDatabase sDriverID sCollation</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Set DF_DATABASE_DEFAULT_DEFAULT_DATE_DUF &nbsp; &nbsp; to CS_DUFLowestSQLDateValue</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Set DF_DATABASE_DEFAULT_DEFAULT_DATETIME_DUF to CS_DUFLowestSQLDateValue&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get psDriverID &nbsp; &nbsp;to sDriverID</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Move "MyDatabase" to sDatabase &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate sDriverID sDatabase True True to bOK</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box ("Something went wrong and the SQL database '" + sDatabase + "' could NOT be created.\n\n Is 'Microsoft SQL Server' installed properly, and is the SQLConnections.ini file pointing to 'master'?\n\nThe program will now exit.")</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get psCollation to sCollation</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; If (sCollation &lt;&gt; "Latin1_General_CS_AS") Begin</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCollationChange sDatabase 'Latin1_General_CS_AS' to bOK</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps9"><span class="rvts72"><br/></span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Object oDbUpdateVersion1_0 is a cDbUpdateVersion</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate &nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps9"><span class="rvts72"><br/></span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send ApiTableConvertALLToSql &nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // These tables are _not_ automatically converted to SQL by the&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // ApiTableConvertALLToSql message, so lets convert them now.</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL &nbsp;38 to bOK</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL 253 to bOK</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL 254 to bOK</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get UtilMoveAllEmbeddedToBackupFolder to bOK &nbsp; &nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; End_Object</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; Use DUF_MultipleTables1_1.pkg</span></p>
+<p class="rvps9"><span class="rvts72"><br/></span></p>
+<p class="rvps9"><span class="rvts72">End_Object &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts61">Helper - Create local program button</span></p>
+<p class="rvps2"><span class="rvts59">This button can be used to create a local help program that includes the generated package file. It is only intented to be used internally in development. The purpose is to propagate database changes between developers that has their own copy of the development database. So if programmer A has added or changed a table/field/index/relation, that particular table can be selected from the "Select Tables" grid. Then the "Generate Code!" and "Helper Create local program" buttons. Programmer A can then provide that code to programmer B, that only needs to compile &amp; run the program to automatically update his copy of the database with the changes made by programmer A.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts61">Folder - Open containing folder</span></p>
+<p class="rvps2"><span class="rvts59">Opens Windows Exlorer and selects the newly created package file.</span></p>
+<p class="rvps25"><span class="rvts106"><br/></span></p>
+<p class="rvps25"><span class="rvts106"></span><br/><span class="rvts106">How to use the tool - </span><a name="Compare_Databases"></a><span class="rvts106">Compare Databases</span></p>
+<p class="rvps25"><span class="rvts106"><br/></span></p>
+<p class="rvps2"><span class="rvts59">The routine can compare two databases that are present on the same machine or network. It can compare a DataFlex embedded database to an SQL version, or any combination of these. In short the format of the two databases to compare doesn't matter. The routine was written to test the "Code Generator" logic, so while being correct the presented compare result might be slightly wrong at times and can't fully be trusted.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts59">Just select the two Filelist.cfg files for the development and "customer" copy and click the "Compare Databases!" button.</span></p>
+<p class="rvps2"><span class="rvts65">Note that you must have used the "DUF SQL Connections" tool to specify the SQL login details properly before any Filelist.cfg can be used properly.</span></p>
+<p class="rvps2"><span class="rvts83"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Next Topic</span></p>
+<p class="rvps11"><span class="rvts56"><br/></span></p>
+<p class="rvps11"><a class="rvts56" href="DUFTestProgram.html">DbUpdateFrameworkTests program</a></p>
 
             </div>
             

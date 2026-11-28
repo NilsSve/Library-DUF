@@ -171,36 +171,36 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Class: cSQLConnectionHandler</span></span></h1>
-<p class="rvps14"><span class="rvts74">See Also: </span><a class="rvts65" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
-<p class="rvps2"><a class="rvts65" href="PropertiesforcDbUpdateVersion.html"><br/></a></p>
-<p class="rvps2"><a class="rvts22" href="PropertiesforcSQLConnectionHandl.html">Properties</a><span class="rvts74"> &nbsp;</span><span class="rvts64">Events</span><span class="rvts74"> &nbsp;</span><a class="rvts22" href="MethodsforcSQLConnectionHandler.html">Methods</a></p>
-<p class="rvps2"><span class="rvts78"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Hierarchy</span></p>
-<p class="rvps14"><a class="rvts65" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts64">---</span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts64">------</span><span class="rvts50">cSQLConnectionHandler</span><br/><span class="rvts64">---------</span><a class="rvts22" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts64">---------</span><a class="rvts22" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
-<p class="rvps14"><span class="rvts11"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Library</span><span class="rvts66">: </span><span class="rvts74">Windows Application Class Library</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Package</span><span class="rvts66">: </span><span class="rvts74">cSQLConnectionHandler.pkg</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Description</span></p>
-<p class="rvps11"><span class="rvts60">Child class of the</span><a class="rvts85" href="cDbUpdateHandler.html"> </a><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts60"> class, but can also be used stand-alone for automatic login to SQL databases. An instance of this class is automatically created by the </span><span class="rvts11">cDbUpdateHandler</span><span class="rvts44"> class. </span><span class="rvts61">Thus there is no need to instantiate the class if using the Database Update Framework. </span><span class="rvts60">It can also be used stand-alone outside the DbUpdateFramework to use SQL connections in a program. Just place an object of the class right after the cApplication object and use the SQLConnections tool to setup your server connection(s).</span></p>
-<p class="rvps11"><span class="rvts61"><br/></span></p>
-<p class="rvps11"><span class="rvts60">It is not being used for the embedded database and only when SQLxxx functions of the DbUpdateFunctionLibrary are used.&nbsp;</span></p>
-<p class="rvps11"><span class="rvts60"><br/></span></p>
-<p class="rvps11"><span class="rvts60">However, it is mandatory to setup at least one connection with the </span><a class="rvts22" href="DUFSQLConnectionsTool.html">SQLConnections</a><span class="rvts60"> tool if any of the SQLxxx functions are going to be used or if any contact should be made to an SQL database. It automatically loads the active connection from the SQLConnections.ini file when the Database Update Framework is initialized. Although there are several low level messages for manipulating the login details, all the connection logic is automatically taken care of by the framework.</span></p>
-<p class="rvps11"><span class="rvts60"><br/></span></p>
-<p class="rvps11"><span class="rvts60">Internally it uses the </span><a class="rvts22" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><span class="rvts60"> class for communicating with the SQLConnections.ini file.</span></p>
-<p class="rvps11"><span class="rvts60"><br/></span></p>
-<p class="rvps11"><span class="rvts60">See </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts60"> for more info about the container object</span><span class="rvts74">.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Important</span></p>
-<p class="rvps11"><span class="rvts93">If you are using DataFlex 19 or later and have placed a cConnection object inside the cApplication object, those settings will automatically be picked up by the framework. However, since there are more properties that can be set by the SQLConnection tool it might still be a good idea to use it. An alternative is to set those properties in the cDbUpdateHandler object.</span></p>
-<p class="rvps11"><span class="rvts76"><br/></span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts63">Next Topic</span></p>
-<p class="rvps5"><span class="rvts11"><br/></span></p>
-<p class="rvps5"><a class="rvts22" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Class: cSQLConnectionHandler</span></span></h1>
+<p class="rvps13"><span class="rvts59">See Also: </span><a class="rvts58" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
+<p class="rvps2"><a class="rvts58" href="PropertiesforcDbUpdateVersion.html"><br/></a></p>
+<p class="rvps2"><a class="rvts56" href="PropertiesforcSQLConnectionHandl.html">Properties</a><span class="rvts59"> &nbsp;</span><span class="rvts57">Events</span><span class="rvts59"> &nbsp;</span><a class="rvts56" href="MethodsforcSQLConnectionHandler.html">Methods</a></p>
+<p class="rvps2"><span class="rvts62"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Hierarchy</span></p>
+<p class="rvps13"><a class="rvts58" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts57">---</span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts57">------</span><span class="rvts39">cSQLConnectionHandler</span><br/><span class="rvts57">---------</span><a class="rvts56" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts57">---------</span><a class="rvts56" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
+<p class="rvps13"><span class="rvts37"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Library</span><span class="rvts61">: </span><span class="rvts59">Windows Application Class Library</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Package</span><span class="rvts61">: </span><span class="rvts59">cSQLConnectionHandler.pkg</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Description</span></p>
+<p class="rvps6"><span class="rvts50">Child class of the</span><a class="rvts75" href="cDbUpdateHandler.html"> </a><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts50"> class, but can also be used stand-alone for automatic login to SQL databases. An instance of this class is automatically created by the </span><span class="rvts37">cDbUpdateHandler</span><span class="rvts31"> class. </span><span class="rvts51">Thus there is no need to instantiate the class if using the Database Update Framework. </span><span class="rvts50">It can also be used stand-alone outside the DbUpdateFramework to use SQL connections in a program. Just place an object of the class right after the cApplication object and use the SQLConnections tool to setup your server connection(s).</span></p>
+<p class="rvps6"><span class="rvts51"><br/></span></p>
+<p class="rvps6"><span class="rvts50">It is not being used for the embedded database and only when SQLxxx functions of the DbUpdateFunctionLibrary are used.&nbsp;</span></p>
+<p class="rvps6"><span class="rvts50"><br/></span></p>
+<p class="rvps6"><span class="rvts50">However, it is mandatory to setup at least one connection with the </span><a class="rvts56" href="DUFSQLConnectionsTool.html">SQLConnections</a><span class="rvts50"> tool if any of the SQLxxx functions are going to be used or if any contact should be made to an SQL database. It automatically loads the active connection from the SQLConnections.ini file when the Database Update Framework is initialized. Although there are several low level messages for manipulating the login details, all the connection logic is automatically taken care of by the framework.</span></p>
+<p class="rvps6"><span class="rvts50"><br/></span></p>
+<p class="rvps6"><span class="rvts50">Internally it uses the </span><a class="rvts56" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><span class="rvts50"> class for communicating with the SQLConnections.ini file.</span></p>
+<p class="rvps6"><span class="rvts50"><br/></span></p>
+<p class="rvps6"><span class="rvts50">See </span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts50"> for more info about the container object</span><span class="rvts59">.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Important</span></p>
+<p class="rvps6"><span class="rvts86">If you are using DataFlex 19 or later and have placed a cConnection object inside the cApplication object, those settings will automatically be picked up by the framework. However, since there are more properties that can be set by the SQLConnection tool it might still be a good idea to use it. An alternative is to set those properties in the cDbUpdateHandler object.</span></p>
+<p class="rvps6"><span class="rvts66"><br/></span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts55">Next Topic</span></p>
+<p class="rvps11"><span class="rvts37"><br/></span></p>
+<p class="rvps11"><a class="rvts56" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a></p>
 
             </div>
             

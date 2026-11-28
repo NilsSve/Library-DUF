@@ -171,74 +171,74 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">SQLTableConvertToEmbedded - </span></span><span class="rvts0"><a class="rvts81" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts74">To convert an SQL table to embedded. If you instead want to convert an Embedded DataFlex (.dat) table to SQL see: </span><a class="rvts22" href="ApiTableConvertToSQL.html">ApiTableConvertToSQL</a></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts75">Typical usage for this function is when you need to convert from one SQL back-end to another. There is </span><span class="rvts76">no</span><span class="rvts75"> method in the framework to make an SQL -&gt; SQL conversion. This is considered a very unusual situation. Instead you need to create one cDbUpdateVersion object and use the SQLTableConvertToEmbedded function for a table. Then in another cDbUpdateVersion object you can use the ApiTableConvertToSQL method to convert from Embedded to SQL.</span></p>
-<p class="rvps2"><span class="rvts95"><br/></span></p>
-<p class="rvps2"><span class="rvts92"><br/></span></p>
-<p class="rvps2"><span class="rvts90">Type</span><span class="rvts66">:</span><span class="rvts74"> </span><a class="rvts22" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts90"></span><br/><span class="rvts90">Parameters</span><span class="rvts66">: </span><span class="rvts22">Handle</span><span class="rvts74"> hTable </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts74"> bCopyData</span><br/><span class="rvts74"><br/></span></p>
-<div class="rvps11">
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">SQLTableConvertToEmbedded - </span></span><span class="rvts0"><a class="rvts70" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts59">To convert an SQL table to embedded. If you instead want to convert an Embedded DataFlex (.dat) table to SQL see: </span><a class="rvts56" href="ApiTableConvertToSQL.html">ApiTableConvertToSQL</a></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts65">Typical usage for this function is when you need to convert from one SQL back-end to another. There is </span><span class="rvts66">no</span><span class="rvts65"> method in the framework to make an SQL -&gt; SQL conversion. This is considered a very unusual situation. Instead you need to create one cDbUpdateVersion object and use the SQLTableConvertToEmbedded function for a table. Then in another cDbUpdateVersion object you can use the ApiTableConvertToSQL method to convert from Embedded to SQL.</span></p>
+<p class="rvps2"><span class="rvts88"><br/></span></p>
+<p class="rvps2"><span class="rvts85"><br/></span></p>
+<p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Parameters</span><span class="rvts61">: </span><span class="rvts56">Handle</span><span class="rvts59"> hTable </span><a class="rvts56" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts59"> bCopyData</span><br/><span class="rvts59"><br/></span></p>
+<div class="rvps6">
 <table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps20"><span class="rvts80">Parameter</span></p>
+   <p class="rvps16"><span class="rvts68">Parameter</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps20"><span class="rvts80">Description</span></p>
+   <p class="rvps16"><span class="rvts68">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">hTable</span></p>
+   <p class="rvps11"><span class="rvts59">hTable</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">A file handle to the table name. Same as the Filelist.cfg slot number.</span></p>
+   <p class="rvps11"><span class="rvts59">A file handle to the table name. Same as the Filelist.cfg slot number.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">bCopyData</span></p>
+   <p class="rvps11"><span class="rvts59">bCopyData</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">Pass a True if data should be copied to the new table</span></p>
+   <p class="rvps11"><span class="rvts59">Pass a True if data should be copied to the new table</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts90"><br/></span></p>
-<p class="rvps2"><span class="rvts90">Syntax</span></p>
-<p class="rvps2"><span class="rvts90"><br/></span></p>
-<p class="rvps13"><span class="rvts42">Function SQLTableConvertToEmbedded Handle hTable Boolean bCopyData</span></p>
+<p class="rvps2"><span class="rvts83"><br/></span></p>
+<p class="rvps2"><span class="rvts83">Syntax</span></p>
+<p class="rvps2"><span class="rvts83"><br/></span></p>
+<p class="rvps9"><span class="rvts29">Function SQLTableConvertToEmbedded Handle hTable Boolean bCopyData</span></p>
 <div class="rvps2">
 <table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts74">Call:</span></p>
+   <p class="rvps2"><span class="rvts59">Call:</span></p>
   </td>
   <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts42">Get SQLTableConvertToEmbedded Suppliers.File_Number True to bOK</span></p>
+   <p class="rvps2"><span class="rvts29">Get SQLTableConvertToEmbedded Suppliers.File_Number True to bOK</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts90"></span><br/><span class="rvts90">Description</span></p>
-<p class="rvps14"><span class="rvts60">Use it to convert an SQL table to a DataFlex .dat (Embedded) file. The file handle is the same as the file number in Filelist.cfg.</span></p>
-<p class="rvps2"><span class="rvts91"><br/></span></p>
-<p class="rvps2"><span class="rvts91">Example 1</span></p>
-<p class="rvps2"><span class="rvts63"><br/></span></p>
-<p class="rvps13"><span class="rvts83">Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
-<p class="rvps13"><span class="rvts83"><br/></span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp;&nbsp;</span><span class="rvts88"> &nbsp; &nbsp;Get </span><span class="rvts42">SQLTableConvertToEmbedded</span><span class="rvts88"> Employees.File_Number False to bOK</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps13"><span class="rvts83"><br/></span></p>
-<p class="rvps13"><span class="rvts83">End_Object</span></p>
-<p class="rvps2"><span class="rvts11"><br/></span></p>
-<p class="rvps2"><span class="rvts11"><br/></span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Description</span></p>
+<p class="rvps13"><span class="rvts50">Use it to convert an SQL table to a DataFlex .dat (Embedded) file. The file handle is the same as the file number in Filelist.cfg.</span></p>
+<p class="rvps2"><span class="rvts84"><br/></span></p>
+<p class="rvps2"><span class="rvts84">Example 1</span></p>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps9"><span class="rvts72">Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
+<p class="rvps9"><span class="rvts72"><br/></span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp;&nbsp;</span><span class="rvts80"> &nbsp; &nbsp;Get </span><span class="rvts29">SQLTableConvertToEmbedded</span><span class="rvts80"> Employees.File_Number False to bOK</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps9"><span class="rvts72"><br/></span></p>
+<p class="rvps9"><span class="rvts72">End_Object</span></p>
+<p class="rvps2"><span class="rvts37"><br/></span></p>
+<p class="rvps2"><span class="rvts37"><br/></span></p>
 
             </div>
             

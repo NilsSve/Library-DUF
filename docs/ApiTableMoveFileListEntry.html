@@ -171,100 +171,100 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">ApiTableMoveFileListEntry - </span></span><span class="rvts0"><a class="rvts81" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts74">To move a filelist slot to another location (Filelist.cfg slot number). The function internally calls the ApiTableChangeFileListSlot function twice. First it creates the hToSlot filelist.cfg entry, then it removes the hFromSlot filelist entry by setting the RootName, LogicalName and DisplayName to blank ("").</span></p>
-<p class="rvps2"><span class="rvts92"><br/></span></p>
-<p class="rvps2"><span class="rvts90">Type</span><span class="rvts66">:</span><span class="rvts74"> </span><a class="rvts22" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts90"></span><br/><span class="rvts90">Parameters</span><span class="rvts66">: </span><span class="rvts22">Handle</span><span class="rvts74"> hTable </span><a class="rvts22" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts74"> sRootName </span><a class="rvts22" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts74"> sDisplayName </span><a class="rvts22" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts74"> sLogicalName </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts74"> bUseConnectionID </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts74"> bANSI </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts74"> bRecnum&nbsp;</span><br/><span class="rvts74"><br/></span></p>
-<div class="rvps11">
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">ApiTableMoveFileListEntry - </span></span><span class="rvts0"><a class="rvts70" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts59">To move a filelist slot to another location (Filelist.cfg slot number). The function internally calls the ApiTableChangeFileListSlot function twice. First it creates the hToSlot filelist.cfg entry, then it removes the hFromSlot filelist entry by setting the RootName, LogicalName and DisplayName to blank ("").</span></p>
+<p class="rvps2"><span class="rvts85"><br/></span></p>
+<p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Parameters</span><span class="rvts61">: </span><span class="rvts56">Handle</span><span class="rvts59"> hTable </span><a class="rvts56" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts59"> sRootName </span><a class="rvts56" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts59"> sDisplayName </span><a class="rvts56" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts59"> sLogicalName </span><a class="rvts56" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts59"> bUseConnectionID </span><a class="rvts56" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts59"> bANSI </span><a class="rvts56" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts59"> bRecnum&nbsp;</span><br/><span class="rvts59"><br/></span></p>
+<div class="rvps6">
 <table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps20"><span class="rvts80">Parameter</span></p>
+   <p class="rvps16"><span class="rvts68">Parameter</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps20"><span class="rvts80">Description</span></p>
+   <p class="rvps16"><span class="rvts68">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">sRootName</span></p>
+   <p class="rvps11"><span class="rvts59">sRootName</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">The root name of the table</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">sTableName</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">The table name or logical name of the table</span></p>
+   <p class="rvps11"><span class="rvts59">The root name of the table</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">sDisplayName</span></p>
+   <p class="rvps11"><span class="rvts59">sTableName</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">The display name of the table</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">hFromSlot</span></p>
-  </td>
-  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">The Filelist.cfg slot number to move FROM (table number).</span></p>
+   <p class="rvps11"><span class="rvts59">The table name or logical name of the table</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">hToSlot</span></p>
+   <p class="rvps11"><span class="rvts59">sDisplayName</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">The Filelist.cfg slot number to move TO (table number).</span></p>
+   <p class="rvps11"><span class="rvts59">The display name of the table</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">sDriverID</span></p>
+   <p class="rvps11"><span class="rvts59">hFromSlot</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts74">The name of the database driver.</span></p>
+   <p class="rvps11"><span class="rvts59">The Filelist.cfg slot number to move FROM (table number).</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts59">hToSlot</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts59">The Filelist.cfg slot number to move TO (table number).</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts59">sDriverID</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
+   <p class="rvps11"><span class="rvts59">The name of the database driver.</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts90"><br/></span></p>
-<p class="rvps2"><span class="rvts90">Syntax</span></p>
-<p class="rvps2"><span class="rvts90"><br/></span></p>
-<p class="rvps13"><span class="rvts42">Function ApiTableMoveFileListEntry String sRootName String sTableName String sDisplayName Handle hFromSlot Handle sToSlot String sDriverID</span></p>
+<p class="rvps2"><span class="rvts83"><br/></span></p>
+<p class="rvps2"><span class="rvts83">Syntax</span></p>
+<p class="rvps2"><span class="rvts83"><br/></span></p>
+<p class="rvps9"><span class="rvts29">Function ApiTableMoveFileListEntry String sRootName String sTableName String sDisplayName Handle hFromSlot Handle sToSlot String sDriverID</span></p>
 <div class="rvps2">
 <table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts74">Call:</span></p>
+   <p class="rvps2"><span class="rvts59">Call:</span></p>
   </td>
   <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts42">Get ApiTableChangeFileListSlot "MyTable" "MyTable" "MyTable" 8 80 MSSQLDRV_ID to bOK</span></p>
+   <p class="rvps2"><span class="rvts29">Get ApiTableChangeFileListSlot "MyTable" "MyTable" "MyTable" 8 80 MSSQLDRV_ID to bOK</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts90"></span><br/><span class="rvts90">Description</span></p>
-<p class="rvps14"><span class="rvts60">Use it to move a table number from one place to another in Filelist.cfg.</span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts91"><br/></span></p>
-<p class="rvps2"><span class="rvts91">Example</span></p>
-<p class="rvps2"><span class="rvts63"><br/></span></p>
-<p class="rvps13"><span class="rvts83">Procedure OnUpdate</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps13"><span class="rvts83">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps13"><span class="rvts88">&nbsp; &nbsp; Get ApiTableChangeFileListSlot "Sales" "Sales" "Sales" hTable MSSQLDRV_ID to bOK</span></p>
-<p class="rvps13"><span class="rvts83"><br/></span></p>
-<p class="rvps13"><span class="rvts83">End_Procedure</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts83"></span><br/><span class="rvts83">Description</span></p>
+<p class="rvps13"><span class="rvts50">Use it to move a table number from one place to another in Filelist.cfg.</span></p>
+<p class="rvps2"><span class="rvts59"><br/></span></p>
+<p class="rvps2"><span class="rvts84"><br/></span></p>
+<p class="rvps2"><span class="rvts84">Example</span></p>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps9"><span class="rvts72">Procedure OnUpdate</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps9"><span class="rvts72">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts80">&nbsp; &nbsp; Get ApiTableChangeFileListSlot "Sales" "Sales" "Sales" hTable MSSQLDRV_ID to bOK</span></p>
+<p class="rvps9"><span class="rvts72"><br/></span></p>
+<p class="rvps9"><span class="rvts72">End_Procedure</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 
             </div>
