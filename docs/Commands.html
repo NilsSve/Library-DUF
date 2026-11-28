@@ -172,112 +172,112 @@
             <div class="main-content">
                 
 <h1 class="rvps7"><span class="rvts0"><span class="rvts23">SQLIncludeScriptFile - The Database Update Framework</span></span></h1>
-<p class="rvps13"><span class="rvts71">See Also: </span><a class="rvts58" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
-<p class="rvps28"><span class="rvts108">Command</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps28"><span class="rvts110">SQLIncludeScriptFile</span></p>
-<p class="rvps2"><span class="rvts105"><br/></span></p>
-<p class="rvps28"><span class="rvts108">Purpose</span></p>
+<p class="rvps14"><span class="rvts74">See Also: </span><a class="rvts65" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
+<p class="rvps29"><span class="rvts111">Command</span></p>
+<p class="rvps2"><span class="rvts63"><br/></span></p>
+<p class="rvps29"><span class="rvts113">SQLIncludeScriptFile</span></p>
+<p class="rvps2"><span class="rvts108"><br/></span></p>
+<p class="rvps29"><span class="rvts111">Purpose</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts11">Use the </span><span class="rvts11">SQLIncludeScriptFile command to include a SQL Script file as a resource into the program. </span><span class="rvts14">It is suggested that a special workspace folder named "Scripts" is created where all .sql script files are kept.</span></p>
 <p class="rvps2"><span class="rvts11"><br/></span></p>
-<p class="rvps28"><span class="rvts108">Syntax</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps11"><span class="rvts80">SQLIncludeScriptFile {SQL script file} as {SQL script resource name}</span></p>
-<p class="rvps2"><span class="rvts80"><br/></span></p>
-<p class="rvps28"><span class="rvts108">What it does</span></p>
+<p class="rvps29"><span class="rvts111">Syntax</span></p>
+<p class="rvps2"><span class="rvts63"><br/></span></p>
+<p class="rvps13"><span class="rvts83">SQLIncludeScriptFile {SQL script file} as {SQL script resource name}</span></p>
+<p class="rvps2"><span class="rvts83"><br/></span></p>
+<p class="rvps29"><span class="rvts111">What it does</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts11">It tells the compiler to include a SQL script file as a resource in the program. The resource can later be retrieved from memory while running the program. It is highly recommended to use the same name for the resource as the input file name that is to be included by the compiler (without the relative path). </span><span class="rvts14">The parameters are compiler directives and they should </span><span class="rvts50">not</span><span class="rvts14"> be surrounded by quotes (""). The default path for embedded resources is the Data folder. If the file to include is not in your Data folder, use a relative path.</span></p>
+<p class="rvps2"><span class="rvts11">It tells the compiler to include a SQL script file as a resource in the program. The resource can later be retrieved from memory while running the program. It is highly recommended to use the same name for the resource as the input file name that is to be included by the compiler (without the relative path). </span><span class="rvts14">The parameters are compiler directives and they should </span><span class="rvts56">not</span><span class="rvts14"> be surrounded by quotes (""). The default path for embedded resources is the Data folder. If the file to include is not in your Data folder, use a relative path.</span></p>
 <p class="rvps2"><span class="rvts11"><br/></span></p>
-<p class="rvps28"><span class="rvts108">Example 1</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps11"><span class="rvts80">Procedure OnClick</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; String sInfoText&nbsp;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; TimeSpan tsTotalQueryTime</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Integer iRetval</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; // The default path for the include_resource command is the Data folder. So anything else needs a path.</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; // Note: The file name and the resource name (the 'as' part) needs to be exactly the same.</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; </span><span class="rvts85">SQLIncludeScriptFile ..\Scripts\CreateOrderEntry.sql as CreateOrderEntry.sql</span></p>
-<p class="rvps11"><span class="rvts80"><br/></span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Get YesNo_Box "This will create the [OrderEntry] database from the DataFlex samples for ;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Microsoft SQL Server, complete with data. If it exists it will first be dropped, then&nbsp;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; re-created and populated with new data. Continue?" to iRetval</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; If (iRetval &lt;&gt; MBR_Yes) Begin</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; End</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Send StartWorkingMessage "Executing SQL Script. Please wait..."</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Get SqlUtilExecuteResource of ghoDbUpdateFunctionLibrary "CreateOrderEntry.sql" MSSQLDRV_ID False to bOK</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Send StopWorkingMessage &nbsp; &nbsp;</span></p>
-<p class="rvps11"><span class="rvts80"><br/></span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; If (bOK = True) Begin</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; Get ptsTotalQueryTime of ghoDbUpdateFunctionLibrary to tsTotalQueryTime</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; Move ("Success! DataFlex Order Entry Sample Database was created as [OrderEntry]. ;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Time elapsed:" * String(tsTotalQueryTime)) to sInfoText</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp;End&nbsp;</span></p>
-<p class="rvps11"><span class="rvts80"><br/></span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp;Else Begin&nbsp;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Send UtilShowErrorList of ghoDbUpdateFunctionLibrary</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Move ("Nope, that didn't work. There was a problem running the script.\n\n" + ;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;"See Notepad for details...") to sInfoText</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp;End</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp;Send Info_Box sInfoText</span></p>
-<p class="rvps11"><span class="rvts80">End_Procedure</span></p>
-<p class="rvps11"><span class="rvts80"><br/></span></p>
+<p class="rvps29"><span class="rvts111">Example 1</span></p>
+<p class="rvps2"><span class="rvts63"><br/></span></p>
+<p class="rvps13"><span class="rvts83">Procedure OnClick</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; String sInfoText&nbsp;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; TimeSpan tsTotalQueryTime</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Integer iRetval</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; // The default path for the include_resource command is the Data folder. So anything else needs a path.</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; // Note: The file name and the resource name (the 'as' part) needs to be exactly the same.</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; </span><span class="rvts88">SQLIncludeScriptFile ..\Scripts\CreateOrderEntry.sql as CreateOrderEntry.sql</span></p>
+<p class="rvps13"><span class="rvts83"><br/></span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Get YesNo_Box "This will create the [OrderEntry] database from the DataFlex samples for ;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Microsoft SQL Server, complete with data. If it exists it will first be dropped, then&nbsp;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; re-created and populated with new data. Continue?" to iRetval</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; If (iRetval &lt;&gt; MBR_Yes) Begin</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; End</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Send StartWorkingMessage "Executing SQL Script. Please wait..."</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Get SqlUtilExecuteResource of ghoDbUpdateFunctionLibrary "CreateOrderEntry.sql" MSSQLDRV_ID False to bOK</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Send StopWorkingMessage &nbsp; &nbsp;</span></p>
+<p class="rvps13"><span class="rvts83"><br/></span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; If (bOK = True) Begin</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Get ptsTotalQueryTime of ghoDbUpdateFunctionLibrary to tsTotalQueryTime</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Move ("Success! DataFlex Order Entry Sample Database was created as [OrderEntry]. ;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Time elapsed:" * String(tsTotalQueryTime)) to sInfoText</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp;End&nbsp;</span></p>
+<p class="rvps13"><span class="rvts83"><br/></span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp;Else Begin&nbsp;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Send UtilShowErrorList of ghoDbUpdateFunctionLibrary</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Move ("Nope, that didn't work. There was a problem running the script.\n\n" + ;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;"See Notepad for details...") to sInfoText</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp;End</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp;Send Info_Box sInfoText</span></p>
+<p class="rvps13"><span class="rvts83">End_Procedure</span></p>
+<p class="rvps13"><span class="rvts83"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps28"><span class="rvts108">Example 2</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps11"><span class="rvts80">Procedure MyDropColumnMessage String sTableName String sColumnName</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; tSQLScriptArraySQLScriptArray</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Integer iSize iCount</span></p>
-<p class="rvps11"><span class="rvts80"><br/></span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; // The default path for the include_resource command is the Data folder. So anything else needs a path.</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; // Note: The file name and the resource name (the 'as' part) needs to be exactly the same.</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; </span><span class="rvts85">SQLIncludeScriptFile ..\Scripts\DropConstraintAndColumnNameMSSQL.sql as DropConstraintAndColumnNameMSSQL.sql</span></p>
-<p class="rvps11"><span class="rvts80"><br/></span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; // This script file is provided in the "Scripts" workspace folder.</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; // It first drops the default constraint for the passed table column and then drops the</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; // the column.</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Get SqlUtilReadResource of ghoDbUpdateFunctionLibrary "</span><span class="rvts85">DropConstraintAndColumnNameMSSQL</span><span class="rvts80">.sql" ;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; MSSQLDRV_ID False to SQLScriptArray</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Move (SizeOfArray(SQLScriptArray)) to iSize</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Decrement iSize</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; For iCount from 0 to iSize</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; If (SQLScriptArray.sSQLScriptArray[iCount] contains "TABLE_NAME_XXX") Begin</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move (Replaces("TABLE_NAME_XXX", SQLScriptArray[iCount], String(sTableName)))) to ;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; SQLScriptArray.sSQLScriptArray[iCount]</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; If (SQLScriptArray.sSQLScriptArray[iCount] contains "COLUMN_NAME_XXX") Begin</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move (Replaces("COLUMN_NAME_XXX", SQLScriptArray[iCount], String(sColumnName)))) to ;</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; SQLScriptArray.sSQLScriptArray[iCount]</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Loop</span></p>
-<p class="rvps11"><span class="rvts80"><br/></span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Get SqlUtilExecuteEmbeddedScript of ghoDbUpdateFunctionLibrary SQLScriptArray MSSQLDRV_ID False "" to bOK</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps11"><span class="rvts80">End_Procedure</span></p>
-<p class="rvps11"><span class="rvts80"><br/></span></p>
-<p class="rvps2"><span class="rvts35"><br/></span></p>
-<p class="rvps2"><span class="rvts109">Command source</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps11"><span class="rvts80">#COMMAND </span><span class="rvts85">IncludeSQLScriptFile</span><span class="rvts80"> _TR "AS" _R</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; #Set Q$ DF_RESOURCE_TYPE_LINE &nbsp; &nbsp; // default to binary.</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; #Replace !3.RSC |CI!ZR &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// create unique resource id.</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; #Resource !1 !Zr !q !3 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// register new resource.</span></p>
-<p class="rvps11"><span class="rvts80">#ENDCOMMAND</span></p>
+<p class="rvps29"><span class="rvts111">Example 2</span></p>
+<p class="rvps2"><span class="rvts63"><br/></span></p>
+<p class="rvps13"><span class="rvts83">Procedure MyDropColumnMessage String sTableName String sColumnName</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; tSQLScriptArraySQLScriptArray</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Integer iSize iCount</span></p>
+<p class="rvps13"><span class="rvts83"><br/></span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; // The default path for the include_resource command is the Data folder. So anything else needs a path.</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; // Note: The file name and the resource name (the 'as' part) needs to be exactly the same.</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; </span><span class="rvts88">SQLIncludeScriptFile ..\Scripts\DropConstraintAndColumnNameMSSQL.sql as DropConstraintAndColumnNameMSSQL.sql</span></p>
+<p class="rvps13"><span class="rvts83"><br/></span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; // This script file is provided in the "Scripts" workspace folder.</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; // It first drops the default constraint for the passed table column and then drops the</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; // the column.</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Get SqlUtilReadResource of ghoDbUpdateFunctionLibrary "</span><span class="rvts88">DropConstraintAndColumnNameMSSQL</span><span class="rvts83">.sql" ;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; MSSQLDRV_ID False to SQLScriptArray</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Move (SizeOfArray(SQLScriptArray)) to iSize</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Decrement iSize</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; For iCount from 0 to iSize</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; If (SQLScriptArray.sSQLScriptArray[iCount] contains "TABLE_NAME_XXX") Begin</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move (Replaces("TABLE_NAME_XXX", SQLScriptArray[iCount], String(sTableName)))) to ;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; SQLScriptArray.sSQLScriptArray[iCount]</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; If (SQLScriptArray.sSQLScriptArray[iCount] contains "COLUMN_NAME_XXX") Begin</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move (Replaces("COLUMN_NAME_XXX", SQLScriptArray[iCount], String(sColumnName)))) to ;</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; SQLScriptArray.sSQLScriptArray[iCount]</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Loop</span></p>
+<p class="rvps13"><span class="rvts83"><br/></span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Get SqlUtilExecuteEmbeddedScript of ghoDbUpdateFunctionLibrary SQLScriptArray MSSQLDRV_ID False "" to bOK</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps13"><span class="rvts83">End_Procedure</span></p>
+<p class="rvps13"><span class="rvts83"><br/></span></p>
+<p class="rvps2"><span class="rvts41"><br/></span></p>
+<p class="rvps2"><span class="rvts112">Command source</span></p>
+<p class="rvps2"><span class="rvts63"><br/></span></p>
+<p class="rvps13"><span class="rvts83">#COMMAND </span><span class="rvts88">IncludeSQLScriptFile</span><span class="rvts83"> _TR "AS" _R</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; #Set Q$ DF_RESOURCE_TYPE_LINE &nbsp; &nbsp; // default to binary.</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; #Replace !3.RSC |CI!ZR &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// create unique resource id.</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; #Resource !1 !Zr !q !3 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// register new resource.</span></p>
+<p class="rvps13"><span class="rvts83">#ENDCOMMAND</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
-<p class="rvps28"><span class="rvts108">Notes</span></p>
-<p class="rvps15" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts106">For obvious reasons the SQL Script </span><span class="rvts107">filename</span><span class="rvts106"> must be stripped from any space characters and also characters outside the A-Z range.</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps2"><span class="rvts56">Next Topic</span></p>
+<p class="rvps29"><span class="rvts111">Notes</span></p>
+<p class="rvps16" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts109">For obvious reasons the SQL Script </span><span class="rvts110">filename</span><span class="rvts109"> must be stripped from any space characters and also characters outside the A-Z range.</span></p>
+<p class="rvps2"><span class="rvts63"><br/></span></p>
+<p class="rvps2"><span class="rvts63"><br/></span></p>
+<p class="rvps2"><span class="rvts63">Next Topic</span></p>
 <p class="rvps5"><span class="rvts22"><br/></span></p>
 <p class="rvps5"><a class="rvts22" href="Tools.html">Tools</a></p>
 

@@ -172,55 +172,55 @@
             <div class="main-content">
                 
 <h1 class="rvps7"><span class="rvts0"><span class="rvts23">CreateDbVersionTable Tool</span></span></h1>
-<p class="rvps13"><span class="rvts71">See Also: </span><a class="rvts58" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
-<p class="rvps2"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts119">(Obsolete)</span></p>
-<p class="rvps2"><span class="rvts73">Instead of using this tool it is recommended to set the property "pbAutoCreateDbVersionTable" to True in the cDbUpdatehandler object. The DbVersion table will then be created automatically for you when the framework is initialized. (Property was introduced with Version 2.0)</span></p>
-<p class="rvps2"><span class="rvts73"><br/></span></p>
-<p class="rvps2"><span class="rvts71">Use the tool "CreateDbVersionTable.exe" to create an embedded "DbVersion" table and a "DatabaseVersion" Numeric 4.2 column to store the current database version. This field/column is automatically updated after a successful run of an cDbUpdateVersion OnUpdate event.</span></p>
-<p class="rvps2"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts72">If the installation program was used to install the framework a short-cut in the Studio's Tools menu should already exist. If for some reason the short-cut wasn't created during installation here's what you need to do:</span></p>
-<p class="rvps2"><span class="rvts72"><br/></span></p>
-<p class="rvps2"><span class="rvts71">a) Start the program from the DbUpdateFramework Programs folder.&nbsp;</span></p>
-<p class="rvps2"><span class="rvts71">b) Click the "Add to Studio" button, select a DataFlex version and click "Add Now".&nbsp;</span></p>
-<p class="rvps2"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts71">If the tool is started from the Studio's Tools menu the Filelist.cfg for the current workspace is automatically loaded.&nbsp;</span></p>
-<p class="rvps2"><span class="rvts71">You can also drag &amp; drop a Filelist.cfg file from e.g. Windows Explorer to the program.</span></p>
-<p class="rvps2"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts71">If the tool is placed in a workspace with no "config.ws", you will be presented with an open file dialog to select a workspace .ws file.&nbsp;</span></p>
-<p class="rvps2"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts71">When creating a table the first available slot in the Filelist.cfg will be suggested as the Filelist.cfg number. Before the table is created a check is made that a DbVersion table does not already exists in the workspace.</span></p>
-<p class="rvps2"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts71">The program is also an example on how the cDbUpdateFunctionLibrary can be used "stand-alone" without using the cDbUpdateHandler class. The source code is included in the DbUpdateFramework AppSrc folder.</span></p>
-<p class="rvps2"><span class="rvts89"><br/></span></p>
-<p class="rvps28"><span class="rvts108">Type:</span><span class="rvts117"> Tool/</span><span class="rvts118">Program</span><br/><span class="rvts117"><br/></span></p>
-<p class="rvps2"><span class="rvts87"></span><br/><span class="rvts109">Parameter</span><span class="rvts71">: </span><a class="rvts74" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts71"> &lt;'WorkspaceName'.sws&gt;</span><br/><span class="rvts71"><br/></span></p>
-<div class="rvps12">
+<p class="rvps14"><span class="rvts74">See Also: </span><a class="rvts65" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts122">(Obsolete)</span></p>
+<p class="rvps2"><span class="rvts76">Instead of using this tool it is recommended to set the property "pbAutoCreateDbVersionTable" to True in the cDbUpdatehandler object. The DbVersion table will then be created automatically for you when the framework is initialized. (Property was introduced with Version 2.0)</span></p>
+<p class="rvps2"><span class="rvts76"><br/></span></p>
+<p class="rvps2"><span class="rvts74">Use the tool "CreateDbVersionTable.exe" to create an embedded "DbVersion" table and a "DatabaseVersion" Numeric 4.2 column to store the current database version. This field/column is automatically updated after a successful run of an cDbUpdateVersion OnUpdate event.</span></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts75">If the installation program was used to install the framework a short-cut in the Studio's Tools menu should already exist. If for some reason the short-cut wasn't created during installation here's what you need to do:</span></p>
+<p class="rvps2"><span class="rvts75"><br/></span></p>
+<p class="rvps2"><span class="rvts74">a) Start the program from the DbUpdateFramework Programs folder.&nbsp;</span></p>
+<p class="rvps2"><span class="rvts74">b) Click the "Add to Studio" button, select a DataFlex version and click "Add Now".&nbsp;</span></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts74">If the tool is started from the Studio's Tools menu the Filelist.cfg for the current workspace is automatically loaded.&nbsp;</span></p>
+<p class="rvps2"><span class="rvts74">You can also drag &amp; drop a Filelist.cfg file from e.g. Windows Explorer to the program.</span></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts74">If the tool is placed in a workspace with no "config.ws", you will be presented with an open file dialog to select a workspace .ws file.&nbsp;</span></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts74">When creating a table the first available slot in the Filelist.cfg will be suggested as the Filelist.cfg number. Before the table is created a check is made that a DbVersion table does not already exists in the workspace.</span></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts74">The program is also an example on how the cDbUpdateFunctionLibrary can be used "stand-alone" without using the cDbUpdateHandler class. The source code is included in the DbUpdateFramework AppSrc folder.</span></p>
+<p class="rvps2"><span class="rvts92"><br/></span></p>
+<p class="rvps29"><span class="rvts111">Type:</span><span class="rvts120"> Tool/</span><span class="rvts121">Program</span><br/><span class="rvts120"><br/></span></p>
+<p class="rvps2"><span class="rvts90"></span><br/><span class="rvts112">Parameter</span><span class="rvts74">: </span><a class="rvts77" href="LanguageGuide.chm::/String_Type.htm">String</a><span class="rvts74"> &lt;'WorkspaceName'.sws&gt;</span><br/><span class="rvts74"><br/></span></p>
+<div class="rvps11">
 <table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps19"><span class="rvts77">Parameter</span></p>
+   <p class="rvps20"><span class="rvts80">Parameter</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps19"><span class="rvts77">Description</span></p>
+   <p class="rvps20"><span class="rvts80">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts71">&lt;'WorkspaceName'.sws&gt;</span></p>
+   <p class="rvps5"><span class="rvts74">&lt;'WorkspaceName'.sws&gt;</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts71">The name of the .sws to be opened.&nbsp;</span></p>
+   <p class="rvps5"><span class="rvts74">The name of the .sws to be opened.&nbsp;</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts87"><br/></span></p>
-<p class="rvps2"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts87"></span><br/><span class="rvts109">See Also</span></p>
-<p class="rvps13"><span class="rvts54">There is also a SQLCreateDbVersionTable function to convert the embedded table to SQL, but that is not necessary as there can only be one user logged into the system when the table is updated due to the safety mechanisms build into the framework .</span></p>
-<p class="rvps20"><span class="rvts54"><br/></span></p>
-<p class="rvps2"><span class="rvts56">Next Topic</span></p>
+<p class="rvps2"><span class="rvts90"><br/></span></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts90"></span><br/><span class="rvts112">See Also</span></p>
+<p class="rvps14"><span class="rvts61">There is also a SQLCreateDbVersionTable function to convert the embedded table to SQL, but that is not necessary as there can only be one user logged into the system when the table is updated due to the safety mechanisms build into the framework .</span></p>
+<p class="rvps21"><span class="rvts61"><br/></span></p>
+<p class="rvps2"><span class="rvts63">Next Topic</span></p>
 <p class="rvps5"><span class="rvts22"><br/></span></p>
 <p class="rvps5"><a class="rvts22" href="DUFSQLConnectionsTool.html">The SQLConnections Tool</a></p>
 

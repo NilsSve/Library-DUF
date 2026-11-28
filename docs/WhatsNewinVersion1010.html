@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="favicon.ico"/>
 
-  <title>What's New in Version 1.0.0.15</title>
+  <title>What's New in Version 1.0.10</title>
   <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
   <meta name="keywords" content="">
 
@@ -22,11 +22,11 @@
 
   <!-- Twitter Card data -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="What's New in Version 1.0.0.15">
+  <meta name="twitter:title" content="What's New in Version 1.0.10">
   <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
 
   <!-- Open Graph data -->
-  <meta property="og:title" content="What's New in Version 1.0.0.15" />
+  <meta property="og:title" content="What's New in Version 1.0.10" />
   <meta property="og:type" content="article" />
   <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
   <meta property="og:site_name" content="The Database Update Framework" /> 
@@ -159,20 +159,27 @@
 
     <article>
         <div id="topic-content" class="container-fluid" 
-		  data-hnd-id="WhatsNewinVersion10015"
-		  data-hnd-context="139"
-		  data-hnd-title="What's New in Version 1.0.0.15"
+		  data-hnd-id="WhatsNewinVersion1010"
+		  data-hnd-context="179"
+		  data-hnd-title="What's New in Version 1.0.10"
 		>
             
 
             <a id="main-content"></a>
 
-            
+            <h2>What's New in Version 1.0.10</h2>
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Version 1.0.0.15 (Released June 29 2017)</span></span></h1>
-<p class="rvps2"><a class="rvts49" href="BugsFixedinVersion7.html">Bugs Fixed in version 1.0.0.15</a></p>
+<p class="rvps2"><span class="rvts32">Released 2026-10-23</span></p>
+<p class="rvps2"><span class="rvts6">vWin32fh 1.0.0 and RDCToolsLib 1.0.14, and a new layout for the SQL Repair Utility.</span></p>
+<p class="rvps2"><span class="rvts32">Packages:</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">DUF asks for vWin32fh by version range, </span><span class="rvts35">^1.0.0</span><span class="rvts6">, instead of one commit, and for RDCToolsLib </span><span class="rvts35">^1.0.14</span><span class="rvts6">. vWin32fh 1.0.0 fixes the Windows folder dialog (</span><span class="rvts35">vSHBrowseForFolder</span><span class="rvts6">) in 64-bit programs. A workspace that also asks for vWin32fh itself must ask for </span><span class="rvts35">1.0.0</span><span class="rvts6"> or a range such as </span><span class="rvts35">^1.0.0</span><span class="rvts6">: df-cli reports a commit pin of vWin32fh next to this release as incompatible.</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">A workspace that pins DUF 1.0.9 or older keeps working as long as its </span><span class="rvts35">.sws.lock</span><span class="rvts6"> holds RDCToolsLib 1.0.13 or older. Without a lock (a fresh clone, or the lock file removed) df-cli now takes RDCToolsLib 1.0.14 for it, while DUF 1.0.9 and older still ask for vWin32fh by commit, and the workspace reports "Incompatible ref for NilsSve/vWin32fh-Library-DF26.0". Move such a workspace to DUF 1.0.10, or list RDCToolsLib </span><span class="rvts35">1.0.13</span><span class="rvts6"> above DUF in its .sws.</span></p>
+<p class="rvps2"><span class="rvts32">SQL Repair Utility:</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">A new layout: the five lists of Filelist problems stand side by side, each with its counter and its fix button underneath. The window never opens smaller than its layout, so no control is cut off at the bottom.</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">The step "Recreate *.int files for 'Open table errors'" is left out of the window for now.</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">The MS-SQL collation is shown again after the login.</span></p>
 
             </div>
             

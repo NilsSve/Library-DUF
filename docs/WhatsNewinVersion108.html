@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="favicon.ico"/>
 
-  <title>New Features</title>
+  <title>What's New in Version 1.0.8</title>
   <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
   <meta name="keywords" content="">
 
@@ -22,11 +22,11 @@
 
   <!-- Twitter Card data -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="New Features">
+  <meta name="twitter:title" content="What's New in Version 1.0.8">
   <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
 
   <!-- Open Graph data -->
-  <meta property="og:title" content="New Features" />
+  <meta property="og:title" content="What's New in Version 1.0.8" />
   <meta property="og:type" content="article" />
   <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
   <meta property="og:site_name" content="The Database Update Framework" /> 
@@ -159,37 +159,32 @@
 
     <article>
         <div id="topic-content" class="container-fluid" 
-		  data-hnd-id="NewFeatures"
-		  data-hnd-context="158"
-		  data-hnd-title="New Features"
+		  data-hnd-id="WhatsNewinVersion108"
+		  data-hnd-context="177"
+		  data-hnd-title="What's New in Version 1.0.8"
 		>
             
 
             <a id="main-content"></a>
 
-            
+            <h2>What's New in Version 1.0.8</h2>
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">New Features in Version 2.0.0</span></span></h1>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts11">This version contains a lot of changes and most of them (but not all) are covered here.</span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts44">Important! The interface for the DbVersion table has been changed</span><span class="rvts11">. The old syntax;&nbsp;</span></p>
-<p class="rvps2"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp;Set Data_File_Field to File_Field DbVersion.DatabaseVersion</span><span class="rvts11"> </span><span class="rvts50">has been depreciated</span><span class="rvts11">.&nbsp;</span></p>
-<p class="rvps2"><span class="rvts11"><br/></span></p>
-<p class="rvps12"><span class="rvts11">If not changed you will get compile errors. </span><span class="rvts44">The new interface consists of setting a couple of properties</span><span class="rvts11">;</span></p>
-<p class="rvps2"><span class="rvts11">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span><span class="rvts11"> &nbsp; &nbsp; &nbsp; &nbsp;</span><span class="rvts37">Set piDbVersionFileNumber to iSomeFreeFilelistNumber</span></p>
-<p class="rvps2"><span class="rvts11">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span><span class="rvts11"> &nbsp; &nbsp; &nbsp; &nbsp;</span><span class="rvts36">Set piDbVersionFieldNumber to 1 // Only change if pbUseCustomDbVersion = True</span></p>
-<p class="rvps2"><span class="rvts37">&nbsp; &nbsp; &nbsp;&nbsp;</span><span class="rvts37"> &nbsp; &nbsp; &nbsp; &nbsp;</span><span class="rvts36">// This will create the DbVersion table automatically;</span></p>
-<p class="rvps2"><span class="rvts11">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span><span class="rvts11"> &nbsp; &nbsp; &nbsp; &nbsp;</span><span class="rvts37">Set pbAutoCreatDbVersiontable to True&nbsp;</span></p>
-<p class="rvps2"><span class="rvts11">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span><span class="rvts11"> &nbsp; &nbsp; &nbsp; &nbsp;</span><span class="rvts36">Set pbUseCustomDbVersion to False // Default = False. True = Use a custom DbVersion table</span><span class="rvts37">&nbsp;</span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts44">There is also a new tool </span><a class="rvts45" href="DUFCodeGenerator.html">DUF Code Generator</a><span class="rvts44"> that can be used to take a snap-shot of the current development database and generate DUF code as a package file (*.pkg).</span></p>
-<p class="rvps2"><span class="rvts44"><br/></span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
-<p class="rvps12"><span class="rvts53">The easiest way to use the new interface is to remark your current cDbUpdateHandler object code. Then drag &amp; drop a cDbUpdateHandler object from the Studio's Class Palette.</span></p>
-<p class="rvps12"><span class="rvts51"><br/></span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts44">The most important addition</span><span class="rvts11"> is the new </span><span class="rvts50">"DUF Code Generator"</span><span class="rvts11"> utility. It will generate code for your entire development database and save it to a package file. Compile that file into your program. When your program is run at customer site, the framework will compare it's content to the customer's current database and perform all necessary database changes automatically. </span><span class="rvts14">The utility can also be used to generate code for just one or a selection of tables that has been changed. The file can then e.g. be send to other developers that work on the same system to make their databases identical.</span></p>
-<p class="rvps2"><span class="rvts52"><br/></span></p>
+<p class="rvps2"><span class="rvts32">Released 2026-10-18</span></p>
+<p class="rvps2"><span class="rvts6">A SQL Repair Utility that no longer crashes on a broken .int file, recreates .int files that open, and says when something fails.</span></p>
+<p class="rvps2"><span class="rvts32">Refresh Data and the repair buttons:</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Refresh Data crashed the program (a GPF) on a table whose .int file names a hidden U_ column that the SQL table does not have. The guard of 1.0.6 now also protects the Filelist read and the repair buttons: such a table is not opened, is listed under "Open table errors" with an error that names it, and "5. Recreate *.int files" makes its .int file anew.</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Recreating an .int file marks a U_ column hidden only when it comes right after its own column. A U_ column at the end of the table, or one without its column, is an ordinary field. (Each U_ column made its column hidden, by name, so the field numbers after it went wrong and the table did not open.)</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">The relations of the old .int file stay with their own field: a line of blanks did not end a field's lines.</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">The errors that occur reach the code again: the view's error handler cleared Err, so a failed Open or restructure counted as done. Such tables are now counted as failed.</span></p>
+<p class="rvps2"><span class="rvts32">Safer buttons:</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">"3. Make Filelist RootNames equal to SQL database" changes nothing when the database gives no list of its tables. It took every driver prefix away.</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">"5. Recreate *.int files" asks before it removes the U_ columns of the tables; it removed them always.</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">A Filelist without tables no longer makes Refresh Data call itself until the program crashes, and "Move *.Dat files to backup" moves nothing before the tables are read.</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">"1.", "2.", "4." and "Move *.Dat files" work without DFConnId.ini, for embedded tables too. "Recreate all *.int files" includes root names like </span><span class="rvts35">Customer.int</span><span class="rvts6">.</span></p>
+<p class="rvps2"><span class="rvts32">Smaller fixes:</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">The cache files are erased in each folder of the data path; the log file is closed when another Filelist is chosen; the "Driver .int file" box names MSSQLDRV.int; the connection box shows "***" for a password; the U_ setting is no longer set on the DataFlex driver; two status panels get their number of steps.</span></p>
 
             </div>
             

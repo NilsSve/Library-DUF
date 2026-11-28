@@ -171,74 +171,74 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">ApiTableAttachToSQL - </span></span><span class="rvts0"><a class="rvts78" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts71">To attach to an existing SQL table. &nbsp;This might not do what you think - Here's what it does:</span></p>
-<p class="rvps2"><span class="rvts71">- It checks that the passed hTable TableName in filelist.cfg is exactly the same as at the SQL back-end.</span></p>
-<p class="rvps2"><span class="rvts71">- If that is True; it creates an .int file for it and changes Filelist.cfg to point to the SQL table.</span></p>
-<p class="rvps2"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts71">Typical usage for this function is when an entry exists in the Filelist for a table and the table already exists in SQL.</span><span class="rvts89">&nbsp;</span></p>
-<p class="rvps2"><span class="rvts89"><br/></span></p>
-<p class="rvps2"><span class="rvts89"><br/></span></p>
-<p class="rvps2"><span class="rvts87">Type</span><span class="rvts59">:</span><span class="rvts71"> </span><a class="rvts22" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts87"></span><br/><span class="rvts87">Parameters</span><span class="rvts59">: </span><span class="rvts22">Handle</span><span class="rvts71"> hTable </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts71"> bUseConnID</span><br/><span class="rvts71"><br/></span></p>
-<div class="rvps12">
+<h1 class="rvps7"><span class="rvts0"><span class="rvts23">ApiTableAttachToSQL - </span></span><span class="rvts0"><a class="rvts81" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts74">To attach to an existing SQL table. &nbsp;This might not do what you think - Here's what it does:</span></p>
+<p class="rvps2"><span class="rvts74">- It checks that the passed hTable TableName in filelist.cfg is exactly the same as at the SQL back-end.</span></p>
+<p class="rvps2"><span class="rvts74">- If that is True; it creates an .int file for it and changes Filelist.cfg to point to the SQL table.</span></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts74">Typical usage for this function is when an entry exists in the Filelist for a table and the table already exists in SQL.</span><span class="rvts92">&nbsp;</span></p>
+<p class="rvps2"><span class="rvts92"><br/></span></p>
+<p class="rvps2"><span class="rvts92"><br/></span></p>
+<p class="rvps2"><span class="rvts90">Type</span><span class="rvts66">:</span><span class="rvts74"> </span><a class="rvts22" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts90"></span><br/><span class="rvts90">Parameters</span><span class="rvts66">: </span><span class="rvts22">Handle</span><span class="rvts74"> hTable </span><a class="rvts22" href="LanguageGuide.chm::/Boolean_Type.htm">Boolean</a><span class="rvts74"> bUseConnID</span><br/><span class="rvts74"><br/></span></p>
+<div class="rvps11">
 <table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps19"><span class="rvts77">Parameter</span></p>
+   <p class="rvps20"><span class="rvts80">Parameter</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps19"><span class="rvts77">Description</span></p>
+   <p class="rvps20"><span class="rvts80">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts71">hTable</span></p>
+   <p class="rvps5"><span class="rvts74">hTable</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts71">A file handle to the table name. Same as the Filelist.cfg slot number.</span></p>
+   <p class="rvps5"><span class="rvts74">A file handle to the table name. Same as the Filelist.cfg slot number.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts71">bUseConnectionID</span></p>
+   <p class="rvps5"><span class="rvts74">bUseConnectionID</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps5"><span class="rvts71">Pass a True if connection ID should be used for the .int file</span></p>
+   <p class="rvps5"><span class="rvts74">Pass a True if connection ID should be used for the .int file</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts87"><br/></span></p>
-<p class="rvps2"><span class="rvts87">Syntax</span></p>
-<p class="rvps2"><span class="rvts87"><br/></span></p>
-<p class="rvps11"><span class="rvts36">Function ApiTableAttachToSQL Handle hTable Boolean bUseConnID</span></p>
+<p class="rvps2"><span class="rvts90"><br/></span></p>
+<p class="rvps2"><span class="rvts90">Syntax</span></p>
+<p class="rvps2"><span class="rvts90"><br/></span></p>
+<p class="rvps13"><span class="rvts42">Function ApiTableAttachToSQL Handle hTable Boolean bUseConnID</span></p>
 <div class="rvps2">
 <table style="border-width: 0px; background-color: #ffffe0; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px 5px; background-color: #ffffff; vertical-align: top; width: 36px;">
-   <p class="rvps2"><span class="rvts71">Call:</span></p>
+   <p class="rvps2"><span class="rvts74">Call:</span></p>
   </td>
   <td style="padding: 1px 5px; vertical-align: middle; width: 650px;">
-   <p class="rvps2"><span class="rvts36">Get ApiTableAttachToSQL Suppliers.File_Number True to bOK</span></p>
+   <p class="rvps2"><span class="rvts42">Get ApiTableAttachToSQL Suppliers.File_Number True to bOK</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts87"></span><br/><span class="rvts87">Description</span></p>
-<p class="rvps13"><span class="rvts31">Use it to connect a table to SQL. The file handle is the same as the file number in Filelist.cfg.</span></p>
-<p class="rvps2"><span class="rvts88"><br/></span></p>
-<p class="rvps2"><span class="rvts88">Example 1</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps11"><span class="rvts80">Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; </span><span class="rvts36">Set pnVersionNumber to 1.0</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp;&nbsp;</span><span class="rvts85"> &nbsp; &nbsp;Get </span><span class="rvts36">ApiTableAttachToSQL</span><span class="rvts85"> Employees.File_Number True to bOK</span></p>
-<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps11"><span class="rvts80"><br/></span></p>
-<p class="rvps11"><span class="rvts80">End_Object</span></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts90"></span><br/><span class="rvts90">Description</span></p>
+<p class="rvps14"><span class="rvts60">Use it to connect a table to SQL. The file handle is the same as the file number in Filelist.cfg.</span></p>
+<p class="rvps2"><span class="rvts91"><br/></span></p>
+<p class="rvps2"><span class="rvts91">Example 1</span></p>
+<p class="rvps2"><span class="rvts63"><br/></span></p>
+<p class="rvps13"><span class="rvts83">Object oDbUpdateVersion1 is a cDbUpdateVersion</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; </span><span class="rvts42">Set pnVersionNumber to 1.0</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp;&nbsp;</span><span class="rvts88"> &nbsp; &nbsp;Get </span><span class="rvts42">ApiTableAttachToSQL</span><span class="rvts88"> Employees.File_Number True to bOK</span></p>
+<p class="rvps13"><span class="rvts83">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps13"><span class="rvts83"><br/></span></p>
+<p class="rvps13"><span class="rvts83">End_Object</span></p>
 <p class="rvps2"><span class="rvts11"><br/></span></p>
 <p class="rvps2"><span class="rvts11"><br/></span></p>
 

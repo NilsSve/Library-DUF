@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="favicon.ico"/>
 
-  <title>Bugs Fixed in Version</title>
+  <title>What's New in Version 1.0.11</title>
   <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
   <meta name="keywords" content="">
 
@@ -22,11 +22,11 @@
 
   <!-- Twitter Card data -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Bugs Fixed in Version">
+  <meta name="twitter:title" content="What's New in Version 1.0.11">
   <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
 
   <!-- Open Graph data -->
-  <meta property="og:title" content="Bugs Fixed in Version" />
+  <meta property="og:title" content="What's New in Version 1.0.11" />
   <meta property="og:type" content="article" />
   <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
   <meta property="og:site_name" content="The Database Update Framework" /> 
@@ -159,23 +159,27 @@
 
     <article>
         <div id="topic-content" class="container-fluid" 
-		  data-hnd-id="BugsFixedinVersion"
-		  data-hnd-context="157"
-		  data-hnd-title="Bugs Fixed in Version"
+		  data-hnd-id="WhatsNewinVersion1011"
+		  data-hnd-context="180"
+		  data-hnd-title="What's New in Version 1.0.11"
 		>
             
 
             <a id="main-content"></a>
 
-            
+            <h2>What's New in Version 1.0.11</h2>
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Bugs Fixed in Version 2.0.0.00 (Released August xx 2018)</span></span></h1>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts11">The whole framework has got a full rework and there have been a lot of bug fixes, to many to be mentioned all (sorry!).</span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts11">A number of fixes was made to the help system. Parameters that were missing, descriptions that were wrong etc.</span></p>
-<p class="rvps4"><span class="rvts14">Reported by Jose Perez</span></p>
-<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts32">Released 2026-11-07</span></p>
+<p class="rvps2"><span class="rvts6">The user count file in a folder with any name, and a Code Generator that runs more than once.</span></p>
+<p class="rvps2"><span class="rvts32">User count:</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">From DataFlex 20 </span><span class="rvts35">cDbUpdateUserCount</span><span class="rvts6"> opens its lock file beside the program with </span><span class="rvts35">CreateFileW</span><span class="rvts6">. It used the ANSI </span><span class="rvts35">CreateFile</span><span class="rvts6"> with the program's path, which a DataFlex 20 program has as UTF-8: in a program folder with a national letter in its name the file was not found, and both the user count and the lock that keeps everybody else out during a database update failed.</span></p>
+<p class="rvps2"><span class="rvts32">Code Generator:</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Generate code! points the open path, the filelist and the SQL login at the selected Filelist.cfg before every run, so a second run finds its tables again ("Sorry, couldn't open the table!").</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">A Select button and a Read/Refresh Data button for the Filelist.cfg, which is remembered and read again at startup, and a Report toolbar button.</span></p>
+<p class="rvps2"><span class="rvts32">SQL Repair Utility:</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">The repair view is laid out on tab pages, with lists of the tables that could not be opened, and "View SQL" and "View Log" toolbar buttons. The last Filelist.cfg is remembered, as in the Code Generator.</span></p>
 
             </div>
             

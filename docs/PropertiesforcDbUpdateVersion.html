@@ -171,36 +171,36 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Properties for </span></span><span class="rvts0"><a class="rvts78" href="cDbUpdateVersion.html">cDbUpdateVersion</a></span></h1>
+<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Properties for </span></span><span class="rvts0"><a class="rvts81" href="cDbUpdateVersion.html">cDbUpdateVersion</a></span></h1>
 <div class="rvps2">
 <table width="100%" style="border-width: 0px; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts77">Name</span></p>
+   <p class="rvps3"><span class="rvts80">Name</span></p>
   </td>
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts77">Description</span></p>
+   <p class="rvps3"><span class="rvts80">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pnVersionNumber</span></p>
+   <p class="rvps2"><span class="rvts64">pnVersionNumber</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts71">Must be set to the next consecutive number for the database update. It needs be higher than the current system table Entry_Item value, or the OnUpdate event will not get called. See also </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts31"> for how to set the Entry_Item</span><span class="rvts71">.</span></p>
+   <p class="rvps2"><span class="rvts74">Must be set to the next consecutive number for the database update. It needs be higher than the current system table Entry_Item value, or the OnUpdate event will not get called. See also </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts60"> for how to set the Entry_Item</span><span class="rvts74">.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pbVersionUpdate</span></p>
+   <p class="rvps2"><span class="rvts64">pbVersionUpdate</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts72">Private</span><span class="rvts71">. It is used by class logic to indicate if the OnUpdate event was triggered, thus an actual change of the database was made.</span></p>
+   <p class="rvps2"><span class="rvts75">Private</span><span class="rvts74">. It is used by class logic to indicate if the OnUpdate event was triggered, thus an actual change of the database was made.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pbRecnum</span></p>
+   <p class="rvps2"><span class="rvts64">pbRecnum</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
    <p class="rvps2"><span class="rvts11">If the program that is using the source database uses the recnum programming style, the tables should be converted to recnum tables. If the program uses the RowId programming style, converting to standard tables is recommended.</span></p>
@@ -209,7 +209,7 @@
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pbToANSI</span></p>
+   <p class="rvps2"><span class="rvts64">pbToANSI</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
    <p class="rvps2"><span class="rvts11">DataFlex data is stored in OEM format. Non-DataFlex back ends may expect the data to be stored in ANSI format. When defining the conversion options you can define the table character format to be used in the converted table. For more information on this subject, see </span><a class="rvts22" href="Character_Formats_(OEM_or_ANSI).htm">Character Formats (OEM or ANSI)</a><span class="rvts11">.</span></p>
@@ -217,58 +217,58 @@
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pbCopyData</span></p>
+   <p class="rvps2"><span class="rvts64">pbCopyData</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts71">Copies data if a table is to be converted from an embedded to SQL table. The default is True.</span></p>
+   <p class="rvps2"><span class="rvts74">Copies data if a table is to be converted from an embedded to SQL table. The default is True.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pbUseConnectionID</span></p>
+   <p class="rvps2"><span class="rvts64">pbUseConnectionID</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts71">If True (the default); uses the Connection ID of the connection string as defined by the SQLConnection.ini setting. </span><span class="rvts72">See also:</span><span class="rvts71"> </span><a class="rvts22" href="DUFSQLConnectionsTool.html">SQLConnections.exe</a></p>
+   <p class="rvps2"><span class="rvts74">If True (the default); uses the Connection ID of the connection string as defined by the SQLConnection.ini setting. </span><span class="rvts75">See also:</span><span class="rvts74"> </span><a class="rvts22" href="DUFSQLConnectionsTool.html">SQLConnections.exe</a></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">psSchema</span></p>
+   <p class="rvps2"><span class="rvts64">psSchema</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts71">For IBM DB2, Oracle and PostgreSQL databases. Will be read from SQLConnections.ini but can be overridden here.</span></p>
+   <p class="rvps2"><span class="rvts74">For IBM DB2, Oracle and PostgreSQL databases. Will be read from SQLConnections.ini but can be overridden here.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">psBaseTableSpace</span></p>
+   <p class="rvps2"><span class="rvts64">psBaseTableSpace</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts71">The Table_TableSpace for IBM DB2 and PostgreSQL databases. &nbsp;Will be read from SQLConnections.ini but can be overridden here.</span></p>
+   <p class="rvps2"><span class="rvts74">The Table_TableSpace for IBM DB2 and PostgreSQL databases. &nbsp;Will be read from SQLConnections.ini but can be overridden here.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">psLongTableSpace</span></p>
+   <p class="rvps2"><span class="rvts64">psLongTableSpace</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts71">The Long_TableSpace to use for DB2 databases. &nbsp;Will be read from SQLConnections.ini but can be overridden here.</span></p>
+   <p class="rvps2"><span class="rvts74">The Long_TableSpace to use for DB2 databases. &nbsp;Will be read from SQLConnections.ini but can be overridden here.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">psIndexTableSpace</span></p>
+   <p class="rvps2"><span class="rvts64">psIndexTableSpace</span></p>
   </td>
   <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts71">The Index_TableSpace for IBM DB2 and PostgreSQL databases. &nbsp;Will be read from SQLConnections.ini but can be overridden here.</span></p>
+   <p class="rvps2"><span class="rvts74">The Index_TableSpace for IBM DB2 and PostgreSQL databases. &nbsp;Will be read from SQLConnections.ini but can be overridden here.</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
-<p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps2"><span class="rvts83">Sample of the Studio's Properties Panel:</span></p>
-<p class="rvps2"><span class="rvts83"><br/></span></p>
+<p class="rvps2"><span class="rvts86"><br/></span></p>
+<p class="rvps2"><span class="rvts62"><br/></span></p>
+<p class="rvps2"><span class="rvts86">Sample of the Studio's Properties Panel:</span></p>
+<p class="rvps2"><span class="rvts86"><br/></span></p>
 <p class="rvps2"><img alt="" style="width : 210px; height : 400px; padding : 1px;" src="lib/cDbUpdateVersionDB2Properties.png"></p>
 
             </div>

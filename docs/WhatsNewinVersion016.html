@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="favicon.ico"/>
 
-  <title>Bugs Fixed in Version</title>
+  <title>What's New in Version 0.16 (1.0.0.16)</title>
   <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
   <meta name="keywords" content="">
 
@@ -22,11 +22,11 @@
 
   <!-- Twitter Card data -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Bugs Fixed in Version">
+  <meta name="twitter:title" content="What's New in Version 0.16 (1.0.0.16)">
   <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
 
   <!-- Open Graph data -->
-  <meta property="og:title" content="Bugs Fixed in Version" />
+  <meta property="og:title" content="What's New in Version 0.16 (1.0.0.16)" />
   <meta property="og:type" content="article" />
   <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
   <meta property="og:site_name" content="The Database Update Framework" /> 
@@ -159,9 +159,9 @@
 
     <article>
         <div id="topic-content" class="container-fluid" 
-		  data-hnd-id="BugsFixedinVersion6"
-		  data-hnd-context="142"
-		  data-hnd-title="Bugs Fixed in Version"
+		  data-hnd-id="WhatsNewinVersion016"
+		  data-hnd-context="141"
+		  data-hnd-title="What's New in Version 0.16 (1.0.0.16)"
 		>
             
 
@@ -171,12 +171,8 @@
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Bugs Fixed in Version 1.0.0.16 (Released June 30 2017)</span></span></h1>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts11">When using the </span><span class="rvts44">SqlDatabaseCreate</span><span class="rvts11"> message the logic would fail and the program would exit. In fact the database was created just fine. Instead a recent change to the </span><span class="rvts44">SqlUtilExecuteQuery</span><span class="rvts11"> message that traversed the response from the ESQL call could in some special circumstances (and this was one of them) make changes to the system variables Err and LastErr. However, the logic was supposed to clean up after itself but it did a poor job in that only the Err flag was reset – not the LastErr. The SqlDatabaseCreate checked the LastErr flag and therefore the rest of the update logic was interrupted and the program exited.</span></p>
-<p class="rvps4"><span class="rvts14">Reported by Sam Neuner</span></p>
-<p class="rvps4"><span class="rvts14"><br/></span></p>
-<p class="rvps4" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts11">It turned out there was another bug related to the </span><span class="rvts44">SqlUtilExecuteQuery</span><span class="rvts11"> which resulted in that the DAW class cCLIHandler wasn't properly updated after changing the database.</span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts11">A bug related to drag &amp; drop of files was discovered and fixed in the sample program </span><span class="rvts44">DbUpdateFrameworkTests.exe</span><span class="rvts11">. After adding scrolling containers drag &amp; drop of a Filelist.cfg to the “UtilFunctions” tab-page didn't work.</span></p>
+<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Version 1.0.0.16 (Released June 30 2017)</span></span></h1>
+<p class="rvps2"><a class="rvts55" href="BugsFixedinVersion016.html">Bugs Fixed in version 1.0.016</a></p>
 
             </div>
             

@@ -172,42 +172,42 @@
             <div class="main-content">
                 
 <h1 class="rvps7"><span class="rvts0"><span class="rvts23">tColumnType - The Database Update Framework</span></span></h1>
-<p class="rvps13"><span class="rvts71">See Also: </span><a class="rvts102" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts71">, </span><a class="rvts102" href="Struct.htm">Struct</a><span class="rvts71">&nbsp;</span></p>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Purpose</span></span></h3>
-<p class="rvps13"><span class="rvts71">tColumnType is a </span><a class="rvts102" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts71"> used for some members of the </span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts71"> class. Column types can be enumerated with the </span><a class="rvts22" href="UtilEnumerateColumnTypes.html">UtilEnumerateColumnTypes</a><span class="rvts71"> function and passing the iDbType and driver ID. The return value is a struct array with all allowed data types for the iDbType and driver ID combination.</span></p>
-<p class="rvps13"><span class="rvts71">&nbsp;</span></p>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Type Declaration</span></span></h3>
-<p class="rvps23"><span class="rvts36">Struct tColumnType</span></p>
-<p class="rvps23"><span class="rvts36">&nbsp; &nbsp; String &nbsp;sType</span></p>
-<p class="rvps23"><span class="rvts36">&nbsp; &nbsp; Integer iType</span></p>
-<p class="rvps23"><span class="rvts36">&nbsp; &nbsp; String &nbsp;sPrecision</span></p>
-<p class="rvps23"><span class="rvts36">&nbsp; &nbsp; Boolean bFixedSize</span></p>
-<p class="rvps23"><span class="rvts36">&nbsp; &nbsp; String &nbsp;sDFType</span></p>
-<p class="rvps23"><span class="rvts36">&nbsp; &nbsp; Integer iDFType</span></p>
-<p class="rvps23"><span class="rvts36">End_Struct</span></p>
-<h4 class="rvps26"><span class="rvts0"><span class="rvts59">&nbsp;</span></span></h4>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Struct Members</span></span></h3>
-<p class="rvps13"><span class="rvts59">sType</span></p>
-<p class="rvps27"><span class="rvts71">The database column type as a text string. E.g. "bigint", "char", "varchar", "float" depending on the current psDriverID and piDbType setting. This value will be used when e.g. new columns are to be added with the SqlColumnAdd function.</span></p>
-<p class="rvps13"><span class="rvts59">iType</span></p>
-<p class="rvps27"><span class="rvts71">A constant integer representing the database column type. E.g. DF_ASCII_DUF, SQL_CHAR, &nbsp;SQL_VARCHAR, &nbsp;SQL_FLOAT et al. These constants are defined in these packages; CLI.pkg, MSSQLDRV.pkg, DB2_DRV.pkg, ODBC_DRV.pkg or Mertech.inc. There are different constant integers to be used for each database back-end. Please see the </span><a class="rvts22" href="MappingofSQLDataTypes.html">Mapping of SQL Data Types</a><span class="rvts71"> chapter tables.</span></p>
-<p class="rvps13"><span class="rvts59">sPrecision</span></p>
-<p class="rvps27"><span class="rvts71">A string with the max allowed size for the database column type. E.g. "14.0" for "bigint", "8000" for "char" or "14.8" for "float".</span></p>
-<p class="rvps13"><span class="rvts59">bFixedSize</span></p>
-<p class="rvps27"><span class="rvts71">A boolean that if True denotes that the sPrecision is fixed and cannot be changed.</span></p>
-<p class="rvps13"><span class="rvts59">sDFType</span></p>
-<p class="rvps27"><span class="rvts71">The corresponding DataFlex data type. One of; "ASCII", "Numeric", "Date", "Text", "Binary" or "DateTime"</span></p>
-<p class="rvps13"><span class="rvts59">iDFType</span></p>
-<p class="rvps27"><span class="rvts71">A constant integer representing the DataFlex column type. One of; DF_ASCII_DUF, DF_BCD_DUF, DF_DATE_DUF, DF_TEXT_DUF, DF_BINARY_DUF or DF_DATETIME_DUF.</span></p>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Syntax</span></span></h3>
-<p class="rvps23"><span class="rvts36">Use cDbUpdateFunctionLibrary.pkg</span></p>
-<p class="rvps23"><span class="rvts36">:</span></p>
-<p class="rvps23"><span class="rvts36">tColumnType {variableName}</span></p>
-<p class="rvps13"><span class="rvts71">&nbsp;</span></p>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Declaring variables</span></span></h3>
-<p class="rvps13"><span class="rvts71">To declare tColumnType variables, use the name of the type (tColumnType) followed by the variable name.</span></p>
-<p class="rvps23"><span class="rvts36">tColumnTypeArray[] ColumnTypeArray</span></p>
-<p class="rvps13"><span class="rvts71">See </span><a class="rvts102" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts71"> for more details of instantiating struct types.</span></p>
+<p class="rvps14"><span class="rvts74">See Also: </span><a class="rvts105" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts74">, </span><a class="rvts105" href="Struct.htm">Struct</a><span class="rvts74">&nbsp;</span></p>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Purpose</span></span></h3>
+<p class="rvps14"><span class="rvts74">tColumnType is a </span><a class="rvts105" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts74"> used for some members of the </span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts74"> class. Column types can be enumerated with the </span><a class="rvts22" href="UtilEnumerateColumnTypes.html">UtilEnumerateColumnTypes</a><span class="rvts74"> function and passing the iDbType and driver ID. The return value is a struct array with all allowed data types for the iDbType and driver ID combination.</span></p>
+<p class="rvps14"><span class="rvts74">&nbsp;</span></p>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Type Declaration</span></span></h3>
+<p class="rvps24"><span class="rvts42">Struct tColumnType</span></p>
+<p class="rvps24"><span class="rvts42">&nbsp; &nbsp; String &nbsp;sType</span></p>
+<p class="rvps24"><span class="rvts42">&nbsp; &nbsp; Integer iType</span></p>
+<p class="rvps24"><span class="rvts42">&nbsp; &nbsp; String &nbsp;sPrecision</span></p>
+<p class="rvps24"><span class="rvts42">&nbsp; &nbsp; Boolean bFixedSize</span></p>
+<p class="rvps24"><span class="rvts42">&nbsp; &nbsp; String &nbsp;sDFType</span></p>
+<p class="rvps24"><span class="rvts42">&nbsp; &nbsp; Integer iDFType</span></p>
+<p class="rvps24"><span class="rvts42">End_Struct</span></p>
+<h4 class="rvps27"><span class="rvts0"><span class="rvts66">&nbsp;</span></span></h4>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Struct Members</span></span></h3>
+<p class="rvps14"><span class="rvts66">sType</span></p>
+<p class="rvps28"><span class="rvts74">The database column type as a text string. E.g. "bigint", "char", "varchar", "float" depending on the current psDriverID and piDbType setting. This value will be used when e.g. new columns are to be added with the SqlColumnAdd function.</span></p>
+<p class="rvps14"><span class="rvts66">iType</span></p>
+<p class="rvps28"><span class="rvts74">A constant integer representing the database column type. E.g. DF_ASCII_DUF, SQL_CHAR, &nbsp;SQL_VARCHAR, &nbsp;SQL_FLOAT et al. These constants are defined in these packages; CLI.pkg, MSSQLDRV.pkg, DB2_DRV.pkg, ODBC_DRV.pkg or Mertech.inc. There are different constant integers to be used for each database back-end. Please see the </span><a class="rvts22" href="MappingofSQLDataTypes.html">Mapping of SQL Data Types</a><span class="rvts74"> chapter tables.</span></p>
+<p class="rvps14"><span class="rvts66">sPrecision</span></p>
+<p class="rvps28"><span class="rvts74">A string with the max allowed size for the database column type. E.g. "14.0" for "bigint", "8000" for "char" or "14.8" for "float".</span></p>
+<p class="rvps14"><span class="rvts66">bFixedSize</span></p>
+<p class="rvps28"><span class="rvts74">A boolean that if True denotes that the sPrecision is fixed and cannot be changed.</span></p>
+<p class="rvps14"><span class="rvts66">sDFType</span></p>
+<p class="rvps28"><span class="rvts74">The corresponding DataFlex data type. One of; "ASCII", "Numeric", "Date", "Text", "Binary" or "DateTime"</span></p>
+<p class="rvps14"><span class="rvts66">iDFType</span></p>
+<p class="rvps28"><span class="rvts74">A constant integer representing the DataFlex column type. One of; DF_ASCII_DUF, DF_BCD_DUF, DF_DATE_DUF, DF_TEXT_DUF, DF_BINARY_DUF or DF_DATETIME_DUF.</span></p>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Syntax</span></span></h3>
+<p class="rvps24"><span class="rvts42">Use cDbUpdateFunctionLibrary.pkg</span></p>
+<p class="rvps24"><span class="rvts42">:</span></p>
+<p class="rvps24"><span class="rvts42">tColumnType {variableName}</span></p>
+<p class="rvps14"><span class="rvts74">&nbsp;</span></p>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Declaring variables</span></span></h3>
+<p class="rvps14"><span class="rvts74">To declare tColumnType variables, use the name of the type (tColumnType) followed by the variable name.</span></p>
+<p class="rvps24"><span class="rvts42">tColumnTypeArray[] ColumnTypeArray</span></p>
+<p class="rvps14"><span class="rvts74">See </span><a class="rvts105" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts74"> for more details of instantiating struct types.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 
             </div>

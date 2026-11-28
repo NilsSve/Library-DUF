@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="favicon.ico"/>
 
-  <title>Bugs Fixed in Version</title>
+  <title>What's New in Version 1.0.3</title>
   <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
   <meta name="keywords" content="">
 
@@ -22,11 +22,11 @@
 
   <!-- Twitter Card data -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Bugs Fixed in Version">
+  <meta name="twitter:title" content="What's New in Version 1.0.3">
   <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
 
   <!-- Open Graph data -->
-  <meta property="og:title" content="Bugs Fixed in Version" />
+  <meta property="og:title" content="What's New in Version 1.0.3" />
   <meta property="og:type" content="article" />
   <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
   <meta property="og:site_name" content="The Database Update Framework" /> 
@@ -159,21 +159,20 @@
 
     <article>
         <div id="topic-content" class="container-fluid" 
-		  data-hnd-id="BugsFixedinVersion7"
-		  data-hnd-context="140"
-		  data-hnd-title="Bugs Fixed in Version"
+		  data-hnd-id="WhatsNewinVersion103"
+		  data-hnd-context="172"
+		  data-hnd-title="What's New in Version 1.0.3"
 		>
             
 
             <a id="main-content"></a>
 
-            
+            <h2>What's New in Version 1.0.3</h2>
 
             <div class="main-content">
                 
-<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Bugs Fixed in Version 1.0.0.15 (Released June 29 2017)</span></span></h1>
-<p class="rvps5" style="text-indent: -24px; padding-left: 24px; margin-left: 48px;"><span style="font-size: 12pt; font-family: 'Courier New', 'Courier', monospace; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">o</span><span class="rvts31">The cDbUpdateVersion class End_Contruct_Object was missing the line "Get_Field_Value hTable iColumn to nCurrentValue" for the situation when the standard DbVersion table was not used. This is the case where if you have decided to not use the standard DbVersion table to keep the current database version number, but instead uses one of your own tables. Then the comparison of the database version number would fail.</span></p>
-<p class="rvps4"><span class="rvts54">Reported by Sture Andersen at StureAPS</span></p>
+<p class="rvps2"><span class="rvts32">Released 2026-10-14</span></p>
+<p class="rvps11" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts35">ApiTableUpdate</span><span class="rvts6"> leaves the framework's </span><span class="rvts35">DbVersion</span><span class="rvts6"> table alone, the table whose version number decides which updates still run. A </span><span class="rvts35">DbVersion</span><span class="rvts6"> description in the update code is skipped with a line in the update log. The check for it was there, but it compared a name that was never filled in, so the table was changed like any other. An application table that holds the version number in one of its columns (</span><span class="rvts35">pbUseCustomDbVersion</span><span class="rvts6">) is updated as before.</span></p>
 
             </div>
             

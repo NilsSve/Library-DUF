@@ -172,48 +172,48 @@
             <div class="main-content">
                 
 <h1 class="rvps7"><span class="rvts0"><span class="rvts23">tSQLLoggedInUser - The Database Update Framework</span></span></h1>
-<p class="rvps13"><span class="rvts71">See Also: </span><a class="rvts102" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts71">, </span><a class="rvts102" href="Struct.htm">Struct</a><span class="rvts71">&nbsp;</span></p>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Purpose</span></span></h3>
-<p class="rvps13"><span class="rvts71">tSQLLoggedInUser is a </span><a class="rvts102" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts71"> used by the </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts71"> class for enumerating currently logged in users for a particular database.</span></p>
-<p class="rvps13"><span class="rvts71">&nbsp;</span></p>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Type Declaration</span></span></h3>
-<p class="rvps23"><span class="rvts36">Struct tSQLLoggedInUser</span></p>
-<p class="rvps23"><span class="rvts36">&nbsp; &nbsp; String sUser</span></p>
-<p class="rvps23"><span class="rvts36">&nbsp; &nbsp; String sProgram</span></p>
-<p class="rvps23"><span class="rvts36">End_Struct</span></p>
-<h4 class="rvps26"><span class="rvts0"><span class="rvts59">&nbsp;</span></span></h4>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Struct Members</span></span></h3>
-<p class="rvps13"><span class="rvts71">&nbsp;</span><span class="rvts59">sUser</span></p>
-<p class="rvps27"><span class="rvts71">The login name of the user.</span></p>
-<p class="rvps13"><span class="rvts59">sProgram</span></p>
-<p class="rvps27"><span class="rvts71">The name of the program for the logged in user as reported by the SQL back end database.</span></p>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Syntax</span></span></h3>
-<p class="rvps23"><span class="rvts36">Use cDbUpdateHandler.pkg</span></p>
-<p class="rvps23"><span class="rvts36">:</span></p>
-<p class="rvps23"><span class="rvts36">tSQLLoggedInUser {variableName}</span></p>
-<p class="rvps13"><span class="rvts71">&nbsp;</span></p>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Declaring variables</span></span></h3>
-<p class="rvps13"><span class="rvts71">To declare tDbUpdateHandler variables, use the name of the type (tDbUpdateError) followed by the variable name.</span></p>
-<p class="rvps23"><span class="rvts36">tSQLLoggedInUser[] SQLLoggedInUser</span></p>
-<p class="rvps13"><span class="rvts71"><br/></span></p>
-<p class="rvps13"><span class="rvts71">See </span><a class="rvts102" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts71"> for more details of instantiating struct types.</span></p>
-<h3 class="rvps25"><span class="rvts0"><span class="rvts56">Example</span></span></h3>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; Procedure </span><span class="rvts80">OnClick</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; String sDatabase</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Integer iSize iCount</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; tSQLLoggedInUser[] SQLLoggedInUsers</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Move "OrderEntry" to sDatabase</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlUtilEnumerateLoggedInUsers of ghoDbUpdateFunctionLibrary MSSQLDRV_ID sDatabase to SQLLoggedInUsers</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(SQLLoggedInUsers)) to iSize</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iSize</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Showln SQLLoggedInUsers[iCount]</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps11"><span class="rvts36"><br/></span></p>
+<p class="rvps14"><span class="rvts74">See Also: </span><a class="rvts105" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts74">, </span><a class="rvts105" href="Struct.htm">Struct</a><span class="rvts74">&nbsp;</span></p>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Purpose</span></span></h3>
+<p class="rvps14"><span class="rvts74">tSQLLoggedInUser is a </span><a class="rvts105" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts74"> used by the </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts74"> class for enumerating currently logged in users for a particular database.</span></p>
+<p class="rvps14"><span class="rvts74">&nbsp;</span></p>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Type Declaration</span></span></h3>
+<p class="rvps24"><span class="rvts42">Struct tSQLLoggedInUser</span></p>
+<p class="rvps24"><span class="rvts42">&nbsp; &nbsp; String sUser</span></p>
+<p class="rvps24"><span class="rvts42">&nbsp; &nbsp; String sProgram</span></p>
+<p class="rvps24"><span class="rvts42">End_Struct</span></p>
+<h4 class="rvps27"><span class="rvts0"><span class="rvts66">&nbsp;</span></span></h4>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Struct Members</span></span></h3>
+<p class="rvps14"><span class="rvts74">&nbsp;</span><span class="rvts66">sUser</span></p>
+<p class="rvps28"><span class="rvts74">The login name of the user.</span></p>
+<p class="rvps14"><span class="rvts66">sProgram</span></p>
+<p class="rvps28"><span class="rvts74">The name of the program for the logged in user as reported by the SQL back end database.</span></p>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Syntax</span></span></h3>
+<p class="rvps24"><span class="rvts42">Use cDbUpdateHandler.pkg</span></p>
+<p class="rvps24"><span class="rvts42">:</span></p>
+<p class="rvps24"><span class="rvts42">tSQLLoggedInUser {variableName}</span></p>
+<p class="rvps14"><span class="rvts74">&nbsp;</span></p>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Declaring variables</span></span></h3>
+<p class="rvps14"><span class="rvts74">To declare tDbUpdateHandler variables, use the name of the type (tDbUpdateError) followed by the variable name.</span></p>
+<p class="rvps24"><span class="rvts42">tSQLLoggedInUser[] SQLLoggedInUser</span></p>
+<p class="rvps14"><span class="rvts74"><br/></span></p>
+<p class="rvps14"><span class="rvts74">See </span><a class="rvts105" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts74"> for more details of instantiating struct types.</span></p>
+<h3 class="rvps26"><span class="rvts0"><span class="rvts63">Example</span></span></h3>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; Procedure </span><span class="rvts83">OnClick</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; String sDatabase</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Integer iSize iCount</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; tSQLLoggedInUser[] SQLLoggedInUsers</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Move "OrderEntry" to sDatabase</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlUtilEnumerateLoggedInUsers of ghoDbUpdateFunctionLibrary MSSQLDRV_ID sDatabase to SQLLoggedInUsers</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(SQLLoggedInUsers)) to iSize</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iSize</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Showln SQLLoggedInUsers[iCount]</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps13"><span class="rvts42"><br/></span></p>
 <p class="rvps2"><span class="rvts11"><br/></span></p>
 
             </div>

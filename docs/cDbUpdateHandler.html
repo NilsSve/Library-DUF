@@ -172,94 +172,94 @@
             <div class="main-content">
                 
 <h1 class="rvps7"><span class="rvts0"><span class="rvts23">Class: cDbUpdateHandler</span></span></h1>
-<p class="rvps13"><span class="rvts71">See Also:</span><a class="rvts74" href="Overview.html"> </a><a class="rvts22" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
-<p class="rvps2"><a class="rvts58" href="PropertiesforcDbUpdateVersion.html"><br/></a></p>
-<p class="rvps2"><a class="rvts22" href="PropertiesforcDbUpdateHandler.html">Properties</a><span class="rvts71"> &nbsp;</span><a class="rvts22" href="EventsforcDbUpdateHandler.html">Events</a><span class="rvts71"> &nbsp;</span><a class="rvts22" href="MethodsforcDbUpdateHandler.html">Methods</a></p>
+<p class="rvps14"><span class="rvts74">See Also:</span><a class="rvts77" href="Overview.html"> </a><a class="rvts22" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
+<p class="rvps2"><a class="rvts65" href="PropertiesforcDbUpdateVersion.html"><br/></a></p>
+<p class="rvps2"><a class="rvts22" href="PropertiesforcDbUpdateHandler.html">Properties</a><span class="rvts74"> &nbsp;</span><a class="rvts22" href="EventsforcDbUpdateHandler.html">Events</a><span class="rvts74"> &nbsp;</span><a class="rvts22" href="MethodsforcDbUpdateHandler.html">Methods</a></p>
+<p class="rvps2"><span class="rvts78"><br/></span></p>
+<p class="rvps2"><span class="rvts63">Hierarchy</span></p>
+<p class="rvps14"><a class="rvts65" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts64">---</span><span class="rvts79">cDbUpdateHandler</span><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts64">------</span><a class="rvts22" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts64">------</span><a class="rvts22" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts64">---------</span><a class="rvts22" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts64">---------</span><a class="rvts22" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
+<p class="rvps14"><span class="rvts11"><br/></span></p>
+<p class="rvps2"><span class="rvts63">Library</span><span class="rvts66">: </span><span class="rvts74">Windows Application Class Library</span></p>
+<p class="rvps2"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts63">Package</span><span class="rvts66">: </span><span class="rvts74">cDbUpdateHandler.pkg</span></p>
 <p class="rvps2"><span class="rvts75"><br/></span></p>
-<p class="rvps2"><span class="rvts56">Hierarchy</span></p>
-<p class="rvps13"><a class="rvts58" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts57">---</span><span class="rvts76">cDbUpdateHandler</span><br/><span class="rvts57">------</span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts57">------</span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts57">------</span><a class="rvts22" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts57">------</span><a class="rvts22" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts57">------</span><a class="rvts22" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts57">---------</span><a class="rvts22" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts57">---------</span><a class="rvts22" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
-<p class="rvps13"><span class="rvts11"><br/></span></p>
-<p class="rvps2"><span class="rvts56">Library</span><span class="rvts59">: </span><span class="rvts71">Windows Application Class Library</span></p>
-<p class="rvps2"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts56">Package</span><span class="rvts59">: </span><span class="rvts71">cDbUpdateHandler.pkg</span></p>
-<p class="rvps2"><span class="rvts72"><br/></span></p>
-<p class="rvps2"><span class="rvts56">Description</span></p>
-<p class="rvps12"><span class="rvts31">The cDbUpdateHandler is a container object that holds one or more </span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts31"> objects. The object should contain a Set Data_File_Field setting that specifies the data table name and field/column name to save the database update version to. This value gets updated automatically by the child </span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts31"> objects after each successful update has been run. See the </span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts31"> class for more info</span><span class="rvts71">.</span></p>
-<p class="rvps12"><span class="rvts71"><br/></span></p>
-<p class="rvps12"><span class="rvts71">It also automatically instantiate all of the other classes of the framework. This means most of the properties of the other classes can be get/set directly in the cDbUpdateHandler object and it will "relay" that information to the correct object/class.</span></p>
-<p class="rvps12"><span class="rvts71"><br/></span></p>
-<p class="rvps12"><span class="rvts73">It is highly recommended to put all database update code in your main program. The reason is that the framework automatically locks others out of the program while the framework is doing its job. But that checking can only be performed if the same (main) program is started by another user during an update. However, you can of course put all update code in a separate package that is used (included) in your main program, right after the cApplication object.</span></p>
-<p class="rvps12"><span class="rvts71"><br/></span></p>
-<p class="rvps12"><span class="rvts71"><br/></span></p>
-<p class="rvps2"><span class="rvts56">Sample Code 1</span></p>
-<p class="rvps12"><span class="rvts59"><br/></span></p>
-<p class="rvps11"><span class="rvts37">Object oDbUpdateHandler is an cDbUpdateHandler</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp;</span><span class="rvts37">Set pbAutoCreateDbVersionTable to True</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp;Set piDbVersionFileNumber to 255</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp;Set piDbVersionFieldNumber to 1</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp;Set pbuseIntFilesBackup to True</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp;Set piIntFilesFileNumber to 256</span><br/><span class="rvts36">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; // Everything in this hook-procedure is performed before any of the&nbsp;</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; // cDbUpdateVersion object contents are called.</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; String sDatabase</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // SET COLLATION SEQUENCE:</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // This inludes two parts: psCollation &amp; SqlDatabaseCollationChange&nbsp;</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // The Latin1_General_CI_AI collating sequence in MSSQL stands for "Latin1 General Case Insensitive Accent Insensitive".</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // This means that the collation is case-insensitive (CI) and accent-insensitive (AI). In practical terms, it means that&nbsp;</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // the database will treat "a" and "A" as the same character, and similarly, "é" and "e" will be considered the same character.</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // This can affect sorting and comparison operations in your database and relations between tables.</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // 1. To set the collation sequence for *new* tables:</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Set psCollation to "Latin1_General_CI_AI"</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // 2. To change the collation sequence for *existing* tables in the database, use this:</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Get psDatabase to sDataBase</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCollationChange sDataBase "Latin1_General_CI_AI" to bOK</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; End_Procedure</span><span class="rvts36"> &nbsp; &nbsp; &nbsp; &nbsp;</span><br/><span class="rvts36">&nbsp;</span><br/><span class="rvts36">&nbsp; &nbsp; Object oUpdateVersion1.1 is a cDbUpdateVersion</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.1</span></p>
-<p class="rvps11"><span class="rvts36"></span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Declare_DataFile MyTable // To satisfy the compiler.</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // Write your update code here:</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts36">&nbsp; &nbsp; End_Object</span><br/><span class="rvts36">&nbsp;</span><br/><span class="rvts36">&nbsp; &nbsp; Object oUpdateVersion1.2 is a cDbUpdateVersion</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.2</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Use VersionUpdate2.pkg</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts36">&nbsp; &nbsp; End_Object</span><br/><span class="rvts36">&nbsp;</span><br/><span class="rvts37">End_Object</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps2"><span class="rvts56">Sample Code 2</span></p>
-<p class="rvps12"><span class="rvts59"><br/></span></p>
-<p class="rvps11"><span class="rvts36">Object oDbUpdateHandler is an cDbUpdateHandler</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp;</span><span class="rvts37">Set pbAutoCreateDbVersionTable to True</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp;Set piDbVersionFileNumber to 255</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp;Set piDbVersionFieldNumber to 1</span></p>
-<p class="rvps11"><span class="rvts37"><br/></span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; </span><span class="rvts68">// Optionally you can create an SQL DATABASE (not data table) like this:</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate MSSQLDRV_ID "OrderEntry" True True to bOK</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Nope, that didn't work. Program will now exit."</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps11"><span class="rvts68"><br/></span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // To set the collation sequence for *new* tables:</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // This inludes two parts: psCollation &amp; SqlDatabaseCollationChange&nbsp;</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // The Latin1_General_CI_AI collating sequence in MSSQL stands for "Latin1 General Case Insensitive Accent Insensitive".</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // This means that the collation is case-insensitive (CI) and accent-insensitive (AI). In practical terms, it means that&nbsp;</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // the database will treat "a" and "A" as the same character, and similarly, "é" and "e" will be considered the same character.</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // This can affect sorting and comparison operations in your database and relations between tables.</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Set psCollation to "Latin1_General_CI_AI"</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; // To change the collation sequence for *existing* tables in the database, use this:</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Get psDatabase to sDataBase</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCollationChange "Latin1_General_CI_AI" to bOK</span></p>
-<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; End_Procedure</span><span class="rvts36"> &nbsp; &nbsp; &nbsp; &nbsp;</span><br/><span class="rvts36">&nbsp;</span><br/><span class="rvts36">&nbsp; &nbsp; Object oDbUpdateVersion1.1 is a cDbUpdateVersion</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">Set pnVersionNumber to 1.1</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; // Put your code in the OnUpdate event</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Declare_Datafile SalesP</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Declare_Datafile Customer</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">Procedure OnUpdate</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">Boolean bOK</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL_Ex SalesP.File_Number MSSQLDRV_ID True True True True to bOK</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">Get SQLColumnRename Customer.File_Number "Purchases" "YearlyPurchases" MSSQLDRV_ID to bOK</span></p>
-<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnAdd Customer.File_Number "IsPrinted" DF_BCD_DUF 4 2 True "1" to bOK</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">End_Procedure</span><br/><span class="rvts37">&nbsp; &nbsp; </span><span class="rvts36">End_Object</span><br/><span class="rvts36">&nbsp;</span><br/><span class="rvts36">&nbsp;</span><span class="rvts37"> &nbsp; </span><span class="rvts36">Object oDbUpdateVersion1.2 is a cDbUpdateVersion</span><br/><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">Set pnVersionNumber to 1.2</span></p>
-<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; // ...or put your update code in a separate package:</span><br/><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">Use DbUpdateVersion2.pkg</span><br/><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts37">&nbsp; &nbsp; </span><span class="rvts36">End_Object</span><br/><span class="rvts36">&nbsp;</span><br/><span class="rvts36">End_Object</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps2"><span class="rvts56">Next Topic</span></p>
+<p class="rvps2"><span class="rvts63">Description</span></p>
+<p class="rvps11"><span class="rvts60">The cDbUpdateHandler is a container object that holds one or more </span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts60"> objects. The object should contain a Set Data_File_Field setting that specifies the data table name and field/column name to save the database update version to. This value gets updated automatically by the child </span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts60"> objects after each successful update has been run. See the </span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts60"> class for more info</span><span class="rvts74">.</span></p>
+<p class="rvps11"><span class="rvts74"><br/></span></p>
+<p class="rvps11"><span class="rvts74">It also automatically instantiate all of the other classes of the framework. This means most of the properties of the other classes can be get/set directly in the cDbUpdateHandler object and it will "relay" that information to the correct object/class.</span></p>
+<p class="rvps11"><span class="rvts74"><br/></span></p>
+<p class="rvps11"><span class="rvts76">It is highly recommended to put all database update code in your main program. The reason is that the framework automatically locks others out of the program while the framework is doing its job. But that checking can only be performed if the same (main) program is started by another user during an update. However, you can of course put all update code in a separate package that is used (included) in your main program, right after the cApplication object.</span></p>
+<p class="rvps11"><span class="rvts74"><br/></span></p>
+<p class="rvps11"><span class="rvts74"><br/></span></p>
+<p class="rvps2"><span class="rvts63">Sample Code 1</span></p>
+<p class="rvps11"><span class="rvts66"><br/></span></p>
+<p class="rvps13"><span class="rvts43">Object oDbUpdateHandler is an cDbUpdateHandler</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp;</span><span class="rvts43">Set pbAutoCreateDbVersionTable to True</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp;Set piDbVersionFileNumber to 255</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp;Set piDbVersionFieldNumber to 1</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp;Set pbuseIntFilesBackup to True</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp;Set piIntFilesFileNumber to 256</span><br/><span class="rvts42">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; // Everything in this hook-procedure is performed before any of the&nbsp;</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; // cDbUpdateVersion object contents are called.</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; String sDatabase</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // SET COLLATION SEQUENCE:</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // This inludes two parts: psCollation &amp; SqlDatabaseCollationChange&nbsp;</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // The Latin1_General_CI_AI collating sequence in MSSQL stands for "Latin1 General Case Insensitive Accent Insensitive".</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // This means that the collation is case-insensitive (CI) and accent-insensitive (AI). In practical terms, it means that&nbsp;</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // the database will treat "a" and "A" as the same character, and similarly, "é" and "e" will be considered the same character.</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // This can affect sorting and comparison operations in your database and relations between tables.</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // 1. To set the collation sequence for *new* tables:</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; Set psCollation to "Latin1_General_CI_AI"</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // 2. To change the collation sequence for *existing* tables in the database, use this:</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; Get psDatabase to sDataBase</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCollationChange sDataBase "Latin1_General_CI_AI" to bOK</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; End_Procedure</span><span class="rvts42"> &nbsp; &nbsp; &nbsp; &nbsp;</span><br/><span class="rvts42">&nbsp;</span><br/><span class="rvts42">&nbsp; &nbsp; Object oUpdateVersion1.1 is a cDbUpdateVersion</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.1</span></p>
+<p class="rvps13"><span class="rvts42"></span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Declare_DataFile MyTable // To satisfy the compiler.</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // Write your update code here:</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts42">&nbsp; &nbsp; End_Object</span><br/><span class="rvts42">&nbsp;</span><br/><span class="rvts42">&nbsp; &nbsp; Object oUpdateVersion1.2 is a cDbUpdateVersion</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.2</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Use VersionUpdate2.pkg</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts42">&nbsp; &nbsp; End_Object</span><br/><span class="rvts42">&nbsp;</span><br/><span class="rvts43">End_Object</span></p>
+<p class="rvps2"><span class="rvts63"><br/></span></p>
+<p class="rvps2"><span class="rvts63">Sample Code 2</span></p>
+<p class="rvps11"><span class="rvts66"><br/></span></p>
+<p class="rvps13"><span class="rvts42">Object oDbUpdateHandler is an cDbUpdateHandler</span><br/><span class="rvts42">&nbsp; &nbsp; &nbsp;</span><span class="rvts43">Set pbAutoCreateDbVersionTable to True</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp;Set piDbVersionFileNumber to 255</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp;Set piDbVersionFieldNumber to 1</span></p>
+<p class="rvps13"><span class="rvts43"><br/></span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; </span><span class="rvts71">// Optionally you can create an SQL DATABASE (not data table) like this:</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate MSSQLDRV_ID "OrderEntry" True True to bOK</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Nope, that didn't work. Program will now exit."</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps13"><span class="rvts71"><br/></span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // To set the collation sequence for *new* tables:</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // This inludes two parts: psCollation &amp; SqlDatabaseCollationChange&nbsp;</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // The Latin1_General_CI_AI collating sequence in MSSQL stands for "Latin1 General Case Insensitive Accent Insensitive".</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // This means that the collation is case-insensitive (CI) and accent-insensitive (AI). In practical terms, it means that&nbsp;</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // the database will treat "a" and "A" as the same character, and similarly, "é" and "e" will be considered the same character.</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // This can affect sorting and comparison operations in your database and relations between tables.</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; Set psCollation to "Latin1_General_CI_AI"</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; // To change the collation sequence for *existing* tables in the database, use this:</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; Get psDatabase to sDataBase</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCollationChange "Latin1_General_CI_AI" to bOK</span></p>
+<p class="rvps13"><span class="rvts71">&nbsp; &nbsp; End_Procedure</span><span class="rvts42"> &nbsp; &nbsp; &nbsp; &nbsp;</span><br/><span class="rvts42">&nbsp;</span><br/><span class="rvts42">&nbsp; &nbsp; Object oDbUpdateVersion1.1 is a cDbUpdateVersion</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">Set pnVersionNumber to 1.1</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; // Put your code in the OnUpdate event</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Declare_Datafile SalesP</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; Declare_Datafile Customer</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">Procedure OnUpdate</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">Boolean bOK</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL_Ex SalesP.File_Number MSSQLDRV_ID True True True True to bOK</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">Get SQLColumnRename Customer.File_Number "Purchases" "YearlyPurchases" MSSQLDRV_ID to bOK</span></p>
+<p class="rvps13"><span class="rvts42">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnAdd Customer.File_Number "IsPrinted" DF_BCD_DUF 4 2 True "1" to bOK</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">End_Procedure</span><br/><span class="rvts43">&nbsp; &nbsp; </span><span class="rvts42">End_Object</span><br/><span class="rvts42">&nbsp;</span><br/><span class="rvts42">&nbsp;</span><span class="rvts43"> &nbsp; </span><span class="rvts42">Object oDbUpdateVersion1.2 is a cDbUpdateVersion</span><br/><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">Set pnVersionNumber to 1.2</span></p>
+<p class="rvps13"><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; // ...or put your update code in a separate package:</span><br/><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts42">Use DbUpdateVersion2.pkg</span><br/><span class="rvts43">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts43">&nbsp; &nbsp; </span><span class="rvts42">End_Object</span><br/><span class="rvts42">&nbsp;</span><br/><span class="rvts42">End_Object</span></p>
+<p class="rvps2"><span class="rvts63"><br/></span></p>
+<p class="rvps2"><span class="rvts63">Next Topic</span></p>
 <p class="rvps5"><span class="rvts11"><br/></span></p>
 <p class="rvps5"><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a></p>
 
