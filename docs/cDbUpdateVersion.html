@@ -1,0 +1,311 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="generator" content="HelpNDoc Ultimate Edition 10.9.0.492">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="favicon.ico"/>
+
+  <title>cDbUpdateVersion</title>
+  <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
+  <meta name="keywords" content="consecutive database version number,,cDbUpdateVersion,OnUpdate">
+
+
+
+  
+  
+
+  <!-- Twitter Card data -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="cDbUpdateVersion">
+  <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
+
+  <!-- Open Graph data -->
+  <meta property="og:title" content="cDbUpdateVersion" />
+  <meta property="og:type" content="article" />
+  <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
+  <meta property="og:site_name" content="The Database Update Framework" /> 
+
+  <!-- Bootstrap CSS -->
+  <link href="vendors/bootstrap-5.3.7/bootstrap.min.css" rel="stylesheet"/>
+  <link href="vendors/bootstrap-icons-1.13.1/bootstrap-icons.min.css" rel="stylesheet"/>
+
+  <!-- JsTree styles -->
+  <link href="vendors/jstree-3.3.17/themes/default/style.min.css" rel="stylesheet"/>
+
+  <!-- Hnd styles -->
+  <link href="css/layout.min.css" rel="stylesheet" />
+  <link href="css/effects.min.css" rel="stylesheet" />
+  <link href="css/theme-dark-green.min.css" rel="stylesheet" />
+  <link href="css/print.min.css" rel="stylesheet" media="print" />
+  <style type="text/css">nav { width: 400px} @media screen and (min-width:769px) { body.md-nav-expanded div#main { margin-left: 400px} body.md-nav-expanded header { padding-left: 414px} }</style>
+  <style type="text/css">.navigation #inline-toc { width: auto !important}</style>
+
+  <!-- Content style -->
+  <link href="css/hnd.content.css" rel="stylesheet" />
+
+  
+
+
+
+</head>
+
+<body class="md-nav-expanded">
+
+
+
+  
+
+  <div id="skip-link">
+    <a href="#main-content" class="element-invisible">Skip to main content</a>
+  </div>
+
+  <header class="headroom">
+    <button class="hnd-toggle btn btn-default">
+      <span class="visually-hidden">Toggle navigation</span>
+      <span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span>        
+    </button>
+    <h1>The Database Update Framework</h1>
+    <img src="_logo.png" alt="logo" class="logo"/>
+  </header>
+
+  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+    <!-- Nav tabs -->
+    <ul class="tab-tabs nav nav-tabs" role="tablist">
+      <li id="nav-close" role="presentation"> 
+        <button class="hnd-toggle btn btn-default" aria-label="close">
+          <span class="bi bi-x" aria-hidden="true"></span>
+        </button>
+      </li>
+      
+	  
+        <li role="presentation" class="nav-item tab">
+            <a href="#contents" id="tab-contents" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#contents" aria-controls="contents" aria-selected="true">
+                <i class="bi bi-list-ul"></i>
+                Contents
+            </a>
+        </li>
+      
+        <li role="presentation" class="nav-item tab">
+            <a href="#index" id="tab-index" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#index" aria-controls="index" aria-selected="false">
+                <i class="bi bi-asterisk"></i>
+                Index
+            </a>
+        </li>
+      
+        <li role="presentation" class="nav-item tab">
+            <a href="#search" id="tab-search" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#search" aria-controls="search" aria-selected="false">
+                <i class="bi bi-search"></i>
+                Search
+            </a>
+        </li>
+      
+    </ul>  <!-- /Nav tabs -->
+
+    <!-- Tab panes -->
+    <div class="tab-content">
+	  
+      <div role="tabpanel" class="tab-pane active" id="contents">
+        <div id="toc" class="tree-container unselectable"
+            data-url="_toc.json"
+            data-openlvl="1"
+        >
+            
+        </div>
+      </div>  <!-- /contents-->
+      
+      <div role="tabpanel" class="tab-pane" id="index">
+        <div id="keywords" class="tree-container unselectable"
+            data-url="_keywords.json"
+            data-openlvl="1"
+        >
+            
+        </div>
+      </div>  <!-- /index-->
+      
+      <div role="tabpanel" class="tab-pane" id="search">
+        <div class="search-content">
+          <div class="search-input">
+            <form id="search-form">
+              <div class="form-group">
+                <div class="input-group">
+                  <input type="text" class="form-control" id="input-search" name="input-search" placeholder="Search..." aria-label="Search..." />
+                  <span class="input-group-btn">
+                    <button class="btn btn-default" type="submit" aria-label="Search...">
+                      <span class="bi bi-search" aria-hidden="true"></span>
+                    </button>
+                  </span>
+                </div>
+              </div>
+            </form>
+          </div>  <!-- /search-input -->
+          <div class="search-result">
+            <div id="search-info"></div>
+            <div class="tree-container unselectable" id="search-tree"></div>
+          </div>  <!-- /search-result -->
+        </div>  <!-- /search-content -->
+      </div>  <!-- /search-->
+      
+    </div>  <!-- /Tab panes -->
+
+  </nav>
+
+  <div id="main">
+
+    <article>
+        <div id="topic-content" class="container-fluid" 
+		  data-hnd-id="cDbUpdateVersion"
+		  data-hnd-context="1"
+		  data-hnd-title="cDbUpdateVersion"
+		>
+            
+
+            <a id="main-content"></a>
+
+            
+
+            <div class="main-content">
+                
+<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Class: cDbUpdateVersion</span></span></h1>
+<p class="rvps13"><span class="rvts71">See Also: </span><a class="rvts58" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
+<p class="rvps2"><a class="rvts58" href="PropertiesforcDbUpdateVersion.html"><br/></a></p>
+<p class="rvps2"><a class="rvts58" href="PropertiesforcDbUpdateVersion.html">Properties</a><span class="rvts71"> &nbsp;</span><a class="rvts58" href="EventsforcDbUpdateVersion.html">Events</a><span class="rvts71"> &nbsp;</span><a class="rvts58" href="MethodsforcDbUpdateVersion.html">Methods</a></p>
+<p class="rvps2"><span class="rvts75"><br/></span></p>
+<p class="rvps2"><span class="rvts56">Hierarchy</span></p>
+<p class="rvps13"><a class="rvts58" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts57">---</span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts57">------</span><span class="rvts76">cDbUpdateVersion</span><br/><span class="rvts57">------</span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts57">------</span><a class="rvts22" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts57">------</span><a class="rvts22" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts57">------</span><a class="rvts22" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts57">---------</span><a class="rvts22" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts57">---------</span><a class="rvts22" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
+<p class="rvps2"><span class="rvts56"><br/></span></p>
+<p class="rvps2"><span class="rvts56"><br/></span></p>
+<p class="rvps2"><span class="rvts56">Library</span><span class="rvts59">: </span><span class="rvts71">Windows Application Class Library</span></p>
+<p class="rvps2"><span class="rvts71"><br/></span></p>
+<p class="rvps2"><span class="rvts56">Package</span><span class="rvts59">: </span><span class="rvts71">cDbUpdateVersion.pkg</span></p>
+<p class="rvps2"><span class="rvts71"><br/></span></p>
+<p class="rvps2"><span class="rvts56">Description</span></p>
+<p class="rvps12"><span class="rvts31"><br/></span></p>
+<p class="rvps12"><span class="rvts31">This is a child class of the </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><a class="rvts82" href="cDbUpdateHandler.html"> </a><a class="rvts20" href="cDbUpdateHandler.html">class.</a><span class="rvts31">&nbsp;</span></p>
+<p class="rvps12"><span class="rvts31">Put an object of this class inside the </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts31"> object. Set the </span><a class="rvts22" href="PropertiesforcDbUpdateVersion.html">pnVersionNumber</a><span class="rvts31"> to a consecutive database version number. Place your update code in the </span><a class="rvts22" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts31"> event to alter the database.</span></p>
+<p class="rvps12"><span class="rvts31">Add one </span><a class="rvts22" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts31"> object for each update of the database and specify its database version by setting the </span><a class="rvts22" href="PropertiesforcDbUpdateVersion.html">pnVersionNumber</a><span class="rvts31"> property.</span></p>
+<p class="rvps12"><span class="rvts31"><br/></span></p>
+<p class="rvps12"><span class="rvts31">To aid when adding database update code for the OnUpdate event the function library </span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts31"> has been imported to the cDbUpdateHandler class, thus making all those functions easily accessible from within the OnUpdate event. The library contains a whole range of functions for easy manipulation of the database and it can be expanded by the developer if needed.</span></p>
+<p class="rvps12"><span class="rvts31">See </span><a class="rvts22" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts31"> for more info about the container object</span><span class="rvts71">.</span></p>
+<p class="rvps12"><span class="rvts71">See </span><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDatabaseFunctionsLibrary</a><span class="rvts71"> for more info about all functions available to this class, including specialized SQL functions.</span></p>
+<p class="rvps12"><span class="rvts71"><br/></span></p>
+<p class="rvps2"><span class="rvts70">Important</span></p>
+<p class="rvps12"><span class="rvts31"><br/></span></p>
+<p class="rvps12"><span class="rvts72">The order of each cDbUpdateVersion objects is important and the pnVersionNumber for each and one of them *must* be consecutive! So a cDbUpdateVersion object with a pnVersionNumber = 1.5 must come after (below) a cDbUpdateVersion object with a pnVersionNumber = 1.4 setting, or the "pnVersionNumber = 1.4" object's Update code won't get executed.</span></p>
+<p class="rvps12"><span class="rvts56"><br/></span></p>
+<p class="rvps2"><span class="rvts56">Note</span></p>
+<p class="rvps12"><span class="rvts31"><br/></span></p>
+<p class="rvps12"><span class="rvts71">When converting embedded tables to SQL there are two different interfaces; one geared at being more </span><span class="rvts72">Object Oriented</span><span class="rvts71"> and the other is a function that takes on a series of parameters to do the same thing. Compare below the 1.0 example that uses the ApiTableConvertToSQL function and also sets a series of object properties</span><span class="rvts36"> </span><span class="rvts71">- versus - the 1.1 sample that uses the ApiTableConvertToSQL_Ex (Extended) function to do it all in one line of code. The reason here being that if e.g. the DB2 database is used there are a lot of more info that is needed for the conversion process to succeed.</span></p>
+<p class="rvps12"><span class="rvts71"><br/></span></p>
+<p class="rvps12"><span class="rvts71"><br/></span></p>
+<p class="rvps2"><span class="rvts56">Sample</span></p>
+<p class="rvps12"><span class="rvts59"><br/></span></p>
+<p class="rvps11"><span class="rvts36">// </span><span class="rvts68">These are needed to keep the compiler happy;</span></p>
+<p class="rvps11"><span class="rvts36">Declare_Datafile Customer</span></p>
+<p class="rvps11"><span class="rvts36">Declare_Datafile Invt</span></p>
+<p class="rvps11"><span class="rvts36">Declare_Datafile OrderDtl</span></p>
+<p class="rvps11"><span class="rvts36">Declare_Datafile OrderHea</span></p>
+<p class="rvps11"><span class="rvts36">Declare_Datafile OrdSys</span></p>
+<p class="rvps11"><span class="rvts36">Declare_Datafile SalesP</span></p>
+<p class="rvps11"><span class="rvts36">Declare_Datafile Users</span></p>
+<p class="rvps11"><span class="rvts36">Declare_Datafile Vendor</span></p>
+<p class="rvps11"><span class="rvts36"><br/></span></p>
+<p class="rvps11"><span class="rvts36">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts36">&nbsp; &nbsp; Set&nbsp;</span></p>
+<p class="rvps11"><span class="rvts36"></span><br/><span class="rvts36">&nbsp; &nbsp; </span><span class="rvts37">Object oUpdateVersion1 is a cDbUpdateVersion</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Set pbUseConnectionID to True</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Set pbCopyData to True</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Set pbRecnum to True</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Set pbToANSI to True</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; // If the psDriverID is not set it is read from the SQLConnections.ini file.</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; // Add update code to the OnUpdate event</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Invt.File_Number &nbsp; &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrderHea.File_Number &nbsp; to bOK</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrderDtl.File_Number &nbsp; to bOK</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrdSys.File_Number &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL SalesP.File_Number &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Vendor.File_Number &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; End_Object</span><br/><span class="rvts36">&nbsp;</span><br/><span class="rvts36">&nbsp; &nbsp; Object oDbUpdateVersion2 is a cDbUpdateVersion</span></p>
+<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">Set pnVersionNumber to 2</span></p>
+<p class="rvps11"><span class="rvts37"><br/></span></p>
+<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">Procedure OnUpdate</span></p>
+<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">Boolean bOK</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // Alternate table conversion function that instead of setting properties like in&nbsp;</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // above passes a series of parameters.</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts37">Get ApiTableConvertToSQL_Ex Users.File_Number MSSQLDRV_ID True True True True to bOK</span></p>
+<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnRename Customer.File_Number "Purchases" "YearlyPurchases" MSSQLDRV_ID to bOK</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnAdd Customer.File_Number "IsPrinted" DF_BCD_DUF 4 0 True "1" to bOK</span></p>
+<p class="rvps11"><span class="rvts37">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts36">End_Procedure</span><br/><span class="rvts37">&nbsp; &nbsp; </span><span class="rvts36">End_Object</span></p>
+<p class="rvps11"><span class="rvts36"><br/></span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; Object oUpdateVersion3 is a cDbUpdateVersion</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 3</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Use VersionUpdate3.pkg</span><br/><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts36">&nbsp; &nbsp; End_Object</span><br/><span class="rvts37">&nbsp;</span><br/><span class="rvts36">End_Object</span></p>
+<p class="rvps2"><span class="rvts56"><br/></span></p>
+<p class="rvps2"><span class="rvts56"><br/></span></p>
+<p class="rvps2"><span class="rvts56">Next Topic</span></p>
+<p class="rvps5"><span class="rvts11"><br/></span></p>
+<p class="rvps5"><a class="rvts22" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></p>
+
+            </div>
+            
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+        </div>  <!-- /#topic-content -->
+    </article>
+
+    <footer></footer>
+
+  </div>  <!-- /#main -->
+
+  <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
+  
+  <!-- Modal -->
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title" id="hndModalLabel"></h4>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary modal-btn-close" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Splitter -->
+  <div id="hnd-splitter" style="left: 400px"></div>  
+
+  <!-- Scripts -->
+  <script src="vendors/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendors/bootstrap-5.3.7/bootstrap.bundle.min.js"></script>
+  <script src="vendors/markjs-8.11.1/jquery.mark.min.js"></script>
+  <script src="vendors/uri-1.19.11/uri.min.js"></script>
+  <script src="vendors/imageMapResizer-1.0.10/imageMapResizer.min.js"></script>
+  <script src="vendors/headroom-0.11.0/headroom.min.js"></script>
+  <script src="vendors/jstree-3.3.17/jstree.min.js"></script>  
+  <script src="vendors/interactjs-1.9.22/interact.min.js"></script>  
+
+  <!-- HelpNDoc scripts -->
+  <script src="_translations.js"></script>
+  <script src="js/hndsd.min.js"></script>
+  <script src="js/hndse.min.js"></script>
+  <script src="js/app.min.js"></script>
+
+  <!-- Init script -->
+  <script src="_topic_init.js"></script>
+
+
+
+</body>
+
+</html>
+

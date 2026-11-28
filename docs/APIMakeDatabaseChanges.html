@@ -1,0 +1,569 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="generator" content="HelpNDoc Ultimate Edition 10.9.0.492">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="favicon.ico"/>
+
+  <title>API Make Database Changes</title>
+  <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
+  <meta name="keywords" content="API Make Database Changes">
+
+
+
+  
+  
+
+  <!-- Twitter Card data -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="API Make Database Changes">
+  <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
+
+  <!-- Open Graph data -->
+  <meta property="og:title" content="API Make Database Changes" />
+  <meta property="og:type" content="article" />
+  <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
+  <meta property="og:site_name" content="The Database Update Framework" /> 
+
+  <!-- Bootstrap CSS -->
+  <link href="vendors/bootstrap-5.3.7/bootstrap.min.css" rel="stylesheet"/>
+  <link href="vendors/bootstrap-icons-1.13.1/bootstrap-icons.min.css" rel="stylesheet"/>
+
+  <!-- JsTree styles -->
+  <link href="vendors/jstree-3.3.17/themes/default/style.min.css" rel="stylesheet"/>
+
+  <!-- Hnd styles -->
+  <link href="css/layout.min.css" rel="stylesheet" />
+  <link href="css/effects.min.css" rel="stylesheet" />
+  <link href="css/theme-dark-green.min.css" rel="stylesheet" />
+  <link href="css/print.min.css" rel="stylesheet" media="print" />
+  <style type="text/css">nav { width: 400px} @media screen and (min-width:769px) { body.md-nav-expanded div#main { margin-left: 400px} body.md-nav-expanded header { padding-left: 414px} }</style>
+  <style type="text/css">.navigation #inline-toc { width: auto !important}</style>
+
+  <!-- Content style -->
+  <link href="css/hnd.content.css" rel="stylesheet" />
+
+  
+
+
+
+</head>
+
+<body class="md-nav-expanded">
+
+
+
+  
+
+  <div id="skip-link">
+    <a href="#main-content" class="element-invisible">Skip to main content</a>
+  </div>
+
+  <header class="headroom">
+    <button class="hnd-toggle btn btn-default">
+      <span class="visually-hidden">Toggle navigation</span>
+      <span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span>        
+    </button>
+    <h1>The Database Update Framework</h1>
+    <img src="_logo.png" alt="logo" class="logo"/>
+  </header>
+
+  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+    <!-- Nav tabs -->
+    <ul class="tab-tabs nav nav-tabs" role="tablist">
+      <li id="nav-close" role="presentation"> 
+        <button class="hnd-toggle btn btn-default" aria-label="close">
+          <span class="bi bi-x" aria-hidden="true"></span>
+        </button>
+      </li>
+      
+	  
+        <li role="presentation" class="nav-item tab">
+            <a href="#contents" id="tab-contents" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#contents" aria-controls="contents" aria-selected="true">
+                <i class="bi bi-list-ul"></i>
+                Contents
+            </a>
+        </li>
+      
+        <li role="presentation" class="nav-item tab">
+            <a href="#index" id="tab-index" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#index" aria-controls="index" aria-selected="false">
+                <i class="bi bi-asterisk"></i>
+                Index
+            </a>
+        </li>
+      
+        <li role="presentation" class="nav-item tab">
+            <a href="#search" id="tab-search" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#search" aria-controls="search" aria-selected="false">
+                <i class="bi bi-search"></i>
+                Search
+            </a>
+        </li>
+      
+    </ul>  <!-- /Nav tabs -->
+
+    <!-- Tab panes -->
+    <div class="tab-content">
+	  
+      <div role="tabpanel" class="tab-pane active" id="contents">
+        <div id="toc" class="tree-container unselectable"
+            data-url="_toc.json"
+            data-openlvl="1"
+        >
+            
+        </div>
+      </div>  <!-- /contents-->
+      
+      <div role="tabpanel" class="tab-pane" id="index">
+        <div id="keywords" class="tree-container unselectable"
+            data-url="_keywords.json"
+            data-openlvl="1"
+        >
+            
+        </div>
+      </div>  <!-- /index-->
+      
+      <div role="tabpanel" class="tab-pane" id="search">
+        <div class="search-content">
+          <div class="search-input">
+            <form id="search-form">
+              <div class="form-group">
+                <div class="input-group">
+                  <input type="text" class="form-control" id="input-search" name="input-search" placeholder="Search..." aria-label="Search..." />
+                  <span class="input-group-btn">
+                    <button class="btn btn-default" type="submit" aria-label="Search...">
+                      <span class="bi bi-search" aria-hidden="true"></span>
+                    </button>
+                  </span>
+                </div>
+              </div>
+            </form>
+          </div>  <!-- /search-input -->
+          <div class="search-result">
+            <div id="search-info"></div>
+            <div class="tree-container unselectable" id="search-tree"></div>
+          </div>  <!-- /search-result -->
+        </div>  <!-- /search-content -->
+      </div>  <!-- /search-->
+      
+    </div>  <!-- /Tab panes -->
+
+  </nav>
+
+  <div id="main">
+
+    <article>
+        <div id="topic-content" class="container-fluid" 
+		  data-hnd-id="APIMakeDatabaseChanges"
+		  data-hnd-context="42"
+		  data-hnd-title="API Make Database Changes"
+		>
+            
+
+            <a id="main-content"></a>
+
+            
+
+            <div class="main-content">
+                
+<h1 class="rvps7"><span class="rvts0"><span class="rvts23">API Make Database Changes - </span></span><span class="rvts0"><a class="rvts78" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<div class="rvps2">
+<table width="100%" style="border-width: 0px; border-spacing: 2px;">
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 176px;">
+   <p class="rvps3"><span class="rvts77">Name</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 98px;">
+   <p class="rvps3"><span class="rvts77">Type</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 400px;">
+   <p class="rvps3"><span class="rvts77">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableAttachtToSQL.html">ApiTableAttachToSQL</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">Attaches a table in Filelist.cfg to an existing SQL table. It checks that the passed handle (hTable) table name in filelist.cfg is the same as at the SQL end. If True, it creates an .int file and changes filelist.cfg to point to the SQL table.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableChangeAttribute.html">ApiTableChangeAttribute</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To change table attributes. Mostly for embedded DataFlex tables.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableConvertToSQL.html">ApiTableConvertToSQL</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">Converts an embedded table to SQL. You may need to set a series of properties in the cDbUpdateVersion object for this function to work, unless you have set them up with the SQLConnections tool for the current workspace. This is a more OOP directed function. To instead pass a series of parameters see the </span><a class="rvts22" href="ApiTableConvertToSQL_Ex.html">ApiTableConvertToSQL_Ex</a><a class="rvts21" href="ApiTableConvertToSQL_Ex.html"> </a><a class="rvts20" href="ApiTableConvertToSQL_Ex.html">function.</a></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableConvertToSQL_Ex.html">ApiTableConvertToSQL_Ex</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">Converts a whole embedded table to SQL. Pass a table handle, a driver ID, bToANSI=True (if data should be saved in ANSI format) and bCopyData=True, if data should be copied from the embedded table to the SQL side.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableCreate.html">ApiTableCreate</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">Creates a new database table.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableCreateAlias.html">ApiTableCreateAlias</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To create a table alias in filelist.cfg.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableRelate.html">ApiTableRelate</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts11">Creates a relation between two tables.&nbsp;</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableRemove.html">ApiTableRemove</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">Deletes the .dat file or data cache file and .int file, then drops the passed data table name.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableRemoveRelation.html">ApiTableRemoveRelation</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts31">Use it to delete/remove a relationship between two tables.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableRename.html">ApiTableRename</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To rename a table.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableRenameAlias.html">ApiTableRenameAlias</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Procedure</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To rename a table alias.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiColumnAdd.html">ApiColumnAdd</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To add a new column to a table.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiColumnChange.html">ApiColumnChange</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To change the length or type of an existing column.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiColumnChangeMainIndex.html">ApiColumnChangeMainIndex</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To change the main index for a field/column.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiColumnMove.html">ApiColumnMove</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To move a column within a table to a new position.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiColumnRemove.html">ApiColumnRemove</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To remove an existing table column. Note that all data will be gone too.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiColumnRename.html">ApiColumnRename</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">Renames a column name.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiIndexCreate.html">ApiIndexCreate</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">Function for creating a new index. The first four arguments are required, the rest are optional (depending on how many index segments your index consist of) It does not set Ascending/Descending attributes. Use the ApiIndexChangeDirection to do that.</span></p>
+   <p class="rvps2"><span class="rvts71"><br/></span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiIndexCreateByFieldNames.html">ApiIndexCreateByFieldNames</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">Function for creating a new index. Instead of as with the ApiIndexCreate function, it can be used by passing one or more field/column names as a comma separated string as the third parameter.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><span class="rvts6"><br/></span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71"><br/></span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71"><br/></span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiIndexChangeDirection.html">ApiIndexChangeDirection</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To change the index direction of an index. The sort direction of an index segment.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiIndexChangeUppercase.html">ApiIndexChangeUppercase</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">The case sensitivity of an index segment.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiIndexRemove.html">ApiIndexRemove</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To delete an index.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableConvertAllAddException.html">ApiTableConvertAllAddException</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Procedure</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">Adds a table to the exception array for tables that should not be converted with the ApiTableConvertALLToSQL.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableConvertALLToSQL.html">ApiTableConvertALLToSQL</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Procedure</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">Converts ALL tables in Filelist.cfg - except "CodeMast", "CodeType" &amp; "DbVersion" to SQL. See also ApiTableConvertAllAddException for adding other tables that should not be converted.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableCopyData.html">ApiTableCopyData</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To copy all data from an Embedded .Dat table to an existing SQL table.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px;">
+   <p class="rvps2"><a class="rvts22" href="ApiColumnUpdateValue.html">ApiColumnUpdateValue</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
+   <p class="rvps2"><span class="rvts71">To populate all current rows with a value.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px; height: 16px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableAttachALLToSQL.html">ApiTableAttachALLToSQL</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px; height: 16px;">
+   <p class="rvps2"><span class="rvts71">Procedure</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px; height: 16px;">
+   <p class="rvps2"><span class="rvts71">Similar to ApiTableConvertALLToSQL, except that it depends on that the SQL tables already exists but the Filelist.cfg entries points to embedded .Dat tables.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 176px; height: 16px;">
+   <p class="rvps2"><a class="rvts22" href="ApiTableChangeFileListSlot.html">ApiTableChangeFileListSlot</a></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 98px; height: 16px;">
+   <p class="rvps2"><span class="rvts71">Function</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px; height: 16px;">
+   <p class="rvps2"><span class="rvts71">To use a filelist slot for the passed table number (Filelist.cfg slot number). Or to change the filelist slot names. Note: If you pass empty strings ("") for the three parameters "sRootName", "sLogicalName" and "sDisplayName", the table will be removed from Filelist.cfg.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps2"><span class="rvts76">Note:</span><span class="rvts31"> All of the above functions uses Structure_Start - Structure_End commands. For some of the functions above there are faster SqlXXX functions available - see </span><a class="rvts22" href="SQLBasedMethods.html">SQL Based Methods</a><span class="rvts31">.</span></p>
+
+            </div>
+            
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+        </div>  <!-- /#topic-content -->
+    </article>
+
+    <footer></footer>
+
+  </div>  <!-- /#main -->
+
+  <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
+  
+  <!-- Modal -->
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title" id="hndModalLabel"></h4>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary modal-btn-close" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Splitter -->
+  <div id="hnd-splitter" style="left: 400px"></div>  
+
+  <!-- Scripts -->
+  <script src="vendors/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendors/bootstrap-5.3.7/bootstrap.bundle.min.js"></script>
+  <script src="vendors/markjs-8.11.1/jquery.mark.min.js"></script>
+  <script src="vendors/uri-1.19.11/uri.min.js"></script>
+  <script src="vendors/imageMapResizer-1.0.10/imageMapResizer.min.js"></script>
+  <script src="vendors/headroom-0.11.0/headroom.min.js"></script>
+  <script src="vendors/jstree-3.3.17/jstree.min.js"></script>  
+  <script src="vendors/interactjs-1.9.22/interact.min.js"></script>  
+
+  <!-- HelpNDoc scripts -->
+  <script src="_translations.js"></script>
+  <script src="js/hndsd.min.js"></script>
+  <script src="js/hndse.min.js"></script>
+  <script src="js/app.min.js"></script>
+
+  <!-- Init script -->
+  <script src="_topic_init.js"></script>
+
+
+
+</body>
+
+</html>
+

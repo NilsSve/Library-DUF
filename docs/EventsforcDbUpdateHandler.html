@@ -1,0 +1,342 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="generator" content="HelpNDoc Ultimate Edition 10.9.0.492">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="favicon.ico"/>
+
+  <title>Events for cDbUpdateHandler</title>
+  <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
+  <meta name="keywords" content=",,OnPreUpdate,OnPostUpdate,OnErrorWriteHeader_DataTable,OnErrorWriteRow_DataTable,OnFindVersionRecord">
+
+
+
+  
+  
+
+  <!-- Twitter Card data -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Events for cDbUpdateHandler">
+  <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
+
+  <!-- Open Graph data -->
+  <meta property="og:title" content="Events for cDbUpdateHandler" />
+  <meta property="og:type" content="article" />
+  <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
+  <meta property="og:site_name" content="The Database Update Framework" /> 
+
+  <!-- Bootstrap CSS -->
+  <link href="vendors/bootstrap-5.3.7/bootstrap.min.css" rel="stylesheet"/>
+  <link href="vendors/bootstrap-icons-1.13.1/bootstrap-icons.min.css" rel="stylesheet"/>
+
+  <!-- JsTree styles -->
+  <link href="vendors/jstree-3.3.17/themes/default/style.min.css" rel="stylesheet"/>
+
+  <!-- Hnd styles -->
+  <link href="css/layout.min.css" rel="stylesheet" />
+  <link href="css/effects.min.css" rel="stylesheet" />
+  <link href="css/theme-dark-green.min.css" rel="stylesheet" />
+  <link href="css/print.min.css" rel="stylesheet" media="print" />
+  <style type="text/css">nav { width: 400px} @media screen and (min-width:769px) { body.md-nav-expanded div#main { margin-left: 400px} body.md-nav-expanded header { padding-left: 414px} }</style>
+  <style type="text/css">.navigation #inline-toc { width: auto !important}</style>
+
+  <!-- Content style -->
+  <link href="css/hnd.content.css" rel="stylesheet" />
+
+  
+
+
+
+</head>
+
+<body class="md-nav-expanded">
+
+
+
+  
+
+  <div id="skip-link">
+    <a href="#main-content" class="element-invisible">Skip to main content</a>
+  </div>
+
+  <header class="headroom">
+    <button class="hnd-toggle btn btn-default">
+      <span class="visually-hidden">Toggle navigation</span>
+      <span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span>        
+    </button>
+    <h1>The Database Update Framework</h1>
+    <img src="_logo.png" alt="logo" class="logo"/>
+  </header>
+
+  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+    <!-- Nav tabs -->
+    <ul class="tab-tabs nav nav-tabs" role="tablist">
+      <li id="nav-close" role="presentation"> 
+        <button class="hnd-toggle btn btn-default" aria-label="close">
+          <span class="bi bi-x" aria-hidden="true"></span>
+        </button>
+      </li>
+      
+	  
+        <li role="presentation" class="nav-item tab">
+            <a href="#contents" id="tab-contents" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#contents" aria-controls="contents" aria-selected="true">
+                <i class="bi bi-list-ul"></i>
+                Contents
+            </a>
+        </li>
+      
+        <li role="presentation" class="nav-item tab">
+            <a href="#index" id="tab-index" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#index" aria-controls="index" aria-selected="false">
+                <i class="bi bi-asterisk"></i>
+                Index
+            </a>
+        </li>
+      
+        <li role="presentation" class="nav-item tab">
+            <a href="#search" id="tab-search" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#search" aria-controls="search" aria-selected="false">
+                <i class="bi bi-search"></i>
+                Search
+            </a>
+        </li>
+      
+    </ul>  <!-- /Nav tabs -->
+
+    <!-- Tab panes -->
+    <div class="tab-content">
+	  
+      <div role="tabpanel" class="tab-pane active" id="contents">
+        <div id="toc" class="tree-container unselectable"
+            data-url="_toc.json"
+            data-openlvl="1"
+        >
+            
+        </div>
+      </div>  <!-- /contents-->
+      
+      <div role="tabpanel" class="tab-pane" id="index">
+        <div id="keywords" class="tree-container unselectable"
+            data-url="_keywords.json"
+            data-openlvl="1"
+        >
+            
+        </div>
+      </div>  <!-- /index-->
+      
+      <div role="tabpanel" class="tab-pane" id="search">
+        <div class="search-content">
+          <div class="search-input">
+            <form id="search-form">
+              <div class="form-group">
+                <div class="input-group">
+                  <input type="text" class="form-control" id="input-search" name="input-search" placeholder="Search..." aria-label="Search..." />
+                  <span class="input-group-btn">
+                    <button class="btn btn-default" type="submit" aria-label="Search...">
+                      <span class="bi bi-search" aria-hidden="true"></span>
+                    </button>
+                  </span>
+                </div>
+              </div>
+            </form>
+          </div>  <!-- /search-input -->
+          <div class="search-result">
+            <div id="search-info"></div>
+            <div class="tree-container unselectable" id="search-tree"></div>
+          </div>  <!-- /search-result -->
+        </div>  <!-- /search-content -->
+      </div>  <!-- /search-->
+      
+    </div>  <!-- /Tab panes -->
+
+  </nav>
+
+  <div id="main">
+
+    <article>
+        <div id="topic-content" class="container-fluid" 
+		  data-hnd-id="EventsforcDbUpdateHandler"
+		  data-hnd-context="7"
+		  data-hnd-title="Events for cDbUpdateHandler"
+		>
+            
+
+            <a id="main-content"></a>
+
+            
+
+            <div class="main-content">
+                
+<h1 class="rvps7"><span class="rvts0"><span class="rvts23">Events for </span></span><span class="rvts0"><a class="rvts78" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
+<div class="rvps2">
+<table width="100%" style="border-width: 0px; border-spacing: 2px;">
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
+   <p class="rvps3"><span class="rvts77">Name</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
+   <p class="rvps3"><span class="rvts77">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts57">OnPreUpdate</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts71">Event called before any update of the database is started. This is a programmer's hook event. Can be used to create an SQL database (not table).</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts57">OnPostUpdate</span></p>
+  </td>
+  <td style="padding: 1px; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts71">Event that is called after all database updates have finished. This is a programmer's hook event.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts57">OnFindVersionRecord</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts71">Hook message for custom DbVersion record find. The programmer can use this event for putting code that needs to be executed to find a *custom* DbVersion table record - aka when another table should be used in place of the standard DbVersion table. By default the DbVersion table is used but this can be customized by adding this line to the code;</span></p>
+   <p class="rvps2"><span class="rvts71">"Define DUF_Use_Custom_DbVersion"</span></p>
+   <p class="rvps2"><span class="rvts71">above the line;</span></p>
+   <p class="rvps2"><span class="rvts71">"Use cDbUpdateHandler.pkg"</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts57">OnErrorWriteHeader_DataTable</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts71">Hook event for writing header error text (pre-update) to a data table, instead of the default text-log file. Only called if the pbUseDataTable property = True. Don't forget to Open the table first (!) as all tables have been closed at this stage. The start date &amp; time is passed.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts57">OnErrorWriteRow_DataTable</span></p>
+  </td>
+  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
+   <p class="rvps2"><span class="rvts71">Hook event to log errors to a database table. Only called if the pbUseDataTable = True. Don't forget to Open the table first (!) as all tables have been closed at this stage. If pbQuickWrite = True the passed DbUpdateErrorArray will contain just one row, as it is called for each error that occurred. Else it is called once at the end after all updates have run and contains all errors.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts55"><br/></span></p>
+<p class="rvps2"><span class="rvts56">Sample Code</span></p>
+<p class="rvps12"><span class="rvts59"><br/></span></p>
+<p class="rvps11"><span class="rvts36">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts36">&nbsp; &nbsp; Set Data_File_Field to File_Field DbVersion.DatabaseVersion</span></p>
+<p class="rvps11"><span class="rvts36"><br/></span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; </span><span class="rvts68">// You can create a database prior making any updates in case it doesn't exist:</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; // Note: This option is only available for MS-SQL.</span></p>
+<p class="rvps11"><span class="rvts79">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate MSSQLDRV_ID "OrderEntry" True True to bOK</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Nope, that didn't work. Program will now exit."</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; End_Procedure</span><span class="rvts36"> &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps11"><span class="rvts36"><br/></span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; // To find a database version record if the standard DbVersion table&nbsp;</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; // should *not* be used. You can here use your own table logic.</span></p>
+<p class="rvps11"><span class="rvts79">&nbsp; &nbsp; Procedure OnFindVersionRecord</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Open MyTable</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Move xx to MyTable.Column1</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Move yy to MyTable.Column2</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; &nbsp; &nbsp; Find LE MyTable by Index.1</span></p>
+<p class="rvps11"><span class="rvts68">&nbsp; &nbsp; End_Procedure</span><span class="rvts36"> &nbsp; &nbsp; &nbsp; &nbsp;</span><br/><span class="rvts36"><br/></span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; // Called once when the update begins.</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; Procedure OnErrorWriteHeader_DataTable DateTime dtUpdateStart</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Move dtUpdateStart to MyLogTable.UpdateStart</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Saverecord MyLogTable</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps11"><span class="rvts36"><br/></span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; // Called once after all updates have finished if </span><span class="rvts71">pbQuickWrite=False. If pbQuickWrite=True it is called once for each error.</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; Procedure OnErrorWriteRow_DataTable tDbUpdateError[] DbUpdateErrorArray</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Integer iSize iCount</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(DbUpdateErrorArray)) to iSize</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iSize</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Clear MyLogTable</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move DbUpdateErrorArray[iCount].iError to MyLogTable.ErrorNo</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move DbUpdateErrorArray[iCount].sErrorText to MyLogTable.ErrorText</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; SaveRecord MyLogTable</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps11"><span class="rvts36"></span><br/><span class="rvts36">...</span></p>
+<p class="rvps11"><span class="rvts36"><br/></span></p>
+<p class="rvps11"><span class="rvts36">NOTE:</span></p>
+<p class="rvps11"><span class="rvts36">Struct tDbUpdateError</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; Number &nbsp;nUpdateVersion</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; Integer iError</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; String &nbsp;sErrorText</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; Integer iErrorLine</span></p>
+<p class="rvps11"><span class="rvts36">&nbsp; &nbsp; Boolean bError</span></p>
+<p class="rvps11"><span class="rvts36">End_Struct</span></p>
+<p class="rvps11"><span class="rvts36"><br/></span></p>
+
+            </div>
+            
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+        </div>  <!-- /#topic-content -->
+    </article>
+
+    <footer></footer>
+
+  </div>  <!-- /#main -->
+
+  <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
+  
+  <!-- Modal -->
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title" id="hndModalLabel"></h4>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary modal-btn-close" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Splitter -->
+  <div id="hnd-splitter" style="left: 400px"></div>  
+
+  <!-- Scripts -->
+  <script src="vendors/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendors/bootstrap-5.3.7/bootstrap.bundle.min.js"></script>
+  <script src="vendors/markjs-8.11.1/jquery.mark.min.js"></script>
+  <script src="vendors/uri-1.19.11/uri.min.js"></script>
+  <script src="vendors/imageMapResizer-1.0.10/imageMapResizer.min.js"></script>
+  <script src="vendors/headroom-0.11.0/headroom.min.js"></script>
+  <script src="vendors/jstree-3.3.17/jstree.min.js"></script>  
+  <script src="vendors/interactjs-1.9.22/interact.min.js"></script>  
+
+  <!-- HelpNDoc scripts -->
+  <script src="_translations.js"></script>
+  <script src="js/hndsd.min.js"></script>
+  <script src="js/hndse.min.js"></script>
+  <script src="js/app.min.js"></script>
+
+  <!-- Init script -->
+  <script src="_topic_init.js"></script>
+
+
+
+</body>
+
+</html>
+

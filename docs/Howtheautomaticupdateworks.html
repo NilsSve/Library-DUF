@@ -1,0 +1,694 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="generator" content="HelpNDoc Ultimate Edition 10.9.0.492">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="favicon.ico"/>
+
+  <title>How the automatic update works</title>
+  <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
+  <meta name="keywords" content="">
+
+
+
+  
+  
+
+  <!-- Twitter Card data -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="How the automatic update works">
+  <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
+
+  <!-- Open Graph data -->
+  <meta property="og:title" content="How the automatic update works" />
+  <meta property="og:type" content="article" />
+  <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
+  <meta property="og:site_name" content="The Database Update Framework" /> 
+
+  <!-- Bootstrap CSS -->
+  <link href="vendors/bootstrap-5.3.7/bootstrap.min.css" rel="stylesheet"/>
+  <link href="vendors/bootstrap-icons-1.13.1/bootstrap-icons.min.css" rel="stylesheet"/>
+
+  <!-- JsTree styles -->
+  <link href="vendors/jstree-3.3.17/themes/default/style.min.css" rel="stylesheet"/>
+
+  <!-- Hnd styles -->
+  <link href="css/layout.min.css" rel="stylesheet" />
+  <link href="css/effects.min.css" rel="stylesheet" />
+  <link href="css/theme-dark-green.min.css" rel="stylesheet" />
+  <link href="css/print.min.css" rel="stylesheet" media="print" />
+  <style type="text/css">nav { width: 400px} @media screen and (min-width:769px) { body.md-nav-expanded div#main { margin-left: 400px} body.md-nav-expanded header { padding-left: 414px} }</style>
+  <style type="text/css">.navigation #inline-toc { width: auto !important}</style>
+
+  <!-- Content style -->
+  <link href="css/hnd.content.css" rel="stylesheet" />
+
+  
+
+
+
+</head>
+
+<body class="md-nav-expanded">
+
+
+
+  
+
+  <div id="skip-link">
+    <a href="#main-content" class="element-invisible">Skip to main content</a>
+  </div>
+
+  <header class="headroom">
+    <button class="hnd-toggle btn btn-default">
+      <span class="visually-hidden">Toggle navigation</span>
+      <span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span>        
+    </button>
+    <h1>The Database Update Framework</h1>
+    <img src="_logo.png" alt="logo" class="logo"/>
+  </header>
+
+  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+    <!-- Nav tabs -->
+    <ul class="tab-tabs nav nav-tabs" role="tablist">
+      <li id="nav-close" role="presentation"> 
+        <button class="hnd-toggle btn btn-default" aria-label="close">
+          <span class="bi bi-x" aria-hidden="true"></span>
+        </button>
+      </li>
+      
+	  
+        <li role="presentation" class="nav-item tab">
+            <a href="#contents" id="tab-contents" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#contents" aria-controls="contents" aria-selected="true">
+                <i class="bi bi-list-ul"></i>
+                Contents
+            </a>
+        </li>
+      
+        <li role="presentation" class="nav-item tab">
+            <a href="#index" id="tab-index" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#index" aria-controls="index" aria-selected="false">
+                <i class="bi bi-asterisk"></i>
+                Index
+            </a>
+        </li>
+      
+        <li role="presentation" class="nav-item tab">
+            <a href="#search" id="tab-search" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#search" aria-controls="search" aria-selected="false">
+                <i class="bi bi-search"></i>
+                Search
+            </a>
+        </li>
+      
+    </ul>  <!-- /Nav tabs -->
+
+    <!-- Tab panes -->
+    <div class="tab-content">
+	  
+      <div role="tabpanel" class="tab-pane active" id="contents">
+        <div id="toc" class="tree-container unselectable"
+            data-url="_toc.json"
+            data-openlvl="1"
+        >
+            
+        </div>
+      </div>  <!-- /contents-->
+      
+      <div role="tabpanel" class="tab-pane" id="index">
+        <div id="keywords" class="tree-container unselectable"
+            data-url="_keywords.json"
+            data-openlvl="1"
+        >
+            
+        </div>
+      </div>  <!-- /index-->
+      
+      <div role="tabpanel" class="tab-pane" id="search">
+        <div class="search-content">
+          <div class="search-input">
+            <form id="search-form">
+              <div class="form-group">
+                <div class="input-group">
+                  <input type="text" class="form-control" id="input-search" name="input-search" placeholder="Search..." aria-label="Search..." />
+                  <span class="input-group-btn">
+                    <button class="btn btn-default" type="submit" aria-label="Search...">
+                      <span class="bi bi-search" aria-hidden="true"></span>
+                    </button>
+                  </span>
+                </div>
+              </div>
+            </form>
+          </div>  <!-- /search-input -->
+          <div class="search-result">
+            <div id="search-info"></div>
+            <div class="tree-container unselectable" id="search-tree"></div>
+          </div>  <!-- /search-result -->
+        </div>  <!-- /search-content -->
+      </div>  <!-- /search-->
+      
+    </div>  <!-- /Tab panes -->
+
+  </nav>
+
+  <div id="main">
+
+    <article>
+        <div id="topic-content" class="container-fluid" 
+		  data-hnd-id="Howtheautomaticupdateworks"
+		  data-hnd-context="165"
+		  data-hnd-title="How the automatic update works"
+		>
+            
+
+            <a id="main-content"></a>
+
+            
+
+            <div class="main-content">
+                
+<h1 class="rvps7"><span class="rvts0"><span class="rvts23">&nbsp;How the automatic update logic works</span></span></h1>
+<p class="rvps2"><span class="rvts50">Warning! It is important to understand that the framework may not always be able to know how to update when using a package file generated by the DUFCodeGenerator utility. It doesn't really matter if it is an embedded DataFlex or SQL table, the same logic applies.</span></p>
+<p class="rvps2"><span class="rvts11"><br/></span></p>
+<p class="rvps2"><span class="rvts11">When a table has been changed the following logical order is performed internally by the framework;</span></p>
+<p class="rvps2"><span class="rvts11">1) New fields are inserted</span></p>
+<p class="rvps2"><span class="rvts11">2) Fields with the same name are moved to their new position</span></p>
+<p class="rvps2"><span class="rvts11">3) Fields are renamed</span></p>
+<p class="rvps2"><span class="rvts11"><br/></span></p>
+<p class="rvps2"><span class="rvts88">Example</span></p>
+<p class="rvps2"><span class="rvts11">Consider the following example scenario. The "New Table" is in development and the "Current Table" is at customer site;</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<div class="rvps12">
+<table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts77">#</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts77">New Table</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts38">Data Type</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts38">Length</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts77">#</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts77">Current Table</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts38">Data Type</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts38">Length</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">0</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">Recnum</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">8,0</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">0</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">Recnum</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">8,0</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">1</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">FilterRec</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">6,0</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">1</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">FilterRec</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">6,0</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">2</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">CreatedDate</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">Date</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">6,0</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">2</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">CreatedDate</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">Date</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">6,0</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">3</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">CreatedTime</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">ASCII</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">5</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">3</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">CreatedTime</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">ASCII</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">5,0</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">4</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">ReferencePoint</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">6,2</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">4</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">ValueOld</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">4,2</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">5</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">FilterOld</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">6,2</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">5</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">ValueNew</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">4,2</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">6</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">FilterNew</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">6,2</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">6</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">Type</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">ASCII</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">1</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">7</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">Capture</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">6,2</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">7</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">Div_Deep</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">6,2</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">8</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">Type</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">ASCII</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">1</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">8</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">Div_Color</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">6,2</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">9</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">Div_Deep</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">6,2</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">9</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">Div_No</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">ASCII</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">12</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">10</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">Div_Color</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">6,2</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71">10</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">Labelling</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">ASCII</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">60</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">11</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">Div_No</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">ASCII</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">12</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71"><br/></span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">----</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">----</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">--</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">12</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">Labelling</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">ASCII</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">60</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71"><br/></span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">----</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">----</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">--</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 30px;">
+   <p class="rvps29"><span class="rvts71">13</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 109px;">
+   <p class="rvps29"><span class="rvts71">BroTableRef</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 58px;">
+   <p class="rvps29"><span class="rvts71">Numeric</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 56px;">
+   <p class="rvps29"><span class="rvts71">4</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 27px;">
+   <p class="rvps29"><span class="rvts71"><br/></span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 100px;">
+   <p class="rvps29"><span class="rvts71">----</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 70px;">
+   <p class="rvps29"><span class="rvts71">----</span></p>
+  </td>
+  <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle; width: 53px;">
+   <p class="rvps29"><span class="rvts71">--</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<h4 class="rvps30"><span class="rvts0"><span class="rvts113">What can be deduced from he above? (We will assume that no fields has been deleted)</span></span></h4>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 12pt; font-family: Symbola, 'Lucida Sans Unicode', 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts11">The first three fields are unchanged.</span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 12pt; font-family: Symbola, 'Lucida Sans Unicode', 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts11">Three new fields have been added. However, they two of them have not been added to the end of the table, instead two have been inserted and one added at the end.</span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 12pt; font-family: Symbola, 'Lucida Sans Unicode', 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts11">Two fields seems to have changed in length (ValueOld and ValueNew)</span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 12pt; font-family: Symbola, 'Lucida Sans Unicode', 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts11">Two fields seems to have been renamed, but we cannot be sure.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts50"><br/></span></p>
+<p class="rvps2"><span class="rvts50">NOTE: It is important to remember that - not only when dealing with the embedded database - new fields should always be added at the end of a table. This has been an SQL general guideline for decades.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts11">In the above example, and if no pre-preparation of the table is made, DUF would make a mess of the table.</span></p>
+<p class="rvps2"><span class="rvts11"></span><br/><span class="rvts11">So what could be done to prepare this table before using the auto-generated packed from the DUFCodeGenerator program?</span></p>
+<p class="rvps2"><span class="rvts11">The truth of the above is that the two new fields; "ReferencePoint", "Capture" have been inserted and a new field "BroTableRef" has been added to the end of the table. The two fields "ValueOld" and "ValueNew" have been renamed and have a new length.</span></p>
+<p class="rvps2"><span class="rvts11"><br/></span></p>
+<p class="rvps2"><span class="rvts11">If we would rename "ValueOld" to "FilterOld" and "ValueNew" to "FilterNew" we would be in a much better situation.</span></p>
+<p class="rvps2"><span class="rvts11"><br/></span></p>
+<p class="rvps2"><span class="rvts11">Other preparations that might be needed is for example if the filelist.cfg contains an empty file slot. That will generate an error and the DUF conversion will stop. That can be fixed by using the </span><a class="rvts22" href="ApiColumnRemove.html">ApiTableRemove</a><span class="rvts11"> function.</span></p>
+<p class="rvps2"><span class="rvts11">If a table has been moved to another place (slot) in the filelist, the </span><a class="rvts22" href="ApiTableMoveFileListEntry.html">ApiTableMoveFileListEntry</a><span class="rvts11"> function can be used to prepare before using the auto-generated package.</span></p>
+<p class="rvps2"><span class="rvts11"><br/></span></p>
+<p class="rvps2"><span class="rvts88">Example Solution</span></p>
+<p class="rvps2"><span class="rvts56"><br/></span></p>
+<p class="rvps11"><span class="rvts80">Procedure OnUpdate</span></p>
+<p class="rvps11"><span class="rvts80">Object oDbUpdateHandler is a cDbUpdateHandler</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Set piDbVersionFileNumber &nbsp;to 200</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Set pbAutoCreateDbVersionTable to True &nbsp;// Automatically creates the DbVersion table when the program is started.</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Object oDbUpdateVersion0_9 is a cDbUpdateVersion</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 0.9</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; // To prepare the database before the auto-generated package is used.</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK&nbsp;</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Handle hTable</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move 178 to hTable</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableRemove hTable to bOK // Filelist slot that does not have a file on disk.</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // Move table "Location" from filelist slot 6 to 10 etc.</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "Location" "Location" "Locations" &nbsp; &nbsp;6 10 "DATAFLEX" to bOK</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "LocId" "LocId" "Location - Id" &nbsp; &nbsp; &nbsp;3 &nbsp;6 "DATAFLEX" to bOK &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "LocSp" "LocSp" "Location - Sp" &nbsp; &nbsp; &nbsp;4 &nbsp;7 "DATAFLEX" to bOK</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "LocFi" "LocFi" "Location - Filters" 5 &nbsp;8 "DATAFLEX" to bOK</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move 18 to hTable</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // This table have new fields inserted and added to, as well as new field names and fields that</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // have been moved. We need to rename the fields to not confuse DUF, before we use the auto-generated</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // package below.</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiColumnRename hTable "</span><span class="rvts71">ValueOld</span><span class="rvts80">" &nbsp;"</span><span class="rvts71">FilterOld</span><span class="rvts80">" to bOK</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiColumnRename hTable "</span><span class="rvts71">ValueNew</span><span class="rvts80">" "</span><span class="rvts71">FilterNew</span><span class="rvts80">" to bOK</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure &nbsp;</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; End_Object</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps11"><span class="rvts80">&nbsp; &nbsp; Use DUF_MultipleTables1_0.pkg // Auto-generated package.</span></p>
+<p class="rvps11"><span class="rvts80"><br/></span></p>
+<p class="rvps11"><span class="rvts80">End_Object</span></p>
+<p class="rvps2"><span class="rvts44"><br/></span></p>
+<p class="rvps2"><span class="rvts44">Note: There are also other table and column functions available that might be applicable for pre-processing of a table before an auto-generated package is used. See the help under</span><span class="rvts77"> </span><a class="rvts45" href="APIMakeDatabaseChanges.html">API Make Database Changes</a><span class="rvts77">.</span></p>
+
+            </div>
+            
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+        </div>  <!-- /#topic-content -->
+    </article>
+
+    <footer></footer>
+
+  </div>  <!-- /#main -->
+
+  <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
+  
+  <!-- Modal -->
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title" id="hndModalLabel"></h4>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary modal-btn-close" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Splitter -->
+  <div id="hnd-splitter" style="left: 400px"></div>  
+
+  <!-- Scripts -->
+  <script src="vendors/jquery-3.7.1/jquery.min.js"></script>
+  <script src="vendors/bootstrap-5.3.7/bootstrap.bundle.min.js"></script>
+  <script src="vendors/markjs-8.11.1/jquery.mark.min.js"></script>
+  <script src="vendors/uri-1.19.11/uri.min.js"></script>
+  <script src="vendors/imageMapResizer-1.0.10/imageMapResizer.min.js"></script>
+  <script src="vendors/headroom-0.11.0/headroom.min.js"></script>
+  <script src="vendors/jstree-3.3.17/jstree.min.js"></script>  
+  <script src="vendors/interactjs-1.9.22/interact.min.js"></script>  
+
+  <!-- HelpNDoc scripts -->
+  <script src="_translations.js"></script>
+  <script src="js/hndsd.min.js"></script>
+  <script src="js/hndse.min.js"></script>
+  <script src="js/app.min.js"></script>
+
+  <!-- Init script -->
+  <script src="_topic_init.js"></script>
+
+
+
+</body>
+
+</html>
+
