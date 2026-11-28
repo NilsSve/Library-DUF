@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -204,55 +210,55 @@
 <p class="rvps2"><span class="rvts59"><br/></span></p>
 <p class="rvps2"><span class="rvts59">Example;</span></p>
 <p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps9"><span class="rvts72">Object oDbUpdateHandler is a cDbUpdateHandler</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set piDbVersionFileNumber &nbsp;to 38</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set pbAutoCreateDbVersionTable to True</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set pbCheckDataFlexUserCount to False</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set psCollation to "Latin1_General_CS_AS"</span></p>
-<p class="rvps9"><span class="rvts72"><br/></span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; String sDatabase sDriverID sCollation</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Set DF_DATABASE_DEFAULT_DEFAULT_DATE_DUF &nbsp; &nbsp; to CS_DUFLowestSQLDateValue</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Set DF_DATABASE_DEFAULT_DEFAULT_DATETIME_DUF to CS_DUFLowestSQLDateValue&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get psDriverID &nbsp; &nbsp;to sDriverID</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Move "MyDatabase" to sDatabase &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate sDriverID sDatabase True True to bOK</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box ("Something went wrong and the SQL database '" + sDatabase + "' could NOT be created.\n\n Is 'Microsoft SQL Server' installed properly, and is the SQLConnections.ini file pointing to 'master'?\n\nThe program will now exit.")</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get psCollation to sCollation</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; If (sCollation &lt;&gt; "Latin1_General_CS_AS") Begin</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCollationChange sDatabase 'Latin1_General_CS_AS' to bOK</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts72"><br/></span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Object oDbUpdateVersion1_0 is a cDbUpdateVersion</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate &nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts72"><br/></span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send ApiTableConvertALLToSql &nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // These tables are _not_ automatically converted to SQL by the&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // ApiTableConvertALLToSql message, so lets convert them now.</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL &nbsp;38 to bOK</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL 253 to bOK</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL 254 to bOK</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get UtilMoveAllEmbeddedToBackupFolder to bOK &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; End_Object</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; Use DUF_MultipleTables1_1.pkg</span></p>
-<p class="rvps9"><span class="rvts72"><br/></span></p>
-<p class="rvps9"><span class="rvts72">End_Object &nbsp; &nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">Object oDbUpdateHandler is a cDbUpdateHandler</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set piDbVersionFileNumber &nbsp;to 38</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set pbAutoCreateDbVersionTable to True</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set pbCheckDataFlexUserCount to False</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set psCollation to "Latin1_General_CS_AS"</span></p>
+<p class="rvps9"><span class="rvts78"><br/></span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; String sDatabase sDriverID sCollation</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Set DF_DATABASE_DEFAULT_DEFAULT_DATE_DUF &nbsp; &nbsp; to CS_DUFLowestSQLDateValue</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Set DF_DATABASE_DEFAULT_DEFAULT_DATETIME_DUF to CS_DUFLowestSQLDateValue&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get psDriverID &nbsp; &nbsp;to sDriverID</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Move "MyDatabase" to sDatabase &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate sDriverID sDatabase True True to bOK</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box ("Something went wrong and the SQL database '" + sDatabase + "' could NOT be created.\n\n Is 'Microsoft SQL Server' installed properly, and is the SQLConnections.ini file pointing to 'master'?\n\nThe program will now exit.")</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get psCollation to sCollation</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; If (sCollation &lt;&gt; "Latin1_General_CS_AS") Begin</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCollationChange sDatabase 'Latin1_General_CS_AS' to bOK</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps9"><span class="rvts78"><br/></span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Object oDbUpdateVersion1_0 is a cDbUpdateVersion</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.0</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate &nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps9"><span class="rvts78"><br/></span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send ApiTableConvertALLToSql &nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // These tables are _not_ automatically converted to SQL by the&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // ApiTableConvertALLToSql message, so lets convert them now.</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL &nbsp;38 to bOK</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL 253 to bOK</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL 254 to bOK</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get UtilMoveAllEmbeddedToBackupFolder to bOK &nbsp; &nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; End_Object</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; Use DUF_MultipleTables1_1.pkg</span></p>
+<p class="rvps9"><span class="rvts78"><br/></span></p>
+<p class="rvps9"><span class="rvts78">End_Object &nbsp; &nbsp;</span></p>
 <p class="rvps2"><span class="rvts59"><br/></span></p>
 <p class="rvps2"><span class="rvts61">Helper - Create local program button</span></p>
 <p class="rvps2"><span class="rvts59">This button can be used to create a local help program that includes the generated package file. It is only intented to be used internally in development. The purpose is to propagate database changes between developers that has their own copy of the development database. So if programmer A has added or changed a table/field/index/relation, that particular table can be selected from the "Select Tables" grid. Then the "Generate Code!" and "Helper Create local program" buttons. Programmer A can then provide that code to programmer B, that only needs to compile &amp; run the program to automatically update his copy of the database with the changes made by programmer A.</span></p>
@@ -273,7 +279,7 @@
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -284,7 +290,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

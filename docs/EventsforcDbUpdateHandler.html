@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -171,121 +177,134 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Events for </span></span><span class="rvts0"><a class="rvts70" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Events for </span></span><span class="rvts0"><a class="rvts68" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
 <div class="rvps2">
-<table width="100%" style="border-width: 0px; border-spacing: 2px;">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts68">Name</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
   </td>
-  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts68">Description</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">OnPreUpdate</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">OnCreate</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">Event called before any update of the database is started. This is a programmer's hook event. Can be used to create an SQL database (not table).</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">OnPostUpdate</span></p>
-  </td>
-  <td style="padding: 1px; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">Event that is called after all database updates have finished. This is a programmer's hook event.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Sent once, when the handler object has been created and all its cDbUpdateVersion objects have run. A programmer's hook event.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">OnFindVersionRecord</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">OnPreUpdate</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">Hook message for custom DbVersion record find. The programmer can use this event for putting code that needs to be executed to find a *custom* DbVersion table record - aka when another table should be used in place of the standard DbVersion table. By default the DbVersion table is used but this can be customized by adding this line to the code;</span></p>
-   <p class="rvps2"><span class="rvts59">"Define DUF_Use_Custom_DbVersion"</span></p>
-   <p class="rvps2"><span class="rvts59">above the line;</span></p>
-   <p class="rvps2"><span class="rvts59">"Use cDbUpdateHandler.pkg"</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Called before any update of the database is started. This is a programmer's hook event. Can be used to create an SQL database (not table). It is not called in a plan-only run, which changes nothing.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">OnErrorWriteHeader_DataTable</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">OnPostUpdate</span></p>
   </td>
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">Hook event for writing header error text (pre-update) to a data table, instead of the default text-log file. Only called if the pbUseDataTable property = True. Don't forget to Open the table first (!) as all tables have been closed at this stage. The start date &amp; time is passed.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Called after all database updates have finished. This is a programmer's hook event.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">OnErrorWriteRow_DataTable</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">OnCreateCustomDbVersionTable</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">Hook event to log errors to a database table. Only called if the pbUseDataTable = True. Don't forget to Open the table first (!) as all tables have been closed at this stage. If pbQuickWrite = True the passed DbUpdateErrorArray will contain just one row, as it is called for each error that occurred. Else it is called once at the end after all updates have run and contains all errors.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">With pbUseCustomDbVersion True: called when your own version table (piDbVersionFileNumber) does not exist yet, to create it.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">OnFindVersionRecord</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">With pbUseCustomDbVersion True and a version table that is no system table: find the record that holds the database version. By default the DbVersion table (a system table) is used and this event is not needed.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">OnErrorWriteHeader_DataTable</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Writes the header (the start of the update) to a data table, instead of the text log. Only called if pbUseDataTableLog = True. Don't forget to Open the table first (!) as all tables have been closed at this stage. The start date &amp; time is passed.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">OnErrorWriteRow_DataTable</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Logs errors to a database table. Only called if pbUseDataTableLog = True. Don't forget to Open the table first (!) as all tables have been closed at this stage. If pbQuickWrite = True the passed DbUpdateErrorArray will contain just one row, as it is called for each error that occurred. Else it is called once at the end after all updates have run and contains all errors.</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
-<p class="rvps2"><span class="rvts55">Sample Code</span></p>
-<p class="rvps6"><span class="rvts61"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts29">&nbsp; &nbsp; Set Data_File_Field to File_Field DbVersion.DatabaseVersion</span></p>
-<p class="rvps9"><span class="rvts29"><br/></span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; </span><span class="rvts64">// You can create a database prior making any updates in case it doesn't exist:</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; // Note: This option is only available for MS-SQL.</span></p>
-<p class="rvps9"><span class="rvts71">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate MSSQLDRV_ID "OrderEntry" True True to bOK</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Nope, that didn't work. Program will now exit."</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; End_Procedure</span><span class="rvts29"> &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts29"><br/></span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; // To find a database version record if the standard DbVersion table&nbsp;</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; // should *not* be used. You can here use your own table logic.</span></p>
-<p class="rvps9"><span class="rvts71">&nbsp; &nbsp; Procedure OnFindVersionRecord</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; &nbsp; &nbsp; Open MyTable</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; &nbsp; &nbsp; Move xx to MyTable.Column1</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; &nbsp; &nbsp; Move yy to MyTable.Column2</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; &nbsp; &nbsp; Find LE MyTable by Index.1</span></p>
-<p class="rvps9"><span class="rvts64">&nbsp; &nbsp; End_Procedure</span><span class="rvts29"> &nbsp; &nbsp; &nbsp; &nbsp;</span><br/><span class="rvts29"><br/></span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; // Called once when the update begins.</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Procedure OnErrorWriteHeader_DataTable DateTime dtUpdateStart</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Move dtUpdateStart to MyLogTable.UpdateStart</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Saverecord MyLogTable</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts29"><br/></span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; // Called once after all updates have finished if </span><span class="rvts59">pbQuickWrite=False. If pbQuickWrite=True it is called once for each error.</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Procedure OnErrorWriteRow_DataTable tDbUpdateError[] DbUpdateErrorArray</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Integer iSize iCount</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(DbUpdateErrorArray)) to iSize</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iSize</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Clear MyLogTable</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move DbUpdateErrorArray[iCount].iError to MyLogTable.ErrorNo</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move DbUpdateErrorArray[iCount].sErrorText to MyLogTable.ErrorText</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; SaveRecord MyLogTable</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts29"></span><br/><span class="rvts29">...</span></p>
-<p class="rvps9"><span class="rvts29"><br/></span></p>
-<p class="rvps9"><span class="rvts29">NOTE:</span></p>
-<p class="rvps9"><span class="rvts29">Struct tDbUpdateError</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Number &nbsp;nUpdateVersion</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Integer iError</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; String &nbsp;sErrorText</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Integer iErrorLine</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Boolean bError</span></p>
-<p class="rvps9"><span class="rvts29">End_Struct</span></p>
-<p class="rvps9"><span class="rvts29"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">Sample Code</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts6">&nbsp; &nbsp; Set piDbVersionFileNumber to 200 &nbsp;// The Filelist slot of the DbVersion table</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts14">// You can create a database prior making any updates in case it doesn't exist:</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; // Note: This option is only available for MS-SQL.</span></p>
+<p class="rvps2"><span class="rvts12">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate MSSQLDRV_ID "OrderEntry" True True to bOK</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Nope, that didn't work. Program will now exit."</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Exit_Application</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; End_Procedure</span><span class="rvts6"> &nbsp; &nbsp;</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // To find a database version record if the standard DbVersion table&nbsp;</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // should *not* be used (pbUseCustomDbVersion True). You can here use your own table logic.</span></p>
+<p class="rvps2"><span class="rvts12">&nbsp; &nbsp; Procedure OnFindVersionRecord</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Open MyTable</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Move xx to MyTable.Column1</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Move yy to MyTable.Column2</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; &nbsp; &nbsp; Find LE MyTable by Index.1</span></p>
+<p class="rvps2"><span class="rvts14">&nbsp; &nbsp; End_Procedure</span><span class="rvts6">&nbsp; &nbsp;&nbsp;</span><br/><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // Called once when the update begins (pbUseDataTableLog True).</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Procedure OnErrorWriteHeader_DataTable DateTime dtUpdateStart</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move dtUpdateStart to MyLogTable.UpdateStart</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Saverecord MyLogTable</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // Called once after all updates have finished if pbQuickWrite=False. If pbQuickWrite=True it is called once for each error.</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Procedure OnErrorWriteRow_DataTable tDbUpdateError[] DbUpdateErrorArray</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Integer iSize iCount</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(DbUpdateErrorArray)) to iSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Clear MyLogTable</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move DbUpdateErrorArray[iCount].iError to MyLogTable.ErrorNo</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move DbUpdateErrorArray[iCount].sErrorText to MyLogTable.ErrorText</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; SaveRecord MyLogTable</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps2"><span class="rvts6"></span><br/><span class="rvts6">...</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6">NOTE: the struct of an error (see </span><a class="rvts17" href="tDbUpdateError.html">tDbUpdateError</a><span class="rvts6"> for all its members):</span></p>
+<p class="rvps2"><span class="rvts6">Struct tDbUpdateError</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Number&nbsp; nUpdateVersion</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Integer iError</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; String&nbsp; sErrorText</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Integer iErrorLine</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; Boolean bError</span></p>
+<p class="rvps2"><span class="rvts6">&nbsp; &nbsp; ...</span></p>
+<p class="rvps2"><span class="rvts6">End_Struct</span></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -296,7 +315,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -199,34 +205,34 @@
 <p class="rvps13"><span class="rvts59">See </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts59"> for more details of instantiating struct types.</span></p>
 <h3 class="rvps22"><span class="rvts0"><span class="rvts55"><br/></span></span></h3>
 <h3 class="rvps22"><span class="rvts0"><span class="rvts55">Example</span></span></h3>
-<p class="rvps9"><span class="rvts72"><br/></span></p>
-<p class="rvps9"><span class="rvts72">Procedure SQLShowErrorList</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; tSQLErrorArray aSqlErrorArray&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Integer iRows iCount iCh iErrorNum</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; String sPath sFileName sErrorTxt</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Get psHome of (phoWorkspace(ghoApplication)) to sPath</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Get vFolderFormat sPath to sPath</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Move "SQLErrorLog.txt" &nbsp;to sFileName</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Get Seq_Open_Output_Channel (sPath + sFileName) to iCh</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get paSqlErrorArray to aSqlErrorArray</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(aSqlErrorArray.sSqlErrorArray)) to iRows</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iRows</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iRows</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move aSqlErrorArray.sSqlErrorArray[iCount] to sErrorTxt</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move aSqlErrorArray.iSqlErrorArray[iCount] to iErrorNum</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh "Error No: " iErrorNum " Error Text: " sErrorTxt</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Send Seq_Close_Channel iCh</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Runprogram Background "Notepad.exe" (sPath + sFileName)</span></p>
-<p class="rvps9"><span class="rvts72">End_Procedure</span></p>
+<p class="rvps9"><span class="rvts78"><br/></span></p>
+<p class="rvps9"><span class="rvts78">Procedure SQLShowErrorList</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; tSQLErrorArray aSqlErrorArray&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Integer iRows iCount iCh iErrorNum</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; String sPath sFileName sErrorTxt</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Get psHome of (phoWorkspace(ghoApplication)) to sPath</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Get vFolderFormat sPath to sPath</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Move "SQLErrorLog.txt" &nbsp;to sFileName</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Get Seq_Open_Output_Channel (sPath + sFileName) to iCh</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get paSqlErrorArray to aSqlErrorArray</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(aSqlErrorArray.sSqlErrorArray)) to iRows</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iRows</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iRows</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move aSqlErrorArray.sSqlErrorArray[iCount] to sErrorTxt</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move aSqlErrorArray.iSqlErrorArray[iCount] to iErrorNum</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Writeln channel iCh "Error No: " iErrorNum " Error Text: " sErrorTxt</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Send Seq_Close_Channel iCh</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Runprogram Background "Notepad.exe" (sPath + sFileName)</span></p>
+<p class="rvps9"><span class="rvts78">End_Procedure</span></p>
 <p class="rvps9"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts37">This message could be called after a database update has been done to display the error log. Note that this is send automatically by the </span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts37"> class logic, if used.</span></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -237,7 +243,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

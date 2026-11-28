@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -171,18 +177,18 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">API Make Database Changes - </span></span><span class="rvts0"><a class="rvts70" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">API Make Database Changes - </span></span><span class="rvts0"><a class="rvts73" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
 <div class="rvps2">
 <table width="100%" style="border-width: 0px; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 176px;">
-   <p class="rvps3"><span class="rvts68">Name</span></p>
+   <p class="rvps3"><span class="rvts70">Name</span></p>
   </td>
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 98px;">
-   <p class="rvps3"><span class="rvts68">Type</span></p>
+   <p class="rvps3"><span class="rvts70">Type</span></p>
   </td>
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 400px;">
-   <p class="rvps3"><span class="rvts68">Description</span></p>
+   <p class="rvps3"><span class="rvts70">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -215,7 +221,7 @@
    <p class="rvps2"><span class="rvts59">Function</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 400px;">
-   <p class="rvps2"><span class="rvts59">Converts an embedded table to SQL. You may need to set a series of properties in the cDbUpdateVersion object for this function to work, unless you have set them up with the SQLConnections tool for the current workspace. This is a more OOP directed function. To instead pass a series of parameters see the </span><a class="rvts56" href="ApiTableConvertToSQL_Ex.html">ApiTableConvertToSQL_Ex</a><a class="rvts81" href="ApiTableConvertToSQL_Ex.html"> </a><a class="rvts76" href="ApiTableConvertToSQL_Ex.html">function.</a></p>
+   <p class="rvps2"><span class="rvts59">Converts an embedded table to SQL. You may need to set a series of properties in the cDbUpdateVersion object for this function to work, unless you have set them up with the SQLConnections tool for the current workspace. This is a more OOP directed function. To instead pass a series of parameters see the </span><a class="rvts56" href="ApiTableConvertToSQL_Ex.html">ApiTableConvertToSQL_Ex</a><a class="rvts80" href="ApiTableConvertToSQL_Ex.html"> </a><a class="rvts75" href="ApiTableConvertToSQL_Ex.html">function.</a></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -507,12 +513,12 @@
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
+<p class="rvps2"><span class="rvts69"><br/></span></p>
 <p class="rvps2"><span class="rvts63">Note:</span><span class="rvts50"> All of the above functions uses Structure_Start - Structure_End commands. For some of the functions above there are faster SqlXXX functions available - see </span><a class="rvts56" href="SQLBasedMethods.html">SQL Based Methods</a><span class="rvts50">.</span></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -523,7 +529,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

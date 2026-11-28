@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="favicon.ico"/>
 
-  <title>Methods for cDbUpdateDatabaseDriver</title>
+  <title>Methods for cDbUpdateGenericDatabaseDriver</title>
   <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
   <meta name="keywords" content="DbLogin">
 
@@ -22,11 +22,11 @@
 
   <!-- Twitter Card data -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Methods for cDbUpdateDatabaseDriver">
+  <meta name="twitter:title" content="Methods for cDbUpdateGenericDatabaseDriver">
   <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
 
   <!-- Open Graph data -->
-  <meta property="og:title" content="Methods for cDbUpdateDatabaseDriver" />
+  <meta property="og:title" content="Methods for cDbUpdateGenericDatabaseDriver" />
   <meta property="og:type" content="article" />
   <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
   <meta property="og:site_name" content="The Database Update Framework" /> 
@@ -48,6 +48,12 @@
 
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
+
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
 
   
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -159,9 +165,9 @@
 
     <article>
         <div id="topic-content" class="container-fluid" 
-		  data-hnd-id="MethodsforcDbUpdateDatabaseDrive"
+		  data-hnd-id="MethodsforcDbUpdateGenericDriver"
 		  data-hnd-context="81"
-		  data-hnd-title="Methods for cDbUpdateDatabaseDriver"
+		  data-hnd-title="Methods for cDbUpdateGenericDatabaseDriver"
 		>
             
 
@@ -171,46 +177,71 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Methods for </span></span><span class="rvts0"><a class="rvts70" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Methods for </span></span><span class="rvts0"><a class="rvts68" href="cDbUpdateGenericDatabaseDriver.html">cDbUpdateGenericDatabaseDriver</a></span></h1>
 <div class="rvps2">
-<table width="100%" style="border-width: 0px; border-spacing: 2px;">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts68">Name</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
   </td>
-  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts68">Description</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">ConstructConnectionString</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">ConstructConnectionString</span></p>
   </td>
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">Constructs a proper connection string. Pass; sServer, sDatabase, bTrusted, sUserID and sPassword. Returns String.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Builds the connection string for the driver. Pass a </span><a class="rvts17" href="tSQLConnection.html">tSQLConnection</a><span class="rvts6"> struct. Returns String.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">DbLogin</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">ConstructShortConnectionString</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">First set the psDriver property of the object. To login with the current driver pass; sConnectionString, sServer, sDatabase, bTrusted, sUserID and sPassword. Returns True if successful.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">As ConstructConnectionString, the short form. Pass a tSQLConnection struct. Returns String.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">DeComposeConnectionString</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Takes a connection string apart. Pass the driver ID and the connection string. Returns a tSQLConnection struct.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">DbLogin</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Logs in to the server with the driver of the object (psDriverID). Pass a tSQLConnection struct. Returns True if successful.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">SQLClientVersionInteger</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The version of the SQL client of a driver, as a number. Pass the driver ID.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">ServerKeyword, DSNLoginServer, SilentLoginFlag, EncryptOptionToText, EncryptOptionFromText</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Helpers for the connection string: the server keyword, the server of a DSN login, the silent-login flag, and the Encrypt option as text and back.</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -221,7 +252,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

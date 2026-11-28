@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -171,109 +177,199 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Properties for </span></span><span class="rvts0"><a class="rvts70" href="cDbUpdateVersion.html">cDbUpdateVersion</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Properties for </span></span><span class="rvts0"><a class="rvts68" href="cDbUpdateVersion.html">cDbUpdateVersion</a></span></h1>
 <div class="rvps2">
-<table width="100%" style="border-width: 0px; border-spacing: 2px;">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts68">Name</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
   </td>
-  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts68">Description</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pnVersionNumber</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pnVersionNumber</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">Must be set to the next consecutive number for the database update. It needs be higher than the current system table Entry_Item value, or the OnUpdate event will not get called. See also </span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts50"> for how to set the Entry_Item</span><span class="rvts59">.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pbVersionUpdate</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts65">Private</span><span class="rvts59">. It is used by class logic to indicate if the OnUpdate event was triggered, thus an actual change of the database was made.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Must be set</span><span class="rvts6">, in each cDbUpdateVersion object, to the next consecutive number. The OnUpdate event runs only when it is higher than the version stored in the version table (see piDbVersionFileNumber of </span><a class="rvts17" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts6">). An object without a version number, or out of order (1.2 before 1.1), stops the program with a set-up error.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pbRecnum</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbVersionUpdate</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts37">If the program that is using the source database uses the recnum programming style, the tables should be converted to recnum tables. If the program uses the RowId programming style, converting to standard tables is recommended.</span></p>
-   <p class="rvps2"><span class="rvts6"><br/></span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pbToANSI</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts37">DataFlex data is stored in OEM format. Non-DataFlex back ends may expect the data to be stored in ANSI format. When defining the conversion options you can define the table character format to be used in the converted table. For more information on this subject, see </span><a class="rvts56" href="Character_Formats_(OEM_or_ANSI).htm">Character Formats (OEM or ANSI)</a><span class="rvts37">.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pbCopyData</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">Copies data if a table is to be converted from an embedded to SQL table. The default is True.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">pbUseConnectionID</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">If True (the default); uses the Connection ID of the connection string as defined by the SQLConnection.ini setting. </span><span class="rvts65">See also:</span><span class="rvts59"> </span><a class="rvts56" href="DUFSQLConnectionsTool.html">SQLConnections.exe</a></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">psSchema</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">For IBM DB2, Oracle and PostgreSQL databases. Will be read from SQLConnections.ini but can be overridden here.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">psBaseTableSpace</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">The Table_TableSpace for IBM DB2 and PostgreSQL databases. &nbsp;Will be read from SQLConnections.ini but can be overridden here.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">psLongTableSpace</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">The Long_TableSpace to use for DB2 databases. &nbsp;Will be read from SQLConnections.ini but can be overridden here.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts57">psIndexTableSpace</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #ffffff; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts59">The Index_TableSpace for IBM DB2 and PostgreSQL databases. &nbsp;Will be read from SQLConnections.ini but can be overridden here.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts14">Private</span><span class="rvts6">. It is used by class logic to indicate if the OnUpdate event was triggered, thus an actual change of the database was made.</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts78"><br/></span></p>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
-<p class="rvps2"><span class="rvts78">Sample of the Studio's Properties Panel:</span></p>
-<p class="rvps2"><span class="rvts78"><br/></span></p>
-<p class="rvps2"><img alt="" style="width : 210px; height : 400px; padding : 1px;" src="lib/cDbUpdateVersionDB2Properties.png"></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">Converting to SQL</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbRecnum</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">If the program that is using the source database uses the recnum programming style, the tables should be converted to recnum tables. If the program uses the RowId programming style, converting to standard tables is recommended. Default True.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbToANSI</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">DataFlex data is stored in OEM format. Non-DataFlex back ends may expect the data to be stored in ANSI format. When defining the conversion options you can define the table character format to be used in the converted table. For more information on this subject, see </span><a class="rvts17" href="Character_Formats_(OEM_or_ANSI).htm">Character Formats (OEM or ANSI)</a><span class="rvts6">. Default True.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbCopyData</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Copies data if a table is to be converted from an embedded to SQL table. The default is True.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbUseConnectionID</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">If True (the default); uses the Connection ID of the SQL connection (DFConnId.ini, or SQLConnections.ini of the optional </span><a class="rvts17" href="DUFSQLConnectionsTool.html">DUF SQL Connections</a><span class="rvts6"> tool).</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psSchema</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">For IBM DB2, Oracle and PostgreSQL databases. Read from the SQL connection, but can be overridden here.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psBaseTableSpace</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The Table_TableSpace for IBM DB2 and PostgreSQL databases. Read from the SQL connection, but can be overridden here.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psLongTableSpace</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The Long_TableSpace to use for DB2 databases. Read from the SQL connection, but can be overridden here.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psIndexTableSpace</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The Index_TableSpace for IBM DB2 and PostgreSQL databases. Read from the SQL connection, but can be overridden here.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">Updating a table to its description (ApiTableUpdate)</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbApiTableUpdateAuto</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False: an SQL table stays on SQL when the update code was made from an embedded table, and gets its changes. True gives the behaviour before version 1.0.2: the table is turned into an embedded table, and the SQL table is left behind on the server.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbCompareDate_DateTime</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False: Date and DateTime count as one type when a column is compared with its description. True: a Date column described as DateTime (or the other way round) is changed.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbCompareIndexAscending</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False: a difference in the direction (ascending/descending) of an index segment does not make an existing index change. True: it does. A new index always gets the direction of the description.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbCompareIndexUppercase</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False: a difference in the case (uppercase) of an index segment does not make an existing index change. True: it does. A new index always gets the case of the description.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">Default values and nullability of new SQL columns</span></p>
+<p class="rvps2"><span class="rvts6">What the SQL driver gives a new column of each type: its default value and whether it may be NULL. Blank (the default value settings) or False (the nullable settings) leaves the driver's own setting; the values are relayed to the SQL connection.</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psDriverDefaultValueASCII, psDriverDefaultValueBinary, psDriverDefaultValueDate, psDriverDefaultValueDateTime, psDriverDefaultValueNumeric, psDriverDefaultValueText</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The default value of a new column of that type.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbDriverDefaultNullableASCII, pbDriverDefaultNullableBinary, pbDriverDefaultNullableDate, pbDriverDefaultNullableDateTime, pbDriverDefaultNullableNumeric, pbDriverDefaultNullableText</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">True: a new column of that type may be NULL.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts14">Sample of the Studio's Properties Panel:</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><img alt="Image" style="padding : 1px;" src="lib/cDbUpdateVersionDB2Properties.png"></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -284,7 +380,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -171,7 +177,7 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">SqlUtilEnumerateTables - </span></span><span class="rvts0"><a class="rvts70" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">SqlUtilEnumerateTables - </span></span><span class="rvts0"><a class="rvts73" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
 <p class="rvps2"><span class="rvts85">Enumerates SQL data tables for the passed driver ID.</span></p>
 <p class="rvps2"><span class="rvts85"><br/></span></p>
 <p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Function</a><br/><span class="rvts59"><br/></span></p>
@@ -180,10 +186,10 @@
 <table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts68">Parameter</span></p>
+   <p class="rvps16"><span class="rvts70">Parameter</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps16"><span class="rvts68">Description</span></p>
+   <p class="rvps16"><span class="rvts70">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -219,43 +225,43 @@
 <p class="rvps2"><span class="rvts84"><br/></span></p>
 <p class="rvps2"><span class="rvts84">Example</span></p>
 <p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps9"><span class="rvts72">Procedure Activating</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; tDataSourceRow[] MyData</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Handle hoDataSource</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; String[] sValueArray &nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; String sDriverID &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Integer iCount iSize</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Send Cursor_Wait of Cursor_Control</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Forward Send Activating</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Get psDriverID to sDriverID</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Send Ignore_Error of Error_Object_Id DFERR_CANT_LOAD_DLL</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Load_Driver sDriverID</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Send Trap_Error of Error_Object_Id DFERR_CANT_LOAD_DLL</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; If (LastErr = 4255) Begin</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box ("Can't display any items because the database driver could not be loaded. (" + sDriverID + ")")</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; </span><span class="rvts80">Get SqlUtilEnumerateTables of ghoDbUpdateFunctionLibrary sDriverID to sValueArray</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Move (SizeOfArray(sValueArray)) to iSize</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Decrement iSize</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move sValueArray[iCount] to MyData[iCount].sValue[0]</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Loop</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Get phoDataSource to hoDataSource</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Send InitializeData of hoDataSource MyData</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; Send Cursor_Ready of Cursor_Control</span></p>
-<p class="rvps9"><span class="rvts72">End_Procedure &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts72"><br/></span></p>
+<p class="rvps9"><span class="rvts78">Procedure Activating</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; tDataSourceRow[] MyData</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Handle hoDataSource</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; String[] sValueArray &nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; String sDriverID &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Integer iCount iSize</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Send Cursor_Wait of Cursor_Control</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Forward Send Activating</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Get psDriverID to sDriverID</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Send Ignore_Error of Error_Object_Id DFERR_CANT_LOAD_DLL</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Load_Driver sDriverID</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Send Trap_Error of Error_Object_Id DFERR_CANT_LOAD_DLL</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; If (LastErr = 4255) Begin</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box ("Can't display any items because the database driver could not be loaded. (" + sDriverID + ")")</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; </span><span class="rvts79">Get SqlUtilEnumerateTables of ghoDbUpdateFunctionLibrary sDriverID to sValueArray</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Move (SizeOfArray(sValueArray)) to iSize</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Decrement iSize</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move sValueArray[iCount] to MyData[iCount].sValue[0]</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Loop</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Get phoDataSource to hoDataSource</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Send InitializeData of hoDataSource MyData</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; Send Cursor_Ready of Cursor_Control</span></p>
+<p class="rvps9"><span class="rvts78">End_Procedure &nbsp; &nbsp;</span></p>
+<p class="rvps9"><span class="rvts78"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -266,7 +272,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

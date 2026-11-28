@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -176,13 +182,13 @@
 <table width="100%" style="border-width: 0px; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 176px;">
-   <p class="rvps3"><span class="rvts68">Name</span></p>
+   <p class="rvps3"><span class="rvts70">Name</span></p>
   </td>
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 98px;">
-   <p class="rvps3"><span class="rvts68">Type</span></p>
+   <p class="rvps3"><span class="rvts70">Type</span></p>
   </td>
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 400px;">
-   <p class="rvps3"><span class="rvts68">Description</span></p>
+   <p class="rvps3"><span class="rvts70">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -331,15 +337,15 @@
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
+<p class="rvps2"><span class="rvts69"><br/></span></p>
 <p class="rvps2"><span class="rvts50">Several of the above functions have their counterpart as "ApiXXX" functions - see </span><a class="rvts56" href="APIBasedMethods.html">API Based Methods</a><span class="rvts50">.</span></p>
 <p class="rvps2"><span class="rvts50">The difference is that the "SqlXXX" functions above doesn't use Structure_Start and Structure_End commands to make changes to the SQL server. Instead they use ESQL (Embedded SQL). This can drastically reduce the time it takes to perform some tasks as the Structure_Start/End usually exports all table data, drops the table and loads the table again with data. Something that can be very time consuming if there is a lot of data. These functions are available to SQL based tables only.</span></p>
 <p class="rvps2"><span class="rvts50"><br/></span></p>
-<p class="rvps2"><span class="rvts51">Note: If you don't find what you are looking for here, look at the </span><a class="rvts69" href="APIMakeDatabaseChanges.html">API Make Database Changes</a><span class="rvts51"> sections for more functions.</span></p>
+<p class="rvps2"><span class="rvts51">Note: If you don't find what you are looking for here, look at the </span><a class="rvts82" href="APIMakeDatabaseChanges.html">API Make Database Changes</a><span class="rvts51"> sections for more functions.</span></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -350,7 +356,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

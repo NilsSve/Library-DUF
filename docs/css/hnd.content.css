@@ -409,29 +409,50 @@ span.rvts66
  font-weight: bold;
  color: #000000;
 }
-span.rvts67
+a.rvts67, span.rvts67
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #0000ff;
+ text-decoration: underline;
+}
+a.rvts68, span.rvts68
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #0000ff;
+ text-decoration: underline;
+}
+span.rvts69
 {
  font-size: 12pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
  color: #000080;
 }
-span.rvts68
+span.rvts70
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  font-weight: bold;
  color: #000080;
 }
-a.rvts69, span.rvts69
+span.rvts71
 {
- font-size: 8pt;
+ font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- color: #0000ff;
+ color: #000000;
+}
+a.rvts72, span.rvts72
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #000000;
  text-decoration: underline;
 }
-a.rvts70, span.rvts70
+a.rvts73, span.rvts73
 {
  font-size: 12pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
@@ -439,47 +460,21 @@ a.rvts70, span.rvts70
  color: #ffffff;
  text-decoration: underline;
 }
-span.rvts71
-{
- font-size: 9pt;
- font-family: 'Courier New', 'Courier', monospace;
- font-style: italic;
- font-weight: bold;
- color: #000000;
-}
-span.rvts72
-{
- font-size: 9pt;
- font-family: 'Courier New', 'Courier', monospace;
-}
-span.rvts73
-{
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000000;
-}
 a.rvts74, span.rvts74
 {
- font-size: 9pt;
+ font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000000;
- text-decoration: underline;
+ color: #000080;
+ text-decoration: none;
 }
 a.rvts75, span.rvts75
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
- color: #000080;
- text-decoration: none;
-}
-a.rvts76, span.rvts76
-{
- font-size: 8pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
  color: #000000;
  text-decoration: none;
 }
-span.rvts77
+span.rvts76
 {
  font-size: 9pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
@@ -487,38 +482,44 @@ span.rvts77
  font-weight: bold;
  color: #000080;
 }
-span.rvts78
-{
- font-size: 9pt;
- font-family: 'Verdana', 'Geneva', sans-serif;
- font-style: italic;
- color: #000000;
-}
-a.rvts79, span.rvts79
+a.rvts77, span.rvts77
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  color: #0000ff;
  text-decoration: none;
 }
-span.rvts80
+span.rvts78
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+}
+span.rvts79
 {
  font-size: 9pt;
  font-family: 'Courier New', 'Courier', monospace;
  font-weight: bold;
 }
-a.rvts81, span.rvts81
+a.rvts80, span.rvts80
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  color: #0000ff;
  text-decoration: none;
 }
-a.rvts82, span.rvts82
+a.rvts81, span.rvts81
 {
  font-size: 8pt;
  font-family: 'Verdana', 'Geneva', sans-serif;
  color: #000080;
+ text-decoration: underline;
+}
+a.rvts82, span.rvts82
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #0000ff;
  text-decoration: underline;
 }
 span.rvts83
@@ -885,3 +886,896 @@ p,ul,ol /* Paragraph Style */
 .list7 {text-indent: 0px; padding: 0; margin: 0 0 0 115px; list-style-position: outside; list-style-type: circle;}
 .list8 {text-indent: 0px; padding: 0; margin: 0 0 0 115px; list-style-position: outside; list-style-type: square;}
 li.noindent { margin-left: 0; padding-left: 0; }
+
+/* RDC Dark: the same styles with the colours for the dark page */
+@media screen {
+/* ========== Text Styles ========== */
+hr { color: #eceae1}
+.main-content, .main-content table span.rvts0 /* Normal text */
+{
+ font-size: 10pt;
+ font-family: 'Arial', 'Helvetica', sans-serif;
+ font-style: normal;
+ font-weight: normal;
+ color: #eceae1;
+ text-decoration: none;
+}
+span.rvts1 /* Heading */
+{
+ font-weight: bold;
+ color: #5fd3a6;
+}
+span.rvts2 /* Subheading */
+{
+ font-weight: bold;
+ color: #8ab4f8;
+}
+span.rvts3 /* Keywords */
+{
+ font-style: italic;
+ color: #e0876a;
+}
+a.rvts4, span.rvts4 /* Jump 1 */
+{
+ color: #8fce9b;
+ text-decoration: underline;
+}
+a.rvts5, span.rvts5 /* Jump 2 */
+{
+ color: #8fce9b;
+ text-decoration: underline;
+}
+span.rvts6
+{
+}
+span.rvts7
+{
+ font-weight: bold;
+ color: #5fd3a6;
+}
+span.rvts8
+{
+ font-weight: bold;
+ color: #8ab4f8;
+}
+span.rvts9
+{
+ font-style: italic;
+ color: #e0876a;
+}
+a.rvts10, span.rvts10
+{
+ color: #8fce9b;
+ text-decoration: underline;
+}
+span.rvts11
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #ffffff;
+}
+span.rvts12
+{
+ font-style: italic;
+ font-weight: bold;
+}
+span.rvts13
+{
+ font-weight: bold;
+}
+span.rvts14
+{
+ font-style: italic;
+}
+span.rvts15
+{
+ font-size: 14pt;
+ font-style: italic;
+ font-weight: bold;
+}
+span.rvts16
+{
+ font-size: 14pt;
+ font-style: italic;
+ font-weight: bold;
+}
+a.rvts17, span.rvts17
+{
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts18
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #ffffff;
+}
+span.rvts19 /* Font Style */
+{
+ font-family: 'Tahoma', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #c0c0c0;
+}
+a.rvts20, span.rvts20 /* Font Style */
+{
+ font-family: 'Tahoma', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #7ee0bb;
+ text-decoration: underline;
+}
+span.rvts21
+{
+ font-family: 'Courier New', 'Courier', monospace;
+}
+span.rvts22
+{
+ font-family: 'Courier New', 'Courier', monospace;
+}
+span.rvts23
+{
+ font-family: 'Courier New', 'Courier', monospace;
+ font-weight: bold;
+}
+span.rvts24
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+}
+a.rvts25, span.rvts25
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts26
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+}
+span.rvts27
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+}
+span.rvts28
+{
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #8ab4f8;
+}
+span.rvts29
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ color: #eceae1;
+}
+span.rvts30
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ font-weight: bold;
+ color: #eceae1;
+}
+span.rvts31
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #8ab4f8;
+}
+span.rvts32
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: transparent;
+}
+span.rvts33
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: transparent;
+}
+span.rvts34
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: transparent;
+}
+span.rvts35
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ color: transparent;
+}
+span.rvts36
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+}
+span.rvts37
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+}
+a.rvts38, span.rvts38
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts39
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+}
+a.rvts40, span.rvts40
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts41
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: transparent;
+}
+a.rvts42, span.rvts42
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: transparent;
+ text-decoration: underline;
+}
+a.rvts43, span.rvts43
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: transparent;
+ text-decoration: underline;
+}
+a.rvts44, span.rvts44
+{
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #8ab4f8;
+ text-decoration: underline;
+}
+span.rvts45
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+}
+span.rvts46
+{
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #eceae1;
+}
+span.rvts47
+{
+ font-family: 'Verdana', 'Geneva', sans-serif;
+}
+span.rvts48
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: #eceae1;
+}
+span.rvts49
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+}
+span.rvts50
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #eceae1;
+}
+span.rvts51
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #eceae1;
+}
+a.rvts52, span.rvts52
+{
+ font-style: italic;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts53
+{
+ font-size: 13pt;
+ font-weight: bold;
+}
+span.rvts54
+{
+ font-size: 13pt;
+ font-weight: bold;
+}
+span.rvts55
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #8ab4f8;
+}
+a.rvts56, span.rvts56
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts57
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #5fd3a6;
+}
+a.rvts58, span.rvts58
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts59
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #eceae1;
+}
+a.rvts60, span.rvts60
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #eceae1;
+ text-decoration: underline;
+}
+span.rvts61
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #eceae1;
+}
+span.rvts62
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts63
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #eceae1;
+}
+span.rvts64
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ font-style: italic;
+ color: #eceae1;
+}
+span.rvts65
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #eceae1;
+}
+span.rvts66
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: #eceae1;
+}
+a.rvts67, span.rvts67
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+a.rvts68, span.rvts68
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts69
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #8ab4f8;
+}
+span.rvts70
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #8ab4f8;
+}
+span.rvts71
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #eceae1;
+}
+a.rvts72, span.rvts72
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #eceae1;
+ text-decoration: underline;
+}
+a.rvts73, span.rvts73
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #ffffff;
+ text-decoration: underline;
+}
+a.rvts74, span.rvts74
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #8ab4f8;
+ text-decoration: none;
+}
+a.rvts75, span.rvts75
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #eceae1;
+ text-decoration: none;
+}
+span.rvts76
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: #8ab4f8;
+}
+a.rvts77, span.rvts77
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #5fd3a6;
+ text-decoration: none;
+}
+span.rvts78
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+}
+span.rvts79
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ font-weight: bold;
+}
+a.rvts80, span.rvts80
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #5fd3a6;
+ text-decoration: none;
+}
+a.rvts81, span.rvts81
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #8ab4f8;
+ text-decoration: underline;
+}
+a.rvts82, span.rvts82
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts83
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #eceae1;
+}
+span.rvts84
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #eceae1;
+}
+span.rvts85
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #eceae1;
+}
+span.rvts86
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: #eceae1;
+}
+a.rvts87, span.rvts87
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #ffffff;
+ text-decoration: none;
+}
+span.rvts88
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #eceae1;
+}
+span.rvts89
+{
+ font-size: 8pt;
+}
+a.rvts90, span.rvts90
+{
+ font-size: 8pt;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts91
+{
+ font-size: 12pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+}
+span.rvts92
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: #eceae1;
+}
+a.rvts93, span.rvts93
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #eceae1;
+ text-decoration: none;
+}
+span.rvts94
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #eceae1;
+}
+span.rvts95
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ font-style: italic;
+}
+a.rvts96, span.rvts96
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #5fd3a6;
+ text-decoration: none;
+}
+a.rvts97, span.rvts97
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ color: #eceae1;
+ text-decoration: none;
+}
+a.rvts98, span.rvts98
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+ color: #eceae1;
+ text-decoration: none;
+}
+a.rvts99, span.rvts99
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #eceae1;
+ text-decoration: none;
+}
+a.rvts100, span.rvts100
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+a.rvts101, span.rvts101
+{
+ font-size: 9pt;
+ font-family: 'Courier New', 'Courier', monospace;
+ color: #5fd3a6;
+ text-decoration: underline;
+}
+span.rvts102
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #eceae1;
+ background-color: #2c2b29;
+}
+span.rvts103
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #5fd3a6;
+}
+span.rvts104
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+}
+span.rvts105
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+}
+span.rvts106
+{
+ font-size: 9pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #8ab4f8;
+}
+span.rvts107
+{
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #8ab4f8;
+}
+span.rvts108
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-weight: bold;
+ color: #eceae1;
+}
+a.rvts109, span.rvts109
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ color: #5fd3a6;
+ text-decoration: none;
+ border-bottom: solid 1px #3366ff;
+}
+span.rvts110
+{
+ font-size: 8pt;
+ font-family: 'Verdana', 'Geneva', sans-serif;
+ font-style: italic;
+ font-weight: bold;
+}
+span.rvts111
+{
+ font-family: 'Courier New', 'Courier', monospace;
+}
+/* ========== Para Styles ========== */
+p,ul,ol /* Paragraph Style */
+{
+ text-align: left;
+ text-indent: 0px;
+ padding: 0px 0px 0px 0px;
+ margin: 0px 0px 0px 0px;
+}
+.rvps1 /* Centered */
+{
+ text-align: center;
+}
+.rvps2
+{
+}
+.rvps3
+{
+ text-align: center;
+}
+.rvps4
+{
+ text-align: left;
+ text-indent: 0px;
+ background: #40545d;
+ padding: 0px 0px 0px 0px;
+ margin: 10px 4px 23px 4px;
+}
+.rvps5
+{
+ text-align: left;
+ text-indent: 0px;
+ break-after: avoid;
+ padding: 0px 0px 0px 0px;
+ margin: 16px 0px 4px 0px;
+}
+.rvps6
+{
+ margin: 0px 0px 0px 48px;
+}
+.rvps7 /* Paragraph Style */
+{
+ text-align: center;
+ border-color: #c0c0c0;
+ border-style: solid;
+ border-width: 1px;
+ border-right: none;
+ border-left: none;
+ padding: 2px 0px 2px 0px;
+ margin: 7px 0px 7px 0px;
+}
+.rvps8
+{
+ white-space: nowrap;
+}
+.rvps9
+{
+ background: #38352a;
+ padding: 0px 5px 0px 0px;
+ margin: 0px 0px 0px 38px;
+}
+.rvps10
+{
+ margin: 0px 0px 0px 72px;
+}
+.rvps11
+{
+ margin: 0px 0px 0px 24px;
+}
+.rvps12
+{
+ text-align: left;
+ text-indent: 0px;
+ break-after: avoid;
+ padding: 0px 0px 0px 0px;
+ margin: 16px 0px 4px 0px;
+}
+.rvps13
+{
+ margin: 8px 0px 8px 38px;
+}
+.rvps14
+{
+ break-inside: avoid;
+ background: #38352a;
+ padding: 0px 5px 0px 0px;
+ margin: 0px 0px 0px 38px;
+}
+.rvps15
+{
+ break-inside: avoid;
+ margin: 0px 5px 0px 38px;
+}
+.rvps16
+{
+ text-align: center;
+ margin: 0px 0px 0px 24px;
+}
+.rvps17
+{
+ margin: 8px 0px 8px 0px;
+}
+.rvps18
+{
+ margin: 0px 0px 0px 48px;
+}
+.rvps19
+{
+ margin: 8px 0px 8px 24px;
+}
+.rvps20
+{
+ background: #38352a;
+ padding: 0px 5px 0px 5px;
+ margin: 0px 0px 0px 38px;
+}
+.rvps21
+{
+ margin: 8px 0px 8px 14px;
+}
+.rvps22
+{
+ text-align: left;
+ text-indent: 0px;
+ padding: 0px 0px 0px 0px;
+ margin: 8px 0px 3px 14px;
+}
+.rvps23
+{
+ text-align: left;
+ text-indent: 0px;
+ padding: 0px 0px 0px 0px;
+ margin: 0px 0px 3px 19px;
+}
+.rvps24
+{
+ margin: 8px 0px 8px 78px;
+}
+.rvps25
+{
+}
+.rvps26
+{
+ margin: 0px 0px 0px 96px;
+}
+.rvps27
+{
+ margin: 0px 0px 0px 12px;
+}
+.rvps28
+{
+ text-align: left;
+ text-indent: 0px;
+ break-after: avoid;
+ padding: 0px 0px 0px 0px;
+ margin: 16px 0px 4px 0px;
+}
+/* ========== Lists ========== */
+.list0 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside; list-style-type: disc;}
+.list1 {text-indent: 0px; padding: 0; margin: 0 0 0 24px; list-style-position: outside; list-style-type: disc;}
+.list2 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside; list-style-type: circle;}
+.list3 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside; list-style-type: square;}
+.list4 {text-indent: 0px; padding: 0; margin: 0 0 0 24px; list-style-position: outside;}
+.list5 {text-indent: 0px; padding: 0; margin: 0 0 0 48px; list-style-position: outside;}
+.list6 {text-indent: 0px; padding: 0; margin: 0 0 0 115px; list-style-position: outside; list-style-type: disc;}
+.list7 {text-indent: 0px; padding: 0; margin: 0 0 0 115px; list-style-position: outside; list-style-type: circle;}
+.list8 {text-indent: 0px; padding: 0; margin: 0 0 0 115px; list-style-position: outside; list-style-type: square;}
+li.noindent { margin-left: 0; padding-left: 0; }
+
+}

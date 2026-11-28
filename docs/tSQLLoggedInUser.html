@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -198,7 +204,7 @@
 <p class="rvps13"><span class="rvts59"><br/></span></p>
 <p class="rvps13"><span class="rvts59">See </span><a class="rvts100" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts59"> for more details of instantiating struct types.</span></p>
 <h3 class="rvps22"><span class="rvts0"><span class="rvts55">Example</span></span></h3>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Procedure </span><span class="rvts72">OnClick</span></p>
+<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Procedure </span><span class="rvts78">OnClick</span></p>
 <p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; String sDatabase</span></p>
 <p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Integer iSize iCount</span></p>
 <p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; tSQLLoggedInUser[] SQLLoggedInUsers</span></p>
@@ -218,7 +224,7 @@
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -229,7 +235,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

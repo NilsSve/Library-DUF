@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -209,7 +215,7 @@
 <p class="rvps6" style="text-indent: -24px; padding-left: 24px; margin-left: 24px;"><span style="font-size: 12pt; font-family: 'Tahoma', 'Geneva', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">•</span><span class="rvts6">Follow the instructions in the chapter </span><a class="rvts17" href="HowToUseItImportant.html">How To Use It</a><span class="rvts6">.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts13">Class Hierarchy</span></p>
-<p class="rvps2"><a class="rvts52" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts6">---</span><a class="rvts17" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts6">------</span><a class="rvts17" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts6">------</span><a class="rvts17" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts6">------</span><a class="rvts17" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts6">------</span><a class="rvts17" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts6">------</span><a class="rvts17" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts6">---------</span><a class="rvts17" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts6">---------</span><a class="rvts17" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
+<p class="rvps2"><a class="rvts52" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts6">---</span><a class="rvts17" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts6">------</span><a class="rvts17" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts6">------</span><a class="rvts17" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts6">------</span><a class="rvts17" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts6">------</span><a class="rvts17" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts6">------</span><a class="rvts17" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts6">---------</span><a class="rvts17" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts6">---------</span><a class="rvts17" href="cDbUpdateGenericDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">Note: The class hierarchy above is really a "pseudo" hierarchy because the only two classes that needs to be instantiated are the cDbUpdateHandler and cDbUpdateVersion. All the rest are automatically created/instantiated by the cDbUpdateHandler container object.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
@@ -300,7 +306,7 @@
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -311,7 +317,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

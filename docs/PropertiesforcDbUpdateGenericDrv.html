@@ -11,9 +11,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="favicon.ico"/>
 
-  <title>cDbUpdateDatabaseDriver</title>
+  <title>Properties for cDbUpdateGenericDatabaseDriver</title>
   <meta name="description" content="Help for the DataFlex Database Update Framework" /> 
-  <meta name="keywords" content="cDbUpdateDatabaseDriver">
+  <meta name="keywords" content="psDriverID">
 
 
 
@@ -22,11 +22,11 @@
 
   <!-- Twitter Card data -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="cDbUpdateDatabaseDriver">
+  <meta name="twitter:title" content="Properties for cDbUpdateGenericDatabaseDriver">
   <meta name="twitter:description" content="Help for the DataFlex Database Update Framework">
 
   <!-- Open Graph data -->
-  <meta property="og:title" content="cDbUpdateDatabaseDriver" />
+  <meta property="og:title" content="Properties for cDbUpdateGenericDatabaseDriver" />
   <meta property="og:type" content="article" />
   <meta property="og:description" content="Help for the DataFlex Database Update Framework" />
   <meta property="og:site_name" content="The Database Update Framework" /> 
@@ -48,6 +48,12 @@
 
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
+
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
 
   
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -159,9 +165,9 @@
 
     <article>
         <div id="topic-content" class="container-fluid" 
-		  data-hnd-id="cDbUpdateDatabaseDriver"
-		  data-hnd-context="76"
-		  data-hnd-title="cDbUpdateDatabaseDriver"
+		  data-hnd-id="PropertiesforcDbUpdateGenericDrv"
+		  data-hnd-context="80"
+		  data-hnd-title="Properties for cDbUpdateGenericDatabaseDriver"
 		>
             
 
@@ -171,33 +177,31 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Class: cDbUpdateDatabaseDriver</span></span></h1>
-<p class="rvps13"><span class="rvts59">See Also: </span><a class="rvts58" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
-<p class="rvps2"><a class="rvts58" href="PropertiesforcDbUpdateVersion.html"><br/></a></p>
-<p class="rvps2"><a class="rvts56" href="PropertiesforcDbUpdateDatabaseDr.html">Properties</a><span class="rvts59"> &nbsp;</span><span class="rvts57">Events</span><span class="rvts59"> &nbsp;</span><a class="rvts56" href="MethodsforcDbUpdateDatabaseDrive.html">Methods</a></p>
-<p class="rvps2"><span class="rvts62"><br/></span></p>
-<p class="rvps2"><span class="rvts55">Hierarchy</span></p>
-<p class="rvps13"><a class="rvts58" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts57">---</span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts57">------</span><a class="rvts56" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts57">---------</span><a class="rvts56" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts57">---------</span><span class="rvts39">cDbUpdateDatabaseDriver</span></p>
-<p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps2"><span class="rvts55">Library</span><span class="rvts61">: </span><span class="rvts59">Windows Application Class Library</span></p>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts55">Package</span><span class="rvts61">: </span><span class="rvts59">cDbUpdateDatabaseDriver.pkg</span></p>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts55">Description</span></p>
-<p class="rvps6"><span class="rvts50">Handles communications with database drivers including login.</span></p>
-<p class="rvps6"><span class="rvts50"><br/></span></p>
-<p class="rvps6"><span class="rvts50">It is used internally by the cSQLConnectionHandler class. See </span><a class="rvts56" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><span class="rvts50"> for more info about the container object</span><span class="rvts59">.</span></p>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts59"><br/></span></p>
-<p class="rvps2"><span class="rvts55">Next Topic</span></p>
-<p class="rvps11"><span class="rvts37"><br/></span></p>
-<p class="rvps11"><a class="rvts56" href="FrameworkStructs.html">Framework Data Types</a></p>
-<p class="rvps6"><span class="rvts59"><br/></span></p>
-<p class="rvps6"><span class="rvts59"><br/></span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Properties for </span></span><span class="rvts0"><a class="rvts68" href="cDbUpdateGenericDatabaseDriver.html">cDbUpdateGenericDatabaseDriver</a></span></h1>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psDriverID</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The database driver (e.g. MSSQLDRV, DB2_DRV, ODBC_DRV, ORAFLEX, SQLFLEX, MDSPgSQL or MDSMySQL). Default DATAFLEX.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -208,7 +212,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

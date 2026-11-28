@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -174,10 +180,10 @@
 <h1 class="rvps4"><span class="rvts0"><span class="rvts18">Class: cDbUpdateFunctionLibrary</span></span></h1>
 <p class="rvps13"><span class="rvts59">See Also: </span><a class="rvts58" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
 <p class="rvps2"><span class="rvts57"><br/></span></p>
-<p class="rvps2"><a class="rvts56" href="SQLBasedMethods.html">Methods</a><span class="rvts81"> &nbsp;</span><a class="rvts56" href="FrameworkStructs.html">Data Types</a></p>
+<p class="rvps2"><a class="rvts56" href="SQLBasedMethods.html">Methods</a><span class="rvts80"> &nbsp;</span><a class="rvts56" href="FrameworkStructs.html">Data Types</a></p>
 <p class="rvps2"><span class="rvts62"><br/></span></p>
 <p class="rvps2"><span class="rvts55">Hierarchy</span></p>
-<p class="rvps13"><a class="rvts58" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts57">---</span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts57">------</span><span class="rvts63">cDbUpdateFunctionLibrary</span><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts57">------</span><a class="rvts56" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts57">---------</span><a class="rvts56" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts57">---------</span><a class="rvts56" href="cDbUpdateDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
+<p class="rvps13"><a class="rvts58" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts57">---</span><a class="rvts56" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts57">------</span><span class="rvts63">cDbUpdateFunctionLibrary</span><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts57">------</span><a class="rvts56" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts57">------</span><a class="rvts56" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts57">---------</span><a class="rvts56" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts57">---------</span><a class="rvts56" href="cDbUpdateGenericDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
 <p class="rvps13"><span class="rvts37"><br/></span></p>
 <p class="rvps2"><span class="rvts55">Library</span><span class="rvts61">: </span><span class="rvts59">Windows Application Class Library</span></p>
 <p class="rvps2"><span class="rvts59"><br/></span></p>
@@ -216,19 +222,19 @@
 <p class="rvps15"><span class="rvts55"><br/></span></p>
 <p class="rvps2"><span class="rvts55">Example</span></p>
 <p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps9"><span class="rvts72">Procedure OnClick</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts80">&nbsp; &nbsp; SQLIncludeScriptResource ..Scripts\CreateChinookDatabase.sql as CreateChinookDatabase.sql &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts80">&nbsp; &nbsp; Get SqlUtilExecuteResource of ghoDbUpdateFunctionLibrary "CreateChinookDatabase.sql" MSSQLDRV_ID True to bOK</span></p>
-<p class="rvps9"><span class="rvts72">End_Procedure</span></p>
-<p class="rvps13"><span class="rvts79"><br/></span></p>
+<p class="rvps9"><span class="rvts78">Procedure OnClick</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; SQLIncludeScriptResource ..Scripts\CreateChinookDatabase.sql as CreateChinookDatabase.sql &nbsp; &nbsp;</span></p>
+<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; Get SqlUtilExecuteResource of ghoDbUpdateFunctionLibrary "CreateChinookDatabase.sql" MSSQLDRV_ID True to bOK</span></p>
+<p class="rvps9"><span class="rvts78">End_Procedure</span></p>
+<p class="rvps13"><span class="rvts77"><br/></span></p>
 <p class="rvps2"><span class="rvts55">Next Topic</span></p>
 <p class="rvps11"><span class="rvts37"><br/></span></p>
 <p class="rvps11"><a class="rvts56" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -239,7 +245,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

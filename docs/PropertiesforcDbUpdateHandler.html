@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -171,125 +177,400 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Properties for </span></span><span class="rvts0"><a class="rvts70" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Properties for </span></span><span class="rvts0"><a class="rvts68" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
+<p class="rvps2"><span class="rvts6">The properties are set in the cDbUpdateHandler object. The functions of </span><a class="rvts17" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a><span class="rvts6"> are part of the class too.</span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">The database version table</span></p>
 <div class="rvps2">
-<table width="100%" style="border-width: 0px; border-spacing: 2px;">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 169px;">
-   <p class="rvps3"><span class="rvts68">Name</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
   </td>
-  <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle; width: 391px;">
-   <p class="rvps3"><span class="rvts68">Description</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 169px;">
-   <p class="rvps2"><span class="rvts57">pbAutoCreateDbVersionTable</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">piDbVersionFileNumber</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 391px;">
-   <p class="rvps2"><span class="rvts59">If True, the DbVersion table will be created automatically during the first run of a cDbUpdateVersion "OnUpdate" run.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 169px;">
-   <p class="rvps2"><span class="rvts57">piDbVersionFileNumber</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 391px;">
-   <p class="rvps2"><span class="rvts59">The Filelist.cfg slot to use when creating the DbVersion table.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The Filelist.cfg slot of the DbVersion table. </span><span class="rvts13">Must be set</span><span class="rvts6">: with pbAutoCreateDbVersionTable True and this property left at -1, the program stops with a set-up error. With pbUseCustomDbVersion, the slot of your own table.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 169px;">
-   <p class="rvps2"><span class="rvts57">piDbVersionFieldNumber</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">piDbVersionFieldNumber</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 391px;">
-   <p class="rvps2"><span class="rvts59">The field number (column) where the database current version is saved.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 169px;">
-   <p class="rvps2"><span class="rvts57">pbContinueOnError</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 391px;">
-   <p class="rvps2"><span class="rvts59">Determines if database update should continue after an error has occurred. If an error occurs in one </span><a class="rvts56" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts59"> object, the </span><a class="rvts56" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts59"> </span><span class="rvts65">event in succeeding </span><a class="rvts69" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts65"> objects will not get called</span><span class="rvts59">.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The field number (column) where the current database version is saved. Default 1.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; vertical-align: middle; width: 169px;">
-   <p class="rvps2"><span class="rvts57">pbShowErrorLogPostRun</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbAutoCreateDbVersionTable</span></p>
   </td>
-  <td style="padding: 1px; vertical-align: middle; width: 391px;">
-   <p class="rvps2"><span class="rvts59">Determines if the error log should be shown after the update has finished. Note: If </span><a class="rvts56" href="PropertiesforcDbUpdateHandler.html">pbSilentMode</a><span class="rvts59"> = True, the log will not be shown. The error log file will always be created in the Data folder.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 169px;">
-   <p class="rvps2"><span class="rvts57">pbSilentMode</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 391px;">
-   <p class="rvps2"><span class="rvts59">If True No questions will be asked prior starting a database update. Be careful to set this property to True. Can be useful when used with a Webapp.exe program to avoid any user interaction.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default True: the DbVersion table, with its DatabaseVersion Numeric 4.2 column, is created in slot piDbVersionFileNumber when it does not exist.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; vertical-align: middle; width: 169px;">
-   <p class="rvps2"><span class="rvts57">pbStopOnFirstError</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbUseCustomDbVersion</span></p>
   </td>
-  <td style="padding: 1px; vertical-align: middle; width: 391px;">
-   <p class="rvps2"><span class="rvts59">Stops update execution after the current cVersionUpdate object if errors occurred. Great for testing purposes. As soon as an error has occurred the update logic is stopped from further execution. You do </span><span class="rvts65">not</span><span class="rvts59"> want this property to be True in production.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. True: the database version is kept in a column of a table of your own (piDbVersionFileNumber / piDbVersionFieldNumber). When that table is not a system table, find its record in the </span><a class="rvts17" href="EventsforcDbUpdateHandler.html">OnFindVersionRecord</a><span class="rvts6"> event.</span></p>
   </td>
  </tr>
 </table>
 </div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">Unattended runs</span><span class="rvts6"> (version 1.0.13)</span></p>
 <div class="rvps2">
-<table width="100%" style="border-width: 0px; border-spacing: 2px;">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 167px;">
-   <p class="rvps2"><span class="rvts57">pbDatabaseWasUpdated</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 393px;">
-   <p class="rvps2"><span class="rvts59">This is actually a Procedure Set that is send by the cDbUpdateVersion when an update has been done by that object. So it can be called from each cDbUpdateVersion object, if there has been an update in that object's OnUpdate.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 167px;">
-   <p class="rvps2"><span class="rvts57">pbUseDriverCacheFiles</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbPlanOnly</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 393px;">
-   <p class="rvps2"><span class="rvts59">The default is True and means that .cch files should be created by the SQL driver, when a table is opened.</span></p>
-  </td>
- </tr>
- <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 167px;">
-   <p class="rvps2"><span class="rvts57">pbIgnoreDriverUcaseSupport</span></p>
-  </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 393px;">
-   <p class="rvps2"><span class="rvts24">This property controls if U_xxx columns should be created or not for uppercase index support. This is by default = True, which means that such columns will </span><span class="rvts26">not</span><span class="rvts24"> be created. Instead it is suggested to set the </span><a class="rvts25" href="SqlDatabaseCollationChange.html">SqlDatabaseCollationChange</a><span class="rvts24"> property in the cDbUpdateHandler object to e.g. "Latin1_General_CS_AS"</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. True, or the command-line switch /duf-plan: a plan-only run. It reports the database version and the versions that would run, in the update log and on the console, changes nothing, and ends the program with exit code 0 (nothing to update) or 10 (updates pending).</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 167px;">
-   <p class="rvps2"><span class="rvts57">pbUseIntFilesBackup</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbQuietMode</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 393px;">
-   <p class="rvps2"><span class="rvts59">This property is coupled with the next one; piIntFilesFileNumber and controls if an IntFiles table should be created where a copy of all .int files can be saved. It also embeds a copy of the development Filelist.cfg into the .exe program. (Your database update program)</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. True, or /duf-quiet: no box and no progress panel. It implies pbSilentMode and pbExitOnErrorInSilentMode. Every stop is a line in the update log and an exit code: 1 an update failed, 2 the database is in use, 3 the backup failed, 4 a set-up error. A run that updates without an error goes on.</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 167px;">
-   <p class="rvps2"><span class="rvts57">piIntFilesFileNumber</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbBackupBeforeUpdate</span></p>
   </td>
-  <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle; width: 393px;">
-   <p class="rvps2"><span class="rvts59">Example: "Set piIntFilesFileNumber to 256" will automatically create the IntFiles table at filelist slot 256.</span></p>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. True: a backup is taken once, after the update lock and before anything changes. The embedded files (.dat .hdr .k?? .vld .tag .int and the filelist) are copied to a new folder under psBackupFolder, and a Microsoft SQL Server database is backed up with SqlDatabaseBackupToDisk. When the backup fails, no update runs. Other SQL drivers cannot be backed up by DUF: with this property True they stop the update.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psBackupFolder</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The folder the embedded files are copied to; each backup gets a folder of its own in it ("Before-1.8_2026-11-28_10.15.30"). "" = DUFBackup in the first folder of the data path.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psSQLBackupFolder</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The folder of the SQL Server backup file - a folder </span><span class="rvts13">on the server</span><span class="rvts6">. "" = the server's default backup folder. The login needs the right to back up (db_backupoperator).</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">Running the update, and errors</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbSilentMode</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. True: no question is asked before a database update starts, and the error log is not shown (it is still written). After a failed update the program goes on, on a database that is not fully updated: test pbDbUpdateErrorHasOccured after the handler object, or set pbExitOnErrorInSilentMode. Can be useful in a web application.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbExitOnErrorInSilentMode</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. In silent mode, True ends the program after a failed update, as it ends without silent mode.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbDbUpdateErrorHasOccured</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">True after an error in the update run. A program in silent mode tests it after the handler object.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbContinueOnError</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False: after an error in one </span><a class="rvts17" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts6"> object, the </span><a class="rvts17" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts6"> of the cDbUpdateVersion objects after it is not called. True: they run anyway.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbStopOnFirstError</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. True: no further update code runs after the first error. Useful for testing; not for production.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbShowErrorLogPostRun</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default True: the update log is shown after an update with errors (not in silent mode). The log is always written.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbCheckDataFlexUserCount</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default True: the update does not start while more than one user holds a DataFlex licence. False switches off this count only; the test that every table opens exclusively and the count of running programs stay.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbExitIfDebuggerActive</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default True: no structural changes when the program runs from the Studio's debugger - it stops with a message.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbVerboseState</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. True: the messages of the database driver during a restructure are written to the update log as well.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbEnableCancelButton</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Not used by DUF; kept so that a program that sets it still compiles.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">The update log</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psLogTextFile</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The name of the update log. Default "DUFUpdateLog.txt", written in the first folder of the data path.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psEditorProgram</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The program the log is shown with. Default: the Windows program for .txt files.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbUseDataTableLog</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. True: errors are written to a table of your own, in the </span><a class="rvts17" href="EventsforcDbUpdateHandler.html">OnErrorWriteHeader_DataTable and OnErrorWriteRow_DataTable</a><span class="rvts6"> events, instead of the text file.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbQuickWrite</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default True: each error is written at once. False: all of them at the end.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">SQL settings</span></p>
+<p class="rvps2"><span class="rvts6">Normally these come from the SQL connection (DFConnId.ini, or SQLConnections.ini of the optional DUF SQL Connections tool). Set them in the object to override.</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psCollation</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The collation for a new Microsoft SQL database and for collation changes. Default "Latin1_General_CI_AS".</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">piDbType, psDriverID</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The database type and the driver of the connection.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psConnectionID, psServer, psDatabase, psUserID, psPassword, pbTrusted, psConnectionString</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The connection: they are relayed to the SQL connection handler.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">psSchema, psBaseTableSpace, psIndexTableSpace, psLongTableSpace</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Schema (owner) and table spaces. When left blank they are taken from the SQL connection at the start of the update.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbUseDriverCacheFiles</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default True: the SQL driver writes .cch files when a table is opened.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbIgnoreDriverUcaseSupport</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default True: no U_xxx columns are created for uppercase index support. Use a case-insensitive collation instead (psCollation).</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">.int file backup</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbUseIntFilesBackup</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. True: after an update a copy of all .int files is saved in an IntFiles table (slot piIntFilesFileNumber), and the development Filelist.cfg is embedded in the program.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">piIntFilesFileNumber</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The Filelist slot of the IntFiles table; e.g. "Set piIntFilesFileNumber to 256".</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbCheckIntFiles</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Default False. True: CheckIntFilesIntegrity - which a program sends itself, for instance in OnPreUpdate - checks the .int files and the Filelist.cfg, and writes new copies from the backup where one is damaged or missing.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts13">Used by the framework itself</span><span class="rvts6"> (do not set)</span></p>
+<div class="rvps2">
+<table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Name</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts13">Description</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pbDatabaseWasUpdated</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Set by each cDbUpdateVersion object that ran its update; True when at least one update ran.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">pnCurrentVersionUpdate</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The version being updated, for the log.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">phoLogFile, phoUserCountSystem, phoDatabaseUpdateLock</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">The log file object, and the two </span><a class="rvts17" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><span class="rvts6"> objects: the count of running programs, and the lock that keeps everybody out during an update.</span></p>
+  </td>
+ </tr>
+ <tr style="vertical-align: top;">
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">paDbVersionInfoArray, paSQLQueryMessages, piOrgErrorHandlerID, piCurrentErrorHandlerID</span></p>
+  </td>
+  <td style="border-width : 1px; border-color: #000000; border-style: solid; padding: 4px; width: 150px;">
+   <p class="rvps2"><span class="rvts6">Internal state of the update run.</span></p>
+  </td>
+ </tr>
+</table>
+</div>
+<p class="rvps2"><span class="rvts6"><br/></span></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -300,7 +581,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

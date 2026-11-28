@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -186,10 +192,10 @@
 <table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 30px;">
-   <p class="rvps27"><span class="rvts68">#</span></p>
+   <p class="rvps27"><span class="rvts70">#</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 109px;">
-   <p class="rvps27"><span class="rvts68">New Table</span></p>
+   <p class="rvps27"><span class="rvts70">New Table</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 58px;">
    <p class="rvps27"><span class="rvts31">Data Type</span></p>
@@ -198,10 +204,10 @@
    <p class="rvps27"><span class="rvts31">Length</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 27px;">
-   <p class="rvps27"><span class="rvts68">#</span></p>
+   <p class="rvps27"><span class="rvts70">#</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 100px;">
-   <p class="rvps27"><span class="rvts68">Current Table</span></p>
+   <p class="rvps27"><span class="rvts70">Current Table</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; width: 70px;">
    <p class="rvps27"><span class="rvts31">Data Type</span></p>
@@ -597,47 +603,47 @@
 <p class="rvps2"><span class="rvts37"><br/></span></p>
 <p class="rvps2"><span class="rvts84">Example Solution</span></p>
 <p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps9"><span class="rvts72">Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts72">Object oDbUpdateHandler is a cDbUpdateHandler</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set piDbVersionFileNumber &nbsp;to 200</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set pbAutoCreateDbVersionTable to True &nbsp;// Automatically creates the DbVersion table when the program is started.</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Object oDbUpdateVersion0_9 is a cDbUpdateVersion</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 0.9</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; // To prepare the database before the auto-generated package is used.</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Handle hTable</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move 178 to hTable</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableRemove hTable to bOK // Filelist slot that does not have a file on disk.</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // Move table "Location" from filelist slot 6 to 10 etc.</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "Location" "Location" "Locations" &nbsp; &nbsp;6 10 "DATAFLEX" to bOK</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "LocId" "LocId" "Location - Id" &nbsp; &nbsp; &nbsp;3 &nbsp;6 "DATAFLEX" to bOK &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "LocSp" "LocSp" "Location - Sp" &nbsp; &nbsp; &nbsp;4 &nbsp;7 "DATAFLEX" to bOK</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "LocFi" "LocFi" "Location - Filters" 5 &nbsp;8 "DATAFLEX" to bOK</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move 18 to hTable</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // This table have new fields inserted and added to, as well as new field names and fields that</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // have been moved. We need to rename the fields to not confuse DUF, before we use the auto-generated</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // package below.</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiColumnRename hTable "</span><span class="rvts59">ValueOld</span><span class="rvts72">" &nbsp;"</span><span class="rvts59">FilterOld</span><span class="rvts72">" to bOK</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiColumnRename hTable "</span><span class="rvts59">ValueNew</span><span class="rvts72">" "</span><span class="rvts59">FilterNew</span><span class="rvts72">" to bOK</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure &nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; End_Object</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Use DUF_MultipleTables1_0.pkg // Auto-generated package.</span></p>
-<p class="rvps9"><span class="rvts72"><br/></span></p>
-<p class="rvps9"><span class="rvts72">End_Object</span></p>
+<p class="rvps9"><span class="rvts78">Procedure OnUpdate</span></p>
+<p class="rvps9"><span class="rvts78">Object oDbUpdateHandler is a cDbUpdateHandler</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set piDbVersionFileNumber &nbsp;to 200</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set pbAutoCreateDbVersionTable to True &nbsp;// Automatically creates the DbVersion table when the program is started.</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Object oDbUpdateVersion0_9 is a cDbUpdateVersion</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 0.9</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; // To prepare the database before the auto-generated package is used.</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Handle hTable</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move 178 to hTable</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableRemove hTable to bOK // Filelist slot that does not have a file on disk.</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // Move table "Location" from filelist slot 6 to 10 etc.</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "Location" "Location" "Locations" &nbsp; &nbsp;6 10 "DATAFLEX" to bOK</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "LocId" "LocId" "Location - Id" &nbsp; &nbsp; &nbsp;3 &nbsp;6 "DATAFLEX" to bOK &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "LocSp" "LocSp" "Location - Sp" &nbsp; &nbsp; &nbsp;4 &nbsp;7 "DATAFLEX" to bOK</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableMoveFileListEntry "LocFi" "LocFi" "Location - Filters" 5 &nbsp;8 "DATAFLEX" to bOK</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move 18 to hTable</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // This table have new fields inserted and added to, as well as new field names and fields that</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // have been moved. We need to rename the fields to not confuse DUF, before we use the auto-generated</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // package below.</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiColumnRename hTable "</span><span class="rvts59">ValueOld</span><span class="rvts78">" &nbsp;"</span><span class="rvts59">FilterOld</span><span class="rvts78">" to bOK</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiColumnRename hTable "</span><span class="rvts59">ValueNew</span><span class="rvts78">" "</span><span class="rvts59">FilterNew</span><span class="rvts78">" to bOK</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure &nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; End_Object</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Use DUF_MultipleTables1_0.pkg // Auto-generated package.</span></p>
+<p class="rvps9"><span class="rvts78"><br/></span></p>
+<p class="rvps9"><span class="rvts78">End_Object</span></p>
 <p class="rvps2"><span class="rvts39"><br/></span></p>
-<p class="rvps2"><span class="rvts39">Note: There are also other table and column functions available that might be applicable for pre-processing of a table before an auto-generated package is used. See the help under</span><span class="rvts68"> </span><a class="rvts40" href="APIMakeDatabaseChanges.html">API Make Database Changes</a><span class="rvts68">.</span></p>
+<p class="rvps2"><span class="rvts39">Note: There are also other table and column functions available that might be applicable for pre-processing of a table before an auto-generated package is used. See the help under</span><span class="rvts70"> </span><a class="rvts40" href="APIMakeDatabaseChanges.html">API Make Database Changes</a><span class="rvts70">.</span></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -648,7 +654,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">

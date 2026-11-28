@@ -49,6 +49,12 @@
   <!-- Content style -->
   <link href="css/hnd.content.css" rel="stylesheet" />
 
+  <!-- RDC Dark theme: the page and the chrome. The rich-text colours are NOT in this
+       file: they are remapped into css/hnd.content.css when it is written
+       (DarkenProjectCss). Custom CSS still loads after this, so per-build tweaks
+       continue to win. -->
+  <link href="css/rdc-dark.css" rel="stylesheet" />
+
   
 
 
@@ -74,7 +80,7 @@
     <img src="_logo.png" alt="logo" class="logo"/>
   </header>
 
-  <nav id="panel-left" class="md-nav-expanded" data-bs-theme="dark">
+  <nav id="panel-left" class="md-nav-expanded">
     <!-- Nav tabs -->
     <ul class="tab-tabs nav nav-tabs" role="tablist">
       <li id="nav-close" role="presentation"> 
@@ -171,7 +177,7 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">SqlUtilChangeIntFilesToConnectionIDs - </span></span><span class="rvts0"><a class="rvts70" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">SqlUtilChangeIntFilesToConnectionIDs - </span></span><span class="rvts0"><a class="rvts73" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
 <p class="rvps2"><span class="rvts59">Enumerates SQL columns/fields for the passed table name and driver ID.</span></p>
 <p class="rvps2"><span class="rvts85"><br/></span></p>
 <p class="rvps2"><span class="rvts83">Type</span><span class="rvts61">:</span><span class="rvts59"> </span><a class="rvts56" href="LanguageReference.chm::/Function_Command.htm">Procedure</a><br/><span class="rvts59"><br/></span></p>
@@ -180,10 +186,10 @@
 <table style="border-color: #808080; border-style: solid; border-width: 2px; background-color: #ffffe0; border-spacing: 0px; border-top: none; border-right: none;">
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; height: 19px;">
-   <p class="rvps16"><span class="rvts68">Parameter</span></p>
+   <p class="rvps16"><span class="rvts70">Parameter</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000080 #000080 #000080 #000080; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; background-color: #c0c0c0; vertical-align: middle; height: 19px;">
-   <p class="rvps16"><span class="rvts68">Description</span></p>
+   <p class="rvps16"><span class="rvts70">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
@@ -196,7 +202,7 @@
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
-   <p class="rvps11"><span class="rvts72">sConnectionID</span></p>
+   <p class="rvps11"><span class="rvts78">sConnectionID</span></p>
   </td>
   <td style="border-width : 2px; border-color : #000000 #000000 #000000 #000000; border-style: solid; padding: 1px 4px; border-bottom: none; border-left: none; vertical-align: middle;">
    <p class="rvps11"><span class="rvts59">The connection ID as defined in the SQLConnection.ini file to change to</span></p>
@@ -228,62 +234,62 @@
 <p class="rvps2"><span class="rvts84"><br/></span></p>
 <p class="rvps2"><span class="rvts84">Example</span></p>
 <p class="rvps2"><span class="rvts55"><br/></span></p>
-<p class="rvps9"><span class="rvts72">Object oChangeAllIntFiles_btn is a Button</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set Size to 13 65</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set Location to 38 320</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set Label to "GO !"&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set psToolTip to "Changes or updates all .int files in the selected folder - except for ;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; DAW driver .int files (MSSQL_DRV.int, DB2_DRV.int &amp; ODBC_DRV.int) - to use 'SERVER_NAME DFCONNID=xxx'"</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set FontWeight to fw_Bold</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Set peAnchors to anTopRight</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; Procedure OnClick</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; String sDataPath sConnectionID</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bExists&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Integer iRetval</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get Value of oSelectDataPath_fm to sDataPath</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get vFolderExists sDataPath to bExists</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; If (bExists = False) Begin</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box ("The data folder doesn't exist!\n" + sDataPath)</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get Value of oConnectionID_fm to sConnectionID</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Move (Trim(sConnectionID)) to sConnectionID</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; If (sConnectionID = "") Begin</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "You need to specify a Connection_ID to use for the .int files."</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get YesNo_Box ("Do you want to change all .int files in folder:\n" + sDataPath + "\n\nTo use ;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;'DFCONNID=" + sConnectionID +"' ?") to iRetval</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; If (iRetval &lt;&gt; MBR_Yes) Begin</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get YesNo_Box "All '.CCH' files will first be deleted. Continue?" to iRetval</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; If (iRetval &lt;&gt; MBR_Yes) Begin</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Get vDeleteFile (sDataPath + "\*.cch") to iRetval</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; If (iRetval &lt;&gt; 0) Begin</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Could not delete .cch files!"</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; Send </span><span class="rvts29">SqlUtilChangeIntFilesToConnectionIDs</span><span class="rvts80"> of ghoDbUpdateFunctionLibrary ;</span></p>
-<p class="rvps9"><span class="rvts80">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;sDataPath sConnectionID True</span></p>
-<p class="rvps9"><span class="rvts80"><br/></span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Ready! All .int files changed."</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts72">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts72">End_Object</span></p>
-<p class="rvps9"><span class="rvts72"><br/></span></p>
+<p class="rvps9"><span class="rvts78">Object oChangeAllIntFiles_btn is a Button</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set Size to 13 65</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set Location to 38 320</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set Label to "GO !"&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set psToolTip to "Changes or updates all .int files in the selected folder - except for ;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; DAW driver .int files (MSSQL_DRV.int, DB2_DRV.int &amp; ODBC_DRV.int) - to use 'SERVER_NAME DFCONNID=xxx'"</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set FontWeight to fw_Bold</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Set peAnchors to anTopRight</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; Procedure OnClick</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; String sDataPath sConnectionID</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bExists&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Integer iRetval</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get Value of oSelectDataPath_fm to sDataPath</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get vFolderExists sDataPath to bExists</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; If (bExists = False) Begin</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box ("The data folder doesn't exist!\n" + sDataPath)</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return &nbsp; &nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; End &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get Value of oConnectionID_fm to sConnectionID</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Move (Trim(sConnectionID)) to sConnectionID</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; If (sConnectionID = "") Begin</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "You need to specify a Connection_ID to use for the .int files."</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; End &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get YesNo_Box ("Do you want to change all .int files in folder:\n" + sDataPath + "\n\nTo use ;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;'DFCONNID=" + sConnectionID +"' ?") to iRetval</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; If (iRetval &lt;&gt; MBR_Yes) Begin</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; End &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get YesNo_Box "All '.CCH' files will first be deleted. Continue?" to iRetval</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; If (iRetval &lt;&gt; MBR_Yes) Begin</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Get vDeleteFile (sDataPath + "\*.cch") to iRetval</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; If (iRetval &lt;&gt; 0) Begin</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Could not delete .cch files!"</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Procedure_Return&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; End</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; Send </span><span class="rvts29">SqlUtilChangeIntFilesToConnectionIDs</span><span class="rvts79"> of ghoDbUpdateFunctionLibrary ;</span></p>
+<p class="rvps9"><span class="rvts79">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;sDataPath sConnectionID True</span></p>
+<p class="rvps9"><span class="rvts79"><br/></span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp; Send Info_Box "Ready! All .int files changed."</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps9"><span class="rvts78">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps9"><span class="rvts78">End_Object</span></p>
+<p class="rvps9"><span class="rvts78"><br/></span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 
             </div>
             
-            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide, Mertech Data Systems, Inc.</div></div>
+            <div id="topic_footer"><div id="topic_footer_content">Copyright &copy; 2016-2026 RDC Tools International. All Rights Reserved. Portions Copyright Data Access Worldwide.</div></div>
         </div>  <!-- /#topic-content -->
     </article>
 
@@ -294,7 +300,7 @@
   <div class="mask" data-bs-toggle="sm-nav-expanded"></div>
   
   <!-- Modal -->
-  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel" data-bs-theme="dark">
+  <div class="modal fade" id="hndModal" tabindex="-1" role="dialog" aria-labelledby="hndModalLabel">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">
