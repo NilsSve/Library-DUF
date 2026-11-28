@@ -1,0 +1,216 @@
+// oDbUpdateUnattended-Tests.pkg - the unattended runs of cDbUpdateHandler (2026-11-28): the command-line
+// switches, the plan report and its exit code, the backup names, and the copy of an embedded database.
+//
+// The copy tests write into folders of their own in the temp folder and remove them again. No database is
+// touched, and nothing ends the program: the handler's own stops are tested by running a real update program.
+//
+// Only procedures carrying { Published=True } are run as tests.
+
+Use DFUnit\Fixturing\Fixture.pkg
+Use cDbUpdateHandler.h.pkg
+
+Object oDbUpdateUnattended_Tests is a cTestFixture
+    Set psTestFixtureName to "Unattended runs - switches, plan, exit codes and the backup"
+
+    Property String psFolder ""
+
+    Procedure Setup
+        String sTemp sFolder
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFUnattendedTests" + String(Random(899999) + 100000) + "\") to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+    End_Procedure
+
+    // Every file the tests write is named here, so nothing else can ever be removed.
+    Procedure _RemoveFiles String sFolder
+        EraseFile (sFolder + "Orders.dat")
+        EraseFile (sFolder + "Orders.k1")
+        EraseFile (sFolder + "Orders.hdr")
+        EraseFile (sFolder + "Orders.tag")
+        EraseFile (sFolder + "Orders.vld")
+        EraseFile (sFolder + "Orders.int")
+        EraseFile (sFolder + "Notes.txt")
+        EraseFile (sFolder + "filelist.cfg")
+    End_Procedure
+
+    Procedure _RemoveFolder String sFolder
+        If (vPathIsDirectory(sFolder)) Begin
+            Remove_Directory sFolder
+        End
+    End_Procedure
+
+    Procedure TearDown
+        String sFolder
+
+        Get psFolder to sFolder
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFUNATTENDEDTESTS")) Begin
+            Send _RemoveFiles (sFolder + "Data\")
+            Send _RemoveFiles (sFolder + "List\")
+            Send _RemoveFiles (sFolder + "Backup\Before-1.8\")
+            // Remove_Directory of a folder that is not there is an error (4358), so each is looked for first.
+            Send _RemoveFolder (sFolder + "Backup\Before-1.8")
+            Send _RemoveFolder (sFolder + "Backup")
+            Send _RemoveFolder (sFolder + "Data")
+            Send _RemoveFolder (sFolder + "List")
+            Send _RemoveFolder sFolder
+        End
+        Set psFolder to ""
+    End_Procedure
+
+    Procedure _WriteFile String sFileName String sText
+        Integer iCh
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh sFileName
+        Writeln channel iCh sText
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+    End_Procedure
+
+    Function _FileExists String sFileName Returns Boolean
+        Boolean bExists
+        File_Exist sFileName bExists
+        Function_Return bExists
+    End_Function
+
+    Function _Args String s1 String s2 Returns String[]
+        String[] asArgs
+        Move s1 to asArgs[0]
+        Move s2 to asArgs[1]
+        Function_Return asArgs
+    End_Function
+
+    // --- the switches -----------------------------------------------------------------------------------------
+
+    { Published=True }
+    Procedure Test_The_Plan_Switch_Is_Found_With_A_Slash_Or_A_Dash_In_Any_Case
+        Send Assert (DUFArgumentsHaveSwitch(_Args(Self, "x.ini", "/duf-plan"), CS_DUFSwitchPlan)) "/duf-plan"
+        Send Assert (DUFArgumentsHaveSwitch(_Args(Self, "-DUF-PLAN", ""), CS_DUFSwitchPlan)) "-DUF-PLAN"
+        Send Assert (DUFArgumentsHaveSwitch(_Args(Self, "/Duf-Quiet", ""), CS_DUFSwitchQuiet)) "/Duf-Quiet"
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_A_Look_Alike_Is_No_Switch
+        String[] asNone
+        Send AssertFalse (DUFArgumentsHaveSwitch(_Args(Self, "duf-plan", ""), CS_DUFSwitchPlan)) "No / or - in front."
+        Send AssertFalse (DUFArgumentsHaveSwitch(_Args(Self, "/duf-planner", ""), CS_DUFSwitchPlan)) "A longer word."
+        Send AssertFalse (DUFArgumentsHaveSwitch(_Args(Self, "/duf-quiet", ""), CS_DUFSwitchPlan)) "The other switch."
+        Send AssertFalse (DUFArgumentsHaveSwitch(asNone, CS_DUFSwitchPlan)) "No arguments at all."
+    End_Procedure
+
+    // --- the plan report and its exit code ---------------------------------------------------------------------
+
+    { Published=True }
+    Procedure Test_A_Plan_With_Nothing_Pending_Says_Up_To_Date_And_Exits_0
+        Number[] anEmpty
+        String[] asLines
+
+        Move (DUFPlanReport(1.8, anEmpty)) to asLines
+        Send AssertIAreEqual 1 (SizeOfArray(asLines)) "One line."
+        Send Assert (asLines[0] contains "version 1.8") ("The version: " + asLines[0])
+        Send Assert (asLines[0] contains "Up to date") ("Up to date: " + asLines[0])
+        Send AssertIAreEqual CI_DUFExitOK (DUFPlanExitCode(0)) "Exit code 0."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_A_Plan_Lists_The_Pending_Versions_In_Order_And_Exits_10
+        Number[] anPending
+        String[] asLines
+
+        Move 1.7 to anPending[0]
+        Move 1.8 to anPending[1]
+        Move (DUFPlanReport(1.6, anPending)) to asLines
+        Send AssertIAreEqual 3 (SizeOfArray(asLines)) "A summary line and one line per version."
+        Send Assert (asLines[0] contains "version 1.6") ("The current version: " + asLines[0])
+        Send Assert (asLines[0] contains "2 update(s) pending: 1.7, 1.8") ("The pending versions: " + asLines[0])
+        Send Assert (asLines[1] contains "1.7") ("First 1.7: " + asLines[1])
+        Send Assert (asLines[2] contains "1.8") ("Then 1.8: " + asLines[2])
+        Send AssertIAreEqual CI_DUFExitPending (DUFPlanExitCode(2)) "Exit code 10."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_The_Exit_Codes_Are_The_Documented_Ones
+        Send AssertIAreEqual 0  CI_DUFExitOK           "OK"
+        Send AssertIAreEqual 1  CI_DUFExitUpdateFailed "Update failed"
+        Send AssertIAreEqual 2  CI_DUFExitInUse        "In use"
+        Send AssertIAreEqual 3  CI_DUFExitBackupFailed "Backup failed"
+        Send AssertIAreEqual 4  CI_DUFExitSetupError   "Setup error"
+        Send AssertIAreEqual 10 CI_DUFExitPending      "Pending"
+    End_Procedure
+
+    // --- the backup names ---------------------------------------------------------------------------------------
+
+    Function _When Returns DateTime
+        DateTime dtWhen
+        // Day first: a 31st would not exist in every month.
+        Move (CurrentDateTime())          to dtWhen
+        Move (DateSetDay(dtWhen, 5))      to dtWhen
+        Move (DateSetMonth(dtWhen, 1))    to dtWhen
+        Move (DateSetYear(dtWhen, 2026))  to dtWhen
+        Move (DateSetHour(dtWhen, 8))     to dtWhen
+        Move (DateSetMinute(dtWhen, 3))   to dtWhen
+        Move (DateSetSecond(dtWhen, 9))   to dtWhen
+        Function_Return dtWhen
+    End_Function
+
+    { Published=True }
+    Procedure Test_The_Backup_Names_Sort_By_Time_And_Name_The_Version
+        DateTime dtWhen
+        Get _When to dtWhen
+        Send AssertSAreEqual "2026-01-05_08.03.09" (DUFStampText(dtWhen)) "Two digits each, sortable."
+        Send AssertSAreEqual "Before-1.8_2026-01-05_08.03.09" (DUFBackupFolderName(1.8, dtWhen)) "The folder."
+        Send AssertSAreEqual "Orders_before-1.8_2026-01-05_08.03.09" (DUFSqlBackupName(" Orders ", 1.8, dtWhen)) "The SQL backup."
+    End_Procedure
+
+    // --- the copy of the embedded database ------------------------------------------------------------------
+
+    { Published=True }
+    Procedure Test_The_Backup_Copies_The_Database_Files_And_The_Filelist_Only
+        String sFolder sData sList sTo sProblem
+
+        Get psFolder to sFolder
+        Move (sFolder + "Data\") to sData
+        Move (sFolder + "List\") to sList
+        Move (sFolder + "Backup\Before-1.8\") to sTo
+        Make_Directory sData
+        Make_Directory sList
+        Send _WriteFile (sData + "Orders.dat") "d"
+        Send _WriteFile (sData + "Orders.k1")  "k"
+        Send _WriteFile (sData + "Orders.hdr") "h"
+        Send _WriteFile (sData + "Orders.tag") "t"
+        Send _WriteFile (sData + "Orders.vld") "v"
+        Send _WriteFile (sData + "Orders.int") "i"
+        Send _WriteFile (sData + "Notes.txt")  "not a database file"
+        Send _WriteFile (sList + "filelist.cfg") "f"
+
+        // The parent (Backup) does not exist either: both are made.
+        Move (DUFBackupEmbeddedFiles(sData, (sList + "filelist.cfg"), sTo)) to sProblem
+        Send AssertSAreEqual "" sProblem "No problem."
+        Send Assert (_FileExists(Self, sTo + "Orders.dat")) ".dat copied"
+        Send Assert (_FileExists(Self, sTo + "Orders.k1"))  ".k1 copied"
+        Send Assert (_FileExists(Self, sTo + "Orders.hdr")) ".hdr copied"
+        Send Assert (_FileExists(Self, sTo + "Orders.tag")) ".tag copied"
+        Send Assert (_FileExists(Self, sTo + "Orders.vld")) ".vld copied"
+        Send Assert (_FileExists(Self, sTo + "Orders.int")) ".int copied"
+        Send Assert (_FileExists(Self, sTo + "filelist.cfg")) "The filelist from its own folder."
+        Send AssertFalse (_FileExists(Self, sTo + "Notes.txt")) "No other file."
+        // A copy, not a move.
+        Send Assert (_FileExists(Self, sData + "Orders.dat")) "The original stays."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_An_Empty_Data_Folder_Is_No_Error
+        String sFolder sData sTo sProblem
+
+        Get psFolder to sFolder
+        Move (sFolder + "Data\") to sData
+        Move (sFolder + "Backup\Before-1.8\") to sTo
+        Make_Directory sData
+        Move (DUFBackupEmbeddedFiles(sData, "", sTo)) to sProblem
+        Send AssertSAreEqual "" sProblem "Nothing to copy is no problem (an SQL database has no .dat files)."
+        Send Assert (vPathIsDirectory(sTo)) "The folder is made anyway."
+    End_Procedure
+
+End_Object

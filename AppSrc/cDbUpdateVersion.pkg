@@ -617,6 +617,11 @@ Class cDbUpdateVersion is a cObject
 Register_Function piCurrentErrorHandlerID Returns Integer
 // Message of the container object (cDbUpdateHandler)
 Register_Procedure StopForSetupError String sText
+// The unattended runs (cDbUpdateHandler.pkg).
+Register_Function DUFIsPlanOnly Returns Boolean
+Register_Procedure DUFApplyRunModes
+Register_Procedure DUFRecordPlan Number nCurrent Number nVersion
+Register_Procedure DUFStop Integer iExitCode String sText
 
     Procedure End_Construct_Object
         Forward Send End_Construct_Object
@@ -627,12 +632,15 @@ Register_Procedure StopForSetupError String sText
         Number nVersion nCurrentValue
         Integer hTable iColumn iSize iDbVersionFileNumber iStatus iErrorObject
         Boolean bStopOnFirstError bDbUpdateErrorHasOccured bContinueOnError bOpened 
-        Boolean bSystemTable bUseCustomDbVersion bTableExists bOnPreUpdateExecuted bExitIfDebuggerActive
+        Boolean bSystemTable bUseCustomDbVersion bTableExists bOnPreUpdateExecuted bExitIfDebuggerActive bPlanOnly
         String sObjectName
         tDbVersionInfo[] dbVersionInfoArray
 
         Move 0 to nCurrentValue
         Delegate Set Private.pbUpdateVersionObjectError to False
+        // The quiet mode, now that every Set of the handler object has run.
+        Delegate Send DUFApplyRunModes
+        Delegate Get DUFIsPlanOnly to bPlanOnly
 
         Delegate Get pbExitIfDebuggerActive to bExitIfDebuggerActive
         // If the programmer forgot to set the version number we do not allow for the application
@@ -648,8 +656,10 @@ Register_Procedure StopForSetupError String sText
 
         // These are send to the parent container object (cDbUpdateHandler). The order is very sensitive!
         // Hook event for the developer to e.g. create a database before the update events starts.
+        // A plan-only run changes nothing, so the developer's pre-update hook - which may create the database -
+        // does not run either.
         Delegate Get Private.pbOnPreUpdateExecuted to bOnPreUpdateExecuted
-        If (bOnPreUpdateExecuted = False) Begin
+        If (bOnPreUpdateExecuted = False and bPlanOnly = False) Begin
             Delegate Send OnPreUpdate
             Delegate Set Private.pbOnPreUpdateExecuted to True
         End
@@ -657,7 +667,7 @@ Register_Procedure StopForSetupError String sText
         Delegate Get piDbVersionFileNumber to iDbVersionFileNumber
         
         Delegate Get pbUseCustomDbVersion to bUseCustomDbVersion
-        If (bUseCustomDbVersion = True) Begin
+        If (bUseCustomDbVersion = True and bPlanOnly = False) Begin
             Get _UtilTableExists of ghoDbUpdateFunctionLibrary iDbVersionFileNumber to bTableExists
             If (bTableExists = False) Begin
                 Delegate Send OnCreateCustomDbVersionTable
@@ -681,8 +691,7 @@ Register_Procedure StopForSetupError String sText
         Open hTable
         Get_Attribute DF_FILE_OPENED of hTable to bOpened
         If (bOpened = False) Begin
-            Send Stop_Box CS_DUF_DbUpdateTableMissing
-            Send Exit_Application
+            Delegate Send DUFStop CI_DUFExitSetupError CS_DUF_DbUpdateTableMissing
         End
         
         // It can happen that the table isn't initialized with a record even though it is a system table,
@@ -703,6 +712,12 @@ Register_Procedure StopForSetupError String sText
         End
 
         Close hTable
+
+        // A plan-only run records the version - and whether this object would run - in place of the update.
+        If (bPlanOnly = True) Begin
+            Delegate Send DUFRecordPlan nCurrentValue nVersion
+            Procedure_Return
+        End
 
         // We also guard from missing 'DatabaseVersionInfoTable' and column properties settings.
         // If not set we do nothing.

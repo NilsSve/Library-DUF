@@ -149,3 +149,235 @@ End_Enumeration_List
 // NOTE: To keep the database version in a column of a table of the application instead of the DbVersion
 // table, set pbUseCustomDbVersion to True, and piDbVersionFileNumber / piDbVersionFieldNumber to that table and
 // column, in the cDbUpdateHandler object.
+
+// ==================================================================================================================
+// UNATTENDED RUNS (2026-11-28): the plan-only run, the quiet mode with exit codes, and the backup before the
+// first update. The handler's code is in cDbUpdateHandler.pkg; what can be tested without a database is here.
+// ==================================================================================================================
+
+// The exit codes of a quiet (/duf-quiet or pbQuietMode) or plan-only (/duf-plan or pbPlanOnly) run. A quiet run
+// that updates without an error does NOT end the program: it goes on, as without the quiet mode.
+Define CI_DUFExitOK             for 0    // updated, nothing to update - or a plan-only run with nothing pending
+Define CI_DUFExitUpdateFailed   for 1    // an update failed; the update log says where
+Define CI_DUFExitInUse          for 2    // the database is in use, or another update holds the lock: nothing changed
+Define CI_DUFExitBackupFailed   for 3    // the backup asked for (pbBackupBeforeUpdate) failed: nothing changed
+Define CI_DUFExitSetupError     for 4    // a set-up error: version table missing, version number not set, no database
+Define CI_DUFExitPending        for 10   // plan-only run: updates are pending
+
+// The command-line switches. A leading "-" works as well as "/", and the letter case does not matter.
+Define CS_DUFSwitchPlan         for "/duf-plan"
+Define CS_DUFSwitchQuiet        for "/duf-quiet"
+
+// True when asArgs - the program's command-line arguments - hold the switch sSwitch ("/duf-plan"), written with
+// "/" or "-", in any letter case.
+Function DUFArgumentsHaveSwitch Global String[] asArgs String sSwitch Returns Boolean
+    Integer i
+    String sWanted sArg
+
+    Move (Lowercase(Trim(sSwitch))) to sWanted
+    If (Left(sWanted, 1) = "/" or Left(sWanted, 1) = "-") ;
+        Move (Right(sWanted, Length(sWanted) - 1)) to sWanted
+    For i from 0 to (SizeOfArray(asArgs) - 1)
+        Move (Lowercase(Trim(asArgs[i]))) to sArg
+        If (Left(sArg, 1) = "/" or Left(sArg, 1) = "-") Begin
+            If (Right(sArg, Length(sArg) - 1) = sWanted) ;
+                Function_Return True
+        End
+    Loop
+    Function_Return False
+End_Function
+
+// The program's command-line arguments, from the application's command-line object.
+Function DUFCommandLineArguments Global Returns String[]
+    String[] asArgs
+    Handle hoCmdLine
+    Integer i iCount
+
+    If (ghoApplication = 0) ;
+        Function_Return asArgs
+    Get phoCommandLine of ghoApplication to hoCmdLine
+    If (hoCmdLine = 0) ;
+        Function_Return asArgs
+    Get CountOfArgs of hoCmdLine to iCount
+    For i from 1 to iCount
+        Get Argument of hoCmdLine i to asArgs[i - 1]
+    Loop
+    Function_Return asArgs
+End_Function
+
+// A version number as code writes it, "1.8", whatever the decimal separator of the computer (String() gives
+// "1,8" on a Swedish or German one).
+Function DUFVersionText Global Number nVersion Returns String
+    Function_Return (Replaces(",", String(nVersion), "."))
+End_Function
+
+// A number as two digits ("07").
+Function DUFTwoDigits Global Integer iValue Returns String
+    If (iValue < 10) ;
+        Function_Return ("0" + String(iValue))
+    Function_Return (String(iValue))
+End_Function
+
+// A date and time as "2026-11-28_10.15.30" - sortable, and allowed in a file or folder name.
+Function DUFStampText Global DateTime dtWhen Returns String
+    Function_Return (String(DateGetYear(dtWhen)) + "-" + DUFTwoDigits(DateGetMonth(dtWhen)) + "-" + ;
+        DUFTwoDigits(DateGetDay(dtWhen)) + "_" + DUFTwoDigits(DateGetHour(dtWhen)) + "." + ;
+        DUFTwoDigits(DateGetMinute(dtWhen)) + "." + DUFTwoDigits(DateGetSecond(dtWhen)))
+End_Function
+
+// The name of the folder the embedded database is copied to before the update to version nVersion:
+// "Before-1.8_2026-11-28_10.15.30".
+Function DUFBackupFolderName Global Number nVersion DateTime dtWhen Returns String
+    Function_Return ("Before-" + DUFVersionText(nVersion) + "_" + DUFStampText(dtWhen))
+End_Function
+
+// The name of an SQL Server backup made before the update to version nVersion: "Orders_before-1.8_2026-11-28_10.15.30".
+Function DUFSqlBackupName Global String sDatabase Number nVersion DateTime dtWhen Returns String
+    Function_Return (Trim(sDatabase) + "_before-" + DUFVersionText(nVersion) + "_" + DUFStampText(dtWhen))
+End_Function
+
+// The file masks of an embedded database: the tables (.dat, .hdr, .k??, .vld, .tag) and the driver files (.int).
+// The filelist is copied on its own (DUFBackupEmbeddedFiles), as it can live in another folder.
+Function DUFBackupFileMasks Global Returns String[]
+    String[] asMasks
+    Move "*.dat" to asMasks[0]
+    Move "*.hdr" to asMasks[1]
+    Move "*.k??" to asMasks[2]
+    Move "*.vld" to asMasks[3]
+    Move "*.tag" to asMasks[4]
+    Move "*.int" to asMasks[5]
+    Function_Return asMasks
+End_Function
+
+// True when sFolder holds at least one file that matches sMask.
+Function DUFFolderHasFiles Global String sFolder String sMask Returns Boolean
+    Integer iCh
+    String sLine
+    Boolean bAny
+
+    Get Seq_Open_Input_Channel ("dir:" + vFolderFormat(sFolder) + sMask) to iCh
+    If (iCh = DF_SEQ_CHANNEL_ERROR) ;
+        Function_Return False
+    Move False to bAny
+    Repeat
+        Readln channel iCh sLine
+        If (SeqEof = False and Trim(sLine) <> "" and Left(Trim(sLine), 1) <> "[") ;
+            Move True to bAny
+    Until (SeqEof or bAny)
+    Send Seq_Close_Channel iCh
+    Function_Return bAny
+End_Function
+
+// Copies the embedded database in sDataFolder - every file of DUFBackupFileMasks - and the filelist sFileList
+// (a full path; "" = none) to the folder sToFolder, which is made when it does not exist. Answers "" when all
+// was copied, else what went wrong. Changes nothing in sDataFolder. The copy is silent: no dialog, not even
+// for an error (a quiet run must never stop at a box), so the answer is the only report.
+Function DUFBackupEmbeddedFiles Global String sDataFolder String sFileList String sToFolder Returns String
+    String[] asMasks
+    Integer i iRetval iOldFlags
+    Boolean bExists
+    String sFrom sTo
+
+    Move (vFolderFormat(sDataFolder)) to sFrom
+    Move (vFolderFormat(sToFolder))   to sTo
+    If (vPathIsDirectory(sTo) = False) Begin
+        // The parent folder (DUFBackup) may not exist yet either: made in one go.
+        Move (vshCreateDirectoryEX(sToFolder)) to iRetval
+        If (vPathIsDirectory(sTo) = False) ;
+            Function_Return ("The backup folder could not be made:" * sToFolder)
+    End
+    // vFOF_NOERRORUI (|CI$0400): an error is answered, never shown in a box.
+    Get piCopyFlags of oShellFileOperations to iOldFlags
+    Set piCopyFlags of oShellFileOperations to (iOldFlags ior |CI$0400)
+    Move (DUFBackupFileMasks()) to asMasks
+    For i from 0 to (SizeOfArray(asMasks) - 1)
+        If (DUFFolderHasFiles(sFrom, asMasks[i])) Begin
+            Move (vCopyFile(sFrom + asMasks[i], sTo)) to iRetval
+            If (iRetval <> 0) Begin
+                Set piCopyFlags of oShellFileOperations to iOldFlags
+                Function_Return ("Copying" * sFrom + asMasks[i] * "to" * sTo * "failed (" + String(iRetval) + ").")
+            End
+        End
+    Loop
+    If (sFileList <> "") Begin
+        File_Exist sFileList bExists
+        If (bExists) Begin
+            Move (vCopyFile(sFileList, sTo)) to iRetval
+            If (iRetval <> 0) Begin
+                Set piCopyFlags of oShellFileOperations to iOldFlags
+                Function_Return ("Copying" * sFileList * "to" * sTo * "failed (" + String(iRetval) + ").")
+            End
+        End
+    End
+    Set piCopyFlags of oShellFileOperations to iOldFlags
+    Function_Return ""
+End_Function
+
+// The report of a plan-only run: the database version nCurrent and the versions anPending that would run, in
+// order. One line each; the first line says it all for a log.
+Function DUFPlanReport Global Number nCurrent Number[] anPending Returns String[]
+    String[] asLines
+    String sList
+    Integer i
+
+    If (SizeOfArray(anPending) = 0) Begin
+        Move ("DUF plan: database version" * DUFVersionText(nCurrent) + ". Up to date - nothing to update.") to asLines[0]
+        Function_Return asLines
+    End
+    Move "" to sList
+    For i from 0 to (SizeOfArray(anPending) - 1)
+        If (sList <> "") ;
+            Move (sList + ", ") to sList
+        Move (sList + DUFVersionText(anPending[i])) to sList
+    Loop
+    Move ("DUF plan: database version" * DUFVersionText(nCurrent) + "." * String(SizeOfArray(anPending)) * "update(s) pending:" * sList + ".") to asLines[0]
+    For i from 0 to (SizeOfArray(anPending) - 1)
+        Move ("  would run: version" * DUFVersionText(anPending[i])) to asLines[i + 1]
+    Loop
+    Function_Return asLines
+End_Function
+
+// The exit code of a plan-only run with iPending updates pending.
+Function DUFPlanExitCode Global Integer iPending Returns Integer
+    If (iPending > 0) ;
+        Function_Return CI_DUFExitPending
+    Function_Return CI_DUFExitOK
+End_Function
+
+// Ends the program at once with the exit code iExitCode, for a quiet or plan-only run. TerminateProcess, not
+// ExitProcess: a program with ActiveX controls can hang in their teardown, and a script would wait for ever (the
+// reason DFUnit ends its console runs this way). Close what must be written before calling it. -1 is the
+// pseudo-handle of the current process.
+{ Visibility=Private }
+External_Function DUF_WinAPI_TerminateProcess "TerminateProcess" Kernel32.dll Handle hProcess Integer iExitCode Returns Integer
+
+Procedure DUFEndProgram Global Integer iExitCode
+    Integer iVoid
+    Move (DUF_WinAPI_TerminateProcess(-1, iExitCode)) to iVoid
+End_Procedure
+
+// A line to the console the program was started from, when there is one (a script, a build server). Nothing when
+// it was started from Explorer. DataFlex 20 and later only; on 19.1 the line goes to the update log alone.
+{ Visibility=Private }
+External_Function DUF_WinAPI_AttachConsole "AttachConsole" Kernel32.dll Integer dwProcessID Returns Integer
+{ Visibility=Private }
+External_Function DUF_WinAPI_GetStdHandle "GetStdHandle" Kernel32.dll Integer nStdHandle Returns Handle
+
+#IF (!@ > 191)
+{ Visibility=Private }
+External_Function DUF_WinAPI_WriteConsole "WriteConsoleW" Kernel32.dll Handle hConsole WString wsText DWord nChars Pointer lpWritten Pointer lpReserved Returns Integer
+#ENDIF
+
+Procedure DUFConsoleWriteLn Global String sText
+    #IF (!@ > 191)
+    Integer iVoid
+    Handle hOut
+    WString wsText
+    Move (DUF_WinAPI_AttachConsole(-1)) to iVoid    // -1 = ATTACH_PARENT_PROCESS; fails harmlessly when attached
+    Move (DUF_WinAPI_GetStdHandle(-11)) to hOut     // -11 = STD_OUTPUT_HANDLE
+    If (hOut = 0 or hOut = -1) ;
+        Procedure_Return
+    Move (sText + Character(13) + Character(10)) to wsText
+    Move (DUF_WinAPI_WriteConsole(hOut, wsText, SizeOfWString(wsText), 0, 0)) to iVoid
+    #ENDIF
+End_Procedure

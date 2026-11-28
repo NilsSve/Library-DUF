@@ -197,9 +197,11 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     End_Function
 
     // Backs up an SQL database to a folder of choice. If no path is passed the SQL default backup folder
-    // will be used.
-    Function SqlDatabaseBackupToDisk String sDatabase String sBackupName String sPath Boolean bShowProg Returns Boolean
-        Boolean bOK bExists bShowProgress bErr
+    // will be used. The folder is a folder ON THE SERVER - the server writes the file. bCreateFolderHere (optional,
+    // default True, as before) makes the folder on THIS computer first, which is right only when the server runs
+    // here; the backup before an update (cDbUpdateHandler.pbBackupBeforeUpdate) passes False.
+    Function SqlDatabaseBackupToDisk String sDatabase String sBackupName String sPath Boolean bShowProg Boolean bCreateFolderHere Returns Boolean
+        Boolean bOK bExists bShowProgress bErr bCreateHere
         String sStatement sDriverID
         tSQLScriptArray SQLScriptArray //SQLScriptArrayPercentReady
         Integer iDbType
@@ -213,9 +215,13 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             Function_Return False
         End
 
+        Move True to bCreateHere
+        If (num_arguments > 4) Begin
+            Move bCreateFolderHere to bCreateHere
+        End
         // Create backup-folder if it doesn't exist
         Get vFolderExists sPath to bExists
-        If (bExists = False and sPath <> "") Begin
+        If (bCreateHere = True and bExists = False and sPath <> "") Begin
             Get vCreateDirectory sPath to bErr
             If (bErr = True) Begin
                 Error DFERR_PROGRAM ("Could not create database backup folder:" * sPath)

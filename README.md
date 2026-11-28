@@ -18,6 +18,8 @@ To implement the framework, you will need to compile and use two programs:
 - **DUFCodeGenerator**
 - **DUFSQLRepairUtility**
 
+The third utility, **DUFSQLConnections**, is optional: it sets up the SQL connections in DUF's `SQLConnections.ini`. The DataFlex SQL Connection Manager works just as well for that, so use whichever you prefer.
+
 Additionally, you need to integrate a piece of code into your program to facilitate the automated database update. This can be done by selecting a `cDbUpdateHandler` object from the Studio's Class Palette and dragging it into your main program.
 
 It is recommended to add the `DUFCodeGenerator.exe` and `DUFSQLRepairUtility.exe` programs to the Studio’s Tools menu. You can do this by executing the programs and clicking the “Add To Studio” button.
@@ -36,6 +38,23 @@ These sections can be found in the `Developer5.chm` Help file located in the `/H
 ![This is what the DUFSQLRepairUtility.src program looks like:](Bitmaps/DUFFilelistRepairer.png)
 
 The workspace also uses three other libraries from Nils Sve's GitHub page — DFAbout, RDCToolsLib and vwin32fh. As of the flattening described below, they are **no longer nested submodules of DUF**; they are separate sibling libraries. See the Dependencies section for why, and what a consuming application must do.
+
+## What is new in 1.0.13
+
+Unattended runs - for installers, scripts and build servers. See "Unattended runs" below.
+
+- A plan-only run (`pbPlanOnly`, or the command-line switch `/duf-plan`) reports the database version and the
+  versions that would run, and changes nothing. Exit code 0: nothing to do, 10: updates pending.
+- A quiet mode (`pbQuietMode`, or `/duf-quiet`): no box and no progress panel. Every stop is a line in the update
+  log and an exit code - 1 an update failed, 2 the database is in use, 3 the backup failed, 4 a set-up error. A run
+  that updates without an error goes on, as before.
+- A backup before the first update (`pbBackupBeforeUpdate`): the embedded database is copied to a new folder under
+  `psBackupFolder`, and a Microsoft SQL Server database is backed up with `SqlDatabaseBackupToDisk` to
+  `psSQLBackupFolder` - a folder on the server. When the backup fails, no update runs.
+- `SqlDatabaseBackupToDisk` takes an optional fifth parameter, `bCreateFolderHere`. False leaves the folder to the
+  server; it used to be made on the computer that runs the program, also when the server runs elsewhere.
+
+Nothing changes for a program that sets none of the new properties and is started without the switches.
 
 ## What is new in 1.0.12
 
@@ -558,6 +577,38 @@ Three things follow:
 - On a machine without the application's source, a customer's for one, only a program built with the
   application's login key reads its file. Build a utility that goes there with `BuildDUFUtilities.bat`,
   which takes the application's key on every DataFlex version from 19.1.
+
+### Unattended runs: plan, quiet mode and backup
+
+An update program can be run by an installer or a script, which reads the result from the exit code:
+
+```
+MyUpdateProgram.exe /duf-plan      (is an update needed? 0 = no, 10 = yes - nothing is changed)
+MyUpdateProgram.exe /duf-quiet     (update without a box: 0 = done, 1 = failed, 2 = in use, 3 = backup failed, 4 = set-up error)
+```
+
+The switches can also be set as properties of the `cDbUpdateHandler` object, with a backup before the first update:
+
+```
+Object oDbUpdateHandler is a cDbUpdateHandler
+    Set pbQuietMode          to True   // or start the program with /duf-quiet
+    Set pbBackupBeforeUpdate to True
+    Set psBackupFolder       to ""     // "" = Data\DUFBackup; each backup gets its own folder in it
+    Set psSQLBackupFolder    to ""     // a folder ON THE SQL SERVER; "" = the server's default backup folder
+    ...
+End_Object
+```
+
+- **The plan** goes to the update log (`DUFUpdateLog.txt`) and to the console the program was started from
+  (DataFlex 20 and later). It names the database version, the versions that would run, and whether the database
+  is in use now. The developer's `OnPreUpdate` does not run in a plan-only run, as it may change the database.
+- **The quiet mode** implies `pbSilentMode` and `pbExitOnErrorInSilentMode`, and also hides the progress panel. The
+  texts of the stops are written to the update log, so the log says why a run ended.
+- **The backup** is taken once, after the update lock and before anything changes. The embedded files (`.dat`,
+  `.hdr`, `.k??`, `.vld`, `.tag`, `.int` and the filelist) go to `Before-<version>_<date>_<time>` under
+  `psBackupFolder`. An SQL Server backup needs a login with the right to back up (`db_backupoperator`), and a
+  folder the server can reach. DUF cannot back up a database of another SQL driver: with `pbBackupBeforeUpdate`
+  True that stops the update (exit code 3) - back it up another way, or set the property False.
 
 ### If you are consuming DUF from an application
 

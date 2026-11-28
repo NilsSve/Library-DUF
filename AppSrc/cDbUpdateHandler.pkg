@@ -329,6 +329,51 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
         // change of the database has been made.
         Property Boolean Private.pbDatabaseWasUpdated False
 
+        // *** Unattended runs (2026-11-28) ***
+        // A PLAN-ONLY run changes nothing: it reports the database version and the versions that would run, in
+        // the update log and on the console the program was started from, and ends the program with exit code
+        // 0 (nothing pending) or 10 (CI_DUFExitPending). Also switched on by the command-line switch /duf-plan.
+        { Category="Unattended Runs" MethodType=Property Visibility=Public InitialValue=False }
+        Property Boolean pbPlanOnly False
+
+        // QUIET MODE, for an installer or a script: pbSilentMode and pbExitOnErrorInSilentMode, and no box at
+        // all - every stop is a line in the update log and an exit code (CI_DUFExit* in cDbUpdateHandler.h.pkg):
+        // 1 an update failed, 2 the database is in use, 3 the backup failed, 4 a set-up error. A quiet run
+        // that updates without an error goes on, as without the quiet mode. Also switched on by /duf-quiet.
+        { Category="Unattended Runs" MethodType=Property Visibility=Public InitialValue=False }
+        Property Boolean pbQuietMode False
+
+        // A BACKUP BEFORE THE FIRST UPDATE. Taken once, after the update lock and before anything changes:
+        // the embedded database (.dat .hdr .k?? .vld .tag .int and the filelist) is copied to a new folder
+        // under psBackupFolder, and a Microsoft SQL Server database is backed up with SqlDatabaseBackupToDisk.
+        // When the backup fails, no update runs (exit code 3 in quiet mode). Other SQL drivers cannot be backed
+        // up by DUF: with this property True they stop the update - back them up another way, or set it False.
+        { Category="Unattended Runs" MethodType=Property Visibility=Public InitialValue=False }
+        Property Boolean pbBackupBeforeUpdate False
+
+        // The folder the embedded database is copied to; each backup gets a folder of its own in it
+        // ("Before-1.8_2026-11-28_10.15.30"). "" = DUFBackup in the first folder of the data path.
+        { Category="Unattended Runs" MethodType=Property Visibility=Public InitialValue="" }
+        Property String psBackupFolder ""
+
+        // The folder of the SQL Server backup file - a folder ON THE SERVER, as the server writes the file.
+        // "" = the server's default backup folder. The login needs the right to back up (db_backupoperator).
+        { Category="Unattended Runs" MethodType=Property Visibility=Public InitialValue="" }
+        Property String psSQLBackupFolder ""
+
+        { Visibility=Private }
+        Property Boolean Private.pbPlanSwitch False
+        { Visibility=Private }
+        Property Boolean Private.pbQuietSwitch False
+        { Visibility=Private }
+        Property Number Private.pnPlanCurrentVersion 0
+        { Visibility=Private }
+        Property Number[] Private.panPlanPending
+
+        // The switches are read first of all, so that even the stop just below is quiet.
+        Set Private.pbPlanSwitch  to (DUFArgumentsHaveSwitch(DUFCommandLineArguments(), CS_DUFSwitchPlan))
+        Set Private.pbQuietSwitch to (DUFArgumentsHaveSwitch(DUFCommandLineArguments(), CS_DUFSwitchQuiet))
+
         // We need to trigger the user counting system so that a bit in the
         // user counting file is locked. This is to guard that not more than one user
         // is currently runnning the program.
@@ -336,8 +381,7 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
 
         Get CurrentNumberOfUsers of (phoDatabaseUpdateLock(Self)) to iUserCount
         If (iUserCount > 0) Begin
-            Send Stop_Box CS_DUF_UpdateInProgressTxt
-            Send Exit_Application
+            Send DUFStop CI_DUFExitInUse CS_DUF_UpdateInProgressTxt
         End
 
         Set pbHandleQueryErrors to False
@@ -352,13 +396,149 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
     End_Procedure
 
     Procedure End_Construct_Object
+        Boolean bPlanOnly
         Forward Send End_Construct_Object
-        If (Private.pbOnCreateExecuted(Self) = False) Begin  
+        // A plan-only run has recorded what would run - and changed nothing. It ends here, before Cleanup,
+        // which can create the version table.
+        Get DUFIsPlanOnly to bPlanOnly
+        If (bPlanOnly) Begin
+            Send DUFFinishPlan
+        End
+        If (Private.pbOnCreateExecuted(Self) = False) Begin
             Send OnCreate
             Set Private.pbOnCreateExecuted to True
         End
         Send Cleanup
     End_Procedure
+
+    // ==============================================================================================================
+    // Unattended runs (2026-11-28): the plan-only run, the quiet mode and the backup before the first update.
+    // ==============================================================================================================
+
+    // True for a plan-only run: pbPlanOnly, or the /duf-plan switch.
+    Function DUFIsPlanOnly Returns Boolean
+        Function_Return (pbPlanOnly(Self) or Private.pbPlanSwitch(Self))
+    End_Function
+
+    // True for a quiet run: pbQuietMode, or the /duf-quiet switch.
+    Function DUFIsQuiet Returns Boolean
+        Function_Return (pbQuietMode(Self) or Private.pbQuietSwitch(Self))
+    End_Function
+
+    // Sent by the first cDbUpdateVersion object, before it does anything - after every Set of the handler
+    // object has run, so a quiet mode set as a property counts as much as the switch.
+    Procedure DUFApplyRunModes
+        If (DUFIsQuiet(Self)) Begin
+            Set pbSilentMode              to True
+            Set pbExitOnErrorInSilentMode to True
+        End
+    End_Procedure
+
+    // A line in the update log that is no error (the plan, the backup).
+    Procedure DUFLogInfo String sText
+        Handle hoLogFile
+        Get phoLogFile to hoLogFile
+        If (hoLogFile = 0) ;
+            Procedure_Return
+        Send LogError of hoLogFile (pnCurrentVersionUpdate(Self)) 0 sText 0 False True
+        If (pbQuickWrite(hoLogFile) = False) ;
+            Send WriteErrorLog of hoLogFile
+    End_Procedure
+
+    // The one way an update stops before its end. The text goes to the update log; then a quiet run ends the
+    // program with the exit code iExitCode - no box - and any other run shows the text in a box (unless
+    // pbSilentMode) and exits, as it always did.
+    Procedure DUFStop Integer iExitCode String sText
+        Handle hoLogFile
+
+        Get phoLogFile to hoLogFile
+        If (hoLogFile <> 0) Begin
+            Send LogError of hoLogFile (pnCurrentVersionUpdate(Self)) DFERR_PROGRAM sText 0 True
+            If (pbQuickWrite(hoLogFile) = False) ;
+                Send WriteErrorLog of hoLogFile
+        End
+        If (DUFIsQuiet(Self)) Begin
+            Send DUFConsoleWriteLn ("DUF stopped (exit code" * String(iExitCode) + "):" * sText)
+            Close DF_ALL DF_PERMANENT
+            Send DUFEndProgram iExitCode
+        End
+        If (pbSilentMode(Self) = False) Begin
+            Send StopStatusPanel
+            Send Stop_Box sText
+        End
+        Send Exit_Application
+    End_Procedure
+
+    // Sent by each cDbUpdateVersion object of a plan-only run, in place of its update: the database version,
+    // and its own version when that would run.
+    Procedure DUFRecordPlan Number nCurrent Number nVersion
+        Number[] anPending
+        Set Private.pnPlanCurrentVersion to nCurrent
+        If (nCurrent < nVersion) Begin
+            Get Private.panPlanPending to anPending
+            Move nVersion to anPending[SizeOfArray(anPending)]
+            Set Private.panPlanPending to anPending
+        End
+    End_Procedure
+
+    // The end of a plan-only run: the report to the update log and the console, then the exit code. Nothing
+    // has been changed.
+    Procedure DUFFinishPlan
+        Number[] anPending
+        String[] asLines
+        Integer i iUsers
+        Boolean bFree
+
+        Get Private.panPlanPending to anPending
+        Move (DUFPlanReport(Private.pnPlanCurrentVersion(Self), anPending)) to asLines
+        If (SizeOfArray(anPending) > 0) Begin
+            // Would the update start now? The same two tests InitDatabaseUpdate makes (this program is user 1).
+            Get IsDatabaseInUse to bFree
+            Get CurrentNumberOfUsers of (phoUserCountSystem(Self)) to iUsers
+            If (bFree = False or iUsers > 1) ;
+                Move "  The database is in use now: an update would not start until it is free." to asLines[SizeOfArray(asLines)]
+        End
+        For i from 0 to (SizeOfArray(asLines) - 1)
+            Send DUFLogInfo asLines[i]
+            Send DUFConsoleWriteLn asLines[i]
+        Loop
+        Close DF_ALL DF_PERMANENT
+        Send DUFEndProgram (DUFPlanExitCode(SizeOfArray(anPending)))
+    End_Procedure
+
+    // The backup of the embedded database, before the first update to version nVersion. "" when it was taken,
+    // else what went wrong.
+    Function DUFBackupEmbedded Number nVersion Returns String
+        String sFolder sFileList sTo sProblem
+
+        Get psBackupFolder to sFolder
+        If (Trim(sFolder) = "") ;
+            Move (psDataPathFirstPart(Self) + "DUFBackup") to sFolder
+        Move (vFolderFormat(sFolder) + DUFBackupFolderName(nVersion, CurrentDateTime())) to sTo
+        Get psFileList of (phoWorkspace(ghoApplication)) to sFileList
+        Move (DUFBackupEmbeddedFiles(psDataPathFirstPart(Self), sFileList, sTo)) to sProblem
+        If (sProblem = "") ;
+            Send DUFLogInfo ("Backup of the embedded database before version" * DUFVersionText(nVersion) + ":" * sTo)
+        Function_Return sProblem
+    End_Function
+
+    // The backup of an SQL database before the first update to version nVersion. "" when it was taken, else
+    // what went wrong. Microsoft SQL Server only (SqlDatabaseBackupToDisk); another driver is a failure, as
+    // the backup was asked for.
+    Function DUFBackupSql String sDriverID String sDatabase Number nVersion Returns String
+        String sName
+        Boolean bOK
+
+        If (piDbType(Self) <> EN_DbTypeMSSQL) ;
+            Function_Return ("DUF cannot back up a database of the driver" * sDriverID + ". Back it up another way, or set pbBackupBeforeUpdate to False.")
+        Move (DUFSqlBackupName(sDatabase, nVersion, CurrentDateTime())) to sName
+        // False: the folder is on the server - nothing is made on this computer.
+        Get SqlDatabaseBackupToDisk sDatabase sName (psSQLBackupFolder(Self)) False False to bOK
+        If (bOK = False) ;
+            Function_Return ("The SQL Server backup of" * sDatabase * "failed - see the update log. Does the login have the right to back up (db_backupoperator), and can the server reach the folder?")
+        Send DUFLogInfo ("Backup of the SQL database before version" * DUFVersionText(nVersion) + ":" * sName)
+        Function_Return ""
+    End_Function
     
     { MethodType=Event Visibility = Public }
     // Programmers hook event!
@@ -1029,6 +1209,10 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
     Procedure StartStatusPanel String sMsg String sMsg2 Integer iSze Integer iSze2
         Integer iArgs
 
+        // A quiet run shows nothing at all - not even the progress panel (an installer runs it hidden).
+        If (DUFIsQuiet(Self)) Begin
+            Procedure_Return
+        End
         Move num_arguments to iArgs
         If (iArgs > 3) Begin
             Send StartStatusPanel of ghoStatusPanel sMsg sMsg2 iSze iSze2
@@ -1056,6 +1240,7 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
     // a database change is to be started, and is considered private.
     // It is only executed once for the first cDbUpateVersion object!
     Procedure InitDatabaseUpdate Handle hDbUpdateVersionObject
+        String sBackupProblem
         Boolean bDatabaseUpdateStarted bOK bExists bCheckDataFlexUserCount
         Integer iRetval iDataFlexUsers iUserCount
         Handle hoUserCountSystem
@@ -1116,9 +1301,7 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
         End
 
         If (bOK = False or (UserCount.iError <> 0) or (iUserCount > 1)) Begin
-            Send StopStatusPanel
-            Send Stop_Box CS_DUF_DatabaseInUseText
-            Send Exit_Application
+            Send DUFStop CI_DUFExitInUse CS_DUF_DatabaseInUseText
         End
 
         // This will put a look on the DbUpdateLock.ucf file.
@@ -1126,14 +1309,12 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
         Get CheckUserCount of (phoDatabaseUpdateLock(Self)) to UserCount
         // No update without the lock. Somebody else took it first, or it could not be taken at all.
         If (UserCount.iError <> 0) Begin
-            Send StopStatusPanel
             If (UserCount.iUserCount = CI_UserCountMaxUsers) Begin
-                Send Stop_Box CS_DUF_UpdateInProgressTxt
+                Send DUFStop CI_DUFExitInUse CS_DUF_UpdateInProgressTxt
             End
             Else Begin
-                Send Stop_Box (CS_UserCountError * String(UserCount.iError) + "\n" + UserCount.sErrorTxt)
+                Send DUFStop CI_DUFExitInUse (CS_UserCountError * String(UserCount.iError) + "\n" + UserCount.sErrorTxt)
             End
-            Send Exit_Application
         End
 
         Move (CurrentDateTime()) to dtUpdateStarted
@@ -1142,6 +1323,15 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
 
         // We need to close all tables before starting to make changes.
         Close DF_ALL DF_PERMANENT
+
+        // The backup asked for, before anything changes. The embedded files are copied whatever the driver -
+        // the version table and other local tables are .dat files even beside an SQL database.
+        If (pbBackupBeforeUpdate(Self)) Begin
+            Move (DUFBackupEmbedded(Self, pnVersionNumber(hDbUpdateVersionObject))) to sBackupProblem
+            If (sBackupProblem <> "") Begin
+                Send DUFStop CI_DUFExitBackupFailed sBackupProblem
+            End
+        End
 
         // If these properties has not exclicitly been set in the object, set them
         // to settings from the SQLConnections.ini file;
@@ -1165,10 +1355,16 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
         Get SQLUtilCheckIfDatabaseExists of hDbUpdateVersionObject SQLConnection.sDatabase to bExists
         If (SQLConnection.sDatabase <> "" and bExists = False) Begin
             Move (piCurrentErrorHandlerID(Self)) to Error_Object_Id
-            Send StopStatusPanel
             // ToDo: NS 2019-09-23 I think we should always show an error message to the user if this occur (!)
-            Send Stop_Box (CS_DUF_DatabaseConnStringSpec + SQLConnection.sDatabase + CS_DUF_DatabaseDoesntExist )
-            Send Exit_Application
+            Send DUFStop CI_DUFExitSetupError (CS_DUF_DatabaseConnStringSpec + SQLConnection.sDatabase + CS_DUF_DatabaseDoesntExist )
+        End
+
+        // The SQL half of the backup asked for: the database itself, on the server.
+        If (pbBackupBeforeUpdate(Self) and SQLConnection.sDatabase <> "") Begin
+            Move (DUFBackupSql(Self, SQLConnection.sDriverID, SQLConnection.sDatabase, pnVersionNumber(hDbUpdateVersionObject))) to sBackupProblem
+            If (sBackupProblem <> "") Begin
+                Send DUFStop CI_DUFExitBackupFailed sBackupProblem
+            End
         End
     End_Procedure
 
@@ -1282,6 +1478,11 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
             Send DoReleaseUserCount of (phoDatabaseUpdateLock(Self))
 
             Send StopStatusPanel
+            If (bError = True and DUFIsQuiet(Self)) Begin
+                Send DUFConsoleWriteLn ("DUF: the database update failed (exit code" * String(CI_DUFExitUpdateFailed) + "). See" * psLogTextFileWithPath(phoLogFile(Self)))
+                Close DF_ALL DF_PERMANENT
+                Send DUFEndProgram CI_DUFExitUpdateFailed
+            End
             If (pbSilentMode(Self) = True and bError = True and pbExitOnErrorInSilentMode(Self) = True) Begin
                 Get piOrgErrorHandlerID to Error_Object_Id
                 Send Exit_Application
@@ -1397,16 +1598,8 @@ Class cDbUpdateHandler is a cDbUpdateFunctionLibrary
         Handle hoLogFile
         Number nVersion
 
-        Get pnCurrentVersionUpdate to nVersion
-        Get phoLogFile to hoLogFile
-        If (hoLogFile <> 0) Begin
-            Send LogError of hoLogFile nVersion DFERR_PROGRAM sText 0 True
-        End
-        If (pbSilentMode(Self) = False) Begin
-            Send StopStatusPanel
-            Send Stop_Box sText
-        End
-        Send Exit_Application
+        // DUFStop logs it, and ends a quiet run with the set-up exit code.
+        Send DUFStop CI_DUFExitSetupError sText
     End_Procedure
 
     // We take care of all errors in the Error_Report below and
