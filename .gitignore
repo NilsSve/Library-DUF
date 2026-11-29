@@ -48,7 +48,6 @@ loginEncryptionkey.inc
 
 # Workspace specific
 **/Data/compileheader.h
-**/Help/**/*.hnd
 # HelpNDoc's working files beside the project (the project itself stays local; the built help is committed:
 # Help/Developer5.chm and the html in docs/, served by GitHub Pages).
 **/Help/**/*.hnd-journal
