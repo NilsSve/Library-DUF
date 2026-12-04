@@ -59,6 +59,8 @@ A pre-convert check for the conversion to Microsoft SQL Server. See "Pre-convert
 - `SqlTableConvertToEmbedded` keeps a system table a system table. It gave every table room for 16711679 records, and
   an embedded table with room for more than 1 is no system table.
 - `ApiTableCopyData` no longer logs error 4285 for each table it copies into an embedded table.
+- The DUF SQL Repair Utility logs in with the workspace's `SQLConnections.ini` when a Filelist is chosen. It stored an
+  empty connection and did not log in. The questions that name the backup folder no longer show a stray "\n".
 
 ## What is new in 1.0.13
 

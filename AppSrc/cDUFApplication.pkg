@@ -107,9 +107,9 @@ Class cDUFApplication is a cRDCApplication
     Function ChangeFilelistPathing String sFileList Returns Boolean
         String sPath sSQLConnectionsIniName sDataPath sHome sDriverID sServer sOrgOpenPath
         Boolean bExists bEmbedded bIsSQLDriver bErr bOK bDFConnId
-        tSQLConnection SQLConnection
+        tSQLConnection SQLConnection SQLConnectionEmpty
         Integer iRetval iErrorObject iCurrErrorObject
-        
+
         Move False to bDFConnId
         Move Err to bErr 
         Move False to Err
@@ -174,8 +174,10 @@ Class cDUFApplication is a cRDCApplication
             Set pbDFConnId    of ghoSQLConnectionHandler to False
             Set psIniFilePath of ghoSQLConnectionHandler to sPath
             Set psIniFileName of ghoSQLConnectionHandler to sSQLConnectionsIniName
-            Get SetupSQLConnection of ghoSQLConnectionHandler False True to SQLConnection
-            Set pSQLConnection     of ghoSQLConnectionHandler to SQLConnection
+            // The login of the workspace chosen before is not used; the ini file's enabled connection logs in. (It
+            // was SetupSQLConnection False True, which reads nothing: an empty connection was stored, no login.)
+            Set pSQLConnection of ghoSQLConnectionHandler to SQLConnectionEmpty
+            Get ReadSQLConnectionsIniSettings of ghoSQLConnectionHandler to SQLConnection
         End
 
         // Else use DAW's 'DFConnId.ini' file

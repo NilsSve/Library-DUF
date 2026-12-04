@@ -25,6 +25,7 @@ Use dfLine.pkg
 
 Register_Object oConnIDErrors_edt
 Register_Function BackupStoppedText String sDone Integer iDone Returns String
+Register_Function BackupParentFolderText Returns String
 
 Activate_View Acivate_oFileListFixerView for oFileListFixerView
 Object oFilelistFixerView is a cRDCDbView 
@@ -1552,11 +1553,9 @@ Object oFilelistFixerView is a cRDCDbView
                     Procedure DoClick
                         Integer iRetval iCounter
                         Boolean bExtractRelations bRemoveUCol
-                        String sDataPath sBackup
-        
-                        Get psDataPath of (phoWorkspace(ghoApplication)) to sDataPath
-                        Get vFolderFormat sDataPath to sDataPath
-                        Move (sDataPath + CS_BackupFolder) to sBackup
+                        String sDataPath
+
+                        Get BackupParentFolderText to sDataPath
                         Get YesNo_Box ("This will recreate all .int files. Relations from the current .int file will be preserved, if exists. A backup of .int files and the Filelist.cfg will be made in a new folder, named" * CS_BackupFolder * "and the date and time, in:\n" + String(sDataPath) + "\n\nContinue?") to iRetval
                         If (iRetval <> MBR_Yes) Begin
                             Procedure_Return    
@@ -1608,11 +1607,9 @@ Object oFilelistFixerView is a cRDCDbView
                     Procedure DoClick
                         Integer iRetval iCounter
                         Boolean bBackup
-                        String sDataPath sBackup
-        
-                        Get psDataPath of (phoWorkspace(ghoApplication)) to sDataPath
-                        Get vFolderFormat sDataPath to sDataPath
-                        Move (sDataPath + CS_BackupFolder) to sBackup
+                        String sDataPath
+
+                        Get BackupParentFolderText to sDataPath
                         Get YesNo_Box ("This will remove all uppercased columns (U_ computed columns). A backup of .int files and the Filelist.cfg will be made in a new folder, named" * CS_BackupFolder * "and the date and time, in:\n" + String(sDataPath) + "\n\nContinue?") to iRetval
                         If (iRetval <> MBR_Yes) Begin
                             Procedure_Return    
@@ -1817,12 +1814,7 @@ Object oFilelistFixerView is a cRDCDbView
                             End
                         End
 
-                        Get psDataPath of (phoWorkspace(ghoApplication)) to sDataPath
-                        Get PathAtIndex of (phoWorkspace(ghoApplication)) sDataPath 1 to sDataPath
-                        // No backslash at the end: the box read it and "\n" as an escaped backslash, and showed "\n".
-                        If (Right(sDataPath, 1) = "\") Begin
-                            Move (Left(sDataPath, Length(sDataPath) - 1)) to sDataPath
-                        End
+                        Get BackupParentFolderText to sDataPath
                         Move (sCheck + "Convert" * String(SizeOfArray(ahTables)) * "table(s) to SQL?\n\n") to sText
                         Get ConvertTableListText of oFilelistRepair asRows to sList
                         Get ConvertConnectionText of oFilelistRepair SQLConnection to sLogin
@@ -1942,12 +1934,7 @@ Object oFilelistFixerView is a cRDCDbView
                         End
                         Get pSQLConnection of ghoSQLConnectionHandler to SQLConnection
 
-                        Get psDataPath of (phoWorkspace(ghoApplication)) to sDataPath
-                        Get PathAtIndex of (phoWorkspace(ghoApplication)) sDataPath 1 to sDataPath
-                        // No backslash at the end: the box read it and "\n" as an escaped backslash, and showed "\n".
-                        If (Right(sDataPath, 1) = "\") Begin
-                            Move (Left(sDataPath, Length(sDataPath) - 1)) to sDataPath
-                        End
+                        Get BackupParentFolderText to sDataPath
                         Move ("Convert" * String(SizeOfArray(ahTables)) * "table(s) to embedded .dat tables?\n\n") to sText
                         Get ConvertTableListText of oFilelistRepair asRows to sList
                         Get ConvertConnectionText of oFilelistRepair SQLConnection to sLogin
@@ -2021,6 +2008,19 @@ Object oFilelistFixerView is a cRDCDbView
         String sRetval
         Get BackupStoppedText of (oFilelistRepair(Self)) sDone iDone to sRetval
         Function_Return sRetval
+    End_Function
+
+    // The folder the backup folders are made in, as a question shows it: the first data folder, without the
+    // backslash at the end. (Before "\n" the box read that backslash as an escape and showed "\n".)
+    Function BackupParentFolderText Returns String
+        String sDataPath
+
+        Get psDataPath  of (phoWorkspace(ghoApplication)) to sDataPath
+        Get PathAtIndex of (phoWorkspace(ghoApplication)) sDataPath 1 to sDataPath
+        If (Right(sDataPath, 1) = "\") Begin
+            Move (Left(sDataPath, Length(sDataPath) - 1)) to sDataPath
+        End
+        Function_Return sDataPath
     End_Function
 
     Function MoveUnusedDatFileToBackupFolder String sBackupFolder Returns Integer
