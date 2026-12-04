@@ -41,7 +41,8 @@ The workspace also uses three other libraries from Nils Sve's GitHub page — DF
 
 ## What is new in 1.0.14
 
-A pre-convert check for the conversion to Microsoft SQL Server. See "Pre-convert check" below.
+Converting to Microsoft SQL Server: a pre-convert check, and the Convert tab of the DUF SQL Repair Utility converts
+tables to SQL and back. See "Pre-convert check" below.
 
 - `SqlPreflightRun` reads the embedded tables of the Filelist and writes a text report of what a conversion to SQL
   Server would stop at or change. It changes nothing. Five checks: keys that are two in the table and one under the
@@ -505,12 +506,12 @@ vwin32fh come with it. A package brings the sources of DUF's programs, but no pr
 Add it with the version after a `#`:
 
 ```
-https://github.com/NilsSve/Library-DUF.git/RDC-DUF-Library.sws#1.0.13
+https://github.com/NilsSve/Library-DUF.git/RDC-DUF-Library.sws#1.0.14
 ```
 
 Each release has a version tag (`1.0.0`, `1.0.1`, `1.0.2`, `1.0.3`, `1.0.4`, `1.0.5`, `1.0.6`, `1.0.7`, `1.0.8`,
-`1.0.9`, `1.0.10`, `1.0.11`, `1.0.12`, `1.0.13`, ...), listed under Tags on GitHub. Without the `#` part the
-workspace gets a commit. A workspace that also names RDCToolsLib or DFAbout itself lists them before DUF, in a
+`1.0.9`, `1.0.10`, `1.0.11`, `1.0.12`, `1.0.13`, `1.0.14`, ...), listed under Tags on GitHub. Without the `#` part
+the workspace gets a commit. A workspace that also names RDCToolsLib or DFAbout itself lists them before DUF, in a
 version DUF accepts: RDCToolsLib 1.0.14 or later, DFAbout 1.0.2 or later.
 
 The package puts **`BuildDUFUtilities.bat`** into the workspace folder. Start it there. It compiles
