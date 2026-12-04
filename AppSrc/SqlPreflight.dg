@@ -1,4 +1,4 @@
-// SqlPreflight.dg - the SQL Pre-flight Check of the DUF Code Generator and the DUF SQL Repair Utility: the embedded
+// SqlPreflight.dg - the Pre-Convert Check of the DUF Code Generator and the DUF SQL Repair Utility: the embedded
 // tables of the Filelist are read, and a text report says what a conversion to MS SQL Server would stop at or
 // change. Nothing is changed. The checks are the SqlPreflight functions of cDbUpdateFunctionLibrary.pkg; an update
 // program calls SqlPreflightRun instead.
@@ -16,7 +16,7 @@ Register_Function psLogFile Returns String
 
 Object oSqlPreflight_dg is a ModalPanel
     Set Size to 262 400
-    Set Label to "SQL Pre-flight Check"
+    Set Label to "Pre-Convert Check"
     Set piMinSize to 200 300
     Set Location to 2 4
     Set Border_Style to Border_Thick
@@ -235,7 +235,7 @@ Object oSqlPreflight_dg is a ModalPanel
         End
         Get vFolderFormat sFolder to sFolder
         Move (CurrentDateTime()) to dtNow
-        Set Value of oReport_fm to (sFolder + "DUFSqlPreflight" + String(DateGetYear(dtNow)) + Right("0" + String(DateGetMonth(dtNow)), 2) + Right("0" + String(DateGetDay(dtNow)), 2) + "_" + Right("0" + String(DateGetHour(dtNow)), 2) + Right("0" + String(DateGetMinute(dtNow)), 2) + ".txt")
+        Set Value of oReport_fm to (sFolder + "DUFPreConvertCheck" + String(DateGetYear(dtNow)) + Right("0" + String(DateGetMonth(dtNow)), 2) + Right("0" + String(DateGetDay(dtNow)), 2) + "_" + Right("0" + String(DateGetHour(dtNow)), 2) + Right("0" + String(DateGetMinute(dtNow)), 2) + ".txt")
     End_Procedure
 
     // Reads the ticked tables, writes the report and opens it.
@@ -263,7 +263,7 @@ Object oSqlPreflight_dg is a ModalPanel
         End
         Get pSettings to Settings
 
-        Send StartStatusPanel of ghoStatusPanel "The Database Update Framework" "SQL Pre-flight Check" (SizeOfArray(ahTables)) 0
+        Send StartStatusPanel of ghoStatusPanel "The Database Update Framework" "Pre-Convert Check" (SizeOfArray(ahTables)) 0
         Get SqlPreflightTables of ghoDbUpdateFunctionLibrary ahTables Settings to aFindings
         Send Stop_StatusPanel of ghoStatusPanel
 

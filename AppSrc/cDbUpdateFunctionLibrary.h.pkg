@@ -558,7 +558,7 @@ Struct tAPIColumnPlan
     tAPIColumnStep[] aSteps
 End_Struct
 
-// The SQL pre-flight check (the SqlPreflight functions of cDbUpdateFunctionLibrary.pkg): what a conversion of an
+// The pre-convert check (the SqlPreflight functions of cDbUpdateFunctionLibrary.pkg): what a conversion of an
 // embedded table to MS SQL Server would stop at or change, found before the conversion. The kinds of finding:
 Define C_SqlPreflight_NotChecked   for 0   // the table could not be opened
 Define C_SqlPreflight_DuplicateKey for 1   // keys that are two in the table and one under the database's collation
@@ -604,7 +604,7 @@ Struct tSqlPreflightKey
     Integer iRecnum
 End_Struct
 
-// The SQL pre-flight check tests a text against the database's code page: DataFlex 20 and later hold text as
+// The pre-convert check tests a text against the database's code page: DataFlex 20 and later hold text as
 // Unicode. (On 19.1 the test is an ANSI round trip.)
 #IF (!@ > 191)
 { Visibility=Private }

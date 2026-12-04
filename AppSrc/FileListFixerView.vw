@@ -865,6 +865,10 @@ Object oFilelistFixerView is a cRDCDbView
         Get _CountFileListOpenErrors of ghoDUF to iCount
         Set Value of (oOpenErrorTables_fm(Self)) to iCount
         Send ListAliasErrorFiles
+        // The two grids of the Convert tab load their tables only when the view opens, before any Filelist is read:
+        // they are loaded again here. (Since InUseDatFiles stopped sending Refresh Data itself, they stayed empty.)
+        Send LoadData of (oDatTables_grd(Self))
+        Send LoadData of (oSQLTables_grd(Self))
         
         Send StopStatusPanel
     End_Procedure
@@ -1725,11 +1729,11 @@ Object oFilelistFixerView is a cRDCDbView
                         Get piColumnId of (phoCheckbox_Col(Self)) to iCheckBox
                         Move (SizeOfArray(asFiles) -1) to iSize
                         For iCount from 0 to iSize
-                            Move (asFiles[iCount])  to TheData[iRow].sValue[iTableNo]
-                            Move False              to TheData[iRow].sValue[iCheckBox]
+                            Move (asFiles[iCount])  to TheData[iCount].sValue[iTableNo]
+                            Move False              to TheData[iCount].sValue[iCheckBox]
                         Loop
                         Send InitializeData TheData
-                        Set psFooterText of oNameDat_Col to ("Tot # of Tables:" * String(iSize))
+                        Set psFooterText of oNameDat_Col to ("Tot # of Tables:" * String(SizeOfArray(asFiles)))
                         Set psFooterText of (phoCheckbox_Col(Self)) to ("#" * String("0"))
                     End_Procedure
 
@@ -1778,7 +1782,7 @@ Object oFilelistFixerView is a cRDCDbView
                             Move False              to TheData[iCount].sValue[iCheckBox]
                         Loop
                         Send InitializeData TheData
-                        Set psFooterText of oNameSQL_Col    to ("Tot # of Tables:" * String(iSize))
+                        Set psFooterText of oNameSQL_Col    to ("Tot # of Tables:" * String(SizeOfArray(asFiles)))
                         Set psFooterText of (phoCheckbox_Col(Self)) to ("#" * String("0"))
                     End_Procedure
 

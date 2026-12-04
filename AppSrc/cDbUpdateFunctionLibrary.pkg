@@ -10248,7 +10248,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Function_Return bOK
     End_Function
     
-    // *** SQL pre-flight: what a conversion of embedded tables to MS SQL Server would stop at or change ***
+    // *** Pre-convert check: what a conversion of embedded tables to MS SQL Server would stop at or change ***
     //
     // Run before ApiTableConvertToSql. It reads every record of an embedded table once and changes nothing. Five checks:
     // 1. Duplicate keys: an index without Recnum that has a case-sensitive text segment, under a case-insensitive
@@ -10286,7 +10286,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Get psDriverID to sDriverID
         Get piDbType   to iDbType
         If (sDriverID <> MSSQLDRV_ID) Begin
-            Error DFERR_PROGRAM ("The SQL pre-flight check is for MS SQL Server; the driver is:" * String(sDriverID) + ".")
+            Error DFERR_PROGRAM ("The pre-convert check is for MS SQL Server; the driver is:" * String(sDriverID) + ".")
             Function_Return Settings
         End
 
@@ -10837,7 +10837,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Function_Return aFindings
     End_Function
 
-    // The embedded tables of the Filelist that the pre-flight check reads: no table of a database driver, no alias.
+    // The embedded tables of the Filelist that the pre-convert check reads: no table of a database driver, no alias.
     Function SqlPreflightTablesOfFilelist Returns Handle[]
         Handle[] ahTables
         Handle hTable
@@ -10935,7 +10935,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Function_Return asLines
     End_Function
 
-    // The text report of a pre-flight check: what it went by, the findings table by table, and what they mean.
+    // The text report of a pre-convert check: what it went by, the findings table by table, and what they mean.
     // UTF-8 from DataFlex 20 (OEM before it), like the update log. False when the file could not be made.
     Function SqlPreflightReportWrite String sReportFile tSqlPreflightSettings Settings tSqlPreflightFinding[] aFindings Integer iTables Returns Boolean
         Integer iCh iItem iSize iCheck iLine
@@ -10966,7 +10966,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             Write channel iCh C_BOM_UTF8
         #ENDIF
         Writeln channel iCh CS_DatabaseUpdateFramework
-        Writeln channel iCh " ***  SQL PRE-FLIGHT REPORT  ***"
+        Writeln channel iCh " ***  PRE-CONVERT CHECK REPORT  ***"
         Writeln channel iCh ""
         Writeln channel iCh "      What a conversion of the embedded tables to MS SQL Server would stop at or change."
         Writeln channel iCh "      Nothing was changed."
@@ -11034,7 +11034,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Function_Return True
     End_Function
 
-    // The whole pre-flight check: the settings of the connected database (sDatabase "": the connection's), every
+    // The whole pre-convert check: the settings of the connected database (sDatabase "": the connection's), every
     // embedded table of the Filelist apart from aliases, and the report sReportFile. Answers the number of
     // findings; -1 when it could not run (no MS SQL Server connection) or the report could not be written.
     // For an update program's OnPreUpdate, before ApiTableConvertToSql.

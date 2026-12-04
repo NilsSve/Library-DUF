@@ -1,4 +1,4 @@
-// The SQL pre-flight check (the SqlPreflight functions of cDbUpdateFunctionLibrary): what a conversion of an
+// The pre-convert check (the SqlPreflight functions of cDbUpdateFunctionLibrary): what a conversion of an
 // embedded table to MS SQL Server would stop at or change. No server is needed: the settings that come from the
 // database (collation, code page, the driver's SQL types) are filled in by the test.
 //
@@ -11,7 +11,7 @@ Use cDbUpdateFunctionLibrary.pkg
 Use cDbUpdateHandler.h.pkg
 
 Object oSqlPreflight_Tests is a cTestFixture
-    Set psTestFixtureName to "SQL pre-flight check"
+    Set psTestFixtureName to "Pre-convert check (SQL Server)"
 
     Property String psFolder ""
     Property String psOldFilelistName ""

@@ -41,14 +41,14 @@ The workspace also uses three other libraries from Nils Sve's GitHub page — DF
 
 ## What is new in 1.0.14
 
-A pre-flight check for the conversion to Microsoft SQL Server. See "SQL pre-flight check" below.
+A pre-convert check for the conversion to Microsoft SQL Server. See "Pre-convert check" below.
 
 - `SqlPreflightRun` reads the embedded tables of the Filelist and writes a text report of what a conversion to SQL
   Server would stop at or change. It changes nothing. Five checks: keys that are two in the table and one under the
   database's collation, dates that the SQL column cannot hold, control characters and characters that the
   database's code page does not have, table and column names that are reserved words in SQL Server, and tables that
   have no primary key without the Recnum column.
-- The DUF Code Generator and the DUF SQL Repair Utility have a **Pre-flight** button: tick the tables, click Check,
+- The DUF Code Generator and the DUF SQL Repair Utility have a **Pre-Convert Check** button: tick the tables, click Check,
   and the report opens.
 
 ## What is new in 1.0.13
@@ -624,7 +624,7 @@ End_Object
   folder the server can reach. DUF cannot back up a database of another SQL driver: with `pbBackupBeforeUpdate`
   True that stops the update (exit code 3) - back it up another way, or set the property False.
 
-### SQL pre-flight check
+### Pre-convert check
 
 Before an update program converts embedded tables to Microsoft SQL Server (`ApiTableConvertToSQL`), it can check
 them, for example in `OnPreUpdate`:
