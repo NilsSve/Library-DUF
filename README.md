@@ -39,6 +39,18 @@ These sections can be found in the `Developer5.chm` Help file located in the `/H
 
 The workspace also uses three other libraries from Nils Sve's GitHub page — DFAbout, RDCToolsLib and vwin32fh. As of the flattening described below, they are **no longer nested submodules of DUF**; they are separate sibling libraries. See the Dependencies section for why, and what a consuming application must do.
 
+## What is new in 1.0.14
+
+A pre-flight check for the conversion to Microsoft SQL Server. See "SQL pre-flight check" below.
+
+- `SqlPreflightRun` reads the embedded tables of the Filelist and writes a text report of what a conversion to SQL
+  Server would stop at or change. It changes nothing. Five checks: keys that are two in the table and one under the
+  database's collation, dates that the SQL column cannot hold, control characters and characters that the
+  database's code page does not have, table and column names that are reserved words in SQL Server, and tables that
+  have no primary key without the Recnum column.
+- The DUF Code Generator and the DUF SQL Repair Utility have a **Pre-flight** button: tick the tables, click Check,
+  and the report opens.
+
 ## What is new in 1.0.13
 
 Unattended runs - for installers, scripts and build servers. See "Unattended runs" below.
@@ -611,6 +623,29 @@ End_Object
   `psBackupFolder`. An SQL Server backup needs a login with the right to back up (`db_backupoperator`), and a
   folder the server can reach. DUF cannot back up a database of another SQL driver: with `pbBackupBeforeUpdate`
   True that stops the update (exit code 3) - back it up another way, or set the property False.
+
+### SQL pre-flight check
+
+Before an update program converts embedded tables to Microsoft SQL Server (`ApiTableConvertToSQL`), it can check
+them, for example in `OnPreUpdate`:
+
+```
+Integer iFindings
+Get SqlPreflightRun of ghoDbUpdateFunctionLibrary "" "C:\Logs\SqlPreflight.txt" to iFindings
+// iFindings: 0 = nothing found; -1 = no Microsoft SQL Server connection, or the report could not be written
+```
+
+- **What it goes by.** The collation of the connected database (`""` = the connection's database; the server's
+  collation when the database is not made yet), and the SQL types that the driver gives the DataFlex types. From
+  DataFlex 20 the driver's default makes text columns `nvarchar` and dates `date` and `datetime2`, which keep every
+  character and every date; then only the key, name and Recnum checks can find something. DataFlex 19.1, or a
+  `SQL2000` to `SQL2012` type schema, gives `char` and `datetime`, and the date and code page checks matter.
+- **Duplicate keys.** Under a collation that ignores case (`_CI`), "abc" and "ABC" are one key. An index without
+  Recnum that has a case-sensitive text segment then cannot be made on the server, and the conversion stops. A
+  collation that ignores accents (`_AI`) makes "e" and "é" one key as well; the check does not look for those.
+- **It reads every record** of a table once. Alias tables are left out (their master is read).
+- **The parts**, for a program of its own: `SqlPreflightSettings`, `SqlPreflightTablesOfFilelist`,
+  `SqlPreflightTables` (or `SqlPreflightTable` for one table) and `SqlPreflightReportWrite`.
 
 ### If you are consuming DUF from an application
 

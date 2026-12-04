@@ -1,0 +1,296 @@
+// SqlPreflight.dg - the SQL Pre-flight Check of the DUF Code Generator and the DUF SQL Repair Utility: the embedded
+// tables of the Filelist are read, and a text report says what a conversion to MS SQL Server would stop at or
+// change. Nothing is changed. The checks are the SqlPreflight functions of cDbUpdateFunctionLibrary.pkg; an update
+// program calls SqlPreflightRun instead.
+//
+// Use it inside the client area of the program; a menu item sends ActivateSqlPreflight to the client area.
+
+Use Windows.pkg
+Use cCJGridColumn.pkg
+Use cRDCCJSelectionGrid.pkg
+Use vWin32fh.pkg
+Use cDbUpdateFunctionLibrary.pkg
+
+// The program's log file: the report goes into its folder. (A property of each program's application object.)
+Register_Function psLogFile Returns String
+
+Object oSqlPreflight_dg is a ModalPanel
+    Set Size to 262 400
+    Set Label to "SQL Pre-flight Check"
+    Set piMinSize to 200 300
+    Set Location to 2 4
+    Set Border_Style to Border_Thick
+
+    Property tSqlPreflightSettings pSettings
+
+    Object oInfo1_tb is a TextBox
+        Set Location to 6 10
+        Set Size to 10 380
+        Set Auto_Size_State to False
+        Set Label to "What a conversion of the ticked embedded tables to MS SQL Server would stop at or change."
+    End_Object
+
+    Object oInfo2_tb is a TextBox
+        Set Location to 17 10
+        Set Size to 10 380
+        Set Auto_Size_State to False
+        Set Label to "Every record of a table is read once. Nothing is changed."
+    End_Object
+
+    Object oFilelist_fm is a Form
+        Set Size to 13 300
+        Set Location to 32 80
+        Set Label_Justification_Mode to JMode_Right
+        Set Label_Col_Offset to 2
+        Set Label to "Filelist.cfg"
+        Set Enabled_State to False
+        Set peAnchors to anTopLeftRight
+    End_Object
+
+    Object oDatabase_fm is a Form
+        Set Size to 13 300
+        Set Location to 47 80
+        Set Label_Justification_Mode to JMode_Right
+        Set Label_Col_Offset to 2
+        Set Label to "Database"
+        Set Enabled_State to False
+        Set peAnchors to anTopLeftRight
+    End_Object
+
+    Object oCollation_fm is a Form
+        Set Size to 13 300
+        Set Location to 62 80
+        Set Label_Justification_Mode to JMode_Right
+        Set Label_Col_Offset to 2
+        Set Label to "Collation"
+        Set Enabled_State to False
+        Set peAnchors to anTopLeftRight
+    End_Object
+
+    Object oTypes_fm is a Form
+        Set Size to 13 300
+        Set Location to 77 80
+        Set Label_Justification_Mode to JMode_Right
+        Set Label_Col_Offset to 2
+        Set Label to "SQL types"
+        Set Enabled_State to False
+        Set peAnchors to anTopLeftRight
+        Set psToolTip to "The SQL types the driver gives the DataFlex types: the date and character checks go by them."
+    End_Object
+
+    Object oSelectAll_btn is a Button
+        Set Size to 14 62
+        Set Location to 95 252
+        Set Label to "Select All"
+        Set peAnchors to anTopRight
+        Procedure OnClick
+            Set SelectItems of oTables_grd to cx_Select_All
+        End_Procedure
+    End_Object
+
+    Object oSelectNone_btn is a Button
+        Set Size to 14 62
+        Set Location to 95 318
+        Set Label to "Select None"
+        Set peAnchors to anTopRight
+        Procedure OnClick
+            Set SelectItems of oTables_grd to cx_Select_None
+        End_Procedure
+    End_Object
+
+    Object oTables_grd is a cRDCCJSelectionGrid
+        Set Size to 110 370
+        Set Location to 112 10
+        Set peAnchors to anAll
+        Set pbEditOnClick to False
+        Set Status_Help to "Tick the tables to check, with the spacebar or the mouse"
+
+        Object oNumber_col is a cCJGridColumn
+            Set phoData_Col to Self
+            Set piWidth to 60
+            Set psCaption to "Number"
+            Set pbEditable to False
+            Set peTextAlignment to xtpAlignmentCenter
+        End_Object
+
+        Object oLogical_col is a cCJGridColumn
+            Set piWidth to 140
+            Set psCaption to "Logical Name"
+            Set pbEditable to False
+        End_Object
+
+        Object oRoot_col is a cCJGridColumn
+            Set piWidth to 170
+            Set psCaption to "Root Name"
+            Set pbEditable to False
+        End_Object
+
+        // The embedded tables of the Filelist, aliases left out (their master is read), all ticked.
+        Procedure LoadData
+            Handle[] ahTables
+            tDataSourceRow[] TheData
+            Handle hTable
+            Integer iRow iNumber iLogical iRoot iChecked
+            String sValue
+
+            Get SqlPreflightTablesOfFilelist of ghoDbUpdateFunctionLibrary to ahTables
+            Get piColumnId of oNumber_col   to iNumber
+            Get piColumnId of oLogical_col  to iLogical
+            Get piColumnId of oRoot_col     to iRoot
+            Get piColumnId of oCheckbox_Col to iChecked
+            For iRow from 0 to (SizeOfArray(ahTables) - 1)
+                Move ahTables[iRow] to hTable
+                Move hTable to TheData[iRow].sValue[iNumber]
+                Get_Attribute DF_FILE_LOGICAL_NAME of hTable to sValue
+                Move sValue to TheData[iRow].sValue[iLogical]
+                Get_Attribute DF_FILE_ROOT_NAME of hTable to sValue
+                Move sValue to TheData[iRow].sValue[iRoot]
+                Move True to TheData[iRow].sValue[iChecked]
+            Loop
+            Send InitializeData TheData
+        End_Procedure
+
+        // Esc in the grid does not close the dialog.
+        On_Key kCancel Send None
+    End_Object
+
+    Object oReport_fm is a Form
+        Set Size to 13 300
+        Set Location to 226 80
+        Set Label_Justification_Mode to JMode_Right
+        Set Label_Col_Offset to 2
+        Set Label to "Report file"
+        Set peAnchors to anBottomLeftRight
+        Set psToolTip to "The text report of the check. It opens when the check is done."
+    End_Object
+
+    Object oCheck_btn is a Button
+        Set Label to "C&heck"
+        Set Location to 244 270
+        Set peAnchors to anBottomRight
+        Set Default_State to True
+
+        Procedure OnClick
+            Send DoCheck
+        End_Procedure
+    End_Object
+
+    Object oClose_btn is a Button
+        Set Label to "&Close"
+        Set Location to 244 325
+        Set peAnchors to anBottomRight
+
+        Procedure OnClick
+            Send Close_Panel
+        End_Procedure
+    End_Object
+
+    // What the check goes by, from the connection: shown, and kept for the check. No MS SQL Server connection: the
+    // Check button is off and the Collation form says why.
+    Procedure ReadSettings
+        tSqlPreflightSettings Settings
+        String sDriverID sFilelist sLogFile sFolder sCodePage sCase
+        DateTime dtNow
+        Boolean bOK
+
+        Get_Attribute DF_FILELIST_NAME to sFilelist
+        Set Value of oFilelist_fm to sFilelist
+
+        Get psDriverID of ghoDbUpdateFunctionLibrary to sDriverID
+        Move (sDriverID = MSSQLDRV_ID) to bOK
+        If (bOK = True) Begin
+            Send Cursor_Wait of Cursor_Control
+            Get SqlPreflightSettings of ghoDbUpdateFunctionLibrary "" to Settings
+            Send Cursor_Ready of Cursor_Control
+            Move (Settings.sCollation <> "") to bOK
+        End
+        Set pSettings to Settings
+        Set Enabled_State of oCheck_btn to bOK
+        Set Value of oDatabase_fm to Settings.sDatabase
+        If (bOK = False) Begin
+            Set Value of oCollation_fm to "No MS SQL Server connection: choose one first, for the database to convert to."
+            Set Value of oTypes_fm to ""
+        End
+        Else Begin
+            Move ("code page" * String(Settings.iCodePage)) to sCodePage
+            If (Settings.iCodePage = 65001) Begin
+                Move "UTF-8" to sCodePage
+            End
+            Move (If(Settings.bCaseInsensitive, "ignores case", "case-sensitive")) to sCase
+            If (Settings.bAccentInsensitive = True) Begin
+                Move (sCase + ", ignores accents") to sCase
+            End
+            Set Value of oCollation_fm to (Settings.sCollation + "," * sCodePage + "," * sCase)
+            Set Value of oTypes_fm to ("ASCII:" * Settings.sAsciiType + ", Text:" * Settings.sTextType + ", Date:" * Settings.sDateType + ", DateTime:" * Settings.sDateTimeType + ", Recnum:" * If(Settings.bRecnum, "yes", "no"))
+        End
+
+        // The report goes beside the program's log file, else into the temp folder; one file per run.
+        Move "" to sFolder
+        Get psLogFile of ghoApplication to sLogFile
+        If (sLogFile <> "") Begin
+            Get ParseFolderName sLogFile to sFolder
+        End
+        If (sFolder = "") Begin
+            Get_Environment "TEMP" to sFolder
+        End
+        Get vFolderFormat sFolder to sFolder
+        Move (CurrentDateTime()) to dtNow
+        Set Value of oReport_fm to (sFolder + "DUFSqlPreflight" + String(DateGetYear(dtNow)) + Right("0" + String(DateGetMonth(dtNow)), 2) + Right("0" + String(DateGetDay(dtNow)), 2) + "_" + Right("0" + String(DateGetHour(dtNow)), 2) + Right("0" + String(DateGetMinute(dtNow)), 2) + ".txt")
+    End_Procedure
+
+    // Reads the ticked tables, writes the report and opens it.
+    Procedure DoCheck
+        tSqlPreflightSettings Settings
+        tSqlPreflightFinding[] aFindings
+        String[] asNumbers
+        Handle[] ahTables
+        String sReport
+        Integer iItem
+        Boolean bOK
+
+        Get SelectedItems of oTables_grd to asNumbers
+        If (SizeOfArray(asNumbers) = 0) Begin
+            Send Info_Box "Tick at least one table."
+            Procedure_Return
+        End
+        For iItem from 0 to (SizeOfArray(asNumbers) - 1)
+            Move asNumbers[iItem] to ahTables[iItem]
+        Loop
+        Get Value of oReport_fm to sReport
+        If (Trim(sReport) = "") Begin
+            Send Info_Box "Give the report a file name."
+            Procedure_Return
+        End
+        Get pSettings to Settings
+
+        Send StartStatusPanel of ghoStatusPanel "The Database Update Framework" "SQL Pre-flight Check" (SizeOfArray(ahTables)) 0
+        Get SqlPreflightTables of ghoDbUpdateFunctionLibrary ahTables Settings to aFindings
+        Send Stop_StatusPanel of ghoStatusPanel
+
+        Get SqlPreflightReportWrite of ghoDbUpdateFunctionLibrary sReport Settings aFindings (SizeOfArray(ahTables)) to bOK
+        If (bOK = False) Begin
+            Send Stop_Box ("The report could not be written:" * sReport)
+            Procedure_Return
+        End
+        Runprogram Shell Background sReport
+    End_Procedure
+
+    Procedure Page Integer iPageObject
+        Set Icon to "DatabaseLookup.ico"
+        Forward Send Page iPageObject
+    End_Procedure
+
+    Procedure Activating
+        Forward Send Activating
+        Send ReadSettings
+    End_Procedure
+
+    On_Key Key_Alt+Key_H Send KeyAction of oCheck_btn
+    On_Key Key_Alt+Key_C Send KeyAction of oClose_btn
+
+End_Object
+
+// The menu items of the programs send this to their client area.
+Procedure ActivateSqlPreflight
+    Send Popup of (oSqlPreflight_dg(Self))
+End_Procedure

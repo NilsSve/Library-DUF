@@ -1,0 +1,431 @@
+// The SQL pre-flight check (the SqlPreflight functions of cDbUpdateFunctionLibrary): what a conversion of an
+// embedded table to MS SQL Server would stop at or change. No server is needed: the settings that come from the
+// database (collation, code page, the driver's SQL types) are filled in by the test.
+//
+// The table tests make one embedded table in a folder of their own in the temp folder, with a copy of the
+// workspace's Filelist, and remove it again afterwards (as oDbUpdateTableUpdate-Tests.pkg does).
+
+Use DFUnit\Fixturing\Fixture.pkg
+Use vWin32fh.pkg
+Use cDbUpdateFunctionLibrary.pkg
+Use cDbUpdateHandler.h.pkg
+
+Object oSqlPreflight_Tests is a cTestFixture
+    Set psTestFixtureName to "SQL pre-flight check"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property String psOldDdSrcPath ""
+    Property String psTable ""
+    Property Handle phTable 0
+
+    Procedure Setup
+        Handle ho hoWorkspace
+        String sTemp sFolder sValue
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFPreflightTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psDataPath of hoWorkspace to sValue
+        Set psOldDataPath to sValue
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+        Get psDdSrcPath of hoWorkspace to sValue
+        Set psOldDdSrcPath to sValue
+
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to (sFolder + ";" + psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+        Set psDdSrcPath of hoWorkspace to sFolder
+        Set psTable to ""
+        Set phTable to 0
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace
+        String sFolder sTable
+        Integer iKey iVoid
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+        Set psDdSrcPath of hoWorkspace to (psOldDdSrcPath(Self))
+
+        // Only what the test made, in the folder the test made.
+        Get psTable to sTable
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFPREFLIGHTTESTS")) Begin
+            If (sTable <> "") Begin
+                EraseFile (sFolder + "\" + sTable + ".dat")
+                EraseFile (sFolder + "\" + sTable + ".hdr")
+                EraseFile (sFolder + "\" + sTable + ".tag")
+                EraseFile (sFolder + "\" + sTable + ".vld")
+                EraseFile (sFolder + "\" + sTable + ".fd")
+                For iKey from 1 to 15
+                    EraseFile (sFolder + "\" + sTable + ".k" + String(iKey))
+                Loop
+            End
+            EraseFile (sFolder + "\Report.txt")
+            EraseFile (sFolder + "\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    Function Col Integer iNo String sName Integer iType Integer iLen Integer iPrec Returns tAPIColumn
+        tAPIColumn c
+        Move iNo   to c.iFieldNumber
+        Move sName to c.sFieldName
+        Move iType to c.iType
+        Move False to c.bIsSQLType
+        Move False to c.bAllowNULL
+        Move ""    to c.sDefaultValue
+        Move (If(iType = DF_ASCII, "ASCII", If(iType = DF_BCD, "Numeric", "Date"))) to c.sType
+        Move iLen  to c.iLength
+        Move iPrec to c.iPrecision
+        Move 0     to c.iOptions
+        Function_Return c
+    End_Function
+
+    // An index of one or two segments (iF2 -1: one); bUppercase: the segments ignore case.
+    Function Idx Integer iNo Integer iF1 String sN1 Integer iF2 String sN2 Boolean bUppercase Returns tAPIIndex
+        tAPIIndex x
+        Move iNo   to x.iIndexNumber
+        Move 0     to x.iPrimaryIndex
+        Move 0     to x.iSQLIndexType
+        Move False to x.bIsSQLClustered
+        Move False to x.bIsSQLPrimaryKey
+        Move iF1          to x.IndexSegmentArray[0].iFieldNumber
+        Move sN1          to x.IndexSegmentArray[0].sFieldName
+        Move bUppercase   to x.IndexSegmentArray[0].bUppercase
+        Move DF_ASCENDING to x.IndexSegmentArray[0].bAscending
+        If (iF2 <> -1) Begin
+            Move iF2          to x.IndexSegmentArray[1].iFieldNumber
+            Move sN2          to x.IndexSegmentArray[1].sFieldName
+            Move bUppercase   to x.IndexSegmentArray[1].bUppercase
+            Move DF_ASCENDING to x.IndexSegmentArray[1].bAscending
+        End
+        Function_Return x
+    End_Function
+
+    // Makes the test table in a free slot of the copied Filelist: 1 Id N6.0, 2 Code A5, 3 Name A30, 4 Created
+    // Date, 5 Order A10. With bIndexes: index 1 Id; 2 Code (case-sensitive); 3 Name, Id (case-sensitive). Then
+    // three records: 1 "ab" "Anna"; 2 "AB" "An<7>na" (a control character); 3 "cd" "Tab<9>bed" made 1700-05-01.
+    Procedure MakeTable Boolean bIndexes
+        Handle h
+        String sRoot
+        tAPIColumn[] aColumns
+        tAPIIndex[] aIndexes
+        tAPIRelation[] aNoRelations
+        tAPITableNameInfo Info
+        Boolean bOK
+
+        Move 500 to h
+        Repeat
+            Increment h
+            Get_Attribute DF_FILE_ROOT_NAME of h to sRoot
+        Until (sRoot = "" or h > 4000)
+        Set phTable to h
+        Set psTable to "PreflightT"
+
+        Get Col 1 "Id" DF_BCD 6 0        to aColumns[0]
+        Get Col 2 "Code" DF_ASCII 5 0    to aColumns[1]
+        Get Col 3 "Name" DF_ASCII 30 0   to aColumns[2]
+        Get Col 4 "Created" DF_DATE 6 0  to aColumns[3]
+        Get Col 5 "Order" DF_ASCII 10 0  to aColumns[4]
+        If (bIndexes = True) Begin
+            Get Idx 1 1 "Id" -1 "" False      to aIndexes[0]
+            Get Idx 2 2 "Code" -1 "" False    to aIndexes[1]
+            Get Idx 3 3 "Name" 1 "Id" False   to aIndexes[2]
+        End
+
+        Move h            to Info.iTableNumber
+        Move "PreflightT" to Info.sRootName
+        Move "PreflightT" to Info.sLogicalName
+        Move "PreflightT" to Info.sDisplayName
+        Move DATAFLEX_ID  to Info.sDriverID
+        Move False        to Info.bIsAlias
+        Move False        to Info.bIsSQL
+        Move False        to Info.bIsSystemFile
+        Get ApiTableUpdate of ghoDbUpdateFunctionLibrary Info aColumns aIndexes aNoRelations to bOK
+        Close DF_ALL
+        Move False to Err
+        Send Assert bOK "The test table is made."
+
+        Open h
+        Lock
+            Clear h
+            Set_Field_Value h 1 to 1
+            Set_Field_Value h 2 to "ab"
+            Set_Field_Value h 3 to "Anna"
+            Set_Field_Value h 4 to (DateSet(2026, 1, 15))
+            SaveRecord h
+            Clear h
+            Set_Field_Value h 1 to 2
+            Set_Field_Value h 2 to "AB"
+            Set_Field_Value h 3 to ("An" + Character(7) + "na")
+            Set_Field_Value h 4 to (DateSet(2026, 2, 20))
+            SaveRecord h
+            Clear h
+            Set_Field_Value h 1 to 3
+            Set_Field_Value h 2 to "cd"
+            Set_Field_Value h 3 to ("Tab" + Character(9) + "bed")
+            Set_Field_Value h 4 to (DateSet(1700, 5, 1))
+            SaveRecord h
+        Unlock
+        Close h
+    End_Procedure
+
+    // Settings as for a database with the collation, and a driver that gives the types.
+    Function MakeSettings String sCollation Integer iCodePage String sTextType String sDateType Boolean bRecnum Returns tSqlPreflightSettings
+        tSqlPreflightSettings Settings
+        Integer iYear
+
+        Move "TESTDB"   to Settings.sDatabase
+        Move sCollation to Settings.sCollation
+        Move iCodePage  to Settings.iCodePage
+        Get SqlPreflightCollationFlags of ghoDbUpdateFunctionLibrary Settings to Settings
+        Move sTextType  to Settings.sAsciiType
+        Move sTextType  to Settings.sTextType
+        Move sDateType  to Settings.sDateType
+        Move sDateType  to Settings.sDateTimeType
+        Get SqlPreflightDateMinYear of ghoDbUpdateFunctionLibrary sDateType to iYear
+        Move iYear      to Settings.iDateMinYear
+        Move iYear      to Settings.iDateTimeMinYear
+        Move bRecnum    to Settings.bRecnum
+        Function_Return Settings
+    End_Function
+
+    // The findings of a kind, as "COLUMN|value|records" lines joined by " ; " (the column in uppercase: an embedded
+    // table may keep the case of a name or not).
+    Function FindingsOf tSqlPreflightFinding[] aFindings Integer iCheck Returns String
+        Integer iItem
+        String sResult
+
+        For iItem from 0 to (SizeOfArray(aFindings) - 1)
+            If (aFindings[iItem].iCheck = iCheck) Begin
+                Move (sResult + If(sResult = "", "", " ; ") + Uppercase(aFindings[iItem].sColumn) + "|" + aFindings[iItem].sValue + "|" + aFindings[iItem].sRecords) to sResult
+            End
+        Loop
+        Function_Return sResult
+    End_Function
+
+    { Published=True }
+    Procedure Test_A_Reserved_Word_Or_A_Long_Name_Is_Named_And_Another_Name_Is_Not
+        String sProblem
+
+        Get SqlPreflightNameProblem of ghoDbUpdateFunctionLibrary "Order" to sProblem
+        Send AssertSAreEqual "a reserved word in SQL Server" sProblem "ORDER, in any case, is a reserved word."
+        Get SqlPreflightNameProblem of ghoDbUpdateFunctionLibrary "user" to sProblem
+        Send AssertSAreEqual "a reserved word in SQL Server" sProblem "USER is a reserved word."
+        Get SqlPreflightNameProblem of ghoDbUpdateFunctionLibrary "OrderDate" to sProblem
+        Send AssertSAreEqual "" sProblem "A name that starts with a reserved word is fine."
+        Get SqlPreflightNameProblem of ghoDbUpdateFunctionLibrary "Customer" to sProblem
+        Send AssertSAreEqual "" sProblem "An ordinary name is fine."
+        Get SqlPreflightNameProblem of ghoDbUpdateFunctionLibrary (Repeat("x", 129)) to sProblem
+        Send AssertSAreEqual "over 128 characters" sProblem "A name over 128 characters is too long."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_A_Control_Character_Is_Found_But_Tab_CR_And_LF_Are_Not
+        String sProblem
+
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary ("ab" + Character(7) + "c") 0 to sProblem
+        Send AssertSAreEqual "a control character (code 7)" sProblem "A bell character is found."
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary ("a" + Character(9) + "b" + Character(13) + Character(10) + "c") 0 to sProblem
+        Send AssertSAreEqual "" sProblem "Tab, CR and LF are fine."
+    End_Procedure
+
+    #IF (!@ > 191)
+    { Published=True }
+    Procedure Test_A_Character_The_Code_Page_Lacks_Is_Found_For_A_Char_Column_Only
+        String sProblem
+
+        // A box-drawing line (U+2500) is in no Windows code page of Western Europe.
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary ("a" + Character(9472) + "b") 1252 to sProblem
+        Send AssertSAreEqual "a character that code page 1252 does not have" sProblem "A box-drawing character is not in code page 1252."
+        // e with an acute accent (U+00E9) is.
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary ("Caf" + Character(233)) 1252 to sProblem
+        Send AssertSAreEqual "" sProblem "An accented e is in code page 1252."
+        // Code page 0: a Unicode column, or a UTF-8 collation - no code page test.
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary ("a" + Character(9472) + "b") 0 to sProblem
+        Send AssertSAreEqual "" sProblem "A Unicode column keeps the box-drawing character."
+    End_Procedure
+    #ENDIF
+
+    { Published=True }
+    Procedure Test_The_Collation_Name_Says_Whether_Case_And_Accents_Count
+        tSqlPreflightSettings Settings
+
+        Get MakeSettings "Latin1_General_100_CI_AS" 1252 "nvarchar" "date" False to Settings
+        Send Assert Settings.bCaseInsensitive "_CI ignores case."
+        Send AssertFalse Settings.bAccentInsensitive "_AS counts accents."
+        Get MakeSettings "Latin1_General_100_CS_AI_SC_UTF8" 65001 "nvarchar" "date" False to Settings
+        Send AssertFalse Settings.bCaseInsensitive "_CS counts case."
+        Send Assert Settings.bAccentInsensitive "_AI ignores accents."
+        Get MakeSettings "Latin1_General_BIN2" 1252 "nvarchar" "date" False to Settings
+        Send AssertFalse Settings.bCaseInsensitive "A binary collation counts case."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_Only_Datetime_And_Smalldatetime_Have_A_First_Year
+        Integer iYear
+        Boolean bKeepsAll
+
+        Get SqlPreflightDateMinYear of ghoDbUpdateFunctionLibrary "datetime" to iYear
+        Send AssertIAreEqual 1753 iYear "datetime starts in 1753."
+        Get SqlPreflightDateMinYear of ghoDbUpdateFunctionLibrary "SmallDateTime" to iYear
+        Send AssertIAreEqual 1900 iYear "smalldatetime starts in 1900."
+        Get SqlPreflightDateMinYear of ghoDbUpdateFunctionLibrary "date" to iYear
+        Send AssertIAreEqual 0 iYear "date holds every DataFlex date."
+        Get SqlPreflightDateMinYear of ghoDbUpdateFunctionLibrary "datetime2" to iYear
+        Send AssertIAreEqual 0 iYear "datetime2 holds every DataFlex date."
+
+        Get SqlPreflightTextKeepsAll of ghoDbUpdateFunctionLibrary "nvarchar" 1252 to bKeepsAll
+        Send Assert bKeepsAll "nvarchar keeps every character."
+        Get SqlPreflightTextKeepsAll of ghoDbUpdateFunctionLibrary "char" 1252 to bKeepsAll
+        Send AssertFalse bKeepsAll "char keeps code page 1252 only."
+        Get SqlPreflightTextKeepsAll of ghoDbUpdateFunctionLibrary "varchar" 65001 to bKeepsAll
+        Send Assert bKeepsAll "varchar under a UTF-8 collation keeps every character."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_Keys_That_Are_One_Come_Out_As_A_Group_Of_Their_Records
+        tSqlPreflightKey[] aKeys
+        Integer[][] aiGroups
+
+        Move "2:AB" to aKeys[0].sKey
+        Move 5      to aKeys[0].iRecnum
+        Move "1:C"  to aKeys[1].sKey
+        Move 3      to aKeys[1].iRecnum
+        Move "2:AB" to aKeys[2].sKey
+        Move 9      to aKeys[2].iRecnum
+        Move "1:D"  to aKeys[3].sKey
+        Move 1      to aKeys[3].iRecnum
+        Move "2:AB" to aKeys[4].sKey
+        Move 2      to aKeys[4].iRecnum
+        Get SqlPreflightDuplicateKeys of ghoDbUpdateFunctionLibrary aKeys to aiGroups
+        Send AssertIAreEqual 1 (SizeOfArray(aiGroups)) "One key is shared."
+        Send AssertIAreEqual 3 (SizeOfArray(aiGroups[0])) "Three records share it."
+        Send AssertIAreEqual 2 aiGroups[0][0] "In record number order: 2 first."
+        Send AssertIAreEqual 9 aiGroups[0][2] "9 last."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_A_Table_Read_Under_A_Case_Insensitive_Collation_Gives_Each_Kind_Of_Finding
+        tSqlPreflightSettings Settings
+        tSqlPreflightFinding[] aFindings
+        String sFound
+
+        Send MakeTable True
+        Get MakeSettings "Latin1_General_100_CI_AS" 1252 "char" "datetime" False to Settings
+        Get SqlPreflightTable of ghoDbUpdateFunctionLibrary (phTable(Self)) Settings to aFindings
+
+        Get FindingsOf aFindings C_SqlPreflight_DuplicateKey to sFound
+        Send AssertSAreEqual 'CODE|"ab" / "AB"|1, 2' sFound "ab and AB of index 2 are one key; Name, Id of index 3 is not."
+        Get FindingsOf aFindings C_SqlPreflight_EarlyDate to sFound
+        Send Assert (sFound contains "CREATED|") "The date 1700-05-01 is found..."
+        Send Assert (Right(sFound, 2) = "|3") "...in record 3."
+        Get FindingsOf aFindings C_SqlPreflight_Character to sFound
+        Send AssertSAreEqual 'NAME|"An<7>na"|2' sFound "The control character of record 2 is found, the tab of record 3 is not."
+        Get FindingsOf aFindings C_SqlPreflight_Name to sFound
+        Send AssertSAreEqual '|ORDER|' (Uppercase(sFound)) "The column ORDER is named."
+        Get FindingsOf aFindings C_SqlPreflight_NoKey to sFound
+        Send AssertSAreEqual "" sFound "Index 1 (Id) can be the primary key."
+        Send AssertFalse (IsOpen(ghoDbUpdateFunctionLibrary, phTable(Self))) "The table is closed again, as it was."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_A_Case_Sensitive_Collation_And_A_Date_Column_Find_No_Key_Or_Date
+        tSqlPreflightSettings Settings
+        tSqlPreflightFinding[] aFindings
+        String sFound
+
+        Send MakeTable True
+        Get MakeSettings "Latin1_General_100_CS_AS" 1252 "nvarchar" "date" False to Settings
+        Get SqlPreflightTable of ghoDbUpdateFunctionLibrary (phTable(Self)) Settings to aFindings
+
+        Get FindingsOf aFindings C_SqlPreflight_DuplicateKey to sFound
+        Send AssertSAreEqual "" sFound "Under a case-sensitive collation ab and AB stay two keys."
+        Get FindingsOf aFindings C_SqlPreflight_EarlyDate to sFound
+        Send AssertSAreEqual "" sFound "A date column holds 1700-05-01."
+        Get FindingsOf aFindings C_SqlPreflight_Character to sFound
+        Send AssertSAreEqual 'NAME|"An<7>na"|2' sFound "The control character is found in an nvarchar column too."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_A_Table_Without_An_Index_Has_No_Key_Unless_Recnum_Is_Kept
+        tSqlPreflightSettings Settings
+        tSqlPreflightFinding[] aFindings
+        String sFound
+
+        Send MakeTable False
+        Get MakeSettings "Latin1_General_100_CI_AS" 1252 "nvarchar" "date" False to Settings
+        Get SqlPreflightTable of ghoDbUpdateFunctionLibrary (phTable(Self)) Settings to aFindings
+        Get FindingsOf aFindings C_SqlPreflight_NoKey to sFound
+        Send AssertSAreEqual "||" sFound "Without the Recnum column the table has no primary key."
+
+        Get MakeSettings "Latin1_General_100_CI_AS" 1252 "nvarchar" "date" True to Settings
+        Get SqlPreflightTable of ghoDbUpdateFunctionLibrary (phTable(Self)) Settings to aFindings
+        Get FindingsOf aFindings C_SqlPreflight_NoKey to sFound
+        Send AssertSAreEqual "" sFound "With the Recnum column it has one."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_The_Report_Names_The_Table_The_Finding_And_What_It_Means
+        tSqlPreflightSettings Settings
+        tSqlPreflightFinding[] aFindings
+        Handle[] ahTables
+        String sFile sLine sAll
+        Integer iCh
+        Boolean bOK bEof
+
+        Send MakeTable True
+        Get MakeSettings "Latin1_General_100_CI_AS" 1252 "nvarchar" "date" False to Settings
+        Move (phTable(Self)) to ahTables[0]
+        Get SqlPreflightTables of ghoDbUpdateFunctionLibrary ahTables Settings to aFindings
+        Move (psFolder(Self) + "\Report.txt") to sFile
+        Get SqlPreflightReportWrite of ghoDbUpdateFunctionLibrary sFile Settings aFindings 1 to bOK
+        Send Assert bOK "The report is written."
+
+        Get Seq_Open_Input_Channel sFile to iCh
+        Send Assert (iCh <> DF_SEQ_CHANNEL_ERROR) "The report can be read."
+        If (iCh <> DF_SEQ_CHANNEL_ERROR) Begin
+            Repeat
+                Readln channel iCh sLine
+                Move (SeqEof) to bEof
+                Move (sAll + Uppercase(sLine) + "|") to sAll
+            Until (bEof = True)
+            Send Seq_Close_Channel iCh
+        End
+        Send Assert (sAll contains "TABLE PREFLIGHTT (NUMBER") "The table is named."
+        Send Assert (sAll contains 'DUPLICATE KEY: CODE: "AB" / "AB" (RECORDS 1, 2)') "The duplicate key is listed with its records."
+        Send Assert (sAll contains "WHAT THE FINDINGS MEAN") "What the findings mean follows."
+        Send Assert (sAll contains "MAKING THE INDEX STOPS THE CONVERSION.") "The duplicate key is explained."
+        Send AssertFalse (sAll contains "EARLY DATE:") "No early date is listed for a date column."
+    End_Procedure
+
+End_Object

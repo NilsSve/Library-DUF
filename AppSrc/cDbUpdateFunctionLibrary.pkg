@@ -10248,6 +10248,815 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Function_Return bOK
     End_Function
     
+    // *** SQL pre-flight: what a conversion of embedded tables to MS SQL Server would stop at or change ***
+    //
+    // Run before ApiTableConvertToSql. It reads every record of an embedded table once and changes nothing. Five checks:
+    // 1. Duplicate keys: an index without Recnum that has a case-sensitive text segment, under a case-insensitive
+    //    collation (_CI). "abc" and "ABC" are two keys in the table and one on the server, so making the index on the
+    //    server stops the conversion.
+    // 2. Early dates: a date before the first date the SQL column holds (1753-01-01 for datetime, 1900-01-01 for
+    //    smalldatetime). Only when the driver makes Date or DateTime columns of such a type - DataFlex 19.1, or a
+    //    SQL2000 to SQL2012 type schema. date and datetime2 hold every DataFlex date.
+    // 3. Characters: control characters (below 32, apart from tab, CR and LF) in text; and, when the driver makes text
+    //    columns char or varchar (not Unicode) and the collation is no UTF-8 one, characters the database's code page
+    //    does not have - the server keeps a "?" for them.
+    // 4. Names: table and column names that are reserved words in SQL Server (ORDER, USER), or over 128 characters.
+    // 5. No key: a table with no index without Recnum, when the conversion leaves out the Recnum column (pbRecnum
+    //    False) - the SQL table then has no primary key.
+    // SqlPreflightRun does all of it for the tables of the Filelist and writes a text report; an update program can
+    // call it in OnPreUpdate. The settings come from the connected database (SqlPreflightSettings).
+
+    // * Dummy function for the Studio's Code Explorer *
+    Function SQL_PREFLIGHT_FUNCTIONS Returns Boolean
+        Function_Return False
+    End_Function
+
+    // What the checks go by, from the connected MS SQL Server database: its collation (the server's when the
+    // database is not made yet), the collation's code page, and the SQL types the driver gives the DataFlex types.
+    // sDatabase "": the connection's database. sCollation is "" when there is no MS SQL Server connection.
+    Function SqlPreflightSettings String sDatabase Returns tSqlPreflightSettings
+        tSqlPreflightSettings Settings
+        tSQLConnection SQLConnection
+        tColumnType ColumnType
+        String sDriverID sCollation
+        String[][] aRows
+        Integer iDbType iYear
+        Boolean bRecnum
+
+        Get psDriverID to sDriverID
+        Get piDbType   to iDbType
+        If (sDriverID <> MSSQLDRV_ID) Begin
+            Error DFERR_PROGRAM ("The SQL pre-flight check is for MS SQL Server; the driver is:" * String(sDriverID) + ".")
+            Function_Return Settings
+        End
+
+        If (sDatabase = "") Begin
+            Get pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+            Move SQLConnection.sDatabase to sDatabase
+        End
+        Move sDatabase to Settings.sDatabase
+        Move "" to sCollation
+        If (sDatabase <> "") Begin
+            Get SqlDatabaseCollationQuery sDatabase True to sCollation
+        End
+        // A database that is not made yet gets the server's collation.
+        If (sCollation = "") Begin
+            Get _SqlEnumerateEsqlRowsDAW "SELECT CONVERT(nvarchar(128), SERVERPROPERTY('Collation'))" 1 to aRows
+            If (SizeOfArray(aRows) > 0) Begin
+                Move aRows[0][0] to sCollation
+            End
+        End
+        Move sCollation to Settings.sCollation
+        If (sCollation <> "") Begin
+            Get _SqlEnumerateEsqlRowsDAW ("SELECT CONVERT(int, COLLATIONPROPERTY('" + sCollation + "', 'CodePage'))") 1 to aRows
+            If (SizeOfArray(aRows) > 0) Begin
+                Move aRows[0][0] to Settings.iCodePage
+            End
+        End
+        Get SqlPreflightCollationFlags Settings to Settings
+
+        Get _UtilDUFDataTypeToSqlTypeMapping sDriverID iDbType DF_ASCII_DUF    to ColumnType
+        Move (Lowercase(Trim(ColumnType.sSQLType))) to Settings.sAsciiType
+        Get _UtilDUFDataTypeToSqlTypeMapping sDriverID iDbType DF_TEXT_DUF     to ColumnType
+        Move (Lowercase(Trim(ColumnType.sSQLType))) to Settings.sTextType
+        Get _UtilDUFDataTypeToSqlTypeMapping sDriverID iDbType DF_DATE_DUF     to ColumnType
+        Move (Lowercase(Trim(ColumnType.sSQLType))) to Settings.sDateType
+        Get _UtilDUFDataTypeToSqlTypeMapping sDriverID iDbType DF_DATETIME_DUF to ColumnType
+        Move (Lowercase(Trim(ColumnType.sSQLType))) to Settings.sDateTimeType
+        Get SqlPreflightDateMinYear Settings.sDateType to iYear
+        Move iYear to Settings.iDateMinYear
+        Get SqlPreflightDateMinYear Settings.sDateTimeType to iYear
+        Move iYear to Settings.iDateTimeMinYear
+        Get pbRecnum to bRecnum
+        Move bRecnum to Settings.bRecnum
+
+        Function_Return Settings
+    End_Function
+
+    // The flags of the collation's name: _CI ignores case, _AI ignores accents.
+    Function SqlPreflightCollationFlags tSqlPreflightSettings Settings Returns tSqlPreflightSettings
+        String sCollation
+
+        Move (Uppercase(Settings.sCollation) + "_") to sCollation
+        Move (Pos("_CI_", sCollation) > 0) to Settings.bCaseInsensitive
+        Move (Pos("_AI_", sCollation) > 0) to Settings.bAccentInsensitive
+        Function_Return Settings
+    End_Function
+
+    // The first year a column of the SQL type holds; 0 when it holds every DataFlex date (date, datetime2).
+    Function SqlPreflightDateMinYear String sSqlType Returns Integer
+        Move (Lowercase(Trim(sSqlType))) to sSqlType
+        If (sSqlType = "datetime") Begin
+            Function_Return 1753
+        End
+        If (sSqlType = "smalldatetime") Begin
+            Function_Return 1900
+        End
+        Function_Return 0
+    End_Function
+
+    // Does a text column of the SQL type keep every character: a Unicode type (nchar, nvarchar, ntext), or any
+    // text type under a UTF-8 collation?
+    Function SqlPreflightTextKeepsAll String sSqlType Integer iCodePage Returns Boolean
+        Move (Lowercase(Trim(sSqlType))) to sSqlType
+        If (iCodePage = 65001) Begin
+            Function_Return True
+        End
+        Function_Return (Left(sSqlType, 1) = "n")
+    End_Function
+
+    // Transact-SQL's reserved words (SQL Server's list), between bars.
+    Function _SqlPreflightReservedWords Returns String
+        String sWords
+
+        Move ("|ADD|ALL|ALTER|AND|ANY|AS|ASC|AUTHORIZATION|BACKUP|BEGIN|BETWEEN|BREAK|BROWSE|BULK|BY|CASCADE|CASE|CHECK|" + ;
+              "CHECKPOINT|CLOSE|CLUSTERED|COALESCE|COLLATE|COLUMN|COMMIT|COMPUTE|CONSTRAINT|CONTAINS|CONTAINSTABLE|" + ;
+              "CONTINUE|CONVERT|CREATE|CROSS|CURRENT|CURRENT_DATE|CURRENT_TIME|CURRENT_TIMESTAMP|CURRENT_USER|CURSOR|") to sWords
+        Move (sWords + "DATABASE|DBCC|DEALLOCATE|DECLARE|DEFAULT|DELETE|DENY|DESC|DISK|DISTINCT|DISTRIBUTED|DOUBLE|DROP|" + ;
+              "DUMP|ELSE|END|ERRLVL|ESCAPE|EXCEPT|EXEC|EXECUTE|EXISTS|EXIT|EXTERNAL|FETCH|FILE|FILLFACTOR|FOR|FOREIGN|" + ;
+              "FREETEXT|FREETEXTTABLE|FROM|FULL|FUNCTION|GOTO|GRANT|GROUP|HAVING|HOLDLOCK|IDENTITY|IDENTITY_INSERT|") to sWords
+        Move (sWords + "IDENTITYCOL|IF|IN|INDEX|INNER|INSERT|INTERSECT|INTO|IS|JOIN|KEY|KILL|LEFT|LIKE|LINENO|LOAD|MERGE|" + ;
+              "NATIONAL|NOCHECK|NONCLUSTERED|NOT|NULL|NULLIF|OF|OFF|OFFSETS|ON|OPEN|OPENDATASOURCE|OPENQUERY|OPENROWSET|" + ;
+              "OPENXML|OPTION|OR|ORDER|OUTER|OVER|PERCENT|PIVOT|PLAN|PRECISION|PRIMARY|PRINT|PROC|PROCEDURE|PUBLIC|") to sWords
+        Move (sWords + "RAISERROR|READ|READTEXT|RECONFIGURE|REFERENCES|REPLICATION|RESTORE|RESTRICT|RETURN|REVERT|REVOKE|" + ;
+              "RIGHT|ROLLBACK|ROWCOUNT|ROWGUIDCOL|RULE|SAVE|SCHEMA|SECURITYAUDIT|SELECT|SEMANTICKEYPHRASETABLE|" + ;
+              "SEMANTICSIMILARITYDETAILSTABLE|SEMANTICSIMILARITYTABLE|SESSION_USER|SET|SETUSER|SHUTDOWN|SOME|") to sWords
+        Move (sWords + "STATISTICS|SYSTEM_USER|TABLE|TABLESAMPLE|TEXTSIZE|THEN|TO|TOP|TRAN|TRANSACTION|TRIGGER|TRUNCATE|" + ;
+              "TRY_CONVERT|TSEQUAL|UNION|UNIQUE|UNPIVOT|UPDATE|UPDATETEXT|USE|USER|VALUES|VARYING|VIEW|WAITFOR|WHEN|" + ;
+              "WHERE|WHILE|WITH|WRITETEXT|") to sWords
+        Function_Return sWords
+    End_Function
+
+    // What is wrong with a table or column name on SQL Server: a reserved word, or over 128 characters. "" when
+    // nothing is.
+    Function SqlPreflightNameProblem String sName Returns String
+        String sWords
+
+        Move (Trim(sName)) to sName
+        If (sName = "") Begin
+            Function_Return ""
+        End
+        If (Length(sName) > 128) Begin
+            Function_Return "over 128 characters"
+        End
+        Get _SqlPreflightReservedWords to sWords
+        If (Pos(("|" + Uppercase(sName) + "|"), sWords) > 0) Begin
+            Function_Return "a reserved word in SQL Server"
+        End
+        Function_Return ""
+    End_Function
+
+    // Does the code page have every character of the text? DataFlex 20 and later: the text, as Unicode, converts
+    // without a default character and without a "best fit" one. DataFlex 19.1 holds text as OEM and the driver
+    // writes ANSI: the text must come back from ANSI as it was (the computer's ANSI code page, as a rule the
+    // database's). True when it cannot be told.
+    Function _SqlPreflightFitsCodePage String sText Integer iCodePage Returns Boolean
+        #IF (!@ > 191)
+        WString wsText
+        Integer iUsedDefault iBytes
+
+        If (sText = "" or iCodePage <= 0 or iCodePage = 65001) Begin
+            Function_Return True
+        End
+        Move sText to wsText
+        Move 0 to iUsedDefault
+        // 1024 = WC_NO_BEST_FIT_CHARS: a character without a byte of its own in the code page counts as missing.
+        Move (DUF_WinAPI_WideCharToMultiByte(iCodePage, 1024, wsText, SizeOfWString(wsText), 0, 0, 0, AddressOf(iUsedDefault))) to iBytes
+        If (iBytes = 0) Begin
+            Function_Return True
+        End
+        Function_Return (iUsedDefault = 0)
+        #ELSE
+        If (sText = "" or iCodePage <= 0) Begin
+            Function_Return True
+        End
+        Function_Return (ToOEM(ToANSI(sText)) = sText)
+        #ENDIF
+    End_Function
+
+    // What the server would not keep as it is in a text: a control character (below 32, apart from tab, CR and
+    // LF), or - for a column that keeps the code page iCodePage only - a character that code page does not have.
+    // iCodePage 0: no code page test. "" when nothing is.
+    Function SqlPreflightTextProblem String sText Integer iCodePage Returns String
+        Integer iChar
+        Boolean bFits
+
+        If (sText = "") Begin
+            Function_Return ""
+        End
+        For iChar from 1 to 31
+            If (iChar <> 9 and iChar <> 10 and iChar <> 13) Begin
+                If (Pos(Character(iChar), sText) > 0) Begin
+                    Function_Return ("a control character (code" * String(iChar) + ")")
+                End
+            End
+        Loop
+        If (iCodePage > 0 and iCodePage <> 65001) Begin
+            Get _SqlPreflightFitsCodePage sText iCodePage to bFits
+            If (bFits = False) Begin
+                Function_Return ("a character that code page" * String(iCodePage) * "does not have")
+            End
+        End
+        Function_Return ""
+    End_Function
+
+    // A text for the report: control characters as <code>, cut after 60 characters.
+    Function _SqlPreflightShowText String sText Returns String
+        Integer iChar
+
+        For iChar from 1 to 31
+            Move (Replaces(Character(iChar), sText, ("<" + String(iChar) + ">"))) to sText
+        Loop
+        Move (Rtrim(sText)) to sText
+        If (Length(sText) > 60) Begin
+            Move (Left(sText, 60) + "...") to sText
+        End
+        Function_Return sText
+    End_Function
+
+    // The keys that are one under the collation: groups of record numbers, two or more in a group, from the keys
+    // of an index as SqlPreflightTable makes them (each text segment in uppercase), each group in record number
+    // order. Sorts its copy of the keys.
+    Function SqlPreflightDuplicateKeys tSqlPreflightKey[] aKeys Returns Integer[][]
+        Integer[][] aiGroups
+        Integer[] aiGroup aiNoGroup
+        Integer iSize iFirst iNext
+        Boolean bSame
+
+        Move (SortArray(aKeys)) to aKeys
+        Move (SizeOfArray(aKeys)) to iSize
+        Move 0 to iFirst
+        While (iFirst < iSize)
+            Move aiNoGroup to aiGroup
+            Move aKeys[iFirst].iRecnum to aiGroup[0]
+            Move (iFirst + 1) to iNext
+            Move True to bSame
+            While (bSame = True)
+                Move False to bSame
+                // Two Ifs: DataFlex reads both sides of an "and", and aKeys[iSize] is past the end.
+                If (iNext < iSize) Begin
+                    Move (aKeys[iNext].sKey = aKeys[iFirst].sKey) to bSame
+                End
+                If (bSame = True) Begin
+                    Move aKeys[iNext].iRecnum to aiGroup[SizeOfArray(aiGroup)]
+                    Increment iNext
+                End
+            Loop
+            If (SizeOfArray(aiGroup) > 1) Begin
+                // In record number order: the sort of the keys need not keep it.
+                Move (SortArray(aiGroup)) to aiGroup
+                Move aiGroup to aiGroups[SizeOfArray(aiGroups)]
+            End
+            Move iNext to iFirst
+        Loop
+        Function_Return aiGroups
+    End_Function
+
+    // Does the table have an index without Recnum - one that can be the primary key of a table without Recnum?
+    Function SqlPreflightTableHasKey Handle hTable Returns Boolean
+        Integer iLastIndex iIndex iSegments iSegment iField
+        Boolean bRecnum
+
+        Get_Attribute DF_FILE_LAST_INDEX_NUMBER of hTable to iLastIndex
+        For iIndex from 1 to iLastIndex
+            Get_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex to iSegments
+            If (iSegments > 0) Begin
+                Move False to bRecnum
+                For iSegment from 1 to iSegments
+                    Get_Attribute DF_INDEX_SEGMENT_FIELD of hTable iIndex iSegment to iField
+                    If (iField = 0) Begin
+                        Move True to bRecnum
+                    End
+                Loop
+                If (bRecnum = False) Begin
+                    Function_Return True
+                End
+            End
+        Loop
+        Function_Return False
+    End_Function
+
+    // A finding, added to the array.
+    Function _SqlPreflightAdd tSqlPreflightFinding[] aFindings Handle hTable String sTable Integer iCheck Integer iIndex String sColumn String sValue String sRecords String sText Returns tSqlPreflightFinding[]
+        tSqlPreflightFinding Finding
+
+        Move hTable   to Finding.hTable
+        Move sTable   to Finding.sTable
+        Move iCheck   to Finding.iCheck
+        Move iIndex   to Finding.iIndex
+        Move sColumn  to Finding.sColumn
+        Move sValue   to Finding.sValue
+        Move sRecords to Finding.sRecords
+        Move sText    to Finding.sText
+        Move Finding to aFindings[SizeOfArray(aFindings)]
+        Function_Return aFindings
+    End_Function
+
+    // The findings for one embedded table. Every record is read once, when a check needs the data; nothing is
+    // changed. Nothing for a table of a database driver, nor for an alias (its master is checked). The table is
+    // left open or closed as it was, and its record buffer cleared. The caller's Err is kept.
+    Function SqlPreflightTable Handle hTable tSqlPreflightSettings Settings Returns tSqlPreflightFinding[]
+        tSqlPreflightFinding[] aFindings
+        tSqlPreflightKey[][] aKeys
+        tSqlPreflightKey Key
+        Integer[][] aiSegFields
+        Integer[][] aiGroups
+        Boolean[][] abSegText
+        Integer[] aiIndexes aiDateFields aiDateTimeFields aiTextFields aiTextCodePages aiNoFields
+        Integer[] aiDateCounts aiDateTimeCounts aiTextCounts
+        Boolean[] abNoFlags
+        String sRootName sTable sName sProblem sValue sKey sColumns sValues sRecords
+        Boolean bCallersErr bIsSql bAlias bExists bWasOpen bOpen bRecnumSeg bCaseText bOK bFound bKeepsAll
+        Integer iFields iField iType iLastIndex iIndex iSegments iSegment iCase iItem iItems iRecnum iCount
+        Integer iCodePage iGroup iGroups iMember iMax iSlot
+        Date dValue dDateMin
+        DateTime dtValue
+
+        Move 20 to iMax // the most findings of a kind the report lists for a column or an index
+        If (hTable <= 0) Begin
+            Function_Return aFindings
+        End
+        Get_Attribute DF_FILE_ROOT_NAME of hTable to sRootName
+        Get _UtilTableIsSqlByRootName sRootName to bIsSql
+        If (bIsSql = True) Begin
+            Function_Return aFindings
+        End
+        Get UtilTableIsAlias hTable to bAlias
+        If (bAlias = True) Begin
+            Function_Return aFindings
+        End
+        Get_Attribute DF_FILE_LOGICAL_NAME of hTable to sTable
+
+        Get _ErrKeep to bCallersErr
+        Get _UtilTableExists hTable to bExists
+        Get_Attribute DF_FILE_OPENED of hTable to bWasOpen
+        Move bWasOpen to bOpen
+        If (bExists = True and bWasOpen = False) Begin
+            Set Error_Report_Mode to DUF_ERROR_NO_REPORT
+            Open hTable
+            Set Error_Report_Mode to DUF_ERROR_REPORT
+            Get_Attribute DF_FILE_OPENED of hTable to bOpen
+        End
+        If (bOpen = False) Begin
+            Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_NotChecked 0 "" "" "" "the table could not be opened." to aFindings
+            Get _ErrGiveBack bCallersErr to bOK
+            Function_Return aFindings
+        End
+
+        // 4. Names: the SQL table is named after the root name.
+        Get _TableNameOnly sRootName to sName
+        Get SqlPreflightNameProblem sName to sProblem
+        If (sProblem <> "") Begin
+            Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_Name 0 "" sName "" ("the table name is" * sProblem + ".") to aFindings
+        End
+        Get_Attribute DF_FILE_NUMBER_FIELDS of hTable to iFields
+        For iField from 1 to iFields
+            Get_Attribute DF_FIELD_TYPE of hTable iField to iType
+            Get_Attribute DF_FIELD_NAME of hTable iField to sName
+            If (iType <> DF_OVERLAP) Begin
+                Get SqlPreflightNameProblem sName to sProblem
+                If (sProblem <> "") Begin
+                    Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_Name 0 "" sName "" ("the column name is" * sProblem + ".") to aFindings
+                End
+            End
+            // The columns whose data is checked.
+            If (iType = DF_DATE and Settings.iDateMinYear > 0) Begin
+                Move iField to aiDateFields[SizeOfArray(aiDateFields)]
+            End
+            If (iType = DF_DATETIME and Settings.iDateTimeMinYear > 0) Begin
+                Move iField to aiDateTimeFields[SizeOfArray(aiDateTimeFields)]
+            End
+            If (iType = DF_ASCII or iType = DF_TEXT) Begin
+                Move iField to aiTextFields[SizeOfArray(aiTextFields)]
+                If (iType = DF_ASCII) Begin
+                    Get SqlPreflightTextKeepsAll Settings.sAsciiType Settings.iCodePage to bKeepsAll
+                End
+                Else Begin
+                    Get SqlPreflightTextKeepsAll Settings.sTextType Settings.iCodePage to bKeepsAll
+                End
+                Move (If(bKeepsAll, 0, Settings.iCodePage)) to iCodePage
+                Move iCodePage to aiTextCodePages[SizeOfArray(aiTextCodePages)]
+            End
+        Loop
+
+        // 5. No key.
+        If (Settings.bRecnum = False) Begin
+            Get SqlPreflightTableHasKey hTable to bOK
+            If (bOK = False) Begin
+                Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_NoKey 0 "" "" "" "every index has Recnum in it, or there is no index." to aFindings
+            End
+        End
+
+        // 1. The indexes whose keys can become one: no Recnum segment, and a case-sensitive text segment. The slot
+        // of an index that is left out is used again by the next one.
+        If (Settings.bCaseInsensitive = True) Begin
+            Get_Attribute DF_FILE_LAST_INDEX_NUMBER of hTable to iLastIndex
+            For iIndex from 1 to iLastIndex
+                Get_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex to iSegments
+                Move (SizeOfArray(aiIndexes)) to iSlot
+                Move False to bRecnumSeg
+                Move False to bCaseText
+                Move aiNoFields to aiSegFields[iSlot]
+                Move abNoFlags  to abSegText[iSlot]
+                For iSegment from 1 to iSegments
+                    Get_Attribute DF_INDEX_SEGMENT_FIELD of hTable iIndex iSegment to iField
+                    Move False to bOK
+                    If (iField = 0) Begin
+                        Move True to bRecnumSeg
+                    End
+                    Else Begin
+                        Get_Attribute DF_FIELD_TYPE of hTable iField to iType
+                        Move (iType = DF_ASCII or iType = DF_OVERLAP) to bOK
+                        If (bOK = True) Begin
+                            Get_Attribute DF_INDEX_SEGMENT_CASE of hTable iIndex iSegment to iCase
+                            If (iCase = DF_CASE_USED) Begin
+                                Move True to bCaseText
+                            End
+                        End
+                    End
+                    Move iField to aiSegFields[iSlot][iSegment - 1]
+                    Move bOK    to abSegText[iSlot][iSegment - 1]
+                Loop
+                If (iSegments > 0 and bRecnumSeg = False and bCaseText = True) Begin
+                    Move iIndex to aiIndexes[iSlot]
+                End
+            Loop
+            Move (ResizeArray(aiSegFields, SizeOfArray(aiIndexes))) to aiSegFields
+            Move (ResizeArray(abSegText,   SizeOfArray(aiIndexes))) to abSegText
+        End
+
+        // 1, 2 and 3: read the records, once.
+        Move (SizeOfArray(aiIndexes)) to iItems
+        If (iItems > 0 or SizeOfArray(aiDateFields) > 0 or SizeOfArray(aiDateTimeFields) > 0 or SizeOfArray(aiTextFields) > 0) Begin
+            Move (ResizeArray(aKeys,            iItems)) to aKeys
+            Move (ResizeArray(aiDateCounts,     SizeOfArray(aiDateFields), 0))     to aiDateCounts
+            Move (ResizeArray(aiDateTimeCounts, SizeOfArray(aiDateTimeFields), 0)) to aiDateTimeCounts
+            Move (ResizeArray(aiTextCounts,     SizeOfArray(aiTextFields), 0))     to aiTextCounts
+            Move (DateSet((Settings.iDateMinYear max 1), 1, 1)) to dDateMin
+            Move 0 to iCount
+            Clear hTable
+            Repeat
+                Vfind hTable 0 GT
+                Move (Found) to bFound
+                If (bFound = True) Begin
+                    Get_Field_Value hTable 0 to iRecnum
+
+                    For iItem from 0 to (iItems - 1)
+                        Move "" to sKey
+                        For iSegment from 0 to (SizeOfArray(aiSegFields[iItem]) - 1)
+                            Move aiSegFields[iItem][iSegment] to iField
+                            Get_Field_Value hTable iField to sValue
+                            Move (Rtrim(sValue)) to sValue
+                            If (abSegText[iItem][iSegment] = True) Begin
+                                Move (Uppercase(sValue)) to sValue
+                            End
+                            Move (sKey + String(Length(sValue)) + ":" + sValue) to sKey
+                        Loop
+                        Move sKey    to Key.sKey
+                        Move iRecnum to Key.iRecnum
+                        Move Key to aKeys[iItem][iCount]
+                    Loop
+
+                    For iItem from 0 to (SizeOfArray(aiDateFields) - 1)
+                        Move aiDateFields[iItem] to iField
+                        Get_Field_Value hTable iField to dValue
+                        If (dValue <> 0) Begin
+                            If (dValue < dDateMin) Begin
+                                Move (aiDateCounts[iItem] + 1) to aiDateCounts[iItem]
+                                If (aiDateCounts[iItem] <= iMax) Begin
+                                    Get_Attribute DF_FIELD_NAME of hTable iField to sName
+                                    Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_EarlyDate 0 sName ('"' + String(dValue) + '"') (String(iRecnum)) ("before" * String(Settings.iDateMinYear) + "-01-01, the first date of a" * Settings.sDateType * "column.") to aFindings
+                                End
+                            End
+                        End
+                    Loop
+
+                    For iItem from 0 to (SizeOfArray(aiDateTimeFields) - 1)
+                        Move aiDateTimeFields[iItem] to iField
+                        Get_Field_Value hTable iField to dtValue
+                        If (IsDateValid(dtValue)) Begin
+                            If (DateGetYear(dtValue) < Settings.iDateTimeMinYear) Begin
+                                Move (aiDateTimeCounts[iItem] + 1) to aiDateTimeCounts[iItem]
+                                If (aiDateTimeCounts[iItem] <= iMax) Begin
+                                    Get_Attribute DF_FIELD_NAME of hTable iField to sName
+                                    Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_EarlyDate 0 sName ('"' + String(dtValue) + '"') (String(iRecnum)) ("before" * String(Settings.iDateTimeMinYear) + "-01-01, the first date of a" * Settings.sDateTimeType * "column.") to aFindings
+                                End
+                            End
+                        End
+                    Loop
+
+                    For iItem from 0 to (SizeOfArray(aiTextFields) - 1)
+                        Move aiTextFields[iItem] to iField
+                        Get_Field_Value hTable iField to sValue
+                        Get SqlPreflightTextProblem sValue aiTextCodePages[iItem] to sProblem
+                        If (sProblem <> "") Begin
+                            Move (aiTextCounts[iItem] + 1) to aiTextCounts[iItem]
+                            If (aiTextCounts[iItem] <= iMax) Begin
+                                Get_Attribute DF_FIELD_NAME of hTable iField to sName
+                                Get _SqlPreflightShowText sValue to sValue
+                                Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_Character 0 sName ('"' + sValue + '"') (String(iRecnum)) ("it has" * sProblem + ".") to aFindings
+                            End
+                        End
+                    Loop
+                    Increment iCount
+                End
+            Until (bFound = False)
+
+            // The rest of a kind, after the ones listed.
+            For iItem from 0 to (SizeOfArray(aiDateFields) - 1)
+                If (aiDateCounts[iItem] > iMax) Begin
+                    Move aiDateFields[iItem] to iField
+                    Get_Attribute DF_FIELD_NAME of hTable iField to sName
+                    Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_More 0 sName "" "" ("and" * String(aiDateCounts[iItem] - iMax) * "more early dates in this column.") to aFindings
+                End
+            Loop
+            For iItem from 0 to (SizeOfArray(aiDateTimeFields) - 1)
+                If (aiDateTimeCounts[iItem] > iMax) Begin
+                    Move aiDateTimeFields[iItem] to iField
+                    Get_Attribute DF_FIELD_NAME of hTable iField to sName
+                    Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_More 0 sName "" "" ("and" * String(aiDateTimeCounts[iItem] - iMax) * "more early dates in this column.") to aFindings
+                End
+            Loop
+            For iItem from 0 to (SizeOfArray(aiTextFields) - 1)
+                If (aiTextCounts[iItem] > iMax) Begin
+                    Move aiTextFields[iItem] to iField
+                    Get_Attribute DF_FIELD_NAME of hTable iField to sName
+                    Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_More 0 sName "" "" ("and" * String(aiTextCounts[iItem] - iMax) * "more texts with such characters in this column.") to aFindings
+                End
+            Loop
+
+            // 1. The keys that become one, with the values of their records.
+            For iItem from 0 to (iItems - 1)
+                Move "" to sColumns
+                For iSegment from 0 to (SizeOfArray(aiSegFields[iItem]) - 1)
+                    Move aiSegFields[iItem][iSegment] to iField
+                    If (iField = 0) Begin
+                        Move "RECNUM" to sName
+                    End
+                    Else Begin
+                        Get_Attribute DF_FIELD_NAME of hTable iField to sName
+                    End
+                    Move (sColumns + If(sColumns = "", "", ", ") + sName) to sColumns
+                Loop
+                Get SqlPreflightDuplicateKeys (aKeys[iItem]) to aiGroups
+                Move (SizeOfArray(aiGroups)) to iGroups
+                For iGroup from 0 to ((iGroups min iMax) - 1)
+                    Move "" to sValues
+                    Move "" to sRecords
+                    For iMember from 0 to (SizeOfArray(aiGroups[iGroup]) - 1)
+                        Move aiGroups[iGroup][iMember] to iRecnum
+                        Clear hTable
+                        Set_Field_Value hTable 0 to iRecnum
+                        Vfind hTable 0 EQ
+                        Move (Found) to bFound
+                        Move "" to sValue
+                        If (bFound = True) Begin
+                            For iSegment from 0 to (SizeOfArray(aiSegFields[iItem]) - 1)
+                                Move aiSegFields[iItem][iSegment] to iField
+                                Get_Field_Value hTable iField to sKey
+                                Move (sValue + If(iSegment = 0, "", ", ") + Rtrim(sKey)) to sValue
+                            Loop
+                        End
+                        Get _SqlPreflightShowText sValue to sValue
+                        Move (sValues + If(iMember = 0, "", " / ") + '"' + sValue + '"') to sValues
+                        Move (sRecords + If(iMember = 0, "", ", ") + String(iRecnum)) to sRecords
+                    Loop
+                    Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_DuplicateKey aiIndexes[iItem] sColumns sValues sRecords ("one key of index" * String(aiIndexes[iItem]) * "on the server.") to aFindings
+                Loop
+                If (iGroups > iMax) Begin
+                    Get _SqlPreflightAdd aFindings hTable sTable C_SqlPreflight_More aiIndexes[iItem] sColumns "" "" ("and" * String(iGroups - iMax) * "more keys of index" * String(aiIndexes[iItem]) * "that become one.") to aFindings
+                End
+            Loop
+            Clear hTable
+        End
+
+        If (bWasOpen = False) Begin
+            Close hTable
+        End
+        Get _ErrGiveBack bCallersErr to bOK
+        Function_Return aFindings
+    End_Function
+
+    // The embedded tables of the Filelist that the pre-flight check reads: no table of a database driver, no alias.
+    Function SqlPreflightTablesOfFilelist Returns Handle[]
+        Handle[] ahTables
+        Handle hTable
+        String sRootName
+        Boolean bIsSql bAlias
+
+        Move 0 to hTable
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of hTable to hTable
+            If (hTable > 0) Begin
+                Get_Attribute DF_FILE_ROOT_NAME of hTable to sRootName
+                Get _UtilTableIsSqlByRootName sRootName to bIsSql
+                If (bIsSql = False and Trim(sRootName) <> "") Begin
+                    Get UtilTableIsAlias hTable to bAlias
+                    If (bAlias = False) Begin
+                        Move hTable to ahTables[SizeOfArray(ahTables)]
+                    End
+                End
+            End
+        Until (hTable = 0)
+        Function_Return ahTables
+    End_Function
+
+    // The findings for the tables, one after the other; the status panel names the table being read.
+    Function SqlPreflightTables Handle[] ahTables tSqlPreflightSettings Settings Returns tSqlPreflightFinding[]
+        tSqlPreflightFinding[] aFindings aTableFindings
+        Integer iTable iItem
+        Handle hTable
+        String sTable
+
+        For iTable from 0 to (SizeOfArray(ahTables) - 1)
+            Move ahTables[iTable] to hTable
+            Get_Attribute DF_FILE_LOGICAL_NAME of hTable to sTable
+            Set Action_Text of ghoStatusPanel to ("Reads" * sTable + "...")
+            Get SqlPreflightTable hTable Settings to aTableFindings
+            For iItem from 0 to (SizeOfArray(aTableFindings) - 1)
+                Move aTableFindings[iItem] to aFindings[SizeOfArray(aFindings)]
+            Loop
+        Loop
+        Set Action_Text of ghoStatusPanel to ""
+        Function_Return aFindings
+    End_Function
+
+    // The heading of a kind of finding in the report.
+    Function _SqlPreflightCheckName Integer iCheck Returns String
+        Case Begin
+            Case (iCheck = C_SqlPreflight_NotChecked)
+                Function_Return "Not checked"
+            Case (iCheck = C_SqlPreflight_DuplicateKey)
+                Function_Return "Duplicate key"
+            Case (iCheck = C_SqlPreflight_EarlyDate)
+                Function_Return "Early date"
+            Case (iCheck = C_SqlPreflight_Character)
+                Function_Return "Character"
+            Case (iCheck = C_SqlPreflight_Name)
+                Function_Return "Name"
+            Case (iCheck = C_SqlPreflight_NoKey)
+                Function_Return "No primary key"
+        Case End
+        Function_Return "More"
+    End_Function
+
+    // What a kind of finding means, for the end of the report.
+    Function _SqlPreflightCheckMeaning Integer iCheck Returns String[]
+        String[] asLines
+
+        Case Begin
+            Case (iCheck = C_SqlPreflight_DuplicateKey)
+                Move "Duplicate key: the database's collation ignores case, so keys that differ in the table only in" to asLines[0]
+                Move "  upper and lower case are one key on the server. Making the index stops the conversion. Change" to asLines[1]
+                Move "  one of the values before the conversion." to asLines[2]
+                Case Break
+            Case (iCheck = C_SqlPreflight_EarlyDate)
+                Move "Early date: the driver makes the column a type that holds no date before the one named. The" to asLines[0]
+                Move "  conversion stops at the record. Such a date is often a typing error, such as the year 24 for 2024." to asLines[1]
+                Case Break
+            Case (iCheck = C_SqlPreflight_Character)
+                Move "Character: a control character (code below 32, apart from tab, CR and LF) is often binary data or a" to asLines[0]
+                Move "  typing error; the server keeps it, but a report, an export or another program can stumble on it." to asLines[1]
+                Move "  A character that the database's code page does not have is kept as a ? in a char or varchar column." to asLines[2]
+                Case Break
+            Case (iCheck = C_SqlPreflight_Name)
+                Move "Name: a reserved word in SQL Server (such as ORDER or USER) must be written in brackets, [ORDER], in" to asLines[0]
+                Move "  SQL that names it - in a script, a report tool, or SQL written by hand. A name over 128 characters" to asLines[1]
+                Move "  is too long for SQL Server." to asLines[2]
+                Case Break
+            Case (iCheck = C_SqlPreflight_NoKey)
+                Move "No primary key: a table converted without the Recnum column needs an index without Recnum for its" to asLines[0]
+                Move "  primary key. Add one, or convert this table with Recnum." to asLines[1]
+                Case Break
+            Case (iCheck = C_SqlPreflight_NotChecked)
+                Move "Not checked: the table could not be opened. Is its data file there, and is it free?" to asLines[0]
+                Case Break
+        Case End
+        Function_Return asLines
+    End_Function
+
+    // The text report of a pre-flight check: what it went by, the findings table by table, and what they mean.
+    // UTF-8 from DataFlex 20 (OEM before it), like the update log. False when the file could not be made.
+    Function SqlPreflightReportWrite String sReportFile tSqlPreflightSettings Settings tSqlPreflightFinding[] aFindings Integer iTables Returns Boolean
+        Integer iCh iItem iSize iCheck iLine
+        Boolean[] abUsed
+        String[] asLines
+        String sFilelist sLine sCodePage sCase
+        Handle hTable
+
+        Get Seq_Open_Output_Channel sReportFile to iCh
+        If (iCh = DF_SEQ_CHANNEL_ERROR) Begin
+            Function_Return False
+        End
+        Get_Attribute DF_FILELIST_NAME to sFilelist
+        Move (SizeOfArray(aFindings)) to iSize
+        Move ("code page" * String(Settings.iCodePage)) to sCodePage
+        If (Settings.iCodePage = 0) Begin
+            Move "code page not known" to sCodePage
+        End
+        If (Settings.iCodePage = 65001) Begin
+            Move "UTF-8" to sCodePage
+        End
+        Move (If(Settings.bCaseInsensitive, "ignores case", "case-sensitive")) to sCase
+        If (Settings.bAccentInsensitive = True) Begin
+            Move (sCase + ", ignores accents") to sCase
+        End
+
+        #IF (!@ > 191)
+            Write channel iCh C_BOM_UTF8
+        #ENDIF
+        Writeln channel iCh CS_DatabaseUpdateFramework
+        Writeln channel iCh " ***  SQL PRE-FLIGHT REPORT  ***"
+        Writeln channel iCh ""
+        Writeln channel iCh "      What a conversion of the embedded tables to MS SQL Server would stop at or change."
+        Writeln channel iCh "      Nothing was changed."
+        Writeln channel iCh ""
+        Writeln channel iCh ("      Date & Time     :" * String(CurrentDateTime()))
+        Writeln channel iCh ("      Filelist.cfg    :" * sFilelist)
+        Writeln channel iCh ("      Database        :" * Settings.sDatabase)
+        Writeln channel iCh ("      Collation       :" * Settings.sCollation + "," * sCodePage + "," * sCase)
+        Writeln channel iCh ("      ASCII column    :" * If(Settings.sAsciiType = "", "type not known", Settings.sAsciiType))
+        Writeln channel iCh ("      Text column     :" * If(Settings.sTextType = "", "type not known", Settings.sTextType))
+        Writeln channel iCh ("      Date column     :" * If(Settings.sDateType = "", "type not known", Settings.sDateType))
+        Writeln channel iCh ("      DateTime column :" * If(Settings.sDateTimeType = "", "type not known", Settings.sDateTimeType))
+        Writeln channel iCh ("      Recnum column   :" * If(Settings.bRecnum, "yes", "no"))
+        Writeln channel iCh ("      Tables checked  :" * String(iTables))
+        Writeln channel iCh ("      Findings        :" * String(iSize))
+        If (Settings.bAccentInsensitive = True) Begin
+            Writeln channel iCh ""
+            Writeln channel iCh "      The collation ignores accents too: keys that differ only in an accent are one key on the"
+            Writeln channel iCh "      server as well. This check does not look for those."
+        End
+
+        Move -1 to hTable
+        For iItem from 0 to (iSize - 1)
+            If (aFindings[iItem].hTable <> hTable) Begin
+                Move aFindings[iItem].hTable to hTable
+                Writeln channel iCh ""
+                Writeln channel iCh ("TABLE" * aFindings[iItem].sTable * "(number" * String(hTable) + ")")
+            End
+            Move aFindings[iItem].iCheck to iCheck
+            Move True to abUsed[iCheck]
+            Move ("  " + _SqlPreflightCheckName(Self, iCheck)) to sLine
+            If (aFindings[iItem].sColumn <> "") Begin
+                Move (sLine + ":" * aFindings[iItem].sColumn) to sLine
+            End
+            If (aFindings[iItem].sValue <> "") Begin
+                Move (sLine + ":" * aFindings[iItem].sValue) to sLine
+            End
+            If (aFindings[iItem].sRecords <> "") Begin
+                Move (sLine * "(record" + If(Pos(",", aFindings[iItem].sRecords) > 0, "s", "") * aFindings[iItem].sRecords + ")") to sLine
+            End
+            Move (sLine * "-" * aFindings[iItem].sText) to sLine
+            Writeln channel iCh sLine
+        Loop
+
+        Writeln channel iCh ""
+        If (iSize = 0) Begin
+            Writeln channel iCh "Nothing found."
+        End
+        Else Begin
+            Writeln channel iCh ""
+            Writeln channel iCh "WHAT THE FINDINGS MEAN"
+            For iCheck from C_SqlPreflight_NotChecked to C_SqlPreflight_NoKey
+                If (iCheck < SizeOfArray(abUsed)) Begin
+                    If (abUsed[iCheck] = True) Begin
+                        Get _SqlPreflightCheckMeaning iCheck to asLines
+                        Writeln channel iCh ""
+                        For iLine from 0 to (SizeOfArray(asLines) - 1)
+                            Writeln channel iCh asLines[iLine]
+                        Loop
+                    End
+                End
+            Loop
+        End
+        Send Seq_Close_Channel iCh
+        Function_Return True
+    End_Function
+
+    // The whole pre-flight check: the settings of the connected database (sDatabase "": the connection's), every
+    // embedded table of the Filelist apart from aliases, and the report sReportFile. Answers the number of
+    // findings; -1 when it could not run (no MS SQL Server connection) or the report could not be written.
+    // For an update program's OnPreUpdate, before ApiTableConvertToSql.
+    Function SqlPreflightRun String sDatabase String sReportFile Returns Integer
+        tSqlPreflightSettings Settings
+        tSqlPreflightFinding[] aFindings
+        Handle[] ahTables
+        Boolean bOK
+
+        Get SqlPreflightSettings sDatabase to Settings
+        If (Settings.sCollation = "") Begin
+            Function_Return -1
+        End
+        Get SqlPreflightTablesOfFilelist to ahTables
+        Get SqlPreflightTables ahTables Settings to aFindings
+        Get SqlPreflightReportWrite sReportFile Settings aFindings (SizeOfArray(ahTables)) to bOK
+        If (bOK = False) Begin
+            Function_Return -1
+        End
+        Function_Return (SizeOfArray(aFindings))
+    End_Function
+
     // Returns True if the passed table handle is open.
     Function IsOpen Handle hTable Returns Boolean
         Boolean bIsOpen

@@ -233,6 +233,19 @@ Object oMain is a Panel
 
             End_Object
 
+            Object oSqlPreflight_MenuItem is a cCJMenuItem
+                Set psCaption to "Pre-flight"
+                Set psDescription to "SQL Pre-flight Check"
+                Set psToolTip to "SQL Pre-flight Check: what a conversion of the embedded tables to MS SQL Server would stop at or change"
+                Set psImage to "DatabaseLookup.ico"
+                Set peControlStyle to xtpButtonIconAndCaption
+
+                Procedure OnExecute Variant vCommandBarControl
+                    Forward Send OnExecute vCommandBarControl
+                    Send ActivateSqlPreflight of (Client_Id(phoMainPanel(ghoApplication)))
+                End_Procedure
+            End_Object
+
             Object oAddToStudio_MenuItem is a cCJMenuItem
                 Set psCaption to "Add to Studio"
                 Set psDescription to "Add to Studio"
@@ -287,6 +300,7 @@ Object oMain is a Panel
     Object oClientArea is a ClientArea
         Use ManageSQLConnections.dg
         Use AddToStudio.dg     
+        Use SqlPreflight.dg
         Use FileListFixerView.vw
 
         Use StdAbout.pkg

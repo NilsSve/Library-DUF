@@ -558,6 +558,59 @@ Struct tAPIColumnPlan
     tAPIColumnStep[] aSteps
 End_Struct
 
+// The SQL pre-flight check (the SqlPreflight functions of cDbUpdateFunctionLibrary.pkg): what a conversion of an
+// embedded table to MS SQL Server would stop at or change, found before the conversion. The kinds of finding:
+Define C_SqlPreflight_NotChecked   for 0   // the table could not be opened
+Define C_SqlPreflight_DuplicateKey for 1   // keys that are two in the table and one under the database's collation
+Define C_SqlPreflight_EarlyDate    for 2   // a date before the first date the SQL column can hold
+Define C_SqlPreflight_Character    for 3   // a control character, or a character the database's code page lacks
+Define C_SqlPreflight_Name         for 4   // a table or column name that is a reserved word, or too long
+Define C_SqlPreflight_NoKey        for 5   // no index without Recnum: no primary key without the Recnum column
+Define C_SqlPreflight_More         for 6   // more of a kind in a column or index than the report lists
+
+// What the checks go by: the database's collation and what the driver makes of the DataFlex types
+// (SqlPreflightSettings fills it in from the connection).
+Struct tSqlPreflightSettings
+    String  sDatabase
+    String  sCollation
+    Integer iCodePage           // of the collation; 0 = not known, 65001 = UTF-8
+    Boolean bCaseInsensitive    // _CI in the collation: "abc" and "ABC" are one key
+    Boolean bAccentInsensitive  // _AI in the collation: "e" and an e with an accent are one key
+    String  sAsciiType          // the SQL type the driver gives an ASCII column: nvarchar, char, ...
+    String  sTextType           // of a Text column
+    String  sDateType           // of a Date column: date, datetime, ...
+    String  sDateTimeType       // of a DateTime column: datetime2, datetime, ...
+    Integer iDateMinYear        // the first year a Date column holds; 0 = any year
+    Integer iDateTimeMinYear    // the first year a DateTime column holds; 0 = any year
+    Boolean bRecnum             // the conversion keeps a Recnum column (pbRecnum)
+End_Struct
+
+// One finding. sColumn is the column, or the columns of an index; sValue what was found (a key, a date, a text, a
+// name); sRecords the record numbers it is in.
+Struct tSqlPreflightFinding
+    Handle  hTable
+    String  sTable
+    Integer iCheck
+    Integer iIndex
+    String  sColumn
+    String  sValue
+    String  sRecords
+    String  sText
+End_Struct
+
+// The key of a record as the database would compare it (SqlPreflightDuplicateKeys).
+Struct tSqlPreflightKey
+    String  sKey
+    Integer iRecnum
+End_Struct
+
+// The SQL pre-flight check tests a text against the database's code page: DataFlex 20 and later hold text as
+// Unicode. (On 19.1 the test is an ANSI round trip.)
+#IF (!@ > 191)
+{ Visibility=Private }
+External_Function DUF_WinAPI_WideCharToMultiByte "WideCharToMultiByte" Kernel32.dll UInteger uCodePage DWord dwFlags WString wsText Integer cchWideChar Pointer lpMultiByteStr Integer cbMultiByte Pointer lpDefaultChar Pointer lpUsedDefaultChar Returns Integer
+#ENDIF
+
 // SQL Key-Word Constants:  CI_SQLSelect CI_SQLName CI_SQLFrom  CI_SQLSys
 // Used by the _SqlFindKeyWord function to return a proper keyword depending on the backend SQL,
 // i.e. one of the EN_DbTypeXXX members from the Enum_list above.
