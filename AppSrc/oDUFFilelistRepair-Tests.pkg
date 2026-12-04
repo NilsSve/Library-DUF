@@ -160,4 +160,130 @@ Object oDUFFilelistRepair_Tests is a cTestFixture
         Send AssertIAreEqual 1 (SizeOfArray(asFiles)) "One file is left."
         Send AssertSAreEqual "Orders.dat" asFiles[0] "Orders.dat."
     End_Procedure
+
+    // The ticked rows of the Convert grids are the tables they name: in any case, never the alias of the same root
+    // name, once each, and a row whose table left the Filelist names none (2026-12-04).
+    { Published=True }
+    Procedure Test_The_Ticked_Rows_Of_A_Convert_Grid_Name_Their_Tables
+        tFilelist[] FilelistTables
+        String[] asRows asEmpty
+        Handle[] ahTables
+        Handle ho
+        Move (oRepair(Self)) to ho
+        Move "Customer"        to FilelistTables[0].sRootName
+        Move 5                 to FilelistTables[0].hTable
+        Move True              to FilelistTables[0].bIsAlias
+        Move "Customer"        to FilelistTables[1].sRootName
+        Move 1                 to FilelistTables[1].hTable
+        Move "MSSQLDRV:Vendor" to FilelistTables[2].sRootName
+        Move 2                 to FilelistTables[2].hTable
+        Move "Orders"          to FilelistTables[3].sRootName
+        Move 3                 to FilelistTables[3].hTable
+
+        Move "customer.dat" to asRows[0]
+        Move "Orders.dat"   to asRows[1]
+        Move "Customer.dat" to asRows[2]
+        Move "Gone.dat"     to asRows[3]
+        Get ConvertGridTables of ho FilelistTables asRows ".dat" to ahTables
+        Send AssertIAreEqual 2 (SizeOfArray(ahTables)) "Two tables: Customer once, and Orders; Gone is not in the Filelist."
+        If (SizeOfArray(ahTables) = 2) Begin
+            Send AssertIAreEqual 1 ahTables[0] "Customer is table 1, not its alias 5."
+            Send AssertIAreEqual 3 ahTables[1] "Orders is table 3."
+        End
+
+        Move asEmpty to asRows
+        Move "MSSQLDRV:Vendor.int" to asRows[0]
+        Get ConvertGridTables of ho FilelistTables asRows ".int" to ahTables
+        Send AssertIAreEqual 1 (SizeOfArray(ahTables)) "The SQL grid's row names one table."
+        If (SizeOfArray(ahTables) = 1) Begin
+            Send AssertIAreEqual 2 ahTables[0] "Vendor is table 2."
+        End
+        Get ConvertGridTables of ho FilelistTables asRows ".dat" to ahTables
+        Send AssertIAreEqual 0 (SizeOfArray(ahTables)) "With the other extension it names none."
+    End_Procedure
+
+    // The confirmation lists the first ten tables, and how many more there are.
+    { Published=True }
+    Procedure Test_The_Confirmation_Lists_Ten_Tables_And_How_Many_More
+        String[] asRows
+        String sText
+        Integer iCount
+        Handle ho
+        Move (oRepair(Self)) to ho
+        Move "A.dat" to asRows[0]
+        Move "B.dat" to asRows[1]
+        Get ConvertTableListText of ho asRows to sText
+        Send AssertSAreEqual "    A.dat\n    B.dat" sText "Two tables, one a line."
+
+        For iCount from 2 to 11
+            Move ("T" + String(iCount) + ".dat") to asRows[iCount]
+        Loop
+        Get ConvertTableListText of ho asRows to sText
+        Send Assert (sText contains "    T9.dat") "The tenth table is listed."
+        Send AssertFalse (sText contains "T10.dat") "The eleventh is not."
+        Send Assert (Right(sText, 16) = "\n    and 2 more") ("It ends with how many more:" * Right(sText, 16))
+    End_Procedure
+
+    // A conversion needs a database driver, a connection ID and a connection string: the login of a Filelist with
+    // embedded tables only has none of them.
+    { Published=True }
+    Procedure Test_A_Conversion_Needs_A_Driver_A_Connection_ID_And_A_String
+        tSQLConnection SQLConnection
+        Boolean bUsable
+        Handle ho
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        // The program's handle of the library, as cDUFFilelistRepair.pkg sets it.
+        Move ghoDbUpdateFunctionLibrary to ghoDUF
+        Move (oRepair(Self)) to ho
+
+        Move MSSQLDRV_ID   to SQLConnection.sDriverID
+        Move "DUFTest"     to SQLConnection.sConnectionID
+        Move "SERVER=(local)\SQLEXPRESS;Trusted_Connection=yes;DATABASE=DUFTest" to SQLConnection.sConnectionString
+        Get ConvertConnectionIsUsable of ho SQLConnection to bUsable
+        Send Assert bUsable "MS SQL Server, with an ID and a string."
+
+        Move "" to SQLConnection.sConnectionString
+        Get ConvertConnectionIsUsable of ho SQLConnection to bUsable
+        Send AssertFalse bUsable "No connection string."
+
+        Move "SERVER=x" to SQLConnection.sConnectionString
+        Move ""         to SQLConnection.sConnectionID
+        Get ConvertConnectionIsUsable of ho SQLConnection to bUsable
+        Send AssertFalse bUsable "No connection ID."
+
+        Move "DUFTest"   to SQLConnection.sConnectionID
+        Move DATAFLEX_ID to SQLConnection.sDriverID
+        Get ConvertConnectionIsUsable of ho SQLConnection to bUsable
+        Send AssertFalse bUsable "The DataFlex driver."
+    End_Procedure
+
+    // The confirmation names the login, and the end of a run says what it did.
+    { Published=True }
+    Procedure Test_The_Texts_Of_A_Conversion
+        tSQLConnection SQLConnection
+        tDUFConvertResult Result
+        String sText
+        Handle ho
+        Move (oRepair(Self)) to ho
+
+        Move MSSQLDRV_ID to SQLConnection.sDriverID
+        Move "(local)"   to SQLConnection.sServer
+        Move "Order"     to SQLConnection.sDatabase
+        Get ConvertConnectionText of ho SQLConnection to sText
+        Send AssertSAreEqual (MSSQLDRV_ID + ", server (local), database Order") sText "Driver, server and database."
+
+        Move 3 to Result.iConverted
+        Get ConvertResultText of ho Result "converted to SQL" to sText
+        Send AssertSAreEqual "Ready! 3 table(s) converted to SQL." sText "All went well."
+
+        Move 1    to Result.iFailed
+        Move 1    to Result.iSkipped
+        Move True to Result.bCancelled
+        Get ConvertResultText of ho Result "converted to SQL" to sText
+        Send Assert (sText contains "1 table(s) could not be converted") "A table failed."
+        Send Assert (sText contains "FlexErrs was left out") "FlexErrs was left out."
+        Send Assert (sText contains "The run was cancelled") "The run was cancelled."
+    End_Procedure
 End_Object

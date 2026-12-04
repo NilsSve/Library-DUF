@@ -88,6 +88,7 @@ Object oSqlPreflight_Tests is a cTestFixture
                 Loop
             End
             EraseFile (sFolder + "\Report.txt")
+            EraseFile (sFolder + "\ReportOK.txt")
             EraseFile (sFolder + "\Filelist.cfg")
             Move (vRemoveDirectory(sFolder)) to iVoid
         End
@@ -445,6 +446,52 @@ Object oSqlPreflight_Tests is a cTestFixture
         Send Assert (sAll contains "WHAT THE FINDINGS MEAN") "What the findings mean follows."
         Send Assert (sAll contains "MAKING THE INDEX STOPS THE CONVERSION.") "The duplicate key is explained."
         Send AssertFalse (sAll contains "EARLY DATE:") "No early date is listed for a date column."
+    End_Procedure
+
+    // A check without findings ends with "All is OK." (It said "Nothing found.": 2026-12-04.)
+    { Published=True }
+    Procedure Test_A_Report_Without_Findings_Says_All_Is_OK
+        tSqlPreflightSettings Settings
+        tSqlPreflightFinding[] aFindings
+        String sFile sLine sAll
+        Integer iCh
+        Boolean bOK bEof
+
+        Get MakeSettings "Latin1_General_100_CI_AS" 1252 "nvarchar" "date" False to Settings
+        Move (psFolder(Self) + "\ReportOK.txt") to sFile
+        Get SqlPreflightReportWrite of ghoDbUpdateFunctionLibrary sFile Settings aFindings 2 to bOK
+        Send Assert bOK "The report is written."
+
+        Get Seq_Open_Input_Channel sFile to iCh
+        Send Assert (iCh <> DF_SEQ_CHANNEL_ERROR) "The report can be read."
+        If (iCh <> DF_SEQ_CHANNEL_ERROR) Begin
+            Repeat
+                Readln channel iCh sLine
+                Move (SeqEof) to bEof
+                Move (sAll + sLine + "|") to sAll
+            Until (bEof = True)
+            Send Seq_Close_Channel iCh
+        End
+        Send Assert (sAll contains "|All is OK.|") "It ends with All is OK."
+        Send AssertFalse (sAll contains "Nothing found") "Not with Nothing found."
+        Send AssertFalse (sAll contains "WHAT THE FINDINGS MEAN") "Nothing to explain."
+    End_Procedure
+
+    // The report's file name: in the folder given, else in the temp folder; the date and the time to the minute.
+    { Published=True }
+    Procedure Test_The_Report_File_Name_Has_Its_Folder_And_The_Time
+        String sName sTemp
+
+        Get SqlPreflightReportFileName of ghoDbUpdateFunctionLibrary "C:\Reports" to sName
+        Send Assert (Left(sName, 30) = "C:\Reports\DUFPreConvertCheck2") ("In the folder given:" * sName)
+        Send AssertIAreEqual 46 (Length(sName)) ("Date, time and .txt:" * sName)
+        Send AssertSAreEqual ".txt" (Right(sName, 4)) "A text file."
+        Send AssertSAreEqual "_" (Mid(sName, 1, 38)) "The date, then _ and the time."
+
+        Get_Environment "TEMP" to sTemp
+        Get SqlPreflightReportFileName of ghoDbUpdateFunctionLibrary "" to sName
+        Send Assert (Lowercase(sName) contains "dufpreconvertcheck") ("The temp folder:" * sName)
+        Send Assert (Lowercase(Left(sName, Length(sTemp))) = Lowercase(sTemp)) ("It starts with the temp folder:" * sName)
     End_Procedure
 
 End_Object

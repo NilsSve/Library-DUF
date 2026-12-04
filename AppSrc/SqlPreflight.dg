@@ -190,7 +190,6 @@ Object oSqlPreflight_dg is a ModalPanel
     Procedure ReadSettings
         tSqlPreflightSettings Settings
         String sDriverID sFilelist sLogFile sFolder sCodePage sCase
-        DateTime dtNow
         Boolean bOK
 
         Get_Attribute DF_FILELIST_NAME to sFilelist
@@ -230,12 +229,7 @@ Object oSqlPreflight_dg is a ModalPanel
         If (sLogFile <> "") Begin
             Get ParseFolderName sLogFile to sFolder
         End
-        If (sFolder = "") Begin
-            Get_Environment "TEMP" to sFolder
-        End
-        Get vFolderFormat sFolder to sFolder
-        Move (CurrentDateTime()) to dtNow
-        Set Value of oReport_fm to (sFolder + "DUFPreConvertCheck" + String(DateGetYear(dtNow)) + Right("0" + String(DateGetMonth(dtNow)), 2) + Right("0" + String(DateGetDay(dtNow)), 2) + "_" + Right("0" + String(DateGetHour(dtNow)), 2) + Right("0" + String(DateGetMinute(dtNow)), 2) + ".txt")
+        Set Value of oReport_fm to (SqlPreflightReportFileName(ghoDbUpdateFunctionLibrary, sFolder))
     End_Procedure
 
     // Reads the ticked tables, writes the report and opens it.

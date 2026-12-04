@@ -50,6 +50,15 @@ A pre-convert check for the conversion to Microsoft SQL Server. See "Pre-convert
   have no primary key without the Recnum column.
 - The DUF Code Generator and the DUF SQL Repair Utility have a **Pre-Convert Check** button: tick the tables, click Check,
   and the report opens.
+- The Convert tab of the DUF SQL Repair Utility converts: tick tables and click **Convert .dat -> SQL** or **Convert
+  SQL -> Dat**. A question lists the tables and the connection first. Filelist.cfg, the tables' `.int` files and the
+  `.dat` files that are replaced are copied to a new backup folder before anything changes. For MS SQL Server the
+  Pre-Convert Check of the ticked tables can run first. FlexErrs is never converted.
+- A Pre-Convert Check report without findings ends with "All is OK." (it said "Nothing found."), and
+  `SqlPreflightReportFileName` gives a report its file name.
+- `SqlTableConvertToEmbedded` keeps a system table a system table. It gave every table room for 16711679 records, and
+  an embedded table with room for more than 1 is no system table.
+- `ApiTableCopyData` no longer logs error 4285 for each table it copies into an embedded table.
 
 ## What is new in 1.0.13
 

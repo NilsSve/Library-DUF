@@ -1704,26 +1704,37 @@ Object oFilelistFixerView is a cRDCDbView
                     Set Size to 189 169
                     Set Location to 25 10
                     Set peAnchors to anTopBottom
-                    Set phoData_Col to (oNameDat_Col(Self))
 
                     Object oCJGridColumnRowIndicator is a cCJGridColumnRowIndicator
                         Set piWidth to 20
                     End_Object
-                         
+
                     Object oNameDat_Col is a cCJGridColumn
                         Set piWidth to 261
-                        Set psCaption to "Embedded (.dat) Table Name" 
+                        Set psCaption to "Embedded (.dat) Table Name"
                         Set psFooterText to "No of Tables:"
                         Set peFooterAlignment to xtpAlignmentCenter
                     End_Object
+                    // Set after the column is made. (It was set above it, to 0: SelectedItems failed - error 98.)
+                    Set phoData_Col to (oNameDat_Col(Self))
 
-                    Procedure LoadData 
+                    // The grid is made when the Convert tab is first shown; the tables are loaded then.
+                    Procedure OnCreate
+                        Forward Send OnCreate
+                        Send LoadData
+                    End_Procedure
+
+                    // Not before the grid is made: Refresh Data with another tab in front logged 15 errors (4399).
+                    Procedure LoadData
                         String[] asFiles
                         Handle hoDataSource hTable
                         tDataSourceRow[] TheData TheDataEmpty
                         Integer iRow iTableNo iCheckBox iSize iCount
 
-                        Move False to Err                        
+                        If (not(IsComObjectCreated(Self))) Begin
+                            Procedure_Return
+                        End
+                        Move False to Err
                         Get InUseDatFiles to asFiles
                         Get piColumnId of oNameDat_Col to iTableNo
                         Get piColumnId of (phoCheckbox_Col(Self)) to iCheckBox
@@ -1746,32 +1757,130 @@ Object oFilelistFixerView is a cRDCDbView
                     Set psToolTip to "Converts all selected .dat tables to SQL."
                     Set peAnchors to anBottomLeft
                     Set MultiLineState to True
+
+                    // The work is DoClick; when it wrote errors to the log file, the log is offered after it.
+                    Procedure OnClick
+                        Send ResetLoggedErrors
+                        Send DoClick
+                        Send OfferErrorLog
+                    End_Procedure
+
+                    // The ticked embedded tables to SQL: the login first, then the Pre-Convert Check of those tables is
+                    // offered (MS SQL Server), and the conversion is confirmed.
+                    Procedure DoClick
+                        String[] asRows
+                        Handle[] ahTables
+                        tFilelist[] FilelistTables
+                        tSQLConnection SQLConnection
+                        tDUFConvertResult Result
+                        String sProblem sDataPath sText sList sLogin sCheck
+                        Integer iRetval iFindings
+
+                        Get SelectedItems of oDatTables_grd to asRows
+                        If (SizeOfArray(asRows) = 0) Begin
+                            Send Info_Box "Tick the embedded tables to convert to SQL first."
+                            Procedure_Return
+                        End
+                        Get pFileListArray of ghoDUF to FilelistTables
+                        Get ConvertGridTables of oFilelistRepair FilelistTables asRows ".dat" to ahTables
+                        If (SizeOfArray(ahTables) <> SizeOfArray(asRows)) Begin
+                            Send Info_Box "The Filelist has changed since it was read. Click Refresh Data (F5) and tick the tables again."
+                            Procedure_Return
+                        End
+
+                        Get ConvertSqlConnection to sProblem
+                        If (sProblem <> "") Begin
+                            Send Stop_Box (sProblem + "\n\nNothing was converted.")
+                            Procedure_Return
+                        End
+                        Get pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+
+                        // The check reads the ticked tables only; the conversion is asked for after its report.
+                        Move "" to sCheck
+                        If (SQLConnection.sDriverID = MSSQLDRV_ID) Begin
+                            Get YesNoCancel_Box "Run the Pre-Convert Check of these tables first? It reads them and writes a report of what a conversion to MS SQL Server would stop at or change. The conversion is asked for after it.\n\nYes: check them, then convert.\nNo: convert without the check." to iRetval
+                            If (iRetval <> MBR_Yes and iRetval <> MBR_No) Begin
+                                Procedure_Return
+                            End
+                            If (iRetval = MBR_Yes) Begin
+                                Get ConvertPreflight of oFilelistRepair ahTables to iFindings
+                                If (iFindings < 0) Begin
+                                    Send Stop_Box "The Pre-Convert Check could not run: there is no MS SQL Server database to go by, or its report could not be written.\n\nNothing was converted."
+                                    Procedure_Return
+                                End
+                                If (iFindings = 0) Begin
+                                    Move "The Pre-Convert Check: all is OK.\n\n" to sCheck
+                                End
+                                Else Begin
+                                    Move ("The Pre-Convert Check found" * String(iFindings) * "thing(s) that a conversion would stop at or change: see its report, which is open.\n\n") to sCheck
+                                End
+                            End
+                        End
+
+                        Get psDataPath of (phoWorkspace(ghoApplication)) to sDataPath
+                        Get PathAtIndex of (phoWorkspace(ghoApplication)) sDataPath 1 to sDataPath
+                        // No backslash at the end: the box read it and "\n" as an escaped backslash, and showed "\n".
+                        If (Right(sDataPath, 1) = "\") Begin
+                            Move (Left(sDataPath, Length(sDataPath) - 1)) to sDataPath
+                        End
+                        Move (sCheck + "Convert" * String(SizeOfArray(ahTables)) * "table(s) to SQL?\n\n") to sText
+                        Get ConvertTableListText of oFilelistRepair asRows to sList
+                        Get ConvertConnectionText of oFilelistRepair SQLConnection to sLogin
+                        Move (sText + sList + "\n\n") to sText
+                        Move (sText + "To:" * sLogin + ".\n\n") to sText
+                        Move (sText + "The .dat files stay where they are. A backup of Filelist.cfg and the tables' .int files will be made in a new folder, named" * CS_BackupFolder * "and the date and time, in:\n" + sDataPath + "\n\nContinue?") to sText
+                        Get YesNo_Box sText to iRetval
+                        If (iRetval <> MBR_Yes) Begin
+                            Procedure_Return
+                        End
+
+                        Get ConvertTables of oFilelistRepair ahTables True to Result
+                        If (psBackupError(Self) <> "") Begin
+                            Send Stop_Box (BackupStoppedText(Self, "table(s) converted to SQL", Result.iConverted))
+                        End
+                        Else Begin
+                            Get ConvertResultText of oFilelistRepair Result "converted to SQL" to sText
+                            Send Info_Box sText
+                        End
+                    End_Procedure
+
                 End_Object
                 
                 Object oSQLTables_grd is a cRDCCJSelectionGrid
                     Set Size to 189 168
                     Set Location to 24 208
                     Set peAnchors to anTopBottom
-                    Set phoData_Col to (oNameSQL_Col(Self))
 
                     Object oCJGridColumnRowIndicator is a cCJGridColumnRowIndicator
                         Set piWidth to 20
                     End_Object
-                         
+
                     Object oNameSQL_Col is a cCJGridColumn
                         Set piWidth to 260
                         Set psCaption to "SQL Table Name"
-                        Set psToolTip to "SQL table name including driver. Note that NO Alias tables are listed here." 
+                        Set psToolTip to "SQL table name including driver. Note that NO Alias tables are listed here."
                         Set psFooterText to "No of Tables:"
                         Set peFooterAlignment to xtpAlignmentCenter
                     End_Object
+                    // Set after the column is made. (It was set above it, to 0: SelectedItems failed - error 98.)
+                    Set phoData_Col to (oNameSQL_Col(Self))
 
-                    Procedure LoadData 
+                    // The grid is made when the Convert tab is first shown; the tables are loaded then.
+                    Procedure OnCreate
+                        Forward Send OnCreate
+                        Send LoadData
+                    End_Procedure
+
+                    // Not before the grid is made: Refresh Data with another tab in front logged 15 errors (4399).
+                    Procedure LoadData
                         String[] asFiles
                         Handle hoDataSource hTable
                         tDataSourceRow[] TheData TheDataEmpty
                         Integer iRow iTableNo iCheckBox iSize iCount
-                        
+
+                        If (not(IsComObjectCreated(Self))) Begin
+                            Procedure_Return
+                        End
                         Move False to Err
                         Get InUseSQLFiles of oFilelistRepair to asFiles
                         Get piColumnId of oNameSQL_Col to iTableNo
@@ -1795,6 +1904,71 @@ Object oFilelistFixerView is a cRDCDbView
                     Set psToolTip to "Converts all selected SQL tables back to DataFlex embedded database .dat tables."
                     Set peAnchors to anBottomLeft
                     Set MultiLineState to True
+
+                    // The work is DoClick; when it wrote errors to the log file, the log is offered after it.
+                    Procedure OnClick
+                        Send ResetLoggedErrors
+                        Send DoClick
+                        Send OfferErrorLog
+                    End_Procedure
+
+                    // The ticked SQL tables back to embedded .dat tables, with their data: the login first, then the
+                    // conversion is confirmed.
+                    Procedure DoClick
+                        String[] asRows
+                        Handle[] ahTables
+                        tFilelist[] FilelistTables
+                        tSQLConnection SQLConnection
+                        tDUFConvertResult Result
+                        String sProblem sDataPath sText sList sLogin
+                        Integer iRetval
+
+                        Get SelectedItems of oSQLTables_grd to asRows
+                        If (SizeOfArray(asRows) = 0) Begin
+                            Send Info_Box "Tick the SQL tables to convert to embedded .dat tables first."
+                            Procedure_Return
+                        End
+                        Get pFileListArray of ghoDUF to FilelistTables
+                        Get ConvertGridTables of oFilelistRepair FilelistTables asRows ".int" to ahTables
+                        If (SizeOfArray(ahTables) <> SizeOfArray(asRows)) Begin
+                            Send Info_Box "The Filelist has changed since it was read. Click Refresh Data (F5) and tick the tables again."
+                            Procedure_Return
+                        End
+
+                        Get ConvertSqlConnection to sProblem
+                        If (sProblem <> "") Begin
+                            Send Stop_Box (sProblem + "\n\nNothing was converted.")
+                            Procedure_Return
+                        End
+                        Get pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+
+                        Get psDataPath of (phoWorkspace(ghoApplication)) to sDataPath
+                        Get PathAtIndex of (phoWorkspace(ghoApplication)) sDataPath 1 to sDataPath
+                        // No backslash at the end: the box read it and "\n" as an escaped backslash, and showed "\n".
+                        If (Right(sDataPath, 1) = "\") Begin
+                            Move (Left(sDataPath, Length(sDataPath) - 1)) to sDataPath
+                        End
+                        Move ("Convert" * String(SizeOfArray(ahTables)) * "table(s) to embedded .dat tables?\n\n") to sText
+                        Get ConvertTableListText of oFilelistRepair asRows to sList
+                        Get ConvertConnectionText of oFilelistRepair SQLConnection to sLogin
+                        Move (sText + sList + "\n\n") to sText
+                        Move (sText + "The data is copied from:" * sLogin + ".\n\n") to sText
+                        Move (sText + "The SQL tables stay on the server as they are. A .dat file of the same name is replaced by the new one. A backup of Filelist.cfg, the tables' .int files and those .dat files will be made in a new folder, named" * CS_BackupFolder * "and the date and time, in:\n" + sDataPath + "\n\nContinue?") to sText
+                        Get YesNo_Box sText to iRetval
+                        If (iRetval <> MBR_Yes) Begin
+                            Procedure_Return
+                        End
+
+                        Get ConvertTables of oFilelistRepair ahTables False to Result
+                        If (psBackupError(Self) <> "") Begin
+                            Send Stop_Box (BackupStoppedText(Self, "table(s) converted to embedded .dat tables", Result.iConverted))
+                        End
+                        Else Begin
+                            Get ConvertResultText of oFilelistRepair Result "converted to embedded .dat tables" to sText
+                            Send Info_Box sText
+                        End
+                    End_Procedure
+
                 End_Object
         
         End_Object
@@ -1859,6 +2033,22 @@ Object oFilelistFixerView is a cRDCDbView
         String[] asRetval
         Get InUseDatFiles of oFilelistRepair to asRetval
         Function_Return asRetval
+    End_Function
+
+    // The login of the Convert tab (ConvertSqlConnection). A login can show the driver's login dialog: the program's
+    // own error handler shows what goes wrong meanwhile, as when the Filelist is chosen.
+    Function ConvertSqlConnection Returns String
+        Handle hoLocalError_Object_Id hoOrgError_Object_Id
+        String sProblem
+
+        Move Error_Object_Id to hoLocalError_Object_Id
+        Get phoOrgError_Object_Id of (oLocalError_Info_Object(Self)) to hoOrgError_Object_Id
+        If (hoOrgError_Object_Id <> 0) Begin
+            Move hoOrgError_Object_Id to Error_Object_Id
+        End
+        Get ConvertSqlConnection of oFilelistRepair to sProblem
+        Move hoLocalError_Object_Id to Error_Object_Id
+        Function_Return sProblem
     End_Function
 
     // Helper procedures for status panel/progress bar

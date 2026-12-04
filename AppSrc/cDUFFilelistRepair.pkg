@@ -39,10 +39,21 @@ Register_Procedure RefreshData
 Register_Procedure OpenLogFile
 Register_Procedure CloseLogFile
 Register_Function MakeSQLDatabaseBackup Returns Boolean
+// The program's log file: the Pre-Convert Check report of the Convert tab goes beside it.
+Register_Function psLogFile Returns String
 
 Struct tBlock
     Integer iFieldNumber
     String[] asLines
+End_Struct
+
+// What a run of the Convert tab did (ConvertTables): the tables converted, the ones that failed, the ones left out
+// (FlexErrs), and whether the run was cancelled.
+Struct tDUFConvertResult
+    Integer iConverted
+    Integer iFailed
+    Integer iSkipped
+    Boolean bCancelled
 End_Struct
 
 Class cDUFFilelistRepair is a cObject
@@ -1696,7 +1707,282 @@ Class cDUFFilelistRepair is a cObject
         Loop
         Function_Return asFiles
     End_Function
-                
+
+    // *** The Convert tab: the ticked tables of its grids to SQL, or back to embedded .dat tables ***
+
+    // The Filelist tables that the ticked rows of a Convert grid name. A row is a root name and an extension -
+    // "Customer.dat" in the grid of embedded tables, "MSSQLDRV:Customer.int" in the grid of SQL tables, as
+    // InUseDatFiles and InUseSQLFiles make them - and names the entry, no alias, whose root name with sExtension added
+    // is that text, in any case. A row whose table is no longer in the Filelist is left out.
+    Function ConvertGridTables tFilelist[] FilelistTables String[] asRows String sExtension Returns Handle[]
+        Handle[] ahTables
+        Handle hTable
+        Integer iRow iRows iTable iTables
+        String sRow
+
+        Move (SizeOfArray(asRows) - 1) to iRows
+        Move (SizeOfArray(FilelistTables) - 1) to iTables
+        For iRow from 0 to iRows
+            Move (Uppercase(Trim(asRows[iRow]))) to sRow
+            For iTable from 0 to iTables
+                If (FilelistTables[iTable].bIsAlias = False and Uppercase(FilelistTables[iTable].sRootName + sExtension) = sRow) Begin
+                    Move FilelistTables[iTable].hTable to hTable
+                    If (SearchArray(hTable, ahTables) = -1) Begin
+                        Move hTable to ahTables[SizeOfArray(ahTables)]
+                    End
+                    Break
+                End
+            Loop
+        Loop
+        Function_Return ahTables
+    End_Function
+
+    // The ticked rows as the confirmation lists them: one a line, indented, the first ten, and then how many more.
+    Function ConvertTableListText String[] asRows Returns String
+        String sText
+        Integer iCount iSize iShown
+
+        Move (SizeOfArray(asRows)) to iSize
+        Move (If(iSize > 10, 10, iSize)) to iShown
+        For iCount from 0 to (iShown - 1)
+            If (iCount > 0) Begin
+                Move (sText + "\n") to sText
+            End
+            Move (sText + "    " + asRows[iCount]) to sText
+        Loop
+        If (iSize > iShown) Begin
+            Move (sText + "\n    and" * String(iSize - iShown) * "more") to sText
+        End
+        Function_Return sText
+    End_Function
+
+    // Can a conversion use this login: a database driver, and a connection ID and a connection string - both of which
+    // ApiTableConvertToSql_Ex needs?
+    Function ConvertConnectionIsUsable tSQLConnection SQLConnection Returns Boolean
+        Boolean bSqlDriver
+
+        Get IsSQLDriver of ghoDUF SQLConnection.sDriverID to bSqlDriver
+        Function_Return (bSqlDriver = True and Trim(SQLConnection.sConnectionID) <> "" and Trim(SQLConnection.sConnectionString) <> "")
+    End_Function
+
+    // The login as the confirmation names it: the driver, the server and the database.
+    Function ConvertConnectionText tSQLConnection SQLConnection Returns String
+        String sText
+
+        Move SQLConnection.sDriverID to sText
+        If (SQLConnection.sServer <> "") Begin
+            Move (sText + ", server" * SQLConnection.sServer) to sText
+        End
+        If (SQLConnection.sDatabase <> "") Begin
+            Move (sText + ", database" * SQLConnection.sDatabase) to sText
+        End
+        Function_Return sText
+    End_Function
+
+    // The login both conversions use. It is the one the Filelist logged in with when the Filelist has SQL tables and
+    // that login can be used (ConvertConnectionIsUsable). Otherwise it is read from this workspace's own connection
+    // file - DUF's SQLConnections.ini in its Programs folder, else DFConnId.ini in its Data folder: a Filelist with
+    // embedded tables only logs in nowhere, and the login of a Filelist chosen before may still be there. Returns ""
+    // when there is a login, else why there is none.
+    Function ConvertSqlConnection Returns String
+        tSQLConnection SQLConnection SQLConnectionEmpty
+        String sDriverID sDataPath sHome sProgramsPath
+        Integer iPos
+        Boolean bSqlTables bUsable bExists
+
+        Get UtilIsAnyFilelistEntrySQLtable of ghoDUF to sDriverID
+        Get IsSQLDriver of ghoDUF sDriverID to bSqlTables
+        Get pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get ConvertConnectionIsUsable SQLConnection to bUsable
+        If (bSqlTables = True and bUsable = True) Begin
+            Function_Return ""
+        End
+
+        // The workspace's Data folder, and its Programs folder beside it.
+        Get psDataPath  of (phoWorkspace(ghoApplication)) to sDataPath
+        Get PathAtIndex of (phoWorkspace(ghoApplication)) sDataPath 1 to sDataPath
+        Get vFolderFormat sDataPath to sDataPath
+        Move (Left(sDataPath, (Length(sDataPath) - 1))) to sHome
+        Move (RightPos("\", sHome)) to iPos
+        Move (Left(sHome, iPos)) to sHome
+        Move (sHome + "Programs\") to sProgramsPath
+
+        // No login of another workspace is used: the one there is goes first.
+        Set pSQLConnection of ghoSQLConnectionHandler to SQLConnectionEmpty
+        Get vFilePathExists (sProgramsPath + CS_SQLIniFileName) to bExists
+        If (bExists = True) Begin
+            Set pbDFConnId    of ghoSQLConnectionHandler to False
+            Set psIniFilePath of ghoSQLConnectionHandler to sProgramsPath
+            Set psIniFileName of ghoSQLConnectionHandler to CS_SQLIniFileName
+            // It logs in.
+            Get ReadSQLConnectionsIniSettings of ghoSQLConnectionHandler to SQLConnection
+        End
+        Else Begin
+            Get vFilePathExists (sDataPath + CS_SQLDFConnIdFileName) to bExists
+            If (bExists = False) Begin
+                Function_Return ("This workspace has no connection file to log in to SQL with: no" * CS_SQLIniFileName * "in" * sProgramsPath * "and no" * CS_SQLDFConnIdFileName * "in" * sDataPath + ".")
+            End
+            Set pbDFConnId of ghoSQLConnectionHandler to True
+            Send UnRegisterAllConnections of ghoConnection
+            Get AddAllConnections of ghoConnection to bExists
+            Set psIniFileName of ghoSQLConnectionHandler to CS_SQLDFConnIdFileName
+            Set psIniFilePath of ghoSQLConnectionHandler to sDataPath
+            // It logs in.
+            Get SetupSQLConnection of ghoSQLConnectionHandler True True to SQLConnection
+        End
+
+        Get pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get ConvertConnectionIsUsable SQLConnection to bUsable
+        If (bUsable = False) Begin
+            Function_Return ("The connection file of this workspace gave no SQL login that a conversion can use: a database driver, a connection ID and a connection string. It was looked for in" * sProgramsPath * "and" * sDataPath + ".")
+        End
+        Function_Return ""
+    End_Function
+
+    // The Pre-Convert Check of the tables about to be converted, against the MS SQL Server database of the login: the
+    // report goes beside the program's log file (else into the temp folder) and is opened. Returns the number of
+    // findings; -1 when the check could not run - no MS SQL Server database to go by, or no report file.
+    Function ConvertPreflight Handle[] ahTables Returns Integer
+        tSqlPreflightSettings Settings
+        tSqlPreflightFinding[] aFindings
+        String sLogFile sFolder sReport
+        Integer iPos
+        Boolean bOK
+
+        Get SqlPreflightSettings of ghoDUF "" to Settings
+        If (Settings.sCollation = "") Begin
+            Function_Return -1
+        End
+        Move "" to sFolder
+        Get psLogFile of ghoApplication to sLogFile
+        Move (RightPos("\", sLogFile)) to iPos
+        If (iPos > 0) Begin
+            Move (Left(sLogFile, iPos)) to sFolder
+        End
+        Get SqlPreflightReportFileName of ghoDUF sFolder to sReport
+
+        Send StartStatusPanel "Pre-Convert Check" "" (SizeOfArray(ahTables))
+        Get SqlPreflightTables of ghoDUF ahTables Settings to aFindings
+        Send StopStatusPanel
+        Get SqlPreflightReportWrite of ghoDUF sReport Settings aFindings (SizeOfArray(ahTables)) to bOK
+        If (bOK = False) Begin
+            Function_Return -1
+        End
+        Runprogram Shell Background sReport
+        Function_Return (SizeOfArray(aFindings))
+    End_Function
+
+    // Converts the tables to SQL (bToSql True: ApiTableConvertToSql_Ex, with the conversion settings of the login), or
+    // back to embedded .dat tables (SqlTableConvertToEmbedded, with their data). Before each table its files are
+    // copied into the one backup folder of the run - Filelist.cfg too, with the first table: its .int file, and, when
+    // it goes back to .dat, the files of an embedded table of its name, which the new one replaces. A copy that cannot
+    // be made stops the run; psBackupError then says why. A table that fails is written to the log, and the run goes
+    // on with the next one. FlexErrs is never converted to SQL. The Cancel button of the status panel stops the run
+    // between two tables. When a table was converted, Refresh Data reads the Filelist again.
+    Function ConvertTables Handle[] ahTables Boolean bToSql Returns tDUFConvertResult
+        tDUFConvertResult Result
+        Handle hTable
+        Integer iSize iCount iExt iExts
+        String sRootName sName sDriverID sDirection
+        String[] asExtensions
+        Boolean bOK bFlexErrs bCancel bUseConnectionID bToAnsi bRecnum bCopyData
+
+        Get psDriverID        of ghoDUF to sDriverID
+        Get pbUseConnectionID of ghoDUF to bUseConnectionID
+        Get pbToANSI          of ghoDUF to bToAnsi
+        Get pbRecnum          of ghoDUF to bRecnum
+        Get pbCopyData        of ghoDUF to bCopyData
+        // The files of an embedded table, as MoveUnusedDatFileToBackupFolder knows them.
+        Move (StrSplitToArray("dat,hdr,vld,tag,k1,k2,k3,k4,k5,k6,k7,k8,k9,k10,k11,k12,k13,k14,k15,k16,k17,k18,k19,k20", ",")) to asExtensions
+        Move (SizeOfArray(asExtensions) - 1) to iExts
+        Move (If(bToSql, "to SQL", "to an embedded .dat table")) to sDirection
+
+        Set psBackupFolder to ""
+        Set psBackupError  to ""
+        Move (SizeOfArray(ahTables)) to iSize
+        // Each restructure advances the progress bar three times.
+        Send StartStatusPanel (If(bToSql, "Converting tables to SQL", "Converting tables to embedded .dat tables")) "" (iSize * 3)
+        Decrement iSize
+        For iCount from 0 to iSize
+            Move ahTables[iCount] to hTable
+            Get_Attribute DF_FILE_ROOT_NAME of hTable to sRootName
+            Get _TableNameOnly of ghoDUF sRootName to sName
+            Send UpdateStatusPanel ("Table:" * sName * "(" + String(hTable) + ")")
+
+            Move False to bFlexErrs
+            If (bToSql = True) Begin
+                Get UtilTableIsFlexErrs of ghoDUF sName to bFlexErrs
+            End
+            If (bFlexErrs = True) Begin
+                Send WriteError ("Table" * sName * "(" + String(hTable) + ") was not converted to SQL: FlexErrs stays an embedded table.")
+                Move (Result.iSkipped + 1) to Result.iSkipped
+            End
+            Else Begin
+                Get BackupIntFile (sName + ".int") to bOK
+                If (bOK = True and bToSql = False) Begin
+                    For iExt from 0 to iExts
+                        If (bOK = True) Begin
+                            Get BackupIntFile (sName + "." + asExtensions[iExt]) to bOK
+                        End
+                    Loop
+                End
+                // No copy, no change: the run stops here.
+                If (bOK = False) Begin
+                    Break
+                End
+
+                Move False to Err
+                If (bToSql = True) Begin
+                    Get ApiTableConvertToSql_Ex of ghoDUF hTable sDriverID bUseConnectionID bToAnsi bRecnum bCopyData to bOK
+                End
+                Else Begin
+                    Get SqlTableConvertToEmbedded of ghoDUF hTable True to bOK
+                    Close hTable
+                End
+                If (bOK = True) Begin
+                    Move (Result.iConverted + 1) to Result.iConverted
+                End
+                Else Begin
+                    Move (Result.iFailed + 1) to Result.iFailed
+                    Send WriteError ("Table" * sName * "(" + String(hTable) + ") could not be converted" * sDirection + ".")
+                End
+            End
+
+            Get Check_StatusPanel of ghoStatusPanel to bCancel
+            If (bCancel = True) Begin
+                Move True to Result.bCancelled
+                Break
+            End
+            Send DoAdvance of ghoStatusPanel
+        Loop
+
+        Move False to Err
+        Set psBackupFolder to ""
+        Send StopStatusPanel
+        If (Result.iConverted > 0) Begin
+            Send RefreshData
+        End
+        Function_Return Result
+    End_Function
+
+    // What the end of a run of the Convert tab says (the run did not stop at a backup copy): the tables converted -
+    // sDone says to what -, the ones that failed, the ones left out, and whether it was cancelled.
+    Function ConvertResultText tDUFConvertResult Result String sDone Returns String
+        String sText
+
+        Move ("Ready!" * String(Result.iConverted) * "table(s)" * sDone + ".") to sText
+        If (Result.iFailed > 0) Begin
+            Move (sText + "\n\n" + String(Result.iFailed) * "table(s) could not be converted: the log file says which, and why.") to sText
+        End
+        If (Result.iSkipped > 0) Begin
+            Move (sText + "\n\nFlexErrs was left out: it stays an embedded table.") to sText
+        End
+        If (Result.bCancelled = True) Begin
+            Move (sText + "\n\nThe run was cancelled: the tables after that one were not converted.") to sText
+        End
+        Function_Return sText
+    End_Function
+
     // To remove any "Alias" word from the DisplayName
     Function RemoveDisplayNameAlias Handle hTable String sDisplayNameOrg Returns String
         Integer iPos

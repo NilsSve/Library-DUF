@@ -508,7 +508,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     Function SqlTableConvertToEmbedded Handle hTable Boolean bCpyDat Returns Boolean
         String sWorkFolder
         Handle hToTable
-        Boolean bOK bExists bOpened bCopyData
+        Boolean bOK bExists bOpened bCopyData bSystemFile
         String sDriverID sPhysicalName sRootName sDisplayName
         Integer iPos iMaxRecords
 
@@ -533,7 +533,10 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         End
         Move 0 to hToTable
 
-        Move 16711679 to iMaxRecords
+        // A system table stays one: an embedded table is one when it holds at most 1 record. (It got 16711679 like
+        // any other table, and DbVersion was a system table no more.)
+        Get_Attribute DF_FILE_IS_SYSTEM_FILE of hTable to bSystemFile
+        Move (If(bSystemFile, 1, 16711679)) to iMaxRecords
         Get_Attribute DF_FILE_DISPLAY_NAME of hTable to sDisplayName
         Move (Pos(".", sDisplayName)) to iPos
         If (iPos > 0) Begin
@@ -2811,8 +2814,11 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Move True to bOK
         Set Private.phCurrentTable to hToTable
 
-        // No need to get the record identifier
-        Set_Attribute DF_FILE_GET_RID_AFTER_CREATE of hToTable to False
+        // No need to get the record identifier. (An SQL driver's attribute: a copy to an embedded table logged error
+        // 4285 for each table.)
+        If (sDriverID <> DATAFLEX_ID) Begin
+            Set_Attribute DF_FILE_GET_RID_AFTER_CREATE of hToTable to False
+        End
         Get_Attribute DF_RUNTIME_PROGRESS_FREQUENCY to iOrgFreq
         If (sDriverID <> DATAFLEX_ID) Begin
             // Remove all indices to speed up copying of data:
@@ -10948,6 +10954,20 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Function_Return asLines
     End_Function
 
+    // The file name of a pre-convert check report: DUFPreConvertCheck, the date and the time to the minute, in the
+    // folder sFolder - the temp folder when it is "". (The Pre-Convert Check dialog and the Convert tab of the SQL
+    // Repair Utility.)
+    Function SqlPreflightReportFileName String sFolder Returns String
+        DateTime dtNow
+
+        If (Trim(sFolder) = "") Begin
+            Get_Environment "TEMP" to sFolder
+        End
+        Get vFolderFormat sFolder to sFolder
+        Move (CurrentDateTime()) to dtNow
+        Function_Return (sFolder + "DUFPreConvertCheck" + String(DateGetYear(dtNow)) + Right("0" + String(DateGetMonth(dtNow)), 2) + Right("0" + String(DateGetDay(dtNow)), 2) + "_" + Right("0" + String(DateGetHour(dtNow)), 2) + Right("0" + String(DateGetMinute(dtNow)), 2) + ".txt")
+    End_Function
+
     // The text report of a pre-convert check: what it went by, the findings table by table, and what they mean.
     // UTF-8 from DataFlex 20 (OEM before it), like the update log. False when the file could not be made.
     Function SqlPreflightReportWrite String sReportFile tSqlPreflightSettings Settings tSqlPreflightFinding[] aFindings Integer iTables Returns Boolean
@@ -11026,7 +11046,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
 
         Writeln channel iCh ""
         If (iSize = 0) Begin
-            Writeln channel iCh "Nothing found."
+            Writeln channel iCh "All is OK."
         End
         Else Begin
             Writeln channel iCh ""
