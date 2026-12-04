@@ -1657,8 +1657,9 @@ Class cDUFFilelistRepair is a cObject
     Function InUseDatFiles Returns String[]
         tFilelist[] FilelistTables 
         String[] asFiles
+        String sRootName
         Integer iSize iCount
-        Boolean bIsIntTable
+        Boolean bIsIntTable bFlexErrs
         
         // The tables Refresh Data read; none when it has not been read. (It sent Refresh Data then, and Refresh Data
         // asks this function: with a Filelist without tables the two called each other until the program crashed.)
@@ -1667,7 +1668,10 @@ Class cDUFFilelistRepair is a cObject
         Decrement iSize
         For iCount from 0 to iSize
             Get _IsIntEntry of ghoDUF FilelistTables[iCount].hTable to bIsIntTable
-            If (bIsIntTable = False and FilelistTables[iCount].bIsAlias = False and FilelistTables[iCount].sDriver = DATAFLEX_ID) Begin
+            // FlexErrs stays embedded: it is not offered for the conversion to SQL.
+            Move FilelistTables[iCount].sRootName to sRootName
+            Get UtilTableIsFlexErrs of ghoDUF sRootName to bFlexErrs
+            If (bIsIntTable = False and bFlexErrs = False and FilelistTables[iCount].bIsAlias = False and FilelistTables[iCount].sDriver = DATAFLEX_ID) Begin
                 Move (FilelistTables[iCount].sRootName + ".dat") to asFiles[SizeOfArray(asFiles)]
             End
         Loop

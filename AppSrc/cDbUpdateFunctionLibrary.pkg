@@ -9401,6 +9401,17 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Function_Return ColumnType
     End_Function
 
+    // FlexErrs - the table of the error texts, normally number 50 - stays an embedded table: it is never converted
+    // to SQL, so it is never offered for a conversion or read by the pre-convert check. Known by its root name, with
+    // any folder, driver prefix, .int or .dat taken off.
+    Function UtilTableIsFlexErrs String sRootName Returns Boolean
+        Get _TableNameOnly sRootName to sRootName
+        If (Lowercase(Right(sRootName, 4)) = ".dat") Begin
+            Move (Left(sRootName, (Length(sRootName) - 4))) to sRootName
+        End
+        Function_Return (Uppercase(sRootName) = "FLEXERRS")
+    End_Function
+
     // Is the table an alias - another Filelist entry for the root name of a master table? An entry is an alias
     // when another entry has the same root name (any driver prefix or .int stripped) and that one is the master:
     // the entry whose logical name is the root name, or, when no entry is named so, the one in the lowest slot.
@@ -10837,12 +10848,13 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Function_Return aFindings
     End_Function
 
-    // The embedded tables of the Filelist that the pre-convert check reads: no table of a database driver, no alias.
+    // The embedded tables of the Filelist that the pre-convert check reads: no table of a database driver, no alias,
+    // and not FlexErrs - it stays embedded.
     Function SqlPreflightTablesOfFilelist Returns Handle[]
         Handle[] ahTables
         Handle hTable
         String sRootName
-        Boolean bIsSql bAlias
+        Boolean bIsSql bAlias bFlexErrs
 
         Move 0 to hTable
         Repeat
@@ -10850,7 +10862,8 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             If (hTable > 0) Begin
                 Get_Attribute DF_FILE_ROOT_NAME of hTable to sRootName
                 Get _UtilTableIsSqlByRootName sRootName to bIsSql
-                If (bIsSql = False and Trim(sRootName) <> "") Begin
+                Get UtilTableIsFlexErrs sRootName to bFlexErrs
+                If (bIsSql = False and bFlexErrs = False and Trim(sRootName) <> "") Begin
                     Get UtilTableIsAlias hTable to bAlias
                     If (bAlias = False) Begin
                         Move hTable to ahTables[SizeOfArray(ahTables)]

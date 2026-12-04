@@ -249,6 +249,25 @@ Object oSqlPreflight_Tests is a cTestFixture
         Send AssertSAreEqual "over 128 characters" sProblem "A name over 128 characters is too long."
     End_Procedure
 
+    // FlexErrs stays embedded: the pre-convert check and the Convert grid leave it out, by its root name.
+    { Published=True }
+    Procedure Test_FlexErrs_Is_Known_By_Its_Root_Name_With_Or_Without_A_Folder_Or_An_Extension
+        Boolean bFlexErrs
+
+        Get UtilTableIsFlexErrs of ghoDbUpdateFunctionLibrary "FLEXERRS" to bFlexErrs
+        Send Assert bFlexErrs "FLEXERRS is FlexErrs."
+        Get UtilTableIsFlexErrs of ghoDbUpdateFunctionLibrary "flexerrs" to bFlexErrs
+        Send Assert bFlexErrs "In any case."
+        Get UtilTableIsFlexErrs of ghoDbUpdateFunctionLibrary "C:\Data\Flexerrs" to bFlexErrs
+        Send Assert bFlexErrs "With a folder."
+        Get UtilTableIsFlexErrs of ghoDbUpdateFunctionLibrary "Flexerrs.dat" to bFlexErrs
+        Send Assert bFlexErrs "With .dat."
+        Get UtilTableIsFlexErrs of ghoDbUpdateFunctionLibrary "Customer" to bFlexErrs
+        Send Assert (not(bFlexErrs)) "Customer is not FlexErrs."
+        Get UtilTableIsFlexErrs of ghoDbUpdateFunctionLibrary "FlexErrs2" to bFlexErrs
+        Send Assert (not(bFlexErrs)) "FlexErrs2 is not FlexErrs."
+    End_Procedure
+
     { Published=True }
     Procedure Test_A_Control_Character_Is_Found_But_Tab_CR_And_LF_Are_Not
         String sProblem
