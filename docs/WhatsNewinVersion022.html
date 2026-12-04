@@ -178,56 +178,56 @@
             <div class="main-content">
                 
 <h1 class="rvps4"><span class="rvts0"><span class="rvts18">Version 2.1.3.0 (Released October 2019)</span></span></h1>
-<p class="rvps2"><span class="rvts33">If you previously only have used DUF 1.0, it is important that you first read </span><a class="rvts43" href="NewFeaturesinVersion021.html">What's New in Version 2.0.0.00</a></p>
+<p class="rvps2"><span class="rvts45">If</span><span class="rvts41"> you previously only have used DUF 1.0, it is important that you first read </span><a class="rvts44" href="NewFeaturesinVersion021.html">What's New in Version 2.0.0.00</a></p>
+<p class="rvps2"><span class="rvts40"><br/></span></p>
+<p class="rvps2"><span class="rvts40">It is crucial that both the DataAccess database driver and the database client version are of the right version(s) for your program to run successfully. A new message and a new event was introduced to automatically check both of these versions at program start up. The new event was created for the cDbUpdateHandler class (the outer DUF object). The event was named </span><span class="rvts42">OnCreate</span><span class="rvts40"> and the function name is </span><span class="rvts42">Function </span><a class="rvts43" href="MinMSSQLDRV_And_ClientVersion.html">UtilLowestAllowedMSSQLDRV_And_ClientVersion</a></p>
+<p class="rvps2"><span class="rvts40"><br/></span></p>
+<p class="rvps2"><span class="rvts41">Note: It is important to understand that you should </span><span class="rvts42">never put any update code</span><span class="rvts41"> inside the new OnCreate event, as it will always be executed when the program is started.</span></p>
+<p class="rvps2"><span class="rvts41"><br/></span></p>
+<p class="rvps2"><span class="rvts40">Your code could look like this;</span></p>
+<p class="rvps2"><span class="rvts39"><br/></span></p>
+<p class="rvps8"><span class="rvts28">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts28">&nbsp; &nbsp; Set piDbVersionFileNumber to 117</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; Set pbAutoCreateDbVersionTable to True &nbsp;&nbsp;</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; Set psCollation to "Latin1_General_CS_AS"&nbsp;</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; Set pbEnableCancelButton to True</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; </span><span class="rvts29">Procedure OnCreate</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; String sVersionInfo &nbsp;</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Get UtilLowestAllowedMSSQLDRV_And_ClientVersion "6.3.0.13" 10 True True to sVersionInfo</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps8"><span class="rvts28"></span><br/><span class="rvts28">End_Object</span></p>
+<p class="rvps2"><span class="rvts27"><br/></span></p>
+<p class="rvps2"><span class="rvts23">A series of new functions were introduced to make the transformation from the DataFlex Embedded database (*.dat tables) to SQL. To make the transition smoother it is important that all *.dat tables first are repaired and reindexed. It is also important that *no* nul or zero date values exist in the *.dat tables as SQL doesn't like that at all and will break the copying of values over to SQL.</span></p>
+<p class="rvps2"><span class="rvts35"><br/></span></p>
+<p class="rvps2"><span class="rvts23">To make it really easy a series of new "initializing" functions were combined into one; </span><span class="rvts34">Function </span><a class="rvts36" href="UtilPrepareDataFolderForSQLConve.html">UtilPrepareDataFolderForSQLConversion</a><span class="rvts23">.</span></p>
+<p class="rvps2"><span class="rvts27"><br/></span></p>
+<p class="rvps8"><span class="rvts28">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts28">.</span></p>
+<p class="rvps8"><span class="rvts28">.</span></p>
+<p class="rvps8"><span class="rvts28">.</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; Object oDbUpateVersion1.1 is a cDbUpdateVersion</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.1</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK&nbsp;</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts29">Get UtilPrepareDataFolderForSQLConversion True True True True True to bOK</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; End_Object</span></p>
+<p class="rvps8"><span class="rvts28"></span><br/><span class="rvts28">End_Object</span></p>
+<p class="rvps2"><span class="rvts27"><br/></span></p>
+<p class="rvps2"><span class="rvts32">The </span><span class="rvts33">UtilPrepareDataFolderForSQLConversion </span><span class="rvts32">function is a combination of five other functions;</span></p>
 <p class="rvps2"><span class="rvts32"><br/></span></p>
-<p class="rvps2"><span class="rvts32">It is crucial that both the DataAccess database driver and the database client version are of the right version(s) for your program to run successfully. A new message and a new event was introduced to automatically check both of these versions at program start up. The new event was created for the cDbUpdateHandler class (the outer DUF object). The event was named </span><span class="rvts41">OnCreate</span><span class="rvts32"> and the function name is </span><span class="rvts41">Function </span><a class="rvts42" href="MinMSSQLDRV_And_ClientVersion.html">UtilLowestAllowedMSSQLDRV_And_ClientVersion</a></p>
-<p class="rvps2"><span class="rvts32"><br/></span></p>
-<p class="rvps2"><span class="rvts33">Note: It is important to understand that you should </span><span class="rvts41">never put any update code</span><span class="rvts33"> inside the new OnCreate event, as it will always be executed when the program is started.</span></p>
-<p class="rvps2"><span class="rvts33"><br/></span></p>
-<p class="rvps2"><span class="rvts32">Your code could look like this;</span></p>
-<p class="rvps2"><span class="rvts31"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts29">&nbsp; &nbsp; Set piDbVersionFileNumber to 117</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Set piDbVersionFieldNumber to 1</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Set pbAutoCreateDbVersionTable to True &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Set psCollation to "Latin1_General_CS_AS"&nbsp;</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Set pbEnableCancelButton to True</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; </span><span class="rvts30">Procedure OnCreate</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; String sVersionInfo &nbsp;</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; Get UtilLowestAllowedMSSQLDRV_And_ClientVersion "6.3.0.13" 10 True True to sVersionInfo</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts29"></span><br/><span class="rvts29">End_Object</span></p>
-<p class="rvps2"><span class="rvts28"><br/></span></p>
-<p class="rvps2"><span class="rvts24">A series of new functions were introduced to make the transformation from the DataFlex Embedded database (*.dat tables) to SQL. To make the transition smoother it is important that all *.dat tables first are repaired and reindexed. It is also important that *no* nul or zero date values exist in the *.dat tables as SQL doesn't like that at all and will break the copying of values over to SQL.</span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
-<p class="rvps2"><span class="rvts24">To make it really easy a series of new "initializing" functions were combined into one; </span><span class="rvts36">Function </span><a class="rvts38" href="UtilPrepareDataFolderForSQLConve.html">UtilPrepareDataFolderForSQLConversion</a><span class="rvts24">.</span></p>
-<p class="rvps2"><span class="rvts28"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts29">.</span></p>
-<p class="rvps9"><span class="rvts29">.</span></p>
-<p class="rvps9"><span class="rvts29">.</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Object oDbUpateVersion1.1 is a cDbUpdateVersion</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.1</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK&nbsp;</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts30">Get UtilPrepareDataFolderForSQLConversion True True True True True to bOK</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; End_Object</span></p>
-<p class="rvps9"><span class="rvts29"></span><br/><span class="rvts29">End_Object</span></p>
-<p class="rvps2"><span class="rvts28"><br/></span></p>
-<p class="rvps2"><span class="rvts34">The </span><span class="rvts35">UtilPrepareDataFolderForSQLConversion </span><span class="rvts34">function is a combination of five other functions;</span></p>
-<p class="rvps2"><span class="rvts34"><br/></span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">1.</span><span class="rvts32">UtilMoveMiscFilesToBackupFolder that moves a number of files from the Data folder to a sub backup folder.</span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">2.</span><span class="rvts32">UtilTableFixALLBogusFilelistEntries, removes any Filelist.cfg entries that doesn't have a corresponding .Dat or .Int file in the Data folder.</span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">3.</span><span class="rvts32">UtilTableConvertALLTablesFrom23Format converts any *.Dat table from 2.3 format to 3.0/4.0 that more modern DataFlex versions are using. This is essential for DataFlex to be able to repair &amp; reindex tables.</span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">4.</span><span class="rvts32">UtilTableRepairAndReindexALL - Repairs (and creates *.bad files) for all .Dat tables in Filelist.cfg and then reindex them.</span></p>
-<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">5.</span><span class="rvts32">UtilTablesFixAllDateBogusValues - Checks all Filelist.cfg tables and all fields for Date values, and changes all date values lower than the predefined constant CS_DUFLowestAllowedDateValue (= "01/01/1753"). That constant can be changed if really needed.</span></p>
-<p class="rvps2"><span class="rvts31"><br/></span></p>
-<p class="rvps2"><span class="rvts37">As explained in "What's New in Version 2.0.0.00" you should use the new tool </span><a class="rvts40" href="DUFCodeGenerator.html">DUF Code Generator</a><span class="rvts37"> to auto-generate an "image" of your current/latest database version. Use the tool to generate a file name like e.g. "DUF_MultipleTables1_5.pkg" and Use it inside the cDbUpdateHandler object.</span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
-<p class="rvps2"><span class="rvts37">The main message that is used by the auto-generated code logic is </span><a class="rvts40" href="ApiTableUpdate.html">ApiTableUpdate</a><span class="rvts37">. New logic for the </span><span class="rvts39">ApiTableUpdate</span><span class="rvts37"> function works like this. If a "From" table (from e.g. DUF_MultiTables1_5.pkg) is an SQL database driver and the "To" database table is a *.dat table (on the machine it is running on), the logic will first check if the table already exists on the SQL back-end. And if so it will attach to the existing SQL table rather than trying to convert the .Dat table to SQL.</span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
-<p class="rvps2"><span class="rvts37">If the "To" table is a .Dat table and the "From" table is in the SQL, the .Dat table will be converted to SQL.</span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">1.</span><span class="rvts31">UtilMoveMiscFilesToBackupFolder that moves a number of files from the Data folder to a sub backup folder.</span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">2.</span><span class="rvts31">UtilTableFixALLBogusFilelistEntries, removes any Filelist.cfg entries that doesn't have a corresponding .Dat or .Int file in the Data folder.</span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">3.</span><span class="rvts31">UtilTableConvertALLTablesFrom23Format converts any *.Dat table from 2.3 format to 3.0/4.0 that more modern DataFlex versions are using. This is essential for DataFlex to be able to repair &amp; reindex tables.</span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">4.</span><span class="rvts31">UtilTableRepairAndReindexALL - Repairs (and creates *.bad files) for all .Dat tables in Filelist.cfg and then reindex them.</span></p>
+<p class="rvps2" style="text-indent: -24px; padding-left: 24px; margin-left: 0px;"><span style="font-size: 10pt; font-family: 'Arial', 'Helvetica', sans-serif; color: #000000; display: inline-block; text-indent: 0px; min-width: 24px;">5.</span><span class="rvts31">UtilTablesFixAllDateBogusValues - Checks all Filelist.cfg tables and all fields for Date values, and changes all date values lower than the predefined constant CS_DUFLowestAllowedDateValue (= "01/01/1753"). That constant can be changed if really needed.</span></p>
+<p class="rvps2"><span class="rvts30"><br/></span></p>
+<p class="rvps2"><span class="rvts35">As explained in "What's New in Version 2.0.0.00" you should use the new tool </span><a class="rvts38" href="DUFCodeGenerator.html">DUF Code Generator</a><span class="rvts35"> to auto-generate an "image" of your current/latest database version. Use the tool to generate a file name like e.g. "DUF_MultipleTables1_5.pkg" and Use it inside the cDbUpdateHandler object.</span></p>
+<p class="rvps2"><span class="rvts35"><br/></span></p>
+<p class="rvps2"><span class="rvts35">The main message that is used by the auto-generated code logic is </span><a class="rvts38" href="ApiTableUpdate.html">ApiTableUpdate</a><span class="rvts35">. New logic for the </span><span class="rvts37">ApiTableUpdate</span><span class="rvts35"> function works like this. If a "From" table (from e.g. DUF_MultiTables1_5.pkg) is an SQL database driver and the "To" database table is a *.dat table (on the machine it is running on), the logic will first check if the table already exists on the SQL back-end. And if so it will attach to the existing SQL table rather than trying to convert the .Dat table to SQL.</span></p>
+<p class="rvps2"><span class="rvts35"><br/></span></p>
+<p class="rvps2"><span class="rvts35">If the "To" table is a .Dat table and the "From" table is in the SQL, the .Dat table will be converted to SQL.</span></p>
+<p class="rvps2"><span class="rvts35"><br/></span></p>
 
             </div>
             

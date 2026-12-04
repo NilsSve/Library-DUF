@@ -178,59 +178,59 @@
             <div class="main-content">
                 
 <h1 class="rvps4"><span class="rvts0"><span class="rvts18">Class: cDbUpdateFunctionLibrary</span></span></h1>
-<p class="rvps15"><span class="rvts56">See Also: </span><a class="rvts64" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
-<p class="rvps2"><span class="rvts63"><br/></span></p>
-<p class="rvps2"><a class="rvts59" href="SQLBasedMethods.html">Methods</a><span class="rvts83"> &nbsp;</span><a class="rvts59" href="FrameworkStructs.html">Data Types</a></p>
-<p class="rvps2"><span class="rvts67"><br/></span></p>
-<p class="rvps2"><span class="rvts60">Hierarchy</span></p>
-<p class="rvps15"><a class="rvts64" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts63">---</span><a class="rvts59" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts63">------</span><a class="rvts59" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts63">------</span><span class="rvts68">cDbUpdateFunctionLibrary</span><br/><span class="rvts63">------</span><a class="rvts59" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts63">------</span><a class="rvts59" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts63">------</span><a class="rvts59" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts63">---------</span><a class="rvts59" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts63">---------</span><a class="rvts59" href="cDbUpdateGenericDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
-<p class="rvps15"><span class="rvts37"><br/></span></p>
-<p class="rvps2"><span class="rvts60">Library</span><span class="rvts66">: </span><span class="rvts56">Windows Application Class Library</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps2"><span class="rvts60">Package</span><span class="rvts66">: </span><span class="rvts56">cDbUpdateFunctionLibrary.pkg</span></p>
-<p class="rvps2"><span class="rvts56"><br/></span></p>
-<p class="rvps2"><span class="rvts60">Description</span></p>
-<p class="rvps6"><span class="rvts50"><br/></span></p>
-<p class="rvps6"><span class="rvts50">A library with </span><span class="rvts37">methods</span><span class="rvts50"> to make structural changes to a database.</span></p>
-<p class="rvps6"><span class="rvts56">It has high level functions built with the DataFlex database API, as well as specialized functions to make structural changes to SQL databases connected to by any of the DAW SQL drivers (MSSQLDRV, DB2_DRV &amp; ODBC_DRV) or any of the Mertech Inc. drivers (</span><span class="rvts37">SQL_DRV, ORA_DRV, MDSMYSQL or MDSPGSQL</span><span class="rvts56">).</span></p>
-<p class="rvps6"><span class="rvts56"><br/></span></p>
-<p class="rvps6"><span class="rvts56">The class only contains methods, i.e. functions and procedures. No properties or events.&nbsp;</span></p>
-<p class="rvps6"><span class="rvts56"><br/></span></p>
-<p class="rvps6"><span class="rvts56">Note that all messages of this class has been imported to the cDbUpdateHandler class. This makes it easy to use them in the </span><a class="rvts59" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts56"> </span><a class="rvts59" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts56"> event, without the need to instantiate this class. The messages are reach through delegation in cDbUpdateVersion objects. However, the class can also be used stand-alone. See the "DbUpdateFrameworkTests.src" program for examples.</span></p>
-<p class="rvps6"><span class="rvts56"><br/></span></p>
-<p class="rvps6"><span class="rvts66">The functions are divided into three distinctive groups;&nbsp;</span></p>
-<p class="rvps6"><span class="rvts56">- Functions with the "SQL" prefix are all Embedded SQL functions (ESQL) and cannot be used on embedded (DataFlex) tables.</span></p>
-<p class="rvps6"><span class="rvts56">- Functions with the "API" prefix are all based on the DataFlex Structure_Start and Structure_End commands. Works fine on any table.</span></p>
-<p class="rvps6"><span class="rvts56">- Functions with the "Util" prefix are all utility functions or helper functions when dealing with databases, but not necessary to make changes to the database; as the "SQL" and "API" prefix functions are.</span></p>
-<p class="rvps6"><span class="rvts56"><br/></span></p>
-<p class="rvps6"><span class="rvts56">After the prefix the function names have keywords such as "Database", "Table", "Column" or "Index", followed by some descriptive wording on what it does. Examples; "SQLColumnRemove" or "APIColumnRename".</span></p>
-<p class="rvps6"><span class="rvts56"><br/></span></p>
-<p class="rvps6"><span class="rvts56"><br/></span></p>
-<p class="rvps2"><span class="rvts60">Note</span></p>
-<p class="rvps6"><span class="rvts50">If the class cDbUpdateFunctionLibrary is used </span><span class="rvts51">stand-alone and not from the cDbUpdateHandler or a cDbUpdateVersion object</span><span class="rvts50"> you can use the global object handler ghoDbUpdateFunctionLibrary to call any of its functions.</span></p>
-<p class="rvps2"><span class="rvts60"><br/></span></p>
-<p class="rvps2"><span class="rvts60">Example</span></p>
-<p class="rvps6"><span class="rvts66"><br/></span></p>
-<p class="rvps16"><span class="rvts29">Procedure OnUpdate</span></p>
-<p class="rvps16"><span class="rvts29">&nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps16"><span class="rvts30">&nbsp; &nbsp; Get SQLColumnAdd MyTable.File_Number "MyNewColumnName" </span><span class="rvts39">SQL_VARCHAR</span><span class="rvts30"> 30 0 True "InitValue" to bOK</span></p>
-<p class="rvps16"><span class="rvts30">&nbsp; &nbsp; Get SQLColumnRename MyTable.File_Number "OldColumnName" "NewColumnName" to bOK</span></p>
-<p class="rvps16"><span class="rvts30">&nbsp; &nbsp; Get SQLColumnRemove SomeOtherdTable.File_Number "SomeColumnName" to bOK</span></p>
-<p class="rvps16"><span class="rvts30">&nbsp; &nbsp; Get ApiTableChangeRelation MyTable.File_Number 27 2 2 to bOK</span></p>
-<p class="rvps16"><span class="rvts30">&nbsp; &nbsp; Get ApiIndexChangeDirection MyTable.File_Number 2 2 DF_DESCENDING to bOk</span></p>
-<p class="rvps16"><span class="rvts29">End_Procedure</span></p>
-<p class="rvps17"><span class="rvts60"><br/></span></p>
-<p class="rvps2"><span class="rvts60">Example</span></p>
-<p class="rvps2"><span class="rvts60"><br/></span></p>
-<p class="rvps9"><span class="rvts61">Procedure OnClick</span></p>
-<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts82">&nbsp; &nbsp; SQLIncludeScriptResource ..Scripts\CreateChinookDatabase.sql as CreateChinookDatabase.sql &nbsp; &nbsp;</span></p>
-<p class="rvps9"><span class="rvts82">&nbsp; &nbsp; Get SqlUtilExecuteResource of ghoDbUpdateFunctionLibrary "CreateChinookDatabase.sql" MSSQLDRV_ID True to bOK</span></p>
-<p class="rvps9"><span class="rvts61">End_Procedure</span></p>
-<p class="rvps15"><span class="rvts81"><br/></span></p>
-<p class="rvps2"><span class="rvts60">Next Topic</span></p>
-<p class="rvps11"><span class="rvts37"><br/></span></p>
-<p class="rvps11"><a class="rvts59" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a></p>
+<p class="rvps14"><span class="rvts58">See Also: </span><a class="rvts66" href="Overview.html">Overview of the DataFlex Database Update Framework</a></p>
+<p class="rvps2"><span class="rvts65"><br/></span></p>
+<p class="rvps2"><a class="rvts61" href="SQLBasedMethods.html">Methods</a><span class="rvts85"> &nbsp;</span><a class="rvts61" href="FrameworkStructs.html">Data Types</a></p>
+<p class="rvps2"><span class="rvts69"><br/></span></p>
+<p class="rvps2"><span class="rvts62">Hierarchy</span></p>
+<p class="rvps14"><a class="rvts66" href="VdfClassRef.chm::/cObject.htm">cObject</a><br/><span class="rvts65">---</span><a class="rvts61" href="cDbUpdateHandler.html">cDbUpdateHandler</a><br/><span class="rvts65">------</span><a class="rvts61" href="cDbUpdateVersion.html">cDbUpdateVersion</a><br/><span class="rvts65">------</span><span class="rvts70">cDbUpdateFunctionLibrary</span><br/><span class="rvts65">------</span><a class="rvts61" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a><br/><span class="rvts65">------</span><a class="rvts61" href="cDbUpdateUserCount.html">cDbUpdateUserCount</a><br/><span class="rvts65">------</span><a class="rvts61" href="cSQLConnectionHandler.html">cSQLConnectionHandler</a><br/><span class="rvts65">---------</span><a class="rvts61" href="cSQLConnectionIniFile.html">cSQLConnectionIniFile</a><br/><span class="rvts65">---------</span><a class="rvts61" href="cDbUpdateGenericDatabaseDriver.html">cDbUpdateDatabaseDriver</a></p>
+<p class="rvps14"><span class="rvts35"><br/></span></p>
+<p class="rvps2"><span class="rvts62">Library</span><span class="rvts68">: </span><span class="rvts58">Windows Application Class Library</span></p>
+<p class="rvps2"><span class="rvts58"><br/></span></p>
+<p class="rvps2"><span class="rvts62">Package</span><span class="rvts68">: </span><span class="rvts58">cDbUpdateFunctionLibrary.pkg</span></p>
+<p class="rvps2"><span class="rvts58"><br/></span></p>
+<p class="rvps2"><span class="rvts62">Description</span></p>
+<p class="rvps6"><span class="rvts52"><br/></span></p>
+<p class="rvps6"><span class="rvts52">A library with </span><span class="rvts35">methods</span><span class="rvts52"> to make structural changes to a database.</span></p>
+<p class="rvps6"><span class="rvts58">It has high level functions built with the DataFlex database API, as well as specialized functions to make structural changes to SQL databases connected to by any of the DAW SQL drivers (MSSQLDRV, DB2_DRV &amp; ODBC_DRV) or any of the Mertech Inc. drivers (</span><span class="rvts35">SQL_DRV, ORA_DRV, MDSMYSQL or MDSPGSQL</span><span class="rvts58">).</span></p>
+<p class="rvps6"><span class="rvts58"><br/></span></p>
+<p class="rvps6"><span class="rvts58">The class only contains methods, i.e. functions and procedures. No properties or events.&nbsp;</span></p>
+<p class="rvps6"><span class="rvts58"><br/></span></p>
+<p class="rvps6"><span class="rvts58">Note that all messages of this class has been imported to the cDbUpdateHandler class. This makes it easy to use them in the </span><a class="rvts61" href="cDbUpdateVersion.html">cDbUpdateVersion</a><span class="rvts58"> </span><a class="rvts61" href="EventsforcDbUpdateVersion.html">OnUpdate</a><span class="rvts58"> event, without the need to instantiate this class. The messages are reach through delegation in cDbUpdateVersion objects. However, the class can also be used stand-alone. See the "DbUpdateFrameworkTests.src" program for examples.</span></p>
+<p class="rvps6"><span class="rvts58"><br/></span></p>
+<p class="rvps6"><span class="rvts68">The functions are divided into three distinctive groups;&nbsp;</span></p>
+<p class="rvps6"><span class="rvts58">- Functions with the "SQL" prefix are all Embedded SQL functions (ESQL) and cannot be used on embedded (DataFlex) tables.</span></p>
+<p class="rvps6"><span class="rvts58">- Functions with the "API" prefix are all based on the DataFlex Structure_Start and Structure_End commands. Works fine on any table.</span></p>
+<p class="rvps6"><span class="rvts58">- Functions with the "Util" prefix are all utility functions or helper functions when dealing with databases, but not necessary to make changes to the database; as the "SQL" and "API" prefix functions are.</span></p>
+<p class="rvps6"><span class="rvts58"><br/></span></p>
+<p class="rvps6"><span class="rvts58">After the prefix the function names have keywords such as "Database", "Table", "Column" or "Index", followed by some descriptive wording on what it does. Examples; "SQLColumnRemove" or "APIColumnRename".</span></p>
+<p class="rvps6"><span class="rvts58"><br/></span></p>
+<p class="rvps6"><span class="rvts58"><br/></span></p>
+<p class="rvps2"><span class="rvts62">Note</span></p>
+<p class="rvps6"><span class="rvts52">If the class cDbUpdateFunctionLibrary is used </span><span class="rvts53">stand-alone and not from the cDbUpdateHandler or a cDbUpdateVersion object</span><span class="rvts52"> you can use the global object handler ghoDbUpdateFunctionLibrary to call any of its functions.</span></p>
+<p class="rvps2"><span class="rvts62"><br/></span></p>
+<p class="rvps2"><span class="rvts62">Example</span></p>
+<p class="rvps6"><span class="rvts68"><br/></span></p>
+<p class="rvps15"><span class="rvts28">Procedure OnUpdate</span></p>
+<p class="rvps15"><span class="rvts28">&nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps15"><span class="rvts29">&nbsp; &nbsp; Get SQLColumnAdd MyTable.File_Number "MyNewColumnName" </span><span class="rvts37">SQL_VARCHAR</span><span class="rvts29"> 30 0 True "InitValue" to bOK</span></p>
+<p class="rvps15"><span class="rvts29">&nbsp; &nbsp; Get SQLColumnRename MyTable.File_Number "OldColumnName" "NewColumnName" to bOK</span></p>
+<p class="rvps15"><span class="rvts29">&nbsp; &nbsp; Get SQLColumnRemove SomeOtherdTable.File_Number "SomeColumnName" to bOK</span></p>
+<p class="rvps15"><span class="rvts29">&nbsp; &nbsp; Get ApiTableChangeRelation MyTable.File_Number 27 2 2 to bOK</span></p>
+<p class="rvps15"><span class="rvts29">&nbsp; &nbsp; Get ApiIndexChangeDirection MyTable.File_Number 2 2 DF_DESCENDING to bOk</span></p>
+<p class="rvps15"><span class="rvts28">End_Procedure</span></p>
+<p class="rvps16"><span class="rvts62"><br/></span></p>
+<p class="rvps2"><span class="rvts62">Example</span></p>
+<p class="rvps2"><span class="rvts62"><br/></span></p>
+<p class="rvps8"><span class="rvts63">Procedure OnClick</span></p>
+<p class="rvps8"><span class="rvts63">&nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps8"><span class="rvts84">&nbsp; &nbsp; SQLIncludeScriptResource ..Scripts\CreateChinookDatabase.sql as CreateChinookDatabase.sql &nbsp; &nbsp;</span></p>
+<p class="rvps8"><span class="rvts84">&nbsp; &nbsp; Get SqlUtilExecuteResource of ghoDbUpdateFunctionLibrary "CreateChinookDatabase.sql" MSSQLDRV_ID True to bOK</span></p>
+<p class="rvps8"><span class="rvts63">End_Procedure</span></p>
+<p class="rvps14"><span class="rvts83"><br/></span></p>
+<p class="rvps2"><span class="rvts62">Next Topic</span></p>
+<p class="rvps10"><span class="rvts35"><br/></span></p>
+<p class="rvps10"><a class="rvts61" href="cDbUpdateLogFile.html">cDbUpdateLogFile</a></p>
 
             </div>
             

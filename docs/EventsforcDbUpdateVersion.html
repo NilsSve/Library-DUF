@@ -177,78 +177,78 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Events for </span></span><span class="rvts0"><a class="rvts77" href="cDbUpdateVersion.html">cDbUpdateVersion</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Events for </span></span><span class="rvts0"><a class="rvts79" href="cDbUpdateVersion.html">cDbUpdateVersion</a></span></h1>
 <div class="rvps2">
 <table width="100%" style="border-width: 0px; border-spacing: 2px;">
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts57">Name</span></p>
+   <p class="rvps3"><span class="rvts59">Name</span></p>
   </td>
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts57">Type</span></p>
+   <p class="rvps3"><span class="rvts59">Type</span></p>
   </td>
   <td style="padding: 1px; background-color: #c0c0c0; vertical-align: middle;">
-   <p class="rvps3"><span class="rvts57">Description</span></p>
+   <p class="rvps3"><span class="rvts59">Description</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts63">OnUpdate</span></p>
+   <p class="rvps2"><span class="rvts65">OnUpdate</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts56">Procedure</span></p>
+   <p class="rvps2"><span class="rvts58">Procedure</span></p>
   </td>
   <td style="padding: 1px; background-color: #e2e2e2; vertical-align: middle;">
-   <p class="rvps2"><span class="rvts56">Automatically called when object is created. This is where the programmer places any code to update the database.</span></p>
+   <p class="rvps2"><span class="rvts58">Automatically called when object is created. This is where the programmer places any code to update the database.</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts60">Sample</span></p>
-<p class="rvps6"><span class="rvts66"><br/></span></p>
-<p class="rvps9"><span class="rvts29">// </span><span class="rvts69">These are needed to keep the compiler happy;</span></p>
-<p class="rvps9"><span class="rvts29">Declare_Datafile Customer</span></p>
-<p class="rvps9"><span class="rvts29">Declare_Datafile Invt</span></p>
-<p class="rvps9"><span class="rvts29">Declare_Datafile OrderDtl</span></p>
-<p class="rvps9"><span class="rvts29">Declare_Datafile OrderHea</span></p>
-<p class="rvps9"><span class="rvts29">Declare_Datafile OrdSys</span></p>
-<p class="rvps9"><span class="rvts29">Declare_Datafile SalesP</span></p>
-<p class="rvps9"><span class="rvts29">Declare_Datafile Users</span></p>
-<p class="rvps9"><span class="rvts29">Declare_Datafile Vendor</span></p>
-<p class="rvps9"><span class="rvts29"><br/></span></p>
-<p class="rvps9"><span class="rvts29">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts29">&nbsp; &nbsp; Set Data_File_Field to File_Field DbVersion.DatabaseVersion</span></p>
-<p class="rvps9"><span class="rvts29"></span><br/><span class="rvts29">&nbsp; &nbsp; </span><span class="rvts30">Object oUpdateVersion1.1 is a cDbUpdateVersion</span><br/><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts30">Set pnVersionNumber to 1.1</span><br/><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pbUseConnectionID to True // Default = True</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pbCopyData to True &nbsp; &nbsp; &nbsp; &nbsp;// Default = True</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pbRecnum to True &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// Default = True</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pbToANSI to True &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// Default = True</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; // If the psDriverID is not set it is read from the SQLConnections.ini file.</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Invt.File_Number &nbsp; &nbsp; &nbsp; to bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrderHea.File_Number &nbsp; to bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrderDtl.File_Number &nbsp; to bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrdSys.File_Number &nbsp; &nbsp; to bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL SalesP.File_Number &nbsp; &nbsp; to bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Vendor.File_Number &nbsp; &nbsp; to bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; End_Object</span><br/><span class="rvts29">&nbsp;</span><br/><span class="rvts29">&nbsp; &nbsp; Object oDbUpdateVersion1.2 is a cDbUpdateVersion</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.2</span></p>
-<p class="rvps9"><span class="rvts30"><br/></span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnRename Customer.File_Number "Purchases" "YearlyPurchases" MSSQLDRV_ID to bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnAdd Customer.File_Number "IsPrinted" DF_BCD_DUF 4 0 True "1" to bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // Alternate table conversion function that instead of setting properties like in&nbsp;</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // above passes a series of parameters.</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL_Ex Users.File_Number MSSQLDRV_ID True True True True to bOK</span></p>
-<p class="rvps9"><span class="rvts30">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span><br/><span class="rvts30">&nbsp; &nbsp; </span><span class="rvts29">End_Object</span></p>
-<p class="rvps9"><span class="rvts29"><br/></span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Object oUpdateVersion1.3 is a cDbUpdateVersion</span><br/><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts30">Set pnVersionNumber to 1.3</span><br/><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Use VersionUpdate3.pkg</span><br/><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts29">&nbsp; &nbsp; End_Object</span><br/><span class="rvts30">&nbsp;</span><br/><span class="rvts29">End_Object</span></p>
-<p class="rvps2"><span class="rvts60"><br/></span></p>
+<p class="rvps2"><span class="rvts76"><br/></span></p>
+<p class="rvps2"><span class="rvts76"><br/></span></p>
+<p class="rvps2"><span class="rvts62">Sample</span></p>
+<p class="rvps6"><span class="rvts68"><br/></span></p>
+<p class="rvps8"><span class="rvts28">// </span><span class="rvts71">These are needed to keep the compiler happy;</span></p>
+<p class="rvps8"><span class="rvts28">Declare_Datafile Customer</span></p>
+<p class="rvps8"><span class="rvts28">Declare_Datafile Invt</span></p>
+<p class="rvps8"><span class="rvts28">Declare_Datafile OrderDtl</span></p>
+<p class="rvps8"><span class="rvts28">Declare_Datafile OrderHea</span></p>
+<p class="rvps8"><span class="rvts28">Declare_Datafile OrdSys</span></p>
+<p class="rvps8"><span class="rvts28">Declare_Datafile SalesP</span></p>
+<p class="rvps8"><span class="rvts28">Declare_Datafile Users</span></p>
+<p class="rvps8"><span class="rvts28">Declare_Datafile Vendor</span></p>
+<p class="rvps8"><span class="rvts28"><br/></span></p>
+<p class="rvps8"><span class="rvts28">Object oDbUpdateHandler is an cDbUpdateHandler&nbsp;</span><br/><span class="rvts28">&nbsp; &nbsp; Set Data_File_Field to File_Field DbVersion.DatabaseVersion</span></p>
+<p class="rvps8"><span class="rvts28"></span><br/><span class="rvts28">&nbsp; &nbsp; </span><span class="rvts29">Object oUpdateVersion1.1 is a cDbUpdateVersion</span><br/><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts29">Set pnVersionNumber to 1.1</span><br/><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Set pbUseConnectionID to True // Default = True</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Set pbCopyData to True &nbsp; &nbsp; &nbsp; &nbsp;// Default = True</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Set pbRecnum to True &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// Default = True</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Set pbToANSI to True &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;// Default = True</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; // If the psDriverID is not set it is read from the SQLConnections.ini file.</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Invt.File_Number &nbsp; &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrderHea.File_Number &nbsp; to bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrderDtl.File_Number &nbsp; to bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL OrdSys.File_Number &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL SalesP.File_Number &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL Vendor.File_Number &nbsp; &nbsp; to bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; End_Object</span><br/><span class="rvts28">&nbsp;</span><br/><span class="rvts28">&nbsp; &nbsp; Object oDbUpdateVersion1.2 is a cDbUpdateVersion</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Set pnVersionNumber to 1.2</span></p>
+<p class="rvps8"><span class="rvts29"><br/></span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Procedure OnUpdate</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnRename Customer.File_Number "Purchases" "YearlyPurchases" MSSQLDRV_ID to bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get SQLColumnAdd Customer.File_Number "IsPrinted" DF_BCD_DUF 4 0 True "1" to bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // Alternate table conversion function that instead of setting properties like in&nbsp;</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // above passes a series of parameters.</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Get ApiTableConvertToSQL_Ex Users.File_Number MSSQLDRV_ID True True True True to bOK</span></p>
+<p class="rvps8"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; End_Procedure</span><br/><span class="rvts29">&nbsp; &nbsp; </span><span class="rvts28">End_Object</span></p>
+<p class="rvps8"><span class="rvts28"><br/></span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; Object oUpdateVersion1.3 is a cDbUpdateVersion</span><br/><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; </span><span class="rvts29">Set pnVersionNumber to 1.3</span><br/><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Use VersionUpdate3.pkg</span><br/><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; :</span><br/><span class="rvts28">&nbsp; &nbsp; End_Object</span><br/><span class="rvts29">&nbsp;</span><br/><span class="rvts28">End_Object</span></p>
+<p class="rvps2"><span class="rvts62"><br/></span></p>
 
             </div>
             

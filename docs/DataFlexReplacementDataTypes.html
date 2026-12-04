@@ -177,159 +177,159 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">DataFlex Replacement Data Types - </span></span><span class="rvts0"><a class="rvts77" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
-<p class="rvps2"><span class="rvts37">When using the framework's embedded SQL (ESQL) functions for making changes to a database, the </span><span class="rvts49">developer has two choices for specifying the data type</span><span class="rvts37"> to be used. This is true for functions like SQLColumnAdd where the new column's </span><span class="rvts49">data type</span><span class="rvts37"> needs to be specified.</span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
-<p class="rvps2"><span class="rvts37">Either use one of the integer constants of the "Framework Type Constant" from the table below and the framework will use the database driver to map to an SQL data type that matches the DF_XXX_DUF constant. Better is to use one of the "SQL Type Constant" from one of the tables on the next few pages, that corresponds to the SQL database back-end and driver used. The latter is the recommended way as it gives you much better control over which data type is used when creating a new SQL column.</span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
-<p class="rvps2"><span class="rvts37">The reason we need to have our "own" defined integer constants is that some of the SQL driver's data types uses the same integer values as the DataFlex type constants and thus it is impossible for the framework to know which data type the developer refers to.</span></p>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">DataFlex Replacement Data Types - </span></span><span class="rvts0"><a class="rvts79" href="cDbUpdateFunctionLibrary.html">cDbUpdateFunctionLibrary</a></span></h1>
+<p class="rvps2"><span class="rvts35">When using the framework's embedded SQL (ESQL) functions for making changes to a database, the </span><span class="rvts51">developer has two choices for specifying the data type</span><span class="rvts35"> to be used. This is true for functions like SQLColumnAdd where the new column's </span><span class="rvts51">data type</span><span class="rvts35"> needs to be specified.</span></p>
+<p class="rvps2"><span class="rvts35"><br/></span></p>
+<p class="rvps2"><span class="rvts35">Either use one of the integer constants of the "Framework Type Constant" from the table below and the framework will use the database driver to map to an SQL data type that matches the DF_XXX_DUF constant. Better is to use one of the "SQL Type Constant" from one of the tables on the next few pages, that corresponds to the SQL database back-end and driver used. The latter is the recommended way as it gives you much better control over which data type is used when creating a new SQL column.</span></p>
+<p class="rvps2"><span class="rvts35"><br/></span></p>
+<p class="rvps2"><span class="rvts35">The reason we need to have our "own" defined integer constants is that some of the SQL driver's data types uses the same integer values as the DataFlex type constants and thus it is impossible for the framework to know which data type the developer refers to.</span></p>
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <div class="rvps2">
 <table style="border-color: #ff99cc; border-style: solid; border-width: 2px; background-color: #ffffff; border-spacing: 0px;">
  <tr style="vertical-align: middle;">
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 131px;">
-   <p class="rvps2"><span class="rvts103">Data Type</span></p>
+   <p class="rvps2"><span class="rvts105">Data Type</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 163px;">
-   <p class="rvps2"><span class="rvts103">Framework Type&nbsp;</span></p>
-   <p class="rvps2"><span class="rvts103">Constant</span></p>
+   <p class="rvps2"><span class="rvts105">Framework Type&nbsp;</span></p>
+   <p class="rvps2"><span class="rvts105">Constant</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 116px;">
-   <p class="rvps2"><span class="rvts103">Framework Integer Constant</span></p>
+   <p class="rvps2"><span class="rvts105">Framework Integer Constant</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 108px;">
-   <p class="rvps2"><span class="rvts103">DataFlex Type</span></p>
-   <p class="rvps2"><span class="rvts103">Constant</span></p>
+   <p class="rvps2"><span class="rvts105">DataFlex Type</span></p>
+   <p class="rvps2"><span class="rvts105">Constant</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 66px;">
-   <p class="rvps2"><span class="rvts103">DataFlex Integer Constant</span></p>
+   <p class="rvps2"><span class="rvts105">DataFlex Integer Constant</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 131px;">
-   <p class="rvps2"><span class="rvts37"><br/></span></p>
+   <p class="rvps2"><span class="rvts35"><br/></span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 163px;">
-   <p class="rvps2"><span class="rvts37"><br/></span></p>
+   <p class="rvps2"><span class="rvts35"><br/></span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 116px;">
-   <p class="rvps2"><span class="rvts37"><br/></span></p>
+   <p class="rvps2"><span class="rvts35"><br/></span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 108px;">
-   <p class="rvps2"><span class="rvts37"><br/></span></p>
+   <p class="rvps2"><span class="rvts35"><br/></span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 66px;">
-   <p class="rvps2"><span class="rvts37"><br/></span></p>
+   <p class="rvps2"><span class="rvts35"><br/></span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 131px; height: 14px;">
-   <p class="rvps2"><span class="rvts37">ASCII</span></p>
+   <p class="rvps2"><span class="rvts35">ASCII</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 163px; height: 14px;">
-   <p class="rvps2"><span class="rvts37">DF_ASCII_DUF</span></p>
+   <p class="rvps2"><span class="rvts35">DF_ASCII_DUF</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 116px; height: 14px;">
-   <p class="rvps2"><span class="rvts37">-1500</span></p>
+   <p class="rvps2"><span class="rvts35">-1500</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 108px; height: 14px;">
-   <p class="rvps2"><span class="rvts37">DF_ASCII</span></p>
+   <p class="rvps2"><span class="rvts35">DF_ASCII</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 66px; height: 14px;">
-   <p class="rvps2"><span class="rvts37">0</span></p>
+   <p class="rvps2"><span class="rvts35">0</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 131px;">
-   <p class="rvps2"><span class="rvts37">Numeric</span></p>
+   <p class="rvps2"><span class="rvts35">Numeric</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 163px;">
-   <p class="rvps2"><span class="rvts37">DF_BCD_DUF</span></p>
+   <p class="rvps2"><span class="rvts35">DF_BCD_DUF</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 116px;">
-   <p class="rvps2"><span class="rvts37">-1499</span></p>
+   <p class="rvps2"><span class="rvts35">-1499</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 108px;">
-   <p class="rvps2"><span class="rvts37">DF_BCD</span></p>
+   <p class="rvps2"><span class="rvts35">DF_BCD</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 66px;">
-   <p class="rvps2"><span class="rvts37">1</span></p>
+   <p class="rvps2"><span class="rvts35">1</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 131px;">
-   <p class="rvps2"><span class="rvts37">Binary</span></p>
+   <p class="rvps2"><span class="rvts35">Binary</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 163px;">
-   <p class="rvps2"><span class="rvts37">DF_BINARY_DUF</span></p>
+   <p class="rvps2"><span class="rvts35">DF_BINARY_DUF</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 116px;">
-   <p class="rvps2"><span class="rvts37">-1494</span></p>
+   <p class="rvps2"><span class="rvts35">-1494</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 108px;">
-   <p class="rvps2"><span class="rvts37">DF_BINARY</span></p>
+   <p class="rvps2"><span class="rvts35">DF_BINARY</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 66px;">
-   <p class="rvps2"><span class="rvts37">6</span></p>
+   <p class="rvps2"><span class="rvts35">6</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 131px;">
-   <p class="rvps2"><span class="rvts37">Date</span></p>
+   <p class="rvps2"><span class="rvts35">Date</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 163px;">
-   <p class="rvps2"><span class="rvts37">DF_DATE_DUF</span></p>
+   <p class="rvps2"><span class="rvts35">DF_DATE_DUF</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 116px;">
-   <p class="rvps2"><span class="rvts37">.1498</span></p>
+   <p class="rvps2"><span class="rvts35">.1498</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 108px;">
-   <p class="rvps2"><span class="rvts37">DF_DATE</span></p>
+   <p class="rvps2"><span class="rvts35">DF_DATE</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 66px;">
-   <p class="rvps2"><span class="rvts37">2</span></p>
+   <p class="rvps2"><span class="rvts35">2</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 131px;">
-   <p class="rvps2"><span class="rvts37">DateTime</span></p>
+   <p class="rvps2"><span class="rvts35">DateTime</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 163px;">
-   <p class="rvps2"><span class="rvts37">DF_DATETIME_DUF</span></p>
+   <p class="rvps2"><span class="rvts35">DF_DATETIME_DUF</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 116px;">
-   <p class="rvps2"><span class="rvts37">.1493</span></p>
+   <p class="rvps2"><span class="rvts35">.1493</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 108px;">
-   <p class="rvps2"><span class="rvts37">DF_DATETIME</span></p>
+   <p class="rvps2"><span class="rvts35">DF_DATETIME</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 66px;">
-   <p class="rvps2"><span class="rvts37">7</span></p>
+   <p class="rvps2"><span class="rvts35">7</span></p>
   </td>
  </tr>
  <tr style="vertical-align: top;">
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 131px;">
-   <p class="rvps2"><span class="rvts37">Text</span></p>
+   <p class="rvps2"><span class="rvts35">Text</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 163px;">
-   <p class="rvps2"><span class="rvts37">DF_TEXT_DUF</span></p>
+   <p class="rvps2"><span class="rvts35">DF_TEXT_DUF</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 116px;">
-   <p class="rvps2"><span class="rvts37">-1495</span></p>
+   <p class="rvps2"><span class="rvts35">-1495</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 108px;">
-   <p class="rvps2"><span class="rvts37">DF_TEXT</span></p>
+   <p class="rvps2"><span class="rvts35">DF_TEXT</span></p>
   </td>
   <td style="border-width : 1px; border-color: #ff99cc; border-style: solid; padding: 1px 4px; width: 66px;">
-   <p class="rvps2"><span class="rvts37">5</span></p>
+   <p class="rvps2"><span class="rvts35">5</span></p>
   </td>
  </tr>
 </table>
 </div>
-<p class="rvps2"><span class="rvts74"><br/></span></p>
-<p class="rvps2"><span class="rvts50">The framework type constants has a value of the DataFlex constant - 1500, to distinguish them from other driver SQL data types.</span></p>
-<p class="rvps2"><span class="rvts50"><br/></span></p>
-<p class="rvps2"><span class="rvts100">Note: </span><span class="rvts45">You should NEVER use any of the standard DataFlex data type constants; DF_ASCII, DF_DATE, DF_BCD etc. when using one of the "SQLxxx" functions or the result will be unpredictable!</span></p>
+<p class="rvps2"><span class="rvts76"><br/></span></p>
+<p class="rvps2"><span class="rvts52">The framework type constants has a value of the DataFlex constant - 1500, to distinguish them from other driver SQL data types.</span></p>
+<p class="rvps2"><span class="rvts52"><br/></span></p>
+<p class="rvps2"><span class="rvts102">Note: </span><span class="rvts47">You should NEVER use any of the standard DataFlex data type constants; DF_ASCII, DF_DATE, DF_BCD etc. when using one of the "SQLxxx" functions or the result will be unpredictable!</span></p>
 
             </div>
             

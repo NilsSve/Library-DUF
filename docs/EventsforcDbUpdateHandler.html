@@ -177,7 +177,7 @@
 
             <div class="main-content">
                 
-<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Events for </span></span><span class="rvts0"><a class="rvts73" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
+<h1 class="rvps4"><span class="rvts0"><span class="rvts18">Events for </span></span><span class="rvts0"><a class="rvts75" href="cDbUpdateHandler.html">cDbUpdateHandler</a></span></h1>
 <div class="rvps2">
 <table style="border-color: #000000; border-style: solid; border-width: 2px; background-color: #ffffff; border-collapse: collapse;">
  <tr style="vertical-align: top;">
@@ -253,7 +253,7 @@
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; </span><span class="rvts13">// You can create a database prior making any updates in case it doesn't exist:</span></p>
 <p class="rvps2"><span class="rvts13">&nbsp; &nbsp; // Note: This option is only available for MS-SQL.</span></p>
-<p class="rvps2"><span class="rvts55">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
+<p class="rvps2"><span class="rvts57">&nbsp; &nbsp; Procedure OnPreUpdate</span></p>
 <p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Boolean bOK</span></p>
 <p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Get SqlDatabaseCreate MSSQLDRV_ID "OrderEntry" True True to bOK</span></p>
 <p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; If (bOK = False) Begin</span></p>
@@ -264,7 +264,7 @@
 <p class="rvps2"><span class="rvts6"><br/></span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // To find a database version record if the standard DbVersion table&nbsp;</span></p>
 <p class="rvps2"><span class="rvts6">&nbsp; &nbsp; // should *not* be used (pbUseCustomDbVersion True). You can here use your own table logic.</span></p>
-<p class="rvps2"><span class="rvts55">&nbsp; &nbsp; Procedure OnFindVersionRecord</span></p>
+<p class="rvps2"><span class="rvts57">&nbsp; &nbsp; Procedure OnFindVersionRecord</span></p>
 <p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Open MyTable</span></p>
 <p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Move xx to MyTable.Column1</span></p>
 <p class="rvps2"><span class="rvts13">&nbsp; &nbsp; &nbsp; &nbsp; Move yy to MyTable.Column2</span></p>

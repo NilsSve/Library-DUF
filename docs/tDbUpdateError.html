@@ -178,64 +178,64 @@
             <div class="main-content">
                 
 <h1 class="rvps4"><span class="rvts0"><span class="rvts18">tDbUpdateError - The Database Update Framework</span></span></h1>
-<p class="rvps15"><span class="rvts56">See Also: </span><a class="rvts101" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts56">, </span><a class="rvts101" href="Struct.htm">Struct</a><span class="rvts56">&nbsp;</span></p>
-<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Purpose</span></span></h3>
-<p class="rvps15"><span class="rvts56">tDbUpdateError is a </span><a class="rvts101" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts56"> used by the </span><a class="rvts59" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts56"> class for logging errors that occurred during a database update.</span></p>
-<p class="rvps15"><span class="rvts56">&nbsp;</span></p>
-<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Type Declaration</span></span></h3>
-<p class="rvps21"><span class="rvts29">Struct tDbUpdateError</span></p>
-<p class="rvps21"><span class="rvts29">&nbsp;&nbsp;&nbsp;&nbsp;Number nUpdateVersion</span></p>
-<p class="rvps21"><span class="rvts29">&nbsp;&nbsp;&nbsp;&nbsp;Integer iError</span></p>
-<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; String sErrorText</span></p>
-<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Integer iErrorLine</span></p>
-<p class="rvps21"><span class="rvts29">&nbsp; &nbsp; Boolean bError</span></p>
-<p class="rvps21"><span class="rvts29">End_Struct</span></p>
-<h4 class="rvps24"><span class="rvts0"><span class="rvts66">&nbsp;</span></span></h4>
-<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Struct Members</span></span></h3>
-<p class="rvps15"><span class="rvts66">nUpdateVersion</span></p>
-<p class="rvps25"><span class="rvts56">The update version number.</span></p>
-<p class="rvps15"><span class="rvts66">iError</span></p>
-<p class="rvps25"><span class="rvts56">The error number.</span></p>
-<p class="rvps15"><span class="rvts56">&nbsp;</span><span class="rvts66">sErrorText</span></p>
-<p class="rvps25"><span class="rvts56">The error text.</span></p>
-<p class="rvps15"><span class="rvts66">iErrorLine</span></p>
-<p class="rvps25"><span class="rvts56">The error line in code.</span></p>
-<p class="rvps15"><span class="rvts66">bError</span></p>
-<p class="rvps25"><span class="rvts56">True if this was an error - false if a warning.</span></p>
-<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Syntax</span></span></h3>
-<p class="rvps21"><span class="rvts29">Use cDbUpdateHandler.pkg</span></p>
-<p class="rvps21"><span class="rvts29">:</span></p>
-<p class="rvps21"><span class="rvts29">tDbUpdateError {variableName}</span></p>
-<p class="rvps15"><span class="rvts56">&nbsp;</span></p>
-<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Declaring variables</span></span></h3>
-<p class="rvps15"><span class="rvts56">To declare tDbUpdateHandler variables, use the name of the type (tDbUpdateError) followed by the variable name.</span></p>
-<p class="rvps21"><span class="rvts29">tDbUpdateError[] DbUpdateErrorArray</span></p>
-<p class="rvps15"><span class="rvts56">See </span><a class="rvts101" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts56"> for more details of instantiating struct types.</span></p>
-<h3 class="rvps23"><span class="rvts0"><span class="rvts60"><br/></span></span></h3>
-<h3 class="rvps23"><span class="rvts0"><span class="rvts60">Example</span></span></h3>
-<p class="rvps9"><span class="rvts61">&nbsp; &nbsp; // Called once when the update begins.</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Procedure </span><a class="rvts102" href="EventsforcDbUpdateHandler.html">OnErrorWriteHeader_DataTable</a><span class="rvts29"> DateTime dtUpdateStart</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Move dtUpdateStart to MyLogTable.UpdateStart</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Saverecord MyLogTable</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; End_Procedure</span></p>
-<p class="rvps9"><span class="rvts29"><br/></span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; // Called once after all updates have finished if </span><span class="rvts56">pbQuickWrite=False. If pbQuickWrite=True it is called once for each error.</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; Procedure </span><a class="rvts102" href="EventsforcDbUpdateHandler.html">OnErrorWriteRow_DataTable</a><span class="rvts29"> tDbUpdateError[] DbUpdateErrorArray</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Integer iSize iCount</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(DbUpdateErrorArray)) to iSize</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iSize</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Clear MyLogTable</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move DbUpdateErrorArray[iCount].iError to MyLogTable.ErrorNo</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move DbUpdateErrorArray[iCount].sErrorText to MyLogTable.ErrorText</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; SaveRecord MyLogTable</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
-<p class="rvps9"><span class="rvts29">&nbsp; &nbsp; End_Procedure</span><span class="rvts61">End_Procedure</span></p>
-<p class="rvps9"><span class="rvts6"><br/></span></p>
-<p class="rvps2"><span class="rvts37"><br/></span></p>
-<p class="rvps2"><span class="rvts37">Note that these are send automatically by the </span><a class="rvts59" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts37"> class logic, if pbUseDataTable = True.</span></p>
+<p class="rvps14"><span class="rvts58">See Also: </span><a class="rvts103" href="LanguageGuide.chm::/Declaring_Variables.htm">Declaring Variables</a><span class="rvts58">, </span><a class="rvts103" href="Struct.htm">Struct</a><span class="rvts58">&nbsp;</span></p>
+<h3 class="rvps22"><span class="rvts0"><span class="rvts62">Purpose</span></span></h3>
+<p class="rvps14"><span class="rvts58">tDbUpdateError is a </span><a class="rvts103" href="LanguageGuide.chm::/Struct_Type.htm">structured type</a><span class="rvts58"> used by the </span><a class="rvts61" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts58"> class for logging errors that occurred during a database update.</span></p>
+<p class="rvps14"><span class="rvts58">&nbsp;</span></p>
+<h3 class="rvps22"><span class="rvts0"><span class="rvts62">Type Declaration</span></span></h3>
+<p class="rvps20"><span class="rvts28">Struct tDbUpdateError</span></p>
+<p class="rvps20"><span class="rvts28">&nbsp;&nbsp;&nbsp;&nbsp;Number nUpdateVersion</span></p>
+<p class="rvps20"><span class="rvts28">&nbsp;&nbsp;&nbsp;&nbsp;Integer iError</span></p>
+<p class="rvps20"><span class="rvts28">&nbsp; &nbsp; String sErrorText</span></p>
+<p class="rvps20"><span class="rvts28">&nbsp; &nbsp; Integer iErrorLine</span></p>
+<p class="rvps20"><span class="rvts28">&nbsp; &nbsp; Boolean bError</span></p>
+<p class="rvps20"><span class="rvts28">End_Struct</span></p>
+<h4 class="rvps23"><span class="rvts0"><span class="rvts68">&nbsp;</span></span></h4>
+<h3 class="rvps22"><span class="rvts0"><span class="rvts62">Struct Members</span></span></h3>
+<p class="rvps14"><span class="rvts68">nUpdateVersion</span></p>
+<p class="rvps24"><span class="rvts58">The update version number.</span></p>
+<p class="rvps14"><span class="rvts68">iError</span></p>
+<p class="rvps24"><span class="rvts58">The error number.</span></p>
+<p class="rvps14"><span class="rvts58">&nbsp;</span><span class="rvts68">sErrorText</span></p>
+<p class="rvps24"><span class="rvts58">The error text.</span></p>
+<p class="rvps14"><span class="rvts68">iErrorLine</span></p>
+<p class="rvps24"><span class="rvts58">The error line in code.</span></p>
+<p class="rvps14"><span class="rvts68">bError</span></p>
+<p class="rvps24"><span class="rvts58">True if this was an error - false if a warning.</span></p>
+<h3 class="rvps22"><span class="rvts0"><span class="rvts62">Syntax</span></span></h3>
+<p class="rvps20"><span class="rvts28">Use cDbUpdateHandler.pkg</span></p>
+<p class="rvps20"><span class="rvts28">:</span></p>
+<p class="rvps20"><span class="rvts28">tDbUpdateError {variableName}</span></p>
+<p class="rvps14"><span class="rvts58">&nbsp;</span></p>
+<h3 class="rvps22"><span class="rvts0"><span class="rvts62">Declaring variables</span></span></h3>
+<p class="rvps14"><span class="rvts58">To declare tDbUpdateHandler variables, use the name of the type (tDbUpdateError) followed by the variable name.</span></p>
+<p class="rvps20"><span class="rvts28">tDbUpdateError[] DbUpdateErrorArray</span></p>
+<p class="rvps14"><span class="rvts58">See </span><a class="rvts103" href="LanguageGuide.chm::/Struct_Variables.htm">struct variables</a><span class="rvts58"> for more details of instantiating struct types.</span></p>
+<h3 class="rvps22"><span class="rvts0"><span class="rvts62"><br/></span></span></h3>
+<h3 class="rvps22"><span class="rvts0"><span class="rvts62">Example</span></span></h3>
+<p class="rvps8"><span class="rvts63">&nbsp; &nbsp; // Called once when the update begins.</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; Procedure </span><a class="rvts104" href="EventsforcDbUpdateHandler.html">OnErrorWriteHeader_DataTable</a><span class="rvts28"> DateTime dtUpdateStart</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Move dtUpdateStart to MyLogTable.UpdateStart</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Saverecord MyLogTable</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; End_Procedure</span></p>
+<p class="rvps8"><span class="rvts28"><br/></span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; // Called once after all updates have finished if </span><span class="rvts58">pbQuickWrite=False. If pbQuickWrite=True it is called once for each error.</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; Procedure </span><a class="rvts104" href="EventsforcDbUpdateHandler.html">OnErrorWriteRow_DataTable</a><span class="rvts28"> tDbUpdateError[] DbUpdateErrorArray</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Integer iSize iCount</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Open MyLogTable</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Move (SizeOfArray(DbUpdateErrorArray)) to iSize</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Decrement iSize</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; For iCount from 0 to iSize</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Clear MyLogTable</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move DbUpdateErrorArray[iCount].iError to MyLogTable.ErrorNo</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Move DbUpdateErrorArray[iCount].sErrorText to MyLogTable.ErrorText</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; SaveRecord MyLogTable</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; &nbsp; &nbsp; Loop</span></p>
+<p class="rvps8"><span class="rvts28">&nbsp; &nbsp; End_Procedure</span><span class="rvts63">End_Procedure</span></p>
+<p class="rvps8"><span class="rvts6"><br/></span></p>
+<p class="rvps2"><span class="rvts35"><br/></span></p>
+<p class="rvps2"><span class="rvts35">Note that these are send automatically by the </span><a class="rvts61" href="cDbUpdateHandler.html">cDbUpdateHandler</a><span class="rvts35"> class logic, if pbUseDataTable = True.</span></p>
 
             </div>
             

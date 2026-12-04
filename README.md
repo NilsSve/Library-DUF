@@ -53,6 +53,8 @@ Unattended runs - for installers, scripts and build servers. See "Unattended run
   `psSQLBackupFolder` - a folder on the server. When the backup fails, no update runs.
 - `SqlDatabaseBackupToDisk` takes an optional fifth parameter, `bCreateFolderHere`. False leaves the folder to the
   server; it used to be made on the computer that runs the program, also when the server runs elsewhere.
+- The test program builds as a 32-bit program too, as on DataFlex 19.1: `AppSrc\UnitTests.exe.manifest` is kept
+  with the source beside `UnitTests64.exe.manifest`. A 32-bit build stopped with "manifest file cannot be found".
 
 Nothing changes for a program that sets none of the new properties and is started without the switches.
 
@@ -480,13 +482,13 @@ vwin32fh come with it. A package brings the sources of DUF's programs, but no pr
 Add it with the version after a `#`:
 
 ```
-https://github.com/NilsSve/Library-DUF.git/RDC-DUF-Library.sws#1.0.12
+https://github.com/NilsSve/Library-DUF.git/RDC-DUF-Library.sws#1.0.13
 ```
 
 Each release has a version tag (`1.0.0`, `1.0.1`, `1.0.2`, `1.0.3`, `1.0.4`, `1.0.5`, `1.0.6`, `1.0.7`, `1.0.8`,
-`1.0.9`, `1.0.10`, `1.0.11`, `1.0.12`, ...), listed under Tags on GitHub. Without the `#` part the workspace gets a
-commit. A workspace that also names RDCToolsLib or DFAbout itself lists them before DUF, in a version DUF accepts:
-RDCToolsLib 1.0.14 or later, DFAbout 1.0.2 or later.
+`1.0.9`, `1.0.10`, `1.0.11`, `1.0.12`, `1.0.13`, ...), listed under Tags on GitHub. Without the `#` part the
+workspace gets a commit. A workspace that also names RDCToolsLib or DFAbout itself lists them before DUF, in a
+version DUF accepts: RDCToolsLib 1.0.14 or later, DFAbout 1.0.2 or later.
 
 The package puts **`BuildDUFUtilities.bat`** into the workspace folder. Start it there. It compiles
 `DUFCodeGenerator` and `DUFSQLRepairUtility` into the workspace's `Programs` folder:
