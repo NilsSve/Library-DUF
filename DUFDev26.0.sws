@@ -1,21 +1,23 @@
-[Properties]
-Version=26.0
-[WorkspacePaths]
-ConfigFile=.\Programs\Config.ws
-[Conditionals]
-Is$WebApp=False
-Is$Win64=True
-[Libraries]
-Lib1=..\DFAbout\RDC-DFAbout-Library.sws
-Lib2=..\RDCToolsLib\RDC-Windows-Sub-Classes-Library.sws
-Lib3=..\vwin32fh\StudioLibrary\vWin32fh-Library-DF26.0.sws
-Lib4=..\DFUnit\RDC-DFUnit-Library.sws
-[Projects]
-Project0=DUFCodeGenerator.src
-Project1=DUFSQLConnections.src
-Project2=DUFTestProgram.src
-Project3=ReadDFDriverDefXML.src
-Project4=DUFSQLRepairUtility.src
-Project5=UnitTests.src
-[ProjectParameters]
-DUFSQLRepairUtility.src=C:\Projects\DF20\ROW_TEST\Data\FILELIST.CFG
+{
+    "dependencies": [
+        "../DFAbout/RDC-DFAbout-Library.sws",
+        "../RDCToolsLib/RDC-Tools-Library.sws",
+        "../DFUnit/RDC-DFUnit-Library.sws"
+    ],
+    "df": 26.0,
+    "paths": {
+        "appSrc": [
+            "AppSrc",
+            "DFUnitTests",
+            "DFUnitTests/Stubs"
+        ]
+    },
+    "projects": [
+        "DUFCodeGenerator.src",
+        "DUFSQLConnections.src",
+        "DUFTestProgram.src",
+        "ReadDFDriverDefXML.src",
+        "DUFSQLRepairUtility.src",
+        "UnitTests.src"
+    ]
+}
