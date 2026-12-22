@@ -39,6 +39,17 @@ These sections can be found in the `Developer5.chm` Help file located in the `/H
 
 The workspace also uses three other libraries from Nils Sve's GitHub page — DFAbout, RDCToolsLib and vwin32fh. As of the flattening described below, they are **no longer nested submodules of DUF**; they are separate sibling libraries. See the Dependencies section for why, and what a consuming application must do.
 
+## What is new in 1.0.15
+
+DUF asks for RDCToolsLib under its new package name, `RDC-Tools-Library.sws`, from RDCToolsLib 1.0.24 on (`^1.0.24`).
+Until 1.0.23 the RDCToolsLib package was `RDC-Windows-Sub-Classes-Library.sws`. The code is the same as in 1.0.14.
+
+- A workspace that moves to DUF 1.0.15 names RDCToolsLib as `RDC-Tools-Library.sws` too, if it names it at all, and
+  RDCFlexTron 0.9.43 or later if it uses RDCFlexTron. To df-cli the two names are two different packages.
+- A workspace that stays on DUF 1.0.14 or older lists RDCToolsLib `1.0.23` by its exact version above DUF. Without
+  that line, or a lock file that holds 1.0.23, df-cli takes RDCToolsLib 1.0.24, finds no file of the old name in it
+  and reports the workspace as BROKEN.
+
 ## What is new in 1.0.14
 
 Converting to Microsoft SQL Server: a pre-convert check, and the Convert tab of the DUF SQL Repair Utility converts
@@ -506,13 +517,13 @@ vwin32fh come with it. A package brings the sources of DUF's programs, but no pr
 Add it with the version after a `#`:
 
 ```
-https://github.com/NilsSve/Library-DUF.git/RDC-DUF-Library.sws#1.0.14
+https://github.com/NilsSve/Library-DUF.git/RDC-DUF-Library.sws#1.0.15
 ```
 
 Each release has a version tag (`1.0.0`, `1.0.1`, `1.0.2`, `1.0.3`, `1.0.4`, `1.0.5`, `1.0.6`, `1.0.7`, `1.0.8`,
 `1.0.9`, `1.0.10`, `1.0.11`, `1.0.12`, `1.0.13`, `1.0.14`, ...), listed under Tags on GitHub. Without the `#` part
 the workspace gets a commit. A workspace that also names RDCToolsLib or DFAbout itself lists them before DUF, in a
-version DUF accepts: RDCToolsLib 1.0.14 or later, DFAbout 1.0.2 or later.
+version DUF accepts: RDCToolsLib 1.0.24 or later, DFAbout 1.0.2 or later.
 
 The package puts **`BuildDUFUtilities.bat`** into the workspace folder. Start it there. It compiles
 `DUFCodeGenerator` and `DUFSQLRepairUtility` into the workspace's `Programs` folder:

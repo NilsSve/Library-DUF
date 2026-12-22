@@ -7,8 +7,8 @@
         },
         {
             "source": "https://github.com/NilsSve/Library-RDCToolsLib.git",
-            "sws": "RDC-Windows-Sub-Classes-Library.sws",
-            "version": "^1.0.14"
+            "sws": "RDC-Tools-Library.sws",
+            "version": "^1.0.24"
         },
         {
             "source": "https://github.com/NilsSve/Library-vwin32fh.git",
@@ -26,7 +26,7 @@
         ],
         "license": "MIT",
         "licenseFile": "LICENSE",
-        "version": "1.0.14"
+        "version": "1.0.15"
     },
     "projects": [
         "DUFCodeGenerator.src",
