@@ -1,0 +1,515 @@
+// DUF's work on a real MS SQL Server, in a database of the tests' own.
+//
+// These tests are test group "SQL Server", run only on request: UnitTests64.exe "dfconnid=<file>" --include-group
+// "SQL Server". The connections file names the server and the login; the database it names is not used. Before the
+// first test the fixture makes a new database on that server, DUF_UnitTests_<date>_<time>, and logs in to it. After
+// the last test it logs out and drops that database again. Nothing is made anywhere else on the server.
+//
+// The drop is guarded (DropAllowed): only a database whose name starts with DUF_UnitTests_, that was not there
+// when the fixture started, and that this run made itself. Any other database is never dropped.
+//
+// Without a connections file, with a driver other than MSSQLDRV, or when the database cannot be made (the login
+// may not make databases), every test here is skipped with the reason.
+//
+// The program does not log in at its start (pbLoginAtStart False in UnitTests.src): DUF's library takes a
+// connection that is there as its server, and the program's other tests are about embedded tables.
+
+Use DFUnit\Fixturing\Fixture.pkg
+Use vWin32fh.pkg
+Use cDbUpdateFunctionLibrary.pkg
+Use cDbUpdateHandler.h.pkg
+
+Define CS_DUFTestDatabasePrefix for "DUF_UnitTests_"
+
+Object oSqlServer_Tests is a cTestFixture
+    Set psTestFixtureName to "SQL Server"
+    Set psTestGroup to "SQL Server"
+    Set pbTestGroupOnRequest to True
+
+    // Why the tests are skipped; "" when the test database is there
+    Property String psSetupProblem ""
+    // The errors raised while the test database was made; "" when there were none
+    Property String psCreateErrors ""
+    // The database this run made; "" when it made none
+    Property String psCreatedDatabase ""
+    // The name was already in use on the server when the fixture started: it is never dropped
+    Property Boolean pbExistedBefore False
+    // The library's connection before the fixture, put back afterwards
+    Property tSQLConnection pOldConnection
+    // The connection without a database (the login's default), for making and dropping the test database
+    Property tSQLConnection pServerConnection
+    // The connection to the test database
+    Property tSQLConnection pTestConnection
+    Property Handle phOldErrorObject 0
+
+    // The table test's folder, Filelist and table
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property String psOldDdSrcPath ""
+    Property Handle phTable 0
+
+    // Takes the errors of the library while the fixture works on the server. The errors the library ignores
+    // (Ignore_Error), and those of its no-report mode, are dropped, as the program's error object does.
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Property String  psErrors ""
+        Property Integer[] paiIgnored
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Integer[] aiIgnored
+            If (Error_Report_Mode(ghoDbUpdateFunctionLibrary) = DUF_ERROR_NO_REPORT) Begin
+                Move False to Err
+                Procedure_Return
+            End
+            Get paiIgnored to aiIgnored
+            If (SearchArray(iErr, aiIgnored) >= 0) Begin
+                Procedure_Return
+            End
+            If (iErr = DFERR_UNSUPPORTED_ATTRIBUTE) Begin
+                Procedure_Return
+            End
+            // The library asks its parent object for the driver and the log first. In a program that is the
+            // handler object; a test program has none.
+            If (iErr = 98 and (Uppercase(sMsg) contains "PSDRIVERID" or Uppercase(sMsg) contains "PHOLOGFILE")) Begin
+                Procedure_Return
+            End
+            Set piErrors to (piErrors(Self) + 1)
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + Left(Replaces(Character(10), sMsg, " "), 160) + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+            Integer[] aiIgnored
+            Get paiIgnored to aiIgnored
+            Move iErr to aiIgnored[SizeOfArray(aiIgnored)]
+            Set paiIgnored to aiIgnored
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+            Integer[] aiIgnored
+            Integer iIndex
+            Get paiIgnored to aiIgnored
+            Move (SearchArray(iErr, aiIgnored)) to iIndex
+            If (iIndex >= 0) Begin
+                Move (RemoveFromArray(aiIgnored, iIndex)) to aiIgnored
+                Set paiIgnored to aiIgnored
+            End
+        End_Procedure
+        Procedure Ignore_All
+        End_Procedure
+        Procedure Trap_All
+        End_Procedure
+    End_Object
+
+    Procedure CollectErrors
+        Integer[] aiNone
+        Set piErrors of (oErrors(Self)) to 0
+        Set psErrors of (oErrors(Self)) to ""
+        Set paiIgnored of (oErrors(Self)) to aiNone
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Move False to Err
+        Move 0 to LastErr
+    End_Procedure
+
+    // The errors since CollectErrors; "" when there were none
+    Function CollectedErrors Returns String
+        String sErrors
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Get psErrors of (oErrors(Self)) to sErrors
+        Function_Return sErrors
+    End_Function
+
+    // DUF_UnitTests_<yyyymmdd>_<hhmmss>
+    Function TestDatabaseName Returns String
+        DateTime dtNow
+        Move (CurrentDateTime()) to dtNow
+        Function_Return (CS_DUFTestDatabasePrefix + String(DateGetYear(dtNow)) + Right("0" + String(DateGetMonth(dtNow)), 2) + ;
+            Right("0" + String(DateGetDay(dtNow)), 2) + "_" + Right("0" + String(DateGetHour(dtNow)), 2) + ;
+            Right("0" + String(DateGetMinute(dtNow)), 2) + Right("0" + String(DateGetSecond(dtNow)), 2))
+    End_Function
+
+    // May sDatabase be dropped? Only the database this run made, with the test name, that was not there before.
+    Function DropAllowed String sDatabase Returns Boolean
+        String sCreated
+        Get psCreatedDatabase to sCreated
+        If (sDatabase = "" or sCreated = "" or pbExistedBefore(Self)) Begin
+            Function_Return False
+        End
+        If (Uppercase(sDatabase) <> Uppercase(sCreated)) Begin
+            Function_Return False
+        End
+        Function_Return (Left(Uppercase(sDatabase), Length(CS_DUFTestDatabasePrefix)) = Uppercase(CS_DUFTestDatabasePrefix))
+    End_Function
+
+    // The first connection of the connections file, as the library's connection struct - without a database.
+    // The file is read with the program's cConnection object (it decrypts the password), and nothing is registered:
+    // LoadStoredConnections only reads. It reads only while pbUseConnectionIni is on, so that is on for the read.
+    // No driver in the answer: no connection could be read.
+    Function ServerConnectionOfFile String sFile Returns tSQLConnection
+        tSQLConnection SQLConnection
+        tConnection[] aConnections
+        Handle hoIniFile
+        Boolean bRead bOldUse
+
+        Get pbUseConnectionIni of ghoConnection to bOldUse
+        Set psConnectionIni of ghoConnection to sFile
+        Set pbUseConnectionIni of ghoConnection to True
+        Get LoadStoredConnections of ghoConnection (&aConnections) to bRead
+        Set pbUseConnectionIni of ghoConnection to bOldUse
+        If (bRead = False or SizeOfArray(aConnections) = 0) Begin
+            Function_Return SQLConnection
+        End
+        If (Uppercase(aConnections[0].sDriver) <> MSSQLDRV_ID) Begin
+            Move aConnections[0].sDriver to SQLConnection.sDriverID
+            Function_Return SQLConnection
+        End
+
+        Get phoSQLConnectionIniFile of ghoSQLConnectionHandler to hoIniFile
+        Get DeComposeConnectionString of hoIniFile MSSQLDRV_ID aConnections[0].sString to SQLConnection
+        Move True                                to SQLConnection.bEnabled
+        Move "DUFUNITTESTS"                      to SQLConnection.sConnectionID
+        Move EN_DbTypeMSSQL                      to SQLConnection.iDbType
+        Move MSSQLDRV_ID                         to SQLConnection.sDriverID
+        Move aConnections[0].bTrustedConnection  to SQLConnection.bTrusted
+        Move aConnections[0].sUID                to SQLConnection.sUserID
+        Move aConnections[0].sPWD                to SQLConnection.sPassword
+        Move True                                to SQLConnection.bSilentLogin
+        Move False                               to SQLConnection.bDAWConnection
+        Move ""                                  to SQLConnection.sDatabase
+        Get ConstructConnectionString of hoIniFile SQLConnection to SQLConnection.sConnectionString
+        Function_Return SQLConnection
+    End_Function
+
+    Procedure SetupOneTime
+        tSQLConnection SQLConnection
+        Handle ho
+        String sFile sDatabase sErrors
+        Boolean bExists bCreated
+
+        Set psSetupProblem to ""
+        Set psCreateErrors to ""
+        Set psCreatedDatabase to ""
+        Set pbExistedBefore to False
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Set pOldConnection to SQLConnection
+
+        If (ghoConnection = 0) Begin
+            Set psSetupProblem to "The test program has no cConnection object."
+            Procedure_Return
+        End
+        Get TestConnectionsFile of ghoConnection to sFile
+        If (sFile = "") Begin
+            Set psSetupProblem to "No connections file was named on the command line (dfconnid=<file>): the SQL Server tests need one, for the server and the login."
+            Procedure_Return
+        End
+
+        Get ServerConnectionOfFile sFile to SQLConnection
+        If (SQLConnection.sDriverID = "") Begin
+            Set psSetupProblem to ("No connection could be read from " + sFile + ".")
+            Procedure_Return
+        End
+        If (SQLConnection.sDriverID <> MSSQLDRV_ID) Begin
+            Set psSetupProblem to ("The first connection of " + sFile + " is not for the MSSQLDRV driver: the SQL Server tests run on MS SQL Server only.")
+            Procedure_Return
+        End
+        If (SQLConnection.sServer = "") Begin
+            Set psSetupProblem to ("The first connection of " + sFile + " names no server.")
+            Procedure_Return
+        End
+        Set pServerConnection to SQLConnection
+
+        Send CollectErrors
+        // Logs in to the server, with the login's default database.
+        Set pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get TestDatabaseName to sDatabase
+        Get SqlUtilCheckIfDatabaseExists of ghoDbUpdateFunctionLibrary sDatabase to bExists
+        If (bExists = True) Begin
+            Set pbExistedBefore to True
+            Get CollectedErrors to sErrors
+            Set psSetupProblem to ("A database named " + sDatabase + " is on the server already, so the tests did not use it.")
+            Procedure_Return
+        End
+        Get SqlDatabaseCreate of ghoDbUpdateFunctionLibrary MSSQLDRV_ID sDatabase False False to bCreated
+        Get CollectedErrors to sErrors
+        Set psCreateErrors to sErrors
+        Send CollectErrors
+        Get SqlUtilCheckIfDatabaseExists of ghoDbUpdateFunctionLibrary sDatabase to bExists
+        If (bExists = True) Begin
+            Set psCreatedDatabase to sDatabase
+        End
+        If (bCreated = False or bExists = False) Begin
+            Get CollectedErrors to sErrors
+            Set psSetupProblem to ("The test database " + sDatabase + " could not be made on " + SQLConnection.sServer + "." + psCreateErrors(Self) + sErrors)
+            Procedure_Return
+        End
+        Get CollectedErrors to sErrors
+
+        // Logs in to the test database: the tests work there.
+        Move sDatabase to SQLConnection.sDatabase
+        Get ConstructConnectionString of (phoSQLConnectionIniFile(ghoSQLConnectionHandler)) SQLConnection to SQLConnection.sConnectionString
+        Set pTestConnection to SQLConnection
+        Send CollectErrors
+        Set pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get CollectedErrors to sErrors
+        If (sErrors <> "") Begin
+            Set psSetupProblem to ("The test database " + sDatabase + " was made, but the login to it failed." + sErrors)
+        End
+    End_Procedure
+
+    Procedure TearDownOneTime
+        tSQLConnection SQLConnection
+        String sDatabase sErrors
+        Boolean bDropped bExists
+
+        Close DF_ALL
+        Get psCreatedDatabase to sDatabase
+        Send CollectErrors
+        Get pTestConnection to SQLConnection
+        If (SQLConnection.sConnectionString <> "") Begin
+            Logout SQLConnection.sDriverID SQLConnection.sConnectionString
+        End
+        Move False to Err
+        If (DropAllowed(Self, sDatabase)) Begin
+            // Back to the server connection: the drop runs from there.
+            Get pServerConnection to SQLConnection
+            Set pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+            Get SqlDatabaseDrop of ghoDbUpdateFunctionLibrary sDatabase False to bDropped
+            Get SqlUtilCheckIfDatabaseExists of ghoDbUpdateFunctionLibrary sDatabase to bExists
+            If (bExists = False) Begin
+                Set psCreatedDatabase to ""
+            End
+        End
+        Get pServerConnection to SQLConnection
+        If (SQLConnection.sConnectionString <> "") Begin
+            Logout SQLConnection.sDriverID SQLConnection.sConnectionString
+        End
+        Move False to Err
+        Get pOldConnection to SQLConnection
+        Set pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get CollectedErrors to sErrors
+        // A database that is still there is told about: it is the tests' own, and can be dropped by hand.
+        If (psCreatedDatabase(Self) <> "") Begin
+            Send DFUnit_ConsoleWriteLn ("The test database " + psCreatedDatabase(Self) + " could not be dropped." + sErrors)
+        End
+        Set pTestConnection to SQLConnection
+        Set pServerConnection to SQLConnection
+    End_Procedure
+
+    // A test that needs the server skips itself when there is no test database. True when it was skipped.
+    Function Skipped Returns Boolean
+        If (psSetupProblem(Self) <> "") Begin
+            Send Skip (psSetupProblem(Self))
+            Function_Return True
+        End
+        Function_Return False
+    End_Function
+
+    Procedure Setup
+        Handle hoWorkspace
+        String sTemp sFolder sValue
+
+        Set psFolder to ""
+        Set phTable to 0
+        If (psSetupProblem(Self) <> "") Begin
+            Procedure_Return
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFSqlServerTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psDataPath of hoWorkspace to sValue
+        Set psOldDataPath to sValue
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+        Get psDdSrcPath of hoWorkspace to sValue
+        Set psOldDdSrcPath to sValue
+
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to (sFolder + ";" + psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+        Set psDdSrcPath of hoWorkspace to sFolder
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace
+        String sFolder
+        Integer iVoid
+
+        Get psFolder to sFolder
+        If (sFolder = "") Begin
+            Procedure_Return
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+        Set psDdSrcPath of hoWorkspace to (psOldDdSrcPath(Self))
+        // Only what the test made, in the folder the test made. The table itself goes with the test database.
+        If (Uppercase(sFolder) contains "DUFSQLSERVERTESTS") Begin
+            EraseFile (sFolder + "\DUFSQLTEST.int")
+            EraseFile (sFolder + "\Filelist.cfg")
+            EraseFile (sFolder + "\DUFSQLTEST.fd")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // A free slot of the copied Filelist
+    Function FreeTableSlot Returns Handle
+        Handle hTable
+        String sRoot
+        Move 500 to hTable
+        Repeat
+            Increment hTable
+            Get_Attribute DF_FILE_ROOT_NAME of hTable to sRoot
+        Until (sRoot = "" or hTable > 4000)
+        Function_Return hTable
+    End_Function
+
+    Function Col Integer iNo String sName Integer iType Integer iLen Integer iPrec Returns tAPIColumn
+        tAPIColumn Column
+        Move iNo   to Column.iFieldNumber
+        Move sName to Column.sFieldName
+        Move iType to Column.iType
+        Move False to Column.bIsSQLType
+        Move False to Column.bAllowNULL
+        Move ""    to Column.sDefaultValue
+        Move (If(iType = DF_ASCII, "ASCII", If(iType = DF_BCD, "Numeric", "Date"))) to Column.sType
+        Move iLen  to Column.iLength
+        Move iPrec to Column.iPrecision
+        Move 0     to Column.iOptions
+        Function_Return Column
+    End_Function
+
+    // *** The guard on the drop - no server needed ***
+
+    { Published = True }
+    Procedure Test_The_Drop_Is_Refused_For_A_Database_This_Run_Did_Not_Make
+        String sCreated
+        Boolean bOldExisted
+        Get psCreatedDatabase to sCreated
+        Get pbExistedBefore to bOldExisted
+
+        Set psCreatedDatabase to "DUF_UnitTests_20261227_101500"
+        Set pbExistedBefore to False
+        Send AssertFalse (DropAllowed(Self, "master")) "master is never dropped."
+        Send AssertFalse (DropAllowed(Self, "DUF_UnitTests_20261227_090000")) "Another test database, of another run, is not dropped."
+        Send AssertFalse (DropAllowed(Self, "")) "No name, no drop."
+        Send Assert (DropAllowed(Self, "duf_unittests_20261227_101500")) "The database this run made is dropped, in any case."
+
+        Set pbExistedBefore to True
+        Send AssertFalse (DropAllowed(Self, "DUF_UnitTests_20261227_101500")) "A database that was there before the run is not dropped."
+
+        Set psCreatedDatabase to "Shop"
+        Set pbExistedBefore to False
+        Send AssertFalse (DropAllowed(Self, "Shop")) "A database without the test name is not dropped, even when this run made it."
+
+        Set psCreatedDatabase to ""
+        Send AssertFalse (DropAllowed(Self, "DUF_UnitTests_20261227_101500")) "When this run made no database, nothing is dropped."
+
+        Set psCreatedDatabase to sCreated
+        Set pbExistedBefore to bOldExisted
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_The_Test_Database_Name_Has_The_Prefix_And_The_Time
+        String sName
+        Get TestDatabaseName to sName
+        Send AssertSAreEqual CS_DUFTestDatabasePrefix (Left(sName, Length(CS_DUFTestDatabasePrefix))) "It starts with DUF_UnitTests_."
+        Send AssertIAreEqual (Length(CS_DUFTestDatabasePrefix) + 15) (Length(sName)) "Then the date and the time: yyyymmdd_hhmmss."
+    End_Procedure
+
+    // *** On the server ***
+
+    { Published = True }
+    Procedure Test_Making_The_Test_Database_Raises_No_Error
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send AssertSAreEqual "" (psCreateErrors(Self)) "SqlDatabaseCreate makes the database without an error."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_The_Test_Database_Is_Made_On_The_Server
+        Boolean bExists
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send CollectErrors
+        Get SqlUtilCheckIfDatabaseExists of ghoDbUpdateFunctionLibrary (psCreatedDatabase(Self)) to bExists
+        Send AssertSAreEqual "" (CollectedErrors(Self)) "Asking the server raises no error."
+        Send Assert bExists "SqlDatabaseCreate made the database, and SqlUtilCheckIfDatabaseExists finds it."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_A_Database_That_Is_There_Is_Not_Made_Again
+        Boolean bCreated
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send CollectErrors
+        Get SqlDatabaseCreate of ghoDbUpdateFunctionLibrary MSSQLDRV_ID (psCreatedDatabase(Self)) False False to bCreated
+        Send AssertSAreEqual "" (CollectedErrors(Self)) "No error: the database is there."
+        Send Assert bCreated "SqlDatabaseCreate answers True for a database that is there, and leaves it as it is."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_The_Test_Database_Has_The_Library_Collation
+        String sCollation sExpected
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get psCollation of ghoDbUpdateFunctionLibrary to sExpected
+        Send CollectErrors
+        Get SqlDatabaseCollationQuery of ghoDbUpdateFunctionLibrary (psCreatedDatabase(Self)) True to sCollation
+        Send AssertSAreEqual "" (CollectedErrors(Self)) "Asking for the collation raises no error."
+        Send AssertSAreEqual (Uppercase(sExpected)) (Uppercase(sCollation)) "SqlDatabaseCreate made the database with the library's collation (psCollation)."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_A_Table_Is_Made_On_The_Server
+        tAPIColumn[] aColumns
+        Handle hTable
+        Boolean bOK bExists
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get FreeTableSlot to hTable
+        Set phTable to hTable
+        Get Col 1 "Id"   DF_BCD   6 0 to aColumns[0]
+        Get Col 2 "Name" DF_ASCII 30 0 to aColumns[1]
+
+        Send CollectErrors
+        Get ApiTableCreate of ghoDbUpdateFunctionLibrary hTable "DUFSQLTEST" "DUF SQL test" "DUFSQLTEST" False True True aColumns to bOK
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send AssertSAreEqual "" sErrors "Making the table raises no error."
+        Send Assert bOK "ApiTableCreate answers True."
+
+        Send CollectErrors
+        Get _SqlUtilCheckIfTableNameExists of ghoDbUpdateFunctionLibrary "DUFSQLTEST" MSSQLDRV_ID to bExists
+        Get CollectedErrors to sErrors
+        Send Assert bExists ("The table is in the test database." + sErrors)
+        Send Assert (vFilePathExists(psFolder(Self) + "\DUFSQLTEST.int") <> 0) "Its .int file is written in the data folder."
+    End_Procedure
+
+End_Object

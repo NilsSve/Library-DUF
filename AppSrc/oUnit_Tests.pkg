@@ -32,5 +32,7 @@ Object oWorkspace_Tests is a cTestFixture
     Use oSQLConnectionIniFile-Tests.pkg
     Use oSQLConnectionStringMasked-Tests.pkg
     Use oSqlPreflight-Tests.pkg
+    // Test group "SQL Server", run on request: it makes a database of its own and drops it again.
+    Use oSqlServer-Tests.pkg
 
 End_Object

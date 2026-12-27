@@ -13,10 +13,25 @@
 // Nothing in this file needs to change when tests are added - that is done in oUnit_Tests.pkg.
 
 Use DFUnit.pkg
+Use cConnection.pkg
 
 Object oApplication is a cApplication
     Set psCompany to "RDC Tools International"
     Set psProduct to "DUF Unit Tests"
+
+    // The tests' database login (DFUnitTestDatabase.inc): only with the connections file named on the command line,
+    // dfconnid=<file> - never the application's Data\DFConnId.ini. DataFlex's login dialog shows in the window only.
+    Object oConnection is a cConnection
+        // Passwords are kept as typed: DUF has no LoginEncryptionKey.inc in its repository (it is gitignored).
+        // A test connections file uses a Windows login (trusted_connection=yes) or a password of a test login.
+        Set pbEncryptPassword to False
+        Use DatabaseLoginDialog.dg
+        #Include DFUnitTestDatabase.inc
+        // No login at the start: DUF's library takes a registered connection as its server, and its embedded-table
+        // tests would run on SQL Server. The SQL Server group (oSqlServer-Tests.pkg, run on request) logs in itself,
+        // in a database of its own that it makes and drops.
+        Set pbLoginAtStart to False
+    End_Object
 End_Object
 
 Object oTestApplication is a cDFUnitTestApplication
