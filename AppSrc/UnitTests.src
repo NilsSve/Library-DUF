@@ -12,6 +12,7 @@
 //
 // Nothing in this file needs to change when tests are added - that is done in oUnit_Tests.pkg.
 
+Define DFUNIT_ENABLE_COVERAGE for 1
 Use DFUnit.pkg
 Use cConnection.pkg
 

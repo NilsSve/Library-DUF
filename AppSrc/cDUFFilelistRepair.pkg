@@ -109,10 +109,8 @@ Class cDUFFilelistRepair is a cObject
                 End
             End 
             Get Check_StatusPanel of ghoStatusPanel to bCancel
-            If (bCancel = True) Begin
-                // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
-                Break
-            End
+            If (bCancel = True) ;
+                Break // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
         Loop
         
         Send CloseLogFile
@@ -220,10 +218,8 @@ Class cDUFFilelistRepair is a cObject
                 End
             End
             Get Check_StatusPanel of ghoStatusPanel to bCancel
-            If (bCancel = True) Begin
-                // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
-                Break
-            End
+            If (bCancel = True) ;
+                Break // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
         Until (hTable = 0)
         Send StopStatusPanel
         Function_Return iCounter
@@ -313,10 +309,8 @@ Class cDUFFilelistRepair is a cObject
                 End
             End
             Get Check_StatusPanel of ghoStatusPanel to bCancel
-            If (bCancel = True) Begin
-                // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
-                Break
-            End
+            If (bCancel = True) ;
+                Break // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
         Loop
 
         Send CloseLogFile
@@ -330,11 +324,11 @@ Class cDUFFilelistRepair is a cObject
     Function FixFileListOpenErrors Returns Integer        
         Integer hTable iSize iCount iCh iCounter
         tFilelist[] FileListArray
-        String sNoDriverRootname sDriver sRootName sDatabase sLogicalName sDisplayName sDataPath sFileList
+        String sNoDriverRootname sDriver sRootName sDatabase sLogicalName sDisplayName sDataPath sFileList sIntDriver
         Boolean bChange bFirst bIsSQLTable bIsIntTable bOK bCancel
-        
+
         Move False to bFirst
-        Move 0 to iCounter 
+        Move 0 to iCounter
         Move 0 to hTable
         Get pFileListArray of ghoDUF to FileListArray
         If (SizeOfArray(FileListArray) = 0) Begin
@@ -369,6 +363,13 @@ Class cDUFFilelistRepair is a cObject
                 If (bIsSQLTable = True and bIsIntTable = True) Begin
                     Move FileListArray[iCount].sRootName to sRootName 
                     Get _RemoveDriverFromRootName of ghoDUF sRootName (&sDriver) to sNoDriverRootname
+                    // A root name of the .int file alone (Customer.int) has no driver prefix: the .int file names its driver.
+                    If (sDriver = DATAFLEX_ID) Begin
+                        Get UtilIntFileDriver of ghoDUF hTable to sIntDriver
+                        If (sIntDriver <> "") Begin
+                            Move sIntDriver to sDriver
+                        End
+                    End
                     If (sRootName <> (sDriver + ":" + sNoDriverRootname) or (sRootName contains ":" and Lowercase(sRootName) contains ".int")) Begin
                         Set_Attribute DF_FILE_ROOT_NAME of hTable to (sDriver + ":" + sNoDriverRootname)
                         Writeln channel iCh "File Number     = " hTable
@@ -395,10 +396,8 @@ Class cDUFFilelistRepair is a cObject
                 End
             End
             Get Check_StatusPanel of ghoStatusPanel to bCancel
-            If (bCancel = True) Begin
-                // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
-                Break
-            End
+            If (bCancel = True) ;
+                Break // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
         Loop
 
         Send CloseLogFile
@@ -470,14 +469,12 @@ Class cDUFFilelistRepair is a cObject
                 End
                 // A backup copy that could not be made stops the run: the next file would be changed without one.
                 If (psBackupError(Self) <> "") Begin
-                    Break
+                    Move iSize to iCount // Break out of loop
                 End
             End
             Get Check_StatusPanel of ghoStatusPanel to bCancel
-            If (bCancel = True) Begin
-                // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
-                Break
-            End
+            If (bCancel = True) ;
+                Break // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
         Loop
     
         Set psBackupFolder to ""
@@ -571,15 +568,13 @@ Class cDUFFilelistRepair is a cObject
                     End
                     // A backup copy that could not be made stops the run: the next file would be changed without one.
                     If (psBackupError(Self) <> "") Begin
-                        Break
+                        Move iSize to iCount // Break out of loop
                     End
                 End
             End                              
             Get Check_StatusPanel of ghoStatusPanel to bCancel
-            If (bCancel = True) Begin
-                // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
-                Break
-            End
+            If (bCancel = True) ;
+                Break // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
             Send DoAdvance of ghoStatusPanel 
         Loop
     
@@ -717,16 +712,14 @@ Class cDUFFilelistRepair is a cObject
                     End
                     // A backup copy that could not be made stops the run: the next file would be changed without one.
                     If (psBackupError(Self) <> "") Begin
-                        Break
+                        Move iSize to iCount // Break out of loop
                     End
                 End
             End
-            Get Check_StatusPanel of ghoStatusPanel to bCancel
-            If (bCancel = True) Begin
-                // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
-                Break
-            End
             Send DoAdvance of ghoStatusPanel 
+            Get Check_StatusPanel of ghoStatusPanel to bCancel
+            If (bCancel = True) ;
+                Break // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
         Loop
     
         Set_Attribute DF_DRIVER_IGNORE_UCASE_SUPPORT of iDriver to bCurrentUcaseMode
@@ -1575,12 +1568,10 @@ Class cDUFFilelistRepair is a cObject
             If (iRetval = 0) Begin
                 Increment iCounter
             End
-            Get Check_StatusPanel of ghoStatusPanel to bCancel
-            If (bCancel = True) Begin
-                // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
-                Break
-            End
             Send DoAdvance of ghoStatusPanel
+            Get Check_StatusPanel of ghoStatusPanel to bCancel
+            If (bCancel = True) ;
+                Break // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
         Loop
         
         Send StopStatusPanel
@@ -1730,7 +1721,7 @@ Class cDUFFilelistRepair is a cObject
                     If (SearchArray(hTable, ahTables) = -1) Begin
                         Move hTable to ahTables[SizeOfArray(ahTables)]
                     End
-                    Break
+                    Move iTables to iTable // Break out of loop
                 End
             Loop
         Loop
@@ -1927,9 +1918,8 @@ Class cDUFFilelistRepair is a cObject
                     Loop
                 End
                 // No copy, no change: the run stops here.
-                If (bOK = False) Begin
+                If (bOK = False) ;
                     Break
-                End
 
                 Move False to Err
                 If (bToSql = True) Begin
@@ -1948,12 +1938,11 @@ Class cDUFFilelistRepair is a cObject
                 End
             End
 
-            Get Check_StatusPanel of ghoStatusPanel to bCancel
-            If (bCancel = True) Begin
-                Move True to Result.bCancelled
-                Break
-            End
             Send DoAdvance of ghoStatusPanel
+            Get Check_StatusPanel of ghoStatusPanel to bCancel
+            Move bCancel to Result.bCancelled
+            If (bCancel = True) ;
+                Break // Cancelled: the clean-up below runs, and the answer is what was done. (It returned at once.)
         Loop
 
         Move False to Err

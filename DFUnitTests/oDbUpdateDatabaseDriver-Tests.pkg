@@ -1,0 +1,437 @@
+// oDbUpdateDatabaseDriver-Tests.pkg - the connection string a DUF driver object builds from a tSQLConnection.
+//
+// For the SQL Server client 18 and later every space used to be taken out of the whole string, the values with
+// them. On a machine with an older client that part is not reached, and the test passes either way.
+//
+// String tests only: no login, no database.
+//
+// Only procedures carrying { Published=True } are run as tests.
+
+Use DFUnit\Fixturing\Fixture.pkg
+Use cDbUpdateDatabaseDriver.pkg
+Use cDbUpdateFunctionLibrary.pkg
+
+Object oDbUpdateDatabaseDriver_Tests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateDatabaseDriver - the connection string"
+
+    { Published=True }
+    Procedure Test_Spaces_In_The_Values_Stay
+        tSQLConnection SQLConnection
+        Handle hoDriver
+        String sConnectionString
+
+        Move "MyServer"           to SQLConnection.sServer
+        Move "Order Entry"        to SQLConnection.sDatabase
+        Move False                to SQLConnection.bTrusted
+        Move "Sales User"         to SQLConnection.sUserID
+        Move "Secret with spaces" to SQLConnection.sPassword
+        Move True                 to SQLConnection.bTrustedCertificate
+        Get CreateDatabaseDriverObject MSSQLDRV_ID to hoDriver
+        Get ConstructConnectionString of hoDriver SQLConnection to sConnectionString
+        Send Destroy of hoDriver
+
+        Send Assert (sConnectionString contains "=Order Entry") ("The database name keeps its space: " + SQLConnectionStringMasked(sConnectionString))
+        Send Assert (sConnectionString contains "=Sales User") ("The user name keeps its space: " + SQLConnectionStringMasked(sConnectionString))
+        Send Assert (sConnectionString contains "=Secret with spaces") "The password keeps its spaces."
+    End_Procedure
+    // The driver object of the DataFlex database is made. (The Case branch had no Case Break and ran into Case Else,
+    // which answers 0.)
+    { Published=True }
+    Procedure Test_The_DataFlex_Driver_Object_Is_Made
+        Handle hoDriver
+        Get CreateDatabaseDriverObject DATAFLEX_ID to hoDriver
+        Send Assert (hoDriver <> 0) "A driver object for DATAFLEX."
+        If (hoDriver <> 0) Begin
+            Send Destroy of hoDriver
+        End
+    End_Procedure
+
+    // The Encrypt option is read in any case, and as the number an older save wrote into the ini file.
+    { Published=True }
+    Procedure Test_EncryptOptionFromText_Takes_Any_Case_And_The_Old_Numbers
+        Handle hoDriver
+        Get CreateDatabaseDriverObject MSSQLDRV_ID to hoDriver
+        Send AssertIAreEqual eMandatory (EncryptOptionFromText(hoDriver, "Mandatory")) "The word."
+        Send AssertIAreEqual eMandatory (EncryptOptionFromText(hoDriver, "mandatory")) "In small letters."
+        Send AssertIAreEqual eStrict (EncryptOptionFromText(hoDriver, "STRICT")) "In capitals."
+        Send AssertIAreEqual eMandatory (EncryptOptionFromText(hoDriver, "1")) "The number an older save wrote."
+        Send AssertIAreEqual -1 (EncryptOptionFromText(hoDriver, "")) "Nothing: unknown."
+        Send Destroy of hoDriver
+    End_Procedure
+
+    // The silent-login flag stands after the last ";" - ", 1" - and a port in SERVER=host,1433 is no flag.
+    { Published=True }
+    Procedure Test_The_Silent_Login_Flag_Is_Read_After_The_Last_Semicolon
+        Handle hoDriver
+
+        Get CreateDatabaseDriverObject MSSQLDRV_ID to hoDriver
+        Send AssertFalse (SilentLoginFlag(hoDriver, "SERVER=host,1433;DATABASE=db;Trusted_Connection=yes")) "A port is no silent-login flag."
+        Send Assert (SilentLoginFlag(hoDriver, "SERVER=host;DATABASE=db;Trusted_Connection=yes;, 1")) "The flag after the last semicolon."
+        Send Assert (SilentLoginFlag(hoDriver, "SERVER=host;DATABASE=db;,1")) "Without a blank."
+        Send AssertFalse (SilentLoginFlag(hoDriver, "SERVER=host;DATABASE=db;, 0")) "Silent login off."
+        Send Destroy of hoDriver
+    End_Procedure
+
+    // A data source name gets "DSN=" in front of it unless it has it: also a name that merely contains "DSN".
+    // A file data source (.dsn) gets "FILEDSN=".
+    { Published=True }
+    Procedure Test_A_Data_Source_Name_Gets_Its_Keyword
+        Handle hoDriver
+        Get CreateDatabaseDriverObject ODBC_DRV_ID to hoDriver
+        Send AssertSAreEqual "DSN=Sales" (DSNLoginServer(hoDriver, "Sales")) "A plain name."
+        Send AssertSAreEqual "DSN=SalesDSN" (DSNLoginServer(hoDriver, "SalesDSN")) "A name with DSN in it."
+        Send AssertSAreEqual "DSN=Sales" (DSNLoginServer(hoDriver, "DSN=Sales")) "It is there already."
+        Send AssertSAreEqual "FILEDSN=c:\x\sales.dsn" (DSNLoginServer(hoDriver, "c:\x\sales.dsn")) "A file data source."
+        Send AssertSAreEqual "FILEDSN=c:\x\sales.dsn" (DSNLoginServer(hoDriver, "FILEDSN=c:\x\sales.dsn")) "It is there already."
+        Send Destroy of hoDriver
+    End_Procedure
+
+    // The word of an Encrypt option, from the one global function; "" for an option that is not known.
+    { Published=True }
+    Procedure Test_The_Encrypt_Word_Of_Each_Option
+        Handle hoDriver
+
+        Get CreateDatabaseDriverObject MSSQLDRV_ID to hoDriver
+        Send AssertSAreEqual "Optional"  (EncryptOptionToText(hoDriver, eOptional))  "Optional."
+        Send AssertSAreEqual "Mandatory" (EncryptOptionToText(hoDriver, eMandatory)) "Mandatory."
+        Send AssertSAreEqual "Strict"    (EncryptOptionToText(hoDriver, eStrict))    "Strict."
+        Send AssertSAreEqual ""          (EncryptOptionToText(hoDriver, 9))          "An option that is not known."
+        Send Destroy of hoDriver
+    End_Procedure
+End_Object
+
+Define CS_DUFNoSuchDriver for "DUFNOSUCHDRV"
+
+Object oDbUpdateDatabaseDriver_MoreTests2 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateDatabaseDriver - stubs filled in"
+
+    Property Handle phOldErrorObject 0
+    Property Handle phoSubject 0
+
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Property String  psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set piErrors to (piErrors(Self) + 1)
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    Procedure Setup
+        Handle ho
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Set phoSubject to 0
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoSubject
+        Get phoSubject to hoSubject
+        If (hoSubject <> 0) Begin
+            Send Destroy of hoSubject
+        End
+        Set phoSubject to 0
+        Move False to Err
+        Move 0 to LastErr
+    End_Procedure
+
+    Procedure _BeginCatch
+        Set piErrors of (oErrors(Self)) to 0
+        Set psErrors of (oErrors(Self)) to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Move False to Err
+    End_Procedure
+
+    Function _EndCatch Returns Integer
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Function_Return (piErrors(oErrors(Self)))
+    End_Function
+
+    // A driver object of the class, with its psDriverID, destroyed by TearDown.
+    Function _Driver Integer hcClass String sDriverID Returns Handle
+        Handle hoSubject
+        Get Create hcClass to hoSubject
+        Set psDriverID of hoSubject to sDriverID
+        Set phoSubject to hoSubject
+        Function_Return hoSubject
+    End_Function
+
+    Function _Connection String sDriverID Boolean bTrusted Returns tSQLConnection
+        tSQLConnection SQLConnection
+        Move sDriverID     to SQLConnection.sDriverID
+        Move "DUFServer"   to SQLConnection.sServer
+        Move "DUFDatabase" to SQLConnection.sDatabase
+        Move "dbuser"      to SQLConnection.sUserID
+        Move "secret"      to SQLConnection.sPassword
+        Move bTrusted      to SQLConnection.bTrusted
+        Move ("SERVER=DUFServer;DATABASE=DUFDatabase" + If(bTrusted, ";Trusted_Connection=yes", ";UID=dbuser;PWD=secret")) to SQLConnection.sConnectionString
+        Function_Return SQLConnection
+    End_Function
+
+    // *** DbLogin of cDbUpdateODBCDriver ***
+
+    { Published = True }
+    Procedure Test_DbLogin_ODBC_DataFlex_Driver_Needs_No_Login
+        Handle hoSubject
+        Boolean bResult
+        Integer iErrors
+
+        Get _Driver (RefClass(cDbUpdateODBCDriver)) DATAFLEX_ID to hoSubject
+        Send _BeginCatch
+        Get DbLogin of hoSubject (_Connection(Self, CS_DUFNoSuchDriver, False)) to bResult
+        Get _EndCatch to iErrors
+        Send Assert bResult "The DataFlex driver: True."
+        Send AssertIAreEqual 0 iErrors ("No login is tried: no error." * psErrors(oErrors(Self)))
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_DbLogin_ODBC_No_Driver_Needs_No_Login
+        Handle hoSubject
+        Boolean bResult
+        Integer iErrors
+
+        // Blanks only: trimmed, no driver.
+        Get _Driver (RefClass(cDbUpdateODBCDriver)) "   " to hoSubject
+        Send _BeginCatch
+        Get DbLogin of hoSubject (_Connection(Self, CS_DUFNoSuchDriver, False)) to bResult
+        Get _EndCatch to iErrors
+        Send Assert bResult "No driver: True."
+        Send AssertIAreEqual 0 iErrors ("No login is tried: no error." * psErrors(oErrors(Self)))
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_DbLogin_ODBC_Failed_Login_Is_False
+        Handle hoSubject
+        Boolean bResult
+        Integer iErrors
+
+        Get _Driver (RefClass(cDbUpdateODBCDriver)) CS_DUFNoSuchDriver to hoSubject
+        Send _BeginCatch
+        Get DbLogin of hoSubject (_Connection(Self, CS_DUFNoSuchDriver, False)) to bResult
+        Get _EndCatch to iErrors
+        Send AssertFalse bResult "A driver that is not there: the login fails, False."
+        Send Assert (iErrors > 0) "An error says so."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_DbLogin_ODBC_Trusted_Failed_Login_Is_False
+        Handle hoSubject
+        Boolean bResult
+        Integer iErrors
+
+        Get _Driver (RefClass(cDbUpdateODBCDriver)) CS_DUFNoSuchDriver to hoSubject
+        Send _BeginCatch
+        Get DbLogin of hoSubject (_Connection(Self, CS_DUFNoSuchDriver, True)) to bResult
+        Get _EndCatch to iErrors
+        Send AssertFalse bResult "Trusted, with a driver that is not there: False."
+        Send Assert (iErrors > 0) "An error says so."
+    End_Procedure
+
+    // *** DbLogin of cDbUpdateGenericDatabaseDriver ***
+
+    { Published = True }
+    Procedure Test_DbLogin_Generic_DataFlex_Driver_Needs_No_Login
+        Handle hoSubject
+        Boolean bResult
+        Integer iErrors
+
+        // DATAFLEX_ID is the default of psDriverID.
+        Get Create (RefClass(cDbUpdateGenericDatabaseDriver)) to hoSubject
+        Set phoSubject to hoSubject
+        Send _BeginCatch
+        Get DbLogin of hoSubject (_Connection(Self, CS_DUFNoSuchDriver, False)) to bResult
+        Get _EndCatch to iErrors
+        Send Assert bResult "The DataFlex driver: True."
+        Send AssertIAreEqual 0 iErrors ("No login is tried: no error." * psErrors(oErrors(Self)))
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_DbLogin_Generic_No_Driver_Needs_No_Login
+        Handle hoSubject
+        Boolean bResult
+        Integer iErrors
+
+        Get _Driver (RefClass(cDbUpdateGenericDatabaseDriver)) "" to hoSubject
+        Send _BeginCatch
+        Get DbLogin of hoSubject (_Connection(Self, CS_DUFNoSuchDriver, False)) to bResult
+        Get _EndCatch to iErrors
+        Send Assert bResult "No driver: True."
+        Send AssertIAreEqual 0 iErrors ("No login is tried: no error." * psErrors(oErrors(Self)))
+    End_Procedure
+
+    // A user and a password, and a database: the login with SERVER= and DATABASE=.
+    { Published = True }
+    Procedure Test_DbLogin_Generic_Failed_Login_Is_False
+        Handle hoSubject
+        Boolean bResult
+        Integer iErrors
+
+        Get _Driver (RefClass(cDbUpdateGenericDatabaseDriver)) CS_DUFNoSuchDriver to hoSubject
+        Send _BeginCatch
+        Get DbLogin of hoSubject (_Connection(Self, CS_DUFNoSuchDriver, False)) to bResult
+        Get _EndCatch to iErrors
+        Send AssertFalse bResult "A driver that is not there: the login fails, False."
+        Send Assert (iErrors > 0) "An error says so."
+    End_Procedure
+
+    // Trusted: the login with the connection string.
+    { Published = True }
+    Procedure Test_DbLogin_Generic_Trusted_Failed_Login_Is_False
+        Handle hoSubject
+        Boolean bResult
+        Integer iErrors
+
+        Get _Driver (RefClass(cDbUpdateGenericDatabaseDriver)) CS_DUFNoSuchDriver to hoSubject
+        Send _BeginCatch
+        Get DbLogin of hoSubject (_Connection(Self, CS_DUFNoSuchDriver, True)) to bResult
+        Get _EndCatch to iErrors
+        Send AssertFalse bResult "Trusted, with a driver that is not there: False."
+        Send Assert (iErrors > 0) "An error says so."
+    End_Procedure
+
+End_Object
+
+Object oDbUpdateDatabaseDriver_MoreTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateDatabaseDriver - a connection string taken apart"
+
+    Property Handle phOldErrorObject 0
+
+    // Stands in for the program's error object while a function under test runs: it counts the errors.
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Property String  psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set piErrors to (piErrors(Self) + 1)
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // The library object makes ghoSQLConnectionHandler when there is none.
+    Procedure Setup
+        Handle ho
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+    End_Procedure
+
+    Procedure BeginCatch
+        Set piErrors of (oErrors(Self)) to 0
+        Set psErrors of (oErrors(Self)) to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Move False to Err
+    End_Procedure
+
+    Function EndCatch Returns Integer
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Function_Return (piErrors(oErrors(Self)))
+    End_Function
+
+    Function TakenApart String sDriverID String sConnectionString Returns tSQLConnection
+        tSQLConnection SQLConnection
+        Integer iErrors
+
+        Send BeginCatch
+        Get DeComposeConnectionString of ghoSQLConnectionHandler sDriverID sConnectionString to SQLConnection
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Function_Return SQLConnection
+    End_Function
+
+    // MS SQL Server with a user and a password: every part, the connection ID and the silent-login flag.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_MSSQL_With_A_User_And_A_Password
+        tSQLConnection SQLConnection
+        String sString
+
+        // The connection ID in front, followed by a comma, as cBaseDbUpdateFuncLib writes it.
+        Move "DFConnectionId MyId, SERVER=(local)\SQLEXPRESS;UID=dbuser;PWD=secret;DATABASE=OrderEntry;, 1" to sString
+        Get TakenApart MSSQLDRV_ID sString to SQLConnection
+        Send AssertSAreEqual MSSQLDRV_ID SQLConnection.sDriverID "The driver."
+        Send AssertSAreEqual "MyId" SQLConnection.sConnectionID "The connection ID."
+        Send AssertSAreEqual "(local)\SQLEXPRESS" SQLConnection.sServer "The server."
+        Send AssertSAreEqual "OrderEntry" SQLConnection.sDatabase "The database."
+        Send AssertFalse SQLConnection.bTrusted "No trusted connection."
+        Send AssertSAreEqual "dbuser" SQLConnection.sUserID "The user."
+        Send AssertSAreEqual "secret" SQLConnection.sPassword "The password."
+        Send Assert SQLConnection.bSilentLogin "The silent-login flag."
+        Send AssertSAreEqual sString SQLConnection.sConnectionString "The whole string is kept."
+    End_Procedure
+
+    // A trusted connection: no user and no password are taken, even when the string has them.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_MSSQL_Trusted_Takes_No_User
+        tSQLConnection SQLConnection
+
+        Get TakenApart MSSQLDRV_ID "SERVER=host;DATABASE=Sales;Trusted_Connection=yes;UID=dbuser;PWD=secret" to SQLConnection
+        Send Assert SQLConnection.bTrusted "A trusted connection."
+        Send AssertSAreEqual "host" SQLConnection.sServer "The server."
+        Send AssertSAreEqual "Sales" SQLConnection.sDatabase "The database."
+        Send AssertSAreEqual "" SQLConnection.sUserID "No user."
+        Send AssertSAreEqual "" SQLConnection.sPassword "No password."
+        Send AssertFalse SQLConnection.bSilentLogin "No silent-login flag."
+    End_Procedure
+
+    // ODBC with a data source name: the DSN is the server; ODBC has no database part.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_ODBC_Reads_The_DSN
+        tSQLConnection SQLConnection
+
+        Get TakenApart ODBC_DRV_ID "DSN=SalesSource;UID=u1;PWD=p1" to SQLConnection
+        Send AssertSAreEqual "SalesSource" SQLConnection.sServer "The data source is the server."
+        Send AssertSAreEqual "" SQLConnection.sDatabase "No database."
+        Send AssertSAreEqual "u1" SQLConnection.sUserID "The user."
+        Send AssertSAreEqual "p1" SQLConnection.sPassword "The password."
+    End_Procedure
+
+    // ODBC with a file data source (.dsn): the FILEDSN value is the server.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_ODBC_Reads_A_File_DSN
+        tSQLConnection SQLConnection
+
+        Get TakenApart ODBC_DRV_ID "FILEDSN=c:\x\sales.dsn;Trusted_Connection=yes" to SQLConnection
+        Send AssertSAreEqual "c:\x\sales.dsn" SQLConnection.sServer "The file is the server."
+        Send Assert SQLConnection.bTrusted "A trusted connection."
+        Send AssertSAreEqual "" SQLConnection.sUserID "No user."
+    End_Procedure
+
+    // DB2: the DSN, the user and the password.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_DB2_Reads_DSN_User_And_Password
+        tSQLConnection SQLConnection
+
+        Get TakenApart DB2_DRV_ID "DSN=Db2Source;UID=db2user;PWD=db2pwd" to SQLConnection
+        Send AssertSAreEqual DB2_DRV_ID SQLConnection.sDriverID "The driver."
+        Send AssertSAreEqual "Db2Source" SQLConnection.sServer "The server."
+        Send AssertSAreEqual "db2user" SQLConnection.sUserID "The user."
+        Send AssertSAreEqual "db2pwd" SQLConnection.sPassword "The password."
+    End_Procedure
+
+    // DataFlex's own driver has no connection string: an error, and nothing is taken apart.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_The_DataFlex_Driver_Is_An_Error
+        tSQLConnection SQLConnection
+        Integer iErrors
+
+        Send BeginCatch
+        Get DeComposeConnectionString of ghoSQLConnectionHandler DATAFLEX_ID "SERVER=host;DATABASE=Sales" to SQLConnection
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 1 iErrors ("One error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "" SQLConnection.sDriverID "No driver."
+        Send AssertSAreEqual "" SQLConnection.sServer "No server."
+        Send AssertSAreEqual "" SQLConnection.sConnectionString "No string."
+    End_Procedure
+
+End_Object

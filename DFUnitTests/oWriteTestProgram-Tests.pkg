@@ -1,0 +1,121 @@
+// Unit tests for AppSrc\WriteTestProgram.pkg, from the stub DFUnitTestBuilder wrote 2026-12-26.
+// WriteTestProgram writes the source of a small update program; here into a folder of the test's own in the temp
+// folder. It is no method of a class: the tests get it as the code generator does, without naming an object.
+Use DFUnit\Fixturing\Fixture.pkg
+Use vWin32fh.pkg
+Use seq_chnl.pkg
+Use WriteTestProgram.pkg
+
+Object oWriteTestProgram_Tests is a cTestFixture
+    Set psTestFixtureName to "WriteTestProgram - the source of a small update program"
+
+    Property String psFolder ""
+
+    Procedure Setup
+        String sTemp sFolder
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFWriteProgTest" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        String sFolder
+        Integer iVoid
+        Get psFolder to sFolder
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFWRITEPROGTEST")) Begin
+            Move (vDeleteFile(sFolder + "\" + CS_DUFTestProgram)) to iVoid
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // The lines of the program written, trimmed, a "|" before and after each.
+    Function _ProgramText Returns String
+        String sLine sText
+        Integer iCh
+        Boolean bSeqEof bExists
+        Get vFilePathExists (psFolder(Self) + "\" + CS_DUFTestProgram) to bExists
+        If (bExists = False) Begin
+            Function_Return ""
+        End
+        Move "|" to sText
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh (psFolder(Self) + "\" + CS_DUFTestProgram)
+        Repeat
+            Readln channel iCh sLine
+            Move (SeqEof) to bSeqEof
+            If (bSeqEof = False or sLine <> "") Begin
+                Move (sText + Trim(sLine) + "|") to sText
+            End
+        Until (bSeqEof)
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Function_Return sText
+    End_Function
+
+    // The program uses the package, and has the table and column of the version number, and the new version.
+    { Published = True }
+    Procedure Test_WriteTestProgram_Fills_In_The_Package_And_The_Version
+        Boolean bResult
+        String sText
+        Get WriteTestProgram "DUFUpdate1_5.pkg" (psFolder(Self)) 1.5 255 3 to bResult
+        Get _ProgramText to sText
+        Send Assert bResult "Written: True."
+        Send Assert (sText contains "|Use DUFUpdate1_5.pkg|") ("The update package:" * sText)
+        Send Assert (sText contains "|Set piDbVersionFileNumber  to 255|") "The table of the version number."
+        Send Assert (sText contains "|Set piDbVersionFieldNumber to 3|") "Its column."
+        Send Assert (sText contains ("to version: " + String(1.5) + " now?")) "The question names the new version."
+    End_Procedure
+
+    // The package is used inside the update handler object, and each object and block is closed.
+    { Published = True }
+    Procedure Test_WriteTestProgram_Uses_The_Package_In_The_Update_Handler
+        Boolean bResult
+        String sText
+        Integer iObject iUse iEnd
+        Get WriteTestProgram "DUFUpdate1_5.pkg" (psFolder(Self)) 1.5 255 1 to bResult
+        Get _ProgramText to sText
+        Move (Pos("|Object oDbUpdateHandler is a cDbUpdateHandler|", sText)) to iObject
+        Move (Pos("|Use DUFUpdate1_5.pkg|", sText)) to iUse
+        Move (RightPos("|End_Object|", sText)) to iEnd
+        Send Assert (iObject > 0 and iUse > iObject and iEnd > iUse) ("Object, Use and End_Object in that order:" * String(iObject) * String(iUse) * String(iEnd))
+        Send Assert (sText contains "|Use cDbUpdateHandler.pkg|") "The class of the handler is used."
+        Send Assert (Pos("|Use cDbUpdateHandler.pkg|", sText) < iObject) "Before the object."
+        // The compiler puts its version for the two characters here, in a string too.
+        Send Assert (sText contains ("|#IF (" + Character(33) + "@ > 190)|")) "The compiler test of the version is written as it is."
+    End_Procedure
+
+    // A folder with a backslash at its end is the same folder; an older program there is replaced, not added to.
+    { Published = True }
+    Procedure Test_WriteTestProgram_Replaces_An_Older_Program
+        Boolean bFirst bSecond
+        String sText
+        Get WriteTestProgram "DUFOldUpdate.pkg" (psFolder(Self)) 1.4 255 1 to bFirst
+        Get WriteTestProgram "DUFNewUpdate.pkg" (psFolder(Self) + "\") 1.5 255 1 to bSecond
+        Get _ProgramText to sText
+        Send Assert (bFirst and bSecond) "Both are written: True."
+        Send Assert (sText contains "|Use DUFNewUpdate.pkg|") "The new package."
+        Send AssertFalse (sText contains "DUFOldUpdate") "Nothing is left of the old program."
+    End_Procedure
+
+    // An Err from before is not taken for a failure, and the channel it wrote with is free again.
+    { Published = True }
+    Procedure Test_WriteTestProgram_Gives_Its_Channel_Back
+        Boolean bResult
+        Integer iBefore iAfter
+        Get Seq_New_Channel to iBefore
+        Send Seq_Release_Channel iBefore
+        Move True to Err
+        Get WriteTestProgram "DUFUpdate1_5.pkg" (psFolder(Self)) 1.5 255 1 to bResult
+        Move False to Err
+        Get Seq_New_Channel to iAfter
+        Send Seq_Release_Channel iAfter
+        Send Assert bResult "An older error does not count: True."
+        Send AssertIAreEqual iBefore iAfter "The same channel is free as before."
+    End_Procedure
+
+End_Object

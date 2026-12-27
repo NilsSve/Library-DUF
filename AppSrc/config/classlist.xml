@@ -4,9 +4,14 @@
 	<DFLibraryVersion>2</DFLibraryVersion>
 	<libraries>
 		<library>
-			<libraryPath>DfPkg\NilsSve_vWin32fh_Library_DF26.0-1.0.0\StudioLibrary\vWin32fh-Library-DF26.0.sws</libraryPath>
-			<libraryTimeStamp>2026-10-23T13:43:41</libraryTimeStamp>
+			<libraryPath>DfPkg\NilsSve_vWin32fh_Library_DF26.0-1.0.1\StudioLibrary\vWin32fh-Library-DF26.0.sws</libraryPath>
+			<libraryTimeStamp>2026-11-07T21:26:00</libraryTimeStamp>
 			<libraryID>github.com/NilsSve/Library-vwin32fh.git/StudioLibrary/vWin32fh-Library-DF26.0</libraryID>
+		</library>
+		<library>
+			<libraryPath>..\RDCToolsLib\RDC-Tools-Library.sws</libraryPath>
+			<libraryTimeStamp>2025-10-01T10:05:13</libraryTimeStamp>
+			<libraryID>local/RDC-Tools-Library</libraryID>
 		</library>
 	</libraries>
 	<classes>

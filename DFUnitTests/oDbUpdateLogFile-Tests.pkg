@@ -1,0 +1,196 @@
+// oDbUpdateLogFile-Tests.pkg - cDbUpdateLogFile, the log of an update run.
+//
+// The log object of the tests writes to a data table: the program's own events stand in for that table, so no
+// file and no database is touched.
+//
+// Only procedures carrying { Published=True } are run as tests.
+
+Use DFUnit\Fixturing\Fixture.pkg
+Use cDbUpdateHandler.h.pkg
+Use cDbUpdateLogFile.pkg
+
+Object oDbUpdateLogFile_Tests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateLogFile - the update log"
+
+    // Stands in for cDbUpdateHandler: the log asks its parent for the table and the column of an error.
+    Object oHost is a cObject
+        Property Handle  Private.phCurrentTable 0
+        Property Integer Private.piCurrentField 0
+
+        // A log written to a data table. The events of the program count the header and the rows.
+        Object oLog is a cDbUpdateLogFile
+            Set pbUseDataTableLog to True
+            Property Integer piHeaders 0
+
+            Procedure OnWriteHeader_DataTable DateTime dtUpdateStart
+                Set piHeaders to (piHeaders(Self) + 1)
+            End_Procedure
+
+            Procedure OnWriteRow_DataTable
+            End_Procedure
+        End_Object
+    End_Object
+
+    // The header of a log that is written to a data table is written once in a run. (Its event was sent for
+    // every logged row: the flag that says the header is written was never set in that branch.)
+    { Published=True }
+    Procedure Test_The_Header_Of_A_Data_Table_Log_Is_Written_Once
+        Handle ho
+
+        Move (oLog(oHost(Self))) to ho
+        Set piHeaders       of ho to 0
+        Set pbHeaderWritten of ho to False
+        Send LogError of ho 1.0 0 "The first line" 0 False
+        Send LogError of ho 1.0 0 "The second line" 0 False
+        Send WriteErrorLog of ho
+        Send AssertIAreEqual 1 (piHeaders(ho)) "One header for two lines and the end of the run."
+    End_Procedure
+
+End_Object
+
+Object oDbUpdateLogFile_MoreTests3 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateLogFile - the name of the log file"
+
+    Property String psOldDataPath ""
+    Property Handle phoLog 0
+
+    Procedure Setup
+        Handle ho
+        Set psOldDataPath to (psDataPath(phoWorkspace(ghoApplication)))
+        Get Create (RefClass(cDbUpdateLogFile)) to ho
+        Set phoLog to ho
+    End_Procedure
+
+    Procedure TearDown
+        Set psDataPath of (phoWorkspace(ghoApplication)) to (psOldDataPath(Self))
+        Send Destroy of (phoLog(Self))
+        Set phoLog to 0
+    End_Procedure
+
+    // The name with the data path, which is put back at once.
+    Function _NameWithDataPath String sDataPath Returns String
+        String sResult
+        Set psDataPath of (phoWorkspace(ghoApplication)) to sDataPath
+        Get psLogTextFileWithPath of (phoLog(Self)) to sResult
+        Set psDataPath of (phoWorkspace(ghoApplication)) to (psOldDataPath(Self))
+        Function_Return sResult
+    End_Function
+
+    // The data folder, one backslash, and the name - the class's own, or the one set.
+    { Published = True }
+    Procedure Test_psLogTextFileWithPath_Is_In_The_Data_Folder
+        Send AssertSAreEqual "C:\WS\Data\DUFUpdateLog.txt" (_NameWithDataPath(Self, "C:\WS\Data")) "The name it has by itself."
+        Send AssertSAreEqual "C:\WS\Data\DUFUpdateLog.txt" (_NameWithDataPath(Self, "C:\WS\Data\")) "A backslash that is there is not doubled."
+        Set psLogTextFile of (phoLog(Self)) to "ShopUpdate.log"
+        Send AssertSAreEqual "C:\WS\Data\ShopUpdate.log" (_NameWithDataPath(Self, "C:\WS\Data")) "The name set."
+    End_Procedure
+
+    // More than one data folder: the first.
+    { Published = True }
+    Procedure Test_psLogTextFileWithPath_Of_Two_Data_Folders_Takes_The_First
+        Send AssertSAreEqual "C:\WS\Data\DUFUpdateLog.txt" (_NameWithDataPath(Self, "C:\WS\Data;C:\WS\Other")) "The first folder."
+    End_Procedure
+
+End_Object
+
+Object oDbUpdateLogFile_MoreTests2 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateLogFile - the text of an error number"
+
+    Property Handle phoSubject 0
+
+    Procedure Setup
+        Handle hoSubject
+        Get Create (RefClass(cDbUpdateLogFile)) to hoSubject
+        Set phoSubject to hoSubject
+    End_Procedure
+
+    Procedure TearDown
+        If (phoSubject(Self) <> 0) Begin
+            Send Destroy of (phoSubject(Self))
+        End
+        Set phoSubject to 0
+    End_Procedure
+
+    // DataFlex's own text of the error, in the language of the program: one for each number.
+    { Published = True }
+    Procedure Test_FetchErrorDescription_Is_DataFlexs_Text_Of_The_Error
+        String sOperator sOpen
+        Get FetchErrorDescription of (phoSubject(Self)) DFERR_CANT_OPEN_DATA_FILE to sOpen
+        Get FetchErrorDescription of (phoSubject(Self)) DFERR_BAD_PARAMETER to sOperator
+        Send AssertSAreEqual (Error_Text(Desktop, DFERR_CANT_OPEN_DATA_FILE)) sOpen "A data file that does not open."
+        Send Assert (Trim(sOpen) <> "") "It has a text."
+        Send AssertSAreNotEqual sOpen sOperator "Another error has another text."
+    End_Procedure
+
+    // No error number: no text.
+    { Published = True }
+    Procedure Test_FetchErrorDescription_Without_An_Error_Is_Empty
+        String sResult
+        Get FetchErrorDescription of (phoSubject(Self)) 0 to sResult
+        Send AssertSAreEqual "" sResult "0 is no error."
+        Get FetchErrorDescription of (phoSubject(Self)) -1 to sResult
+        Send AssertSAreEqual "" sResult "Nor is a negative number."
+    End_Procedure
+
+End_Object
+
+Object oDbUpdateLogFile_MoreTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateLogFile - stubs filled in"
+
+    Property Handle phoSubject 0
+
+    Procedure Setup
+        Handle hoSubject
+        Get Create (RefClass(cDbUpdateLogFile)) to hoSubject
+        Set phoSubject to hoSubject
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoSubject
+        Get phoSubject to hoSubject
+        If (hoSubject <> 0) Begin
+            Send Destroy of hoSubject
+        End
+        Set phoSubject to 0
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_PadLeft_With_A_Character
+        String sResult
+        Get PadLeft of (phoSubject(Self)) "45672" 10 "0" to sResult
+        Send AssertSAreEqual "0000045672" sResult "Zeros in front, up to 10 characters."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_PadLeft_Without_A_Character_Pads_With_Blanks
+        String sResult
+        Get PadLeft of (phoSubject(Self)) "Test" 10 to sResult
+        Send AssertSAreEqual "      Test" sResult "Six blanks in front: 10 characters."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_PadLeft_Long_Enough_Stays_As_It_Is
+        String sResult
+        Get PadLeft of (phoSubject(Self)) "12345" 5 "0" to sResult
+        Send AssertSAreEqual "12345" sResult "Just as long: nothing is added."
+        Get PadLeft of (phoSubject(Self)) "1234567" 5 "0" to sResult
+        Send AssertSAreEqual "1234567" sResult "Longer: nothing is cut off."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_PadLeft_Zero_Or_Negative_Length
+        String sResult
+        Get PadLeft of (phoSubject(Self)) "" 0 "0" to sResult
+        Send AssertSAreEqual "" sResult "Nothing, padded to 0: still nothing."
+        Get PadLeft of (phoSubject(Self)) "7" -3 "0" to sResult
+        Send AssertSAreEqual "7" sResult "A negative length adds nothing."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_PadLeft_Empty_Text
+        String sResult
+        Get PadLeft of (phoSubject(Self)) "" 3 "*" to sResult
+        Send AssertSAreEqual "***" sResult "An empty text is all padding."
+    End_Procedure
+
+End_Object

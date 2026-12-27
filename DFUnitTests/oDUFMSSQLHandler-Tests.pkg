@@ -1,0 +1,51 @@
+// Unit tests for AppSrc\cDUFMSSQLHandler.pkg, from the stubs DFUnitTestBuilder wrote 2026-12-19.
+// EncryptOptionToText of cDUFMSSQLHandler: the Encrypt part of a SQL Server connection string.
+//
+// EnumerateDatabasesEncrypt is not tested here: it connects to the server before it checks anything
+// (NotUnitTested.txt).
+Use DFUnit\Fixturing\Fixture.pkg
+Use cSQLConnectionIniFile.h.pkg
+Use cDUFMSSQLHandler.pkg
+
+Object oDUFMSSQLHandler_Tests is a cTestFixture
+    Set psTestFixtureName to "cDUFMSSQLHandler - the Encrypt part of a connection string"
+
+    Property Handle phoSubject 0
+
+    Procedure Setup
+        Handle ho
+        Get Create (RefClass(cDUFMSSQLHandler)) to ho
+        Set phoSubject to ho
+    End_Procedure
+
+    Procedure TearDown
+        Handle ho
+        Get phoSubject to ho
+        If (ho <> 0) Begin
+            Send Destroy of ho
+        End
+        Set phoSubject to 0
+    End_Procedure
+
+    Function _Text Integer eOption Returns String
+        String sResult
+        Get EncryptOptionToText of (phoSubject(Self)) eOption to sResult
+        Function_Return sResult
+    End_Function
+
+    // Each option: "Encrypt=<word>;", ready to be put in a connection string.
+    { Published = True }
+    Procedure Test_EncryptOptionToText_Gives_The_Encrypt_Keyword_Of_Each_Option
+        Send AssertSAreEqual "Encrypt=Optional;"  (_Text(Self, eOptional))  "Optional."
+        Send AssertSAreEqual "Encrypt=Mandatory;" (_Text(Self, eMandatory)) "Mandatory."
+        Send AssertSAreEqual "Encrypt=Strict;"    (_Text(Self, eStrict))    "Strict."
+    End_Procedure
+
+    // An option it does not know: nothing, which leaves the encryption to the driver - not "Encrypt=;".
+    { Published = True }
+    Procedure Test_EncryptOptionToText_An_Unknown_Option_Gives_Nothing
+        Send AssertSAreEqual "" (_Text(Self, 3))  "One past the last option."
+        Send AssertSAreEqual "" (_Text(Self, -1)) "Below the first option."
+    End_Procedure
+
+End_Object

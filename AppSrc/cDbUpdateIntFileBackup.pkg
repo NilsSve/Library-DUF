@@ -453,7 +453,7 @@ Class cDbUpdateIntFileBackup is a cObject
         Set_Field_Value hTable iColumn to sIntFileName
         Vfind hTable iIndex GE
         Get_Field_Value hTable iColumn to sFileName
-        If (Trim(sIntFileName) = Trim(sFileName)) Begin
+        If (Found and Trim(sIntFileName) = Trim(sFileName)) Begin
             Move True to bOK    
         End
         Close hTable

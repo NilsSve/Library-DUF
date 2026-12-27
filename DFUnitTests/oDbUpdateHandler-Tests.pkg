@@ -1,0 +1,1945 @@
+// Unit tests for AppSrc\cDbUpdateHandler.pkg, from the stub DFUnitTestBuilder wrote 2026-12-22.
+// DUFLogInfo, a line in the update log that is no error, and the driver and password a handler passes on to the
+// connection handler.
+//
+// Making a cDbUpdateHandler runs a whole update (see NotUnitTested.txt). The class here takes over the handler's
+// methods with Import_Class_Protocol, but makes itself as a plain object: no lock file, no update, no exit.
+Use DFUnit\Fixturing\Fixture.pkg
+Use cDbUpdateFunctionLibrary.pkg
+Use cDbUpdateHandler.pkg
+Use vWin32fh.pkg
+Use cDbUpdateHandler.h.pkg
+Use cSQLConnectionHandler.pkg
+Use cDbUpdateLogFile.pkg
+Use cDbUpdateFunctionLibrary.h.pkg
+
+Class cDUFHandlerMethods is a cObject
+    Import_Class_Protocol cDbUpdateHandler
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Handle phoLogFile 0
+        Property Number pnCurrentVersionUpdate 0
+    End_Procedure
+
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+    End_Procedure
+
+    // Of cBaseDbUpdateFuncLib, whose methods are not taken over.
+    Function _NoSQLConnectionHandler Returns Boolean
+        Function_Return (ghoSQLConnectionHandler = 0)
+    End_Function
+End_Class
+
+Object oDbUpdateHandler_Tests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler - a line in the log, and the settings passed on"
+
+    Property Handle phOldConnectionHandler 0
+
+    Object oHandler is a cDUFHandlerMethods
+    End_Object
+
+    // Stands in for the cDbUpdateLogFile object: the lines, and the times the log was written to its file.
+    Object oLog is a cObject
+        Property String  psLines ""
+        Property Integer piWritten 0
+        Property Boolean pbQuickWrite True
+
+        Procedure LogError Number nVersion Integer iError String sErrorText Integer iErrorLine Boolean bError Boolean bShortFormat
+            Set psLines to (psLines(Self) + String(Integer(nVersion * 10)) + "," + String(iError) + "," + sErrorText + "," + String(iErrorLine) + "," + If(bError, "error", "info") + "," + If(bShortFormat, "short", "long") + "|")
+        End_Procedure
+        Procedure WriteErrorLog
+            Set piWritten to (piWritten(Self) + 1)
+        End_Procedure
+    End_Object
+
+    // Stands in for the cSQLConnectionHandler object.
+    Object oConnectionHandler is a cObject
+        Property String psDriverID ""
+        Property String psPassword ""
+    End_Object
+
+    Procedure Setup
+        Set psLines      of (oLog(Self)) to ""
+        Set piWritten    of (oLog(Self)) to 0
+        Set pbQuickWrite of (oLog(Self)) to True
+        Set phoLogFile             of (oHandler(Self)) to (oLog(Self))
+        Set pnCurrentVersionUpdate of (oHandler(Self)) to 1.8
+        Set psDriverID of (oConnectionHandler(Self)) to ""
+        Set psPassword of (oConnectionHandler(Self)) to ""
+        Set phOldConnectionHandler to ghoSQLConnectionHandler
+        Move (oConnectionHandler(Self)) to ghoSQLConnectionHandler
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Move (phOldConnectionHandler(Self)) to ghoSQLConnectionHandler
+        Move False to Err
+    End_Procedure
+
+    // ----- DUFLogInfo -----
+
+    // The text under the version that is running, with no error number, as information. A log that writes each line
+    // at once has written it already.
+    { Published = True }
+    Procedure Test_DUFLogInfo_Logs_The_Text_As_Information_Of_The_Current_Version
+        Send DUFLogInfo of (oHandler(Self)) "The backup is made."
+        Send AssertSAreEqual "18,0,The backup is made.,0,info,short|" (psLines(oLog(Self))) "One line: version 1.8, no error."
+        Send AssertIAreEqual 0 (piWritten(oLog(Self))) "LogError writes it itself with pbQuickWrite."
+    End_Procedure
+
+    // A log that keeps its lines until the end of the run is written now.
+    { Published = True }
+    Procedure Test_DUFLogInfo_Writes_A_Log_That_Keeps_Its_Lines
+        Set pbQuickWrite of (oLog(Self)) to False
+        Send DUFLogInfo of (oHandler(Self)) "The backup is made."
+        Send AssertIAreEqual 1 (piWritten(oLog(Self))) "Written to the file, once."
+    End_Procedure
+
+    // No log file object: nothing is logged, and no message goes to object 0.
+    { Published = True }
+    Procedure Test_DUFLogInfo_Without_A_Log_Does_Nothing
+        Boolean bErr
+        Set phoLogFile of (oHandler(Self)) to 0
+        Send DUFLogInfo of (oHandler(Self)) "The backup is made."
+        Move Err to bErr
+        Send AssertFalse bErr "No error."
+        Send AssertSAreEqual "" (psLines(oLog(Self))) "No line."
+    End_Procedure
+
+    // ----- psDriverID and psPassword -----
+
+    // Both are the connection handler's: set in it and read from it.
+    { Published = True }
+    Procedure Test_psDriverID_Is_The_Connections
+        Set psDriverID of (oHandler(Self)) to MSSQLDRV_ID
+        Send AssertSAreEqual MSSQLDRV_ID (psDriverID(oConnectionHandler(Self))) "Set in the connection."
+        Set psDriverID of (oConnectionHandler(Self)) to DB2_DRV_ID
+        Send AssertSAreEqual DB2_DRV_ID (psDriverID(oHandler(Self))) "Read from the connection."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_psPassword_Is_The_Connections
+        Set psPassword of (oHandler(Self)) to "Second#2"
+        Send AssertSAreEqual "Second#2" (psPassword(oConnectionHandler(Self))) "Set in the connection."
+        Set psPassword of (oConnectionHandler(Self)) to "First#1"
+        Send AssertSAreEqual "First#1" (psPassword(oHandler(Self))) "Read from the connection."
+    End_Procedure
+
+    // No connection handler: empty, and nothing is set.
+    { Published = True }
+    Procedure Test_Without_A_Connection_Handler_Driver_And_Password_Are_Empty
+        String sDriverID sPassword
+        Set psDriverID of (oConnectionHandler(Self)) to DB2_DRV_ID
+        Set psPassword of (oConnectionHandler(Self)) to "First#1"
+        Move 0 to ghoSQLConnectionHandler
+        Set psDriverID of (oHandler(Self)) to MSSQLDRV_ID
+        Set psPassword of (oHandler(Self)) to "Second#2"
+        Get psDriverID of (oHandler(Self)) to sDriverID
+        Get psPassword of (oHandler(Self)) to sPassword
+        Send AssertSAreEqual "" sDriverID "No driver."
+        Send AssertSAreEqual "" sPassword "No password."
+        Send AssertSAreEqual DB2_DRV_ID (psDriverID(oConnectionHandler(Self))) "The connection keeps its driver."
+        Send AssertSAreEqual "First#1" (psPassword(oConnectionHandler(Self))) "And its password."
+    End_Procedure
+
+End_Object
+
+Class cDUFHandlerOpenTables is a cObject
+    Import_Class_Protocol cDbUpdateHandler
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property tDbUpdateHandlerMasterAlias[] paDbUpdateHandlerMasterAlias
+    End_Procedure
+
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+    End_Procedure
+End_Class
+
+Object oDbUpdateHandler_MoreTests6 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler - the open tables saved for after the update"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property tSQLConnection pOldSQLConnection
+
+    Object oHandler is a cDUFHandlerOpenTables
+    End_Object
+
+    // The program uses a copy of its Filelist, in a folder of the test's own, until TearDown.
+    Procedure Setup
+        Handle ho hoWorkspace
+        String sTemp sFolder sValue
+        tSQLConnection SQLConnection
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFSaveTablesTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psDataPath of hoWorkspace to sValue
+        Set psOldDataPath to sValue
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to sFolder
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+
+        // A connection of the DataFlex driver: no login is tried.
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Set pOldSQLConnection to SQLConnection
+        Move DATAFLEX_ID       to SQLConnection.sDriverID
+        Move EN_DbTypeDataFlex to SQLConnection.iDbType
+        Move ""                to SQLConnection.sConnectionID
+        Move ""                to SQLConnection.sConnectionString
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace
+        String sFolder sTable
+        Integer iKey iVoid
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to (pOldSQLConnection(Self))
+
+        // Only what the test made, in the folder the test made.
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFSAVETABLESTESTS")) Begin
+            Move (sFolder + "\DUFSOT1") to sTable
+            EraseFile (sTable + ".dat")
+            EraseFile (sTable + ".hdr")
+            EraseFile (sTable + ".tag")
+            EraseFile (sTable + ".vld")
+            EraseFile (sTable + ".fd")
+            For iKey from 1 to 15
+                EraseFile (sTable + ".k" + String(iKey))
+            Loop
+            EraseFile (sFolder + "\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    Function _FreeSlot Returns Handle
+        Handle h
+        String sRoot
+        Move 600 to h
+        Repeat
+            Increment h
+            Get_Attribute DF_FILE_ROOT_NAME of h to sRoot
+        Until (sRoot = "" or h > 4000)
+        Function_Return h
+    End_Function
+
+    // The embedded table DUFSOT1, of one number column, in a free slot of the test's Filelist. Closed.
+    Function _MakeTable Returns Handle
+        Handle h
+        tAPIColumn[] aColumns
+        tAPIIndex[] aNoIndexes
+        tAPIRelation[] aNoRelations
+        tAPITableNameInfo Info
+        Boolean bOK
+
+        Get _FreeSlot to h
+        Move 1           to aColumns[0].iFieldNumber
+        Move "Id"        to aColumns[0].sFieldName
+        Move DF_BCD      to aColumns[0].iType
+        Move "Numeric"   to aColumns[0].sType
+        Move 6           to aColumns[0].iLength
+        Move h           to Info.iTableNumber
+        Move "DUFSOT1"   to Info.sRootName
+        Move "DUFSOT1"   to Info.sLogicalName
+        Move "DUFSOT1"   to Info.sDisplayName
+        Move DATAFLEX_ID to Info.sDriverID
+        Get ApiTableUpdate of ghoDbUpdateFunctionLibrary Info aColumns aNoIndexes aNoRelations to bOK
+        Close DF_ALL
+        Move False to Err
+        Send Assert bOK "The test table is made."
+        Function_Return h
+    End_Function
+
+    Function _IsOpen Handle h Returns Boolean
+        Boolean bOpen
+        Get_Attribute DF_FILE_OPENED of h to bOpen
+        Function_Return bOpen
+    End_Function
+
+    // ----- SaveOpenTables -----
+
+    // The open tables are kept in the handler with their master and alias mode. After all tables are closed,
+    // RestoreOpenTables opens them again from what was kept. Saved again with no table open, the list is empty:
+    // the tables of the time before are not kept.
+    { Published = True }
+    Procedure Test_SaveOpenTables_Keeps_The_Open_Tables_For_RestoreOpenTables
+        Handle hMaster hAlias
+        Integer iMasterMode iAliasMode
+        Boolean bMasterOpen bAliasOpen
+        tDbUpdateHandlerMasterAlias[] aSaved
+        tDbUpdateHandlerMasterAlias[] aSavedAgain
+
+        Get _MakeTable to hMaster
+        Get _FreeSlot to hAlias
+        Set_Attribute DF_FILE_ROOT_NAME    of hAlias to "DUFSOT1"
+        Set_Attribute DF_FILE_LOGICAL_NAME of hAlias to "DUFSOT1A"
+        Set_Attribute DF_FILE_DISPLAY_NAME of hAlias to "DUFSOT1A"
+        Open hMaster
+        Set_Attribute DF_FILE_ALIAS of hMaster to DF_FILE_IS_MASTER
+        Open hAlias
+        Set_Attribute DF_FILE_ALIAS of hAlias to DF_FILE_IS_ALIAS
+
+        Send SaveOpenTables of (oHandler(Self))
+        Close DF_ALL
+        Get paDbUpdateHandlerMasterAlias of (oHandler(Self)) to aSaved
+
+        Send RestoreOpenTables of (oHandler(Self))
+        Get _IsOpen hMaster to bMasterOpen
+        Get _IsOpen hAlias  to bAliasOpen
+        If (bMasterOpen) Begin
+            Get_Attribute DF_FILE_ALIAS of hMaster to iMasterMode
+        End
+        If (bAliasOpen) Begin
+            Get_Attribute DF_FILE_ALIAS of hAlias to iAliasMode
+        End
+        Close DF_ALL
+
+        Send SaveOpenTables of (oHandler(Self))
+        Get paDbUpdateHandlerMasterAlias of (oHandler(Self)) to aSavedAgain
+
+        Send AssertIAreEqual 2 (SizeOfArray(aSaved)) "Two tables are kept."
+        If (SizeOfArray(aSaved) = 2) Begin
+            Send AssertIAreEqual hMaster aSaved[0].hTable "The table."
+            Send AssertIAreEqual DF_FILE_IS_MASTER aSaved[0].iMode "As the master."
+            Send AssertIAreEqual hAlias aSaved[1].hTable "Its alias."
+            Send AssertIAreEqual DF_FILE_IS_ALIAS aSaved[1].iMode "As the alias."
+        End
+        Send Assert bMasterOpen "RestoreOpenTables opens the table again."
+        Send AssertIAreEqual DF_FILE_IS_MASTER iMasterMode "As the master."
+        Send Assert bAliasOpen "And its alias."
+        Send AssertIAreEqual DF_FILE_IS_ALIAS iAliasMode "As the alias."
+        Send AssertIAreEqual 0 (SizeOfArray(aSavedAgain)) "No table open: none is kept, nor those of before."
+    End_Procedure
+
+End_Object
+
+Class cDUFHandlerRunAgain is a cObject
+    Import_Class_Protocol cDbUpdateHandler
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Handle phoUserCountSystem 0
+        Property Handle phoLogFile 0
+        Property Boolean Private.pbDatabaseUpdateStarted False
+        Property tDbVersionInfo[] paDbVersionInfoArray
+        // What ran, in order, a "|" after each.
+        Property String psCalls ""
+    End_Procedure
+
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+    End_Procedure
+
+    // The real one is the end of a whole run: it writes the log and can end the program.
+    Procedure Cleanup
+        Set psCalls to (psCalls(Self) + "cleanup|")
+    End_Procedure
+End_Class
+
+Object oDbUpdateHandler_RunAgainTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler - the user count, the log file, and the updates run again"
+
+    Property Handle phOldErrorObject 0
+
+    Object oHandler is a cDUFHandlerRunAgain
+    End_Object
+
+    // Stands in for the cDbUpdateUserCount object.
+    Object oUserCount is a cObject
+        Property Boolean pbCheckDataFlexUserCount True
+    End_Object
+
+    // Stands in for the cDbUpdateLogFile object.
+    Object oLog is a cObject
+        Property String psLogTextFile ""
+    End_Object
+
+    // Stand in for two cDbUpdateVersion objects. Each keeps how it was called, and whether the handler took the
+    // errors and was marked as not started at that time.
+    Object oVersion1 is a cObject
+        Procedure ProcessUpdate Boolean bShouldTestForDuplicateVersionNumbers
+            Send _VersionRuns "1" bShouldTestForDuplicateVersionNumbers
+        End_Procedure
+    End_Object
+
+    Object oVersion2 is a cObject
+        Procedure ProcessUpdate Boolean bShouldTestForDuplicateVersionNumbers
+            Send _VersionRuns "2" bShouldTestForDuplicateVersionNumbers
+        End_Procedure
+    End_Object
+
+    Procedure _VersionRuns String sName Boolean bTestDuplicates
+        Handle ho
+        String sText
+        Move (oHandler(Self)) to ho
+        Move ("version" * sName) to sText
+        Move (sText + If(bTestDuplicates, ",duplicates", "")) to sText
+        Move (sText + If(Error_Object_Id = ho, ",errors to handler", "")) to sText
+        Move (sText + If(Private.pbDatabaseUpdateStarted(ho), ",started", "")) to sText
+        Set psCalls of ho to (psCalls(ho) + sText + "|")
+    End_Procedure
+
+    Procedure Setup
+        tDbVersionInfo[] aNone
+        Handle ho
+        Move (oHandler(Self)) to ho
+        Set phoUserCountSystem of ho to (oUserCount(Self))
+        Set phoLogFile of ho to (oLog(Self))
+        Set paDbVersionInfoArray of ho to aNone
+        Set Private.pbDatabaseUpdateStarted of ho to False
+        Set psCalls of ho to ""
+        Set pbCheckDataFlexUserCount of (oUserCount(Self)) to True
+        Set psLogTextFile of (oLog(Self)) to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+    End_Procedure
+
+    // ----- pbCheckDataFlexUserCount -----
+
+    // The user count object has the setting: set in it, and read from it.
+    { Published = True }
+    Procedure Test_pbCheckDataFlexUserCount_Is_The_User_Count_Objects
+        Set pbCheckDataFlexUserCount of (oHandler(Self)) to False
+        Send AssertFalse (pbCheckDataFlexUserCount(oUserCount(Self))) "Turned off in the user count object."
+        Send AssertFalse (pbCheckDataFlexUserCount(oHandler(Self))) "And read back."
+        Set pbCheckDataFlexUserCount of (oUserCount(Self)) to True
+        Send Assert (pbCheckDataFlexUserCount(oHandler(Self))) "Turned on there: read from it."
+    End_Procedure
+
+    // ----- psLogTextFile -----
+
+    // The log file object has the name: set in it, and read from it.
+    { Published = True }
+    Procedure Test_psLogTextFile_Is_The_Log_File_Objects
+        Set psLogTextFile of (oHandler(Self)) to "MyUpdates.txt"
+        Send AssertSAreEqual "MyUpdates.txt" (psLogTextFile(oLog(Self))) "Set in the log file object."
+        Set psLogTextFile of (oLog(Self)) to "OtherUpdates.txt"
+        Send AssertSAreEqual "OtherUpdates.txt" (psLogTextFile(oHandler(Self))) "Read from the log file object."
+    End_Procedure
+
+    // ----- ReinitializeFramework -----
+
+    // Each version object runs again, in order and without the test for duplicates (they are in the list already),
+    // and Cleanup comes last. The run is marked as not started, and its errors go to the handler.
+    { Published = True }
+    Procedure Test_ReinitializeFramework_Runs_Each_Version_Again_Then_Cleanup
+        tDbVersionInfo[] aVersions
+        Handle ho
+        String sCalls
+        Move (oHandler(Self)) to ho
+        Move 1.1 to aVersions[0].nVersionNumber
+        Move (oVersion1(Self)) to aVersions[0].hObject
+        Move 1.2 to aVersions[1].nVersionNumber
+        Move (oVersion2(Self)) to aVersions[1].hObject
+        Set paDbVersionInfoArray of ho to aVersions
+        Set Private.pbDatabaseUpdateStarted of ho to True
+
+        Send ReinitializeFramework of ho
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Get psCalls of ho to sCalls
+        Send AssertSAreEqual "version 1,errors to handler|version 2,errors to handler|cleanup|" sCalls "Both versions, then Cleanup."
+        Send AssertFalse (Private.pbDatabaseUpdateStarted(ho)) "Marked as not started."
+        Send AssertIAreEqual 2 (SizeOfArray(paDbVersionInfoArray(ho))) "The list of versions stays."
+    End_Procedure
+
+    // No version objects: Cleanup only.
+    { Published = True }
+    Procedure Test_ReinitializeFramework_Without_Versions_Is_Cleanup_Only
+        Handle ho
+        Move (oHandler(Self)) to ho
+        Send ReinitializeFramework of ho
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Send AssertSAreEqual "cleanup|" (psCalls(ho)) "Cleanup, once."
+    End_Procedure
+
+End_Object
+
+Class cDUFHandlerLogSettings is a cObject
+    Import_Class_Protocol cDbUpdateHandler
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Handle  phoLogFile 0
+        Property Integer Private.piDbVersionFileNumber -1
+        Property Integer Private.piDbVersionFieldNumber 1
+    End_Procedure
+
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+    End_Procedure
+
+    // Of cBaseDbUpdateFuncLib, whose methods are not taken over: the library's own.
+    Function _UtilTableNumberIsInUse Handle hTable Returns Boolean
+        Boolean bInUse
+        Get _UtilTableNumberIsInUse of ghoDbUpdateFunctionLibrary hTable to bInUse
+        Function_Return bInUse
+    End_Function
+End_Class
+
+Object oDbUpdateHandler_MoreTests5 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler - the version of the database, and the log settings"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property String psOldDdSrcPath ""
+    Property tSQLConnection pOldSQLConnection
+    Property Handle phoHandler 0
+    Property Handle phoLog 0
+
+    Procedure Setup
+        Handle ho hoLog hoWorkspace h
+        String sTemp sFolder sValue
+        tSQLConnection SQLConnection
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get Create (RefClass(cDUFHandlerLogSettings)) to ho
+        Get Create (RefClass(cDbUpdateLogFile)) to hoLog
+        Set phoLogFile of ho to hoLog
+        Set phoHandler to ho
+        Set phoLog     to hoLog
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFDbVersionTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Set psOldDataPath  to (psDataPath(hoWorkspace))
+        Set psOldFileList  to (psFileList(hoWorkspace))
+        Set psOldDdSrcPath to (psDdSrcPath(hoWorkspace))
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to sFolder
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+        // No DDSrc folder: no .fd file is written.
+        Set psDdSrcPath of hoWorkspace to (sFolder + "\NoDdSrc")
+
+        // The copy is emptied: only the entries of the test are in it.
+        Move 0 to h
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+                Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+                Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+            End
+        Until (h = 0)
+
+        // A connection of the DataFlex driver: no login is tried.
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Set pOldSQLConnection to SQLConnection
+        Move DATAFLEX_ID       to SQLConnection.sDriverID
+        Move EN_DbTypeDataFlex to SQLConnection.iDbType
+        Move ""                to SQLConnection.sConnectionID
+        Move ""                to SQLConnection.sConnectionString
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace
+        String sFolder sTable
+        Integer iKey iVoid
+
+        Send Destroy of (phoLog(Self))
+        Send Destroy of (phoHandler(Self))
+        Set phoLog     to 0
+        Set phoHandler to 0
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+        Set psDdSrcPath of hoWorkspace to (psOldDdSrcPath(Self))
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to (pOldSQLConnection(Self))
+
+        // Only what the test made, in the folder the test made.
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFDBVERSIONTESTS")) Begin
+            Move (sFolder + "\DUFVER") to sTable
+            Move (vDeleteFile(sTable + ".dat")) to iVoid
+            Move (vDeleteFile(sTable + ".hdr")) to iVoid
+            Move (vDeleteFile(sTable + ".tag")) to iVoid
+            Move (vDeleteFile(sTable + ".vld")) to iVoid
+            Move (vDeleteFile(sTable + ".fd"))  to iVoid
+            For iKey from 1 to 15
+                Move (vDeleteFile(sTable + ".k" + String(iKey))) to iVoid
+            Loop
+            Move (vDeleteFile(sFolder + "\Filelist.cfg")) to iVoid
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // ----- CurrentDbVersion -----
+
+    // Table 601 with two number columns, Id (6.0) and Version (4.2); closed.
+    Function _MakeVersionTable Returns Boolean
+        tAPIColumn[] aColumns
+        tAPIIndex[] aNoIndexes
+        tAPIRelation[] aNoRelations
+        tAPITableNameInfo Info
+        Boolean bOK
+
+        Move 1           to aColumns[0].iFieldNumber
+        Move "Id"        to aColumns[0].sFieldName
+        Move DF_BCD      to aColumns[0].iType
+        Move "Numeric"   to aColumns[0].sType
+        Move 6           to aColumns[0].iLength
+        Move 2           to aColumns[1].iFieldNumber
+        Move "Version"   to aColumns[1].sFieldName
+        Move DF_BCD      to aColumns[1].iType
+        Move "Numeric"   to aColumns[1].sType
+        Move 4           to aColumns[1].iLength
+        Move 2           to aColumns[1].iPrecision
+        Move 601         to Info.iTableNumber
+        Move "DUFVER"    to Info.sRootName
+        Move "DUFVER"    to Info.sLogicalName
+        Move "DUFVER"    to Info.sDisplayName
+        Move DATAFLEX_ID to Info.sDriverID
+        Get ApiTableUpdate of ghoDbUpdateFunctionLibrary Info aColumns aNoIndexes aNoRelations to bOK
+        Close DF_ALL
+        Move False to Err
+        Send Assert bOK "The test table is made."
+        Function_Return bOK
+    End_Function
+
+    Procedure _AddVersion Integer iId Number nVersion
+        Open 601
+        Lock
+            Clear 601
+            Set_Field_Value 601 1 to iId
+            Set_Field_Value 601 2 to nVersion
+            SaveRecord 601
+        Unlock
+        Close 601
+    End_Procedure
+
+    // No number is set, or the number set has no table in the Filelist: -1, the version of a database without one.
+    { Published = True }
+    Procedure Test_CurrentDbVersion_Without_A_Version_Table_Is_Minus_1
+        Handle ho
+        Number nResult
+        Get phoHandler to ho
+        Get CurrentDbVersion of ho to nResult
+        Send AssertNAreEqual -1 nResult "No table number: -1."
+        Set piDbVersionFileNumber of ho to 601
+        Get CurrentDbVersion of ho to nResult
+        Send AssertNAreEqual -1 nResult "Number 601 has no table: -1."
+    End_Procedure
+
+    // The first record of the table, whose file is closed, in the column set.
+    { Published = True }
+    Procedure Test_CurrentDbVersion_Reads_The_Column_Of_The_First_Record
+        Handle ho
+        Number nVersion nId
+        Boolean bOK
+        Get phoHandler to ho
+        Get _MakeVersionTable to bOK
+        If (bOK = False) Begin
+            Procedure_Return
+        End
+        Send _AddVersion 7 3.15
+        Send _AddVersion 8 9.99
+        Set piDbVersionFileNumber  of ho to 601
+        Set piDbVersionFieldNumber of ho to 2
+        Get CurrentDbVersion of ho to nVersion
+        Close DF_ALL
+        Set piDbVersionFieldNumber of ho to 1
+        Get CurrentDbVersion of ho to nId
+        Close DF_ALL
+        Send AssertNAreEqual 3.15 nVersion "Column 2 of the first record, with its decimals."
+        Send AssertNAreEqual 7 nId "Column 1 of the first record."
+    End_Procedure
+
+    // A system table, as the handler makes it: its one record is there when it is opened.
+    { Published = True }
+    Procedure Test_CurrentDbVersion_Reads_A_System_Table
+        Handle ho
+        Number nVersion
+        Boolean bOK
+        Get phoHandler to ho
+        Get _MakeVersionTable to bOK
+        If (bOK = False) Begin
+            Procedure_Return
+        End
+        Send _AddVersion 1 2.70
+        Get ApiTableChangeAttribute of ghoDbUpdateFunctionLibrary 601 DF_FILE_IS_SYSTEM_FILE True to bOK
+        Close DF_ALL
+        Send Assert bOK "It is a system table."
+        Set piDbVersionFileNumber  of ho to 601
+        Set piDbVersionFieldNumber of ho to 2
+        Get CurrentDbVersion of ho to nVersion
+        Close DF_ALL
+        Send AssertNAreEqual 2.7 nVersion "Version 2.7."
+    End_Procedure
+
+    // ----- The settings of the log: they are the log file object's -----
+
+    { Published = True }
+    Procedure Test_pbVerboseState_Is_Read_From_The_Log
+        Handle ho
+        Get phoHandler to ho
+        Send AssertFalse (pbVerboseState(ho)) "Errors only, unless it is set."
+        Set pbVerboseState of (phoLog(Self)) to True
+        Send Assert (pbVerboseState(ho)) "The log's: on."
+        Set pbVerboseState of (phoLog(Self)) to False
+        Send AssertFalse (pbVerboseState(ho)) "The log's: off."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_pbVerboseState_Is_Set_In_The_Log
+        Handle ho
+        Get phoHandler to ho
+        Set pbVerboseState of ho to True
+        Send Assert (pbVerboseState(phoLog(Self))) "On in the log."
+        Set pbVerboseState of ho to False
+        Send AssertFalse (pbVerboseState(phoLog(Self))) "Off in the log."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_psEditorProgram_Is_The_Logs
+        Handle ho
+        Get phoHandler to ho
+        Send AssertSAreEqual "" (psEditorProgram(ho)) "Windows' own program, unless it is set."
+        Set psEditorProgram of (phoLog(Self)) to "Notepad.exe"
+        Send AssertSAreEqual "Notepad.exe" (psEditorProgram(ho)) "Read from the log."
+        Set psEditorProgram of ho to "Write.exe"
+        Send AssertSAreEqual "Write.exe" (psEditorProgram(phoLog(Self))) "Set in the log."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_pbUseDataTableLog_Is_The_Logs
+        Handle ho
+        Get phoHandler to ho
+        Send AssertFalse (pbUseDataTableLog(ho)) "A text file, unless it is set."
+        Set pbUseDataTableLog of (phoLog(Self)) to True
+        Send Assert (pbUseDataTableLog(ho)) "Read from the log."
+        Set pbUseDataTableLog of ho to False
+        Send AssertFalse (pbUseDataTableLog(phoLog(Self))) "Set in the log."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_pbQuickWrite_Is_The_Logs
+        Handle ho
+        Get phoHandler to ho
+        Send Assert (pbQuickWrite(ho)) "Each line at once, unless it is set."
+        Set pbQuickWrite of (phoLog(Self)) to False
+        Send AssertFalse (pbQuickWrite(ho)) "Read from the log."
+        Set pbQuickWrite of ho to True
+        Send Assert (pbQuickWrite(phoLog(Self))) "Set in the log."
+    End_Procedure
+
+End_Object
+
+Class cDUFHandlerSettingsMethods is a cObject
+    Import_Class_Protocol cDbUpdateHandler
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+    End_Procedure
+
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+    End_Procedure
+
+    // Of cBaseDbUpdateFuncLib, whose methods are not taken over.
+    Function _NoSQLConnectionHandler Returns Boolean
+        Function_Return (ghoSQLConnectionHandler = 0)
+    End_Function
+End_Class
+
+// The real connection handler, but it reads no settings when it is made: no ini file, and no login.
+Class cDUFOfflineSettingsHandler is a cSQLConnectionHandler
+    Function SetupSQLConnection Boolean bReadDFConnSettings Boolean bReadSQLConnections Returns tSQLConnection
+        tSQLConnection SQLConnection
+        Function_Return SQLConnection
+    End_Function
+End_Class
+
+Object oDbUpdateHandler_MoreTests4 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler - connection options, driver settings and error texts"
+
+    Property Handle phOldErrorObject 0
+    Property Handle phOldConnectionHandler 0
+    // The ODBC driver, and its two settings before the test.
+    Property Integer piDriver 0
+    Property Boolean pbOldUseCache False
+    Property Boolean pbOldIgnoreUcase False
+
+    Object oHandler is a cDUFHandlerSettingsMethods
+    End_Object
+
+    // Counts the errors of the method under test, and keeps their text.
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Property String  psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set piErrors to (piErrors(Self) + 1)
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // Stands in for the cSQLConnectionHandler object; piDriverIndex is the number it answers for its driver.
+    Object oConnectionHandler is a cObject
+        Property String  psDriverID ""
+        Property Integer piConnectionOptions 0
+        Property Integer piDriverIndex 0
+        Property Boolean Private.pbUseDriverCacheFiles True
+        Property Boolean Private.pbIgnoreDriverUcaseSupport True
+        Function DriverIndex String sDriverID Returns Integer
+            Function_Return (If(sDriverID = psDriverID(Self), piDriverIndex(Self), 0))
+        End_Function
+    End_Object
+
+    Procedure Setup
+        Handle ho hoConnection
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Set phOldConnectionHandler to ghoSQLConnectionHandler
+        Set piDriver to 0
+        Move (oConnectionHandler(Self)) to hoConnection
+        Set psDriverID          of hoConnection to ODBC_DRV_ID
+        Set piConnectionOptions of hoConnection to 0
+        Set piDriverIndex       of hoConnection to 0
+        Set Private.pbUseDriverCacheFiles      of hoConnection to True
+        Set Private.pbIgnoreDriverUcaseSupport of hoConnection to True
+        Move hoConnection to ghoSQLConnectionHandler
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Integer iDriver
+        Get piDriver to iDriver
+        If (iDriver <> 0) Begin
+            Set_Attribute DF_DRIVER_USE_CACHE            of iDriver to (pbOldUseCache(Self))
+            Set_Attribute DF_DRIVER_IGNORE_UCASE_SUPPORT of iDriver to (pbOldIgnoreUcase(Self))
+        End
+        Set piDriver to 0
+        Move (phOldConnectionHandler(Self)) to ghoSQLConnectionHandler
+        Move False to Err
+    End_Procedure
+
+    // The stand-in answers the number of the ODBC driver, which is loaded for it (no login); TearDown puts the two
+    // settings of the driver back.
+    Procedure _UseODBCDriver
+        Integer iDriver
+        Boolean bValue
+        Get DriverIndex of (phOldConnectionHandler(Self)) ODBC_DRV_ID to iDriver
+        Send Assert (iDriver <> 0) "The ODBC driver is loaded."
+        If (iDriver <> 0) Begin
+            Get_Attribute DF_DRIVER_USE_CACHE of iDriver to bValue
+            Set pbOldUseCache to bValue
+            Get_Attribute DF_DRIVER_IGNORE_UCASE_SUPPORT of iDriver to bValue
+            Set pbOldIgnoreUcase to bValue
+            Set piDriver to iDriver
+        End
+        Set piDriverIndex of (oConnectionHandler(Self)) to iDriver
+    End_Procedure
+
+    Procedure _BeginCatch
+        Handle hoErrors
+        Move (oErrors(Self)) to hoErrors
+        Set piErrors of hoErrors to 0
+        Set psErrors of hoErrors to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move hoErrors to Error_Object_Id
+        Move False to Err
+    End_Procedure
+
+    // The number of errors since _BeginCatch; their text is in psErrors of oErrors.
+    Function _EndCatch Returns Integer
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Function_Return (piErrors(oErrors(Self)))
+    End_Function
+
+    Function _CaughtText Returns String
+        Function_Return (psErrors(oErrors(Self)))
+    End_Function
+
+    // ----- piConnectionOptions -----
+
+    // The options of the connection handler, passed on.
+    { Published = True }
+    Procedure Test_piConnectionOptions_Is_Read_From_The_Connection
+        Integer iResult
+        Set piConnectionOptions of (oConnectionHandler(Self)) to 3
+        Get piConnectionOptions of (oHandler(Self)) to iResult
+        Send AssertIAreEqual 3 iResult "The options of the connection."
+    End_Procedure
+
+    // No connection handler: 0, and no message goes to object 0.
+    { Published = True }
+    Procedure Test_piConnectionOptions_Without_A_Connection_Handler_Is_0
+        Integer iResult iErrors
+        Set piConnectionOptions of (oConnectionHandler(Self)) to 3
+        Move 0 to ghoSQLConnectionHandler
+        Move 7 to iResult
+        Send _BeginCatch
+        Get piConnectionOptions of (oHandler(Self)) to iResult
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iResult "No connection: 0."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+    End_Procedure
+
+    // The class the program has as its connection handler must know the message.
+    { Published = True }
+    Procedure Test_piConnectionOptions_Is_Known_By_The_Real_Connection_Handler
+        Handle ho
+        Integer iResult iErrors
+        Get Create (RefClass(cDUFOfflineSettingsHandler)) to ho
+        Move ho to ghoSQLConnectionHandler
+        Send _BeginCatch
+        Get piConnectionOptions of (oHandler(Self)) to iResult
+        Get _EndCatch to iErrors
+        Move (oConnectionHandler(Self)) to ghoSQLConnectionHandler
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+    End_Procedure
+
+    // ----- pbUseDriverCacheFiles -----
+
+    // The setting the driver has now, on and off.
+    { Published = True }
+    Procedure Test_pbUseDriverCacheFiles_Is_The_Setting_Of_The_Driver
+        Boolean bOn bOff
+        Send _UseODBCDriver
+        If (piDriver(Self) = 0) Begin
+            Procedure_Return
+        End
+        Set_Attribute DF_DRIVER_USE_CACHE of (piDriver(Self)) to True
+        Get pbUseDriverCacheFiles of (oHandler(Self)) to bOn
+        Set_Attribute DF_DRIVER_USE_CACHE of (piDriver(Self)) to False
+        Move True to bOff
+        Get pbUseDriverCacheFiles of (oHandler(Self)) to bOff
+        Send Assert bOn "On in the driver."
+        Send AssertFalse bOff "Off in the driver."
+    End_Procedure
+
+    // The DataFlex driver makes no cache files; with a driver that cannot be loaded the default is True.
+    { Published = True }
+    Procedure Test_pbUseDriverCacheFiles_Without_An_SQL_Driver
+        Boolean bResult
+        Get pbUseDriverCacheFiles of (oHandler(Self)) to bResult
+        Send Assert bResult "A driver that is not loaded: True."
+        Set psDriverID    of (oConnectionHandler(Self)) to DATAFLEX_ID
+        Set piDriverIndex of (oConnectionHandler(Self)) to 1
+        Get pbUseDriverCacheFiles of (oHandler(Self)) to bResult
+        Send AssertFalse bResult "The DataFlex driver: False."
+    End_Procedure
+
+    // Set is kept in the connection handler, for the driver's login.
+    { Published = True }
+    Procedure Test_Set_pbUseDriverCacheFiles_Is_Kept_In_The_Connection
+        Set pbUseDriverCacheFiles of (oHandler(Self)) to False
+        Send AssertFalse (Private.pbUseDriverCacheFiles(oConnectionHandler(Self))) "Off."
+        Send Assert (Private.pbIgnoreDriverUcaseSupport(oConnectionHandler(Self))) "The other setting is left alone."
+        Set pbUseDriverCacheFiles of (oHandler(Self)) to True
+        Send Assert (Private.pbUseDriverCacheFiles(oConnectionHandler(Self))) "On again."
+    End_Procedure
+
+    // No connection handler: False, nothing is set, and no message goes to object 0.
+    { Published = True }
+    Procedure Test_pbUseDriverCacheFiles_Without_A_Connection_Handler_Is_False
+        Boolean bResult
+        Integer iErrors
+        Move 0 to ghoSQLConnectionHandler
+        Move True to bResult
+        Send _BeginCatch
+        Set pbUseDriverCacheFiles of (oHandler(Self)) to False
+        Get pbUseDriverCacheFiles of (oHandler(Self)) to bResult
+        Get _EndCatch to iErrors
+        Send AssertFalse bResult "No connection: False."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send Assert (Private.pbUseDriverCacheFiles(oConnectionHandler(Self))) "The old connection keeps its setting."
+    End_Procedure
+
+    // ----- pbIgnoreDriverUcaseSupport -----
+
+    // The setting the driver has now, on and off.
+    { Published = True }
+    Procedure Test_pbIgnoreDriverUcaseSupport_Is_The_Setting_Of_The_Driver
+        Boolean bOn bOff
+        Send _UseODBCDriver
+        If (piDriver(Self) = 0) Begin
+            Procedure_Return
+        End
+        Set_Attribute DF_DRIVER_IGNORE_UCASE_SUPPORT of (piDriver(Self)) to True
+        Get pbIgnoreDriverUcaseSupport of (oHandler(Self)) to bOn
+        Set_Attribute DF_DRIVER_IGNORE_UCASE_SUPPORT of (piDriver(Self)) to False
+        Move True to bOff
+        Get pbIgnoreDriverUcaseSupport of (oHandler(Self)) to bOff
+        Send Assert bOn "On in the driver."
+        Send AssertFalse bOff "Off in the driver."
+    End_Procedure
+
+    // The DataFlex driver has no such setting; with a driver that cannot be loaded the default is True.
+    { Published = True }
+    Procedure Test_pbIgnoreDriverUcaseSupport_Without_An_SQL_Driver
+        Boolean bResult
+        Get pbIgnoreDriverUcaseSupport of (oHandler(Self)) to bResult
+        Send Assert bResult "A driver that is not loaded: True."
+        Set psDriverID    of (oConnectionHandler(Self)) to DATAFLEX_ID
+        Set piDriverIndex of (oConnectionHandler(Self)) to 1
+        Get pbIgnoreDriverUcaseSupport of (oHandler(Self)) to bResult
+        Send AssertFalse bResult "The DataFlex driver: False."
+    End_Procedure
+
+    // Set is kept in the connection handler, for the driver's login.
+    { Published = True }
+    Procedure Test_Set_pbIgnoreDriverUcaseSupport_Is_Kept_In_The_Connection
+        Set pbIgnoreDriverUcaseSupport of (oHandler(Self)) to False
+        Send AssertFalse (Private.pbIgnoreDriverUcaseSupport(oConnectionHandler(Self))) "Off."
+        Send Assert (Private.pbUseDriverCacheFiles(oConnectionHandler(Self))) "The other setting is left alone."
+        Set pbIgnoreDriverUcaseSupport of (oHandler(Self)) to True
+        Send Assert (Private.pbIgnoreDriverUcaseSupport(oConnectionHandler(Self))) "On again."
+    End_Procedure
+
+    // No connection handler: False, nothing is set, and no message goes to object 0.
+    { Published = True }
+    Procedure Test_pbIgnoreDriverUcaseSupport_Without_A_Connection_Handler_Is_False
+        Boolean bResult
+        Integer iErrors
+        Move 0 to ghoSQLConnectionHandler
+        Move True to bResult
+        Send _BeginCatch
+        Set pbIgnoreDriverUcaseSupport of (oHandler(Self)) to False
+        Get pbIgnoreDriverUcaseSupport of (oHandler(Self)) to bResult
+        Get _EndCatch to iErrors
+        Send AssertFalse bResult "No connection: False."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send Assert (Private.pbIgnoreDriverUcaseSupport(oConnectionHandler(Self))) "The old connection keeps its setting."
+    End_Procedure
+
+    // ----- Error_Description -----
+
+    // DataFlex's own text of an error, in the language of the computer, with a "." at its end when it has no
+    // separating character there.
+    Function _DataFlexText Integer iError Returns String
+        String sText
+        Move (Trim(Error_Text(Desktop, iError))) to sText
+        If (Pos(Right(sText, 1), ".,:;") = 0) Begin
+            Move (sText + ".") to sText
+        End
+        Function_Return sText
+    End_Function
+
+    // No text of the program: DataFlex's text of the error alone, as it is.
+    { Published = True }
+    Procedure Test_Error_Description_Without_A_Message_Is_The_Text_Of_The_Error
+        String sResult sExpected
+        Move (Trim(Error_Text(Desktop, DFERR_CANT_OPEN_DATA_FILE))) to sExpected
+        Send Assert (sExpected <> "") "DataFlex has a text for the error."
+        Get Error_Description of (oHandler(Self)) DFERR_CANT_OPEN_DATA_FILE "" to sResult
+        Send AssertSAreEqual sExpected sResult "No message."
+        Get Error_Description of (oHandler(Self)) DFERR_CANT_OPEN_DATA_FILE "   " to sResult
+        Send AssertSAreEqual sExpected sResult "Blanks are no message."
+    End_Procedure
+
+    // Both: DataFlex's text, a separating character, and the message without the blanks around it.
+    { Published = True }
+    Procedure Test_Error_Description_Puts_The_Message_After_The_Text_Of_The_Error
+        String sResult
+        Get Error_Description of (oHandler(Self)) DFERR_CANT_OPEN_DATA_FILE "  Customer.dat " to sResult
+        Send AssertSAreEqual (_DataFlexText(Self, DFERR_CANT_OPEN_DATA_FILE) + " Customer.dat") sResult "Text and message."
+    End_Procedure
+
+    // An error number DataFlex has no text for: the message alone.
+    { Published = True }
+    Procedure Test_Error_Description_Of_An_Unknown_Error_Is_The_Message
+        String sResult
+        Send AssertFalse (Error_Text_Available(Desktop, 4999)) "DataFlex has no text for the test's number."
+        Get Error_Description of (oHandler(Self)) 4999 " Customer.dat " to sResult
+        Send AssertSAreEqual "Customer.dat" sResult "The message, trimmed."
+    End_Procedure
+
+End_Object
+
+Class cDUFHandlerBackupMethods is a cObject
+    Import_Class_Protocol cDbUpdateHandler
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String  psBackupFolder ""
+        Property String  psSQLBackupFolder ""
+        Property String  psTestDataPath ""
+        Property String  psLog ""
+        Property Integer piTestDbType 0
+        Property Boolean pbBackupWorks True
+        Property String  psBackupAsked ""
+    End_Procedure
+
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+    End_Procedure
+
+    Procedure DUFLogInfo String sText
+        Set psLog to (psLog(Self) + sText + "|")
+    End_Procedure
+
+    // Of the library, whose methods are not taken over.
+    Function psDataPathFirstPart Returns String
+        Function_Return (psTestDataPath(Self))
+    End_Function
+
+    Function piDbType Returns Integer
+        Function_Return (piTestDbType(Self))
+    End_Function
+
+    // Runs on the server: what was asked is kept.
+    Function SqlDatabaseBackupToDisk String sDatabase String sBackupName String sPath Boolean bShowProg Boolean bCreateFolderHere Returns Boolean
+        Set psBackupAsked to (sDatabase + "|" + sBackupName + "|" + sPath + "|" + If(bShowProg, "progress", "silent") + "|" + If(bCreateFolderHere, "here", "server"))
+        Function_Return (pbBackupWorks(Self))
+    End_Function
+End_Class
+
+Object oDbUpdateHandler_MoreTests3 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler - the backup before the first update"
+
+    Property String psFolder ""
+    Property String psOldFileList ""
+
+    Object oHandler is a cDUFHandlerBackupMethods
+    End_Object
+
+    // Takes the errors of a test that expects them.
+    Object oErrors is a cObject
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    Procedure _WriteFile String sFile String sLine
+        Integer iCh
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh sFile
+        Writeln channel iCh sLine
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+    End_Procedure
+
+    // <temp>\DUFHandlerBackupTests<n>\ with Data\Orders.dat, Data\Notes.txt and List\filelist.cfg
+    Procedure Setup
+        Handle ho hoWorkspace hoHandler
+        String sTemp sFolder sValue
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFHandlerBackupTests" + String(Random(899999) + 100000) + "\") to sFolder
+        Make_Directory sFolder
+        Make_Directory (sFolder + "Data")
+        Make_Directory (sFolder + "List")
+        Set psFolder to sFolder
+        Send _WriteFile (sFolder + "Data\Orders.dat") "data"
+        Send _WriteFile (sFolder + "Data\Notes.txt") "no database file"
+        Send _WriteFile (sFolder + "List\filelist.cfg") "list"
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+        Set psFileList of hoWorkspace to (sFolder + "List\filelist.cfg")
+
+        Move (oHandler(Self)) to hoHandler
+        Set psBackupFolder    of hoHandler to ""
+        Set psSQLBackupFolder of hoHandler to ""
+        Set psTestDataPath    of hoHandler to (sFolder + "Data\")
+        Set psLog             of hoHandler to ""
+        Set piTestDbType      of hoHandler to EN_DbTypeMSSQL
+        Set pbBackupWorks     of hoHandler to True
+        Set psBackupAsked     of hoHandler to ""
+        Move False to Err
+    End_Procedure
+
+    // The folder the backup was made in, as the log line names it: the text after the last ": ".
+    Function _LoggedFolder Returns String
+        String sLog
+        Integer iPos
+        Get psLog of (oHandler(Self)) to sLog
+        Move (Replaces("|", sLog, "")) to sLog
+        Move (Pos(": ", sLog)) to iPos
+        If (iPos = 0) Begin
+            Function_Return ""
+        End
+        Function_Return (Mid(sLog, Length(sLog), iPos + 2))
+    End_Function
+
+    Procedure TearDown
+        String sFolder sBackup
+        Integer iVoid
+
+        Set psFileList of (phoWorkspace(ghoApplication)) to (psOldFileList(Self))
+        // Only what the test made, in the folder the test made.
+        Get psFolder to sFolder
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFHANDLERBACKUPTESTS")) Begin
+            Get _LoggedFolder to sBackup
+            If (sBackup <> "" and (Uppercase(sBackup) contains Uppercase(sFolder))) Begin
+                EraseFile (sBackup + "\Orders.dat")
+                EraseFile (sBackup + "\filelist.cfg")
+                Move (vRemoveDirectory(sBackup)) to iVoid
+            End
+            EraseFile (sFolder + "Data\Orders.dat")
+            EraseFile (sFolder + "Data\Notes.txt")
+            EraseFile (sFolder + "List\filelist.cfg")
+            EraseFile (sFolder + "InTheWay")
+            Move (vRemoveDirectory(sFolder + "Data\DUFBackup")) to iVoid
+            Move (vRemoveDirectory(sFolder + "Copies")) to iVoid
+            Move (vRemoveDirectory(sFolder + "Data")) to iVoid
+            Move (vRemoveDirectory(sFolder + "List")) to iVoid
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    Function _FileThere String sFile Returns Boolean
+        Boolean bThere
+        Get vFilePathExists sFile to bThere
+        Function_Return bThere
+    End_Function
+
+    // ----- DUFBackupEmbedded -----
+
+    // Without a folder of its own the backup goes in DUFBackup of the data folder, in a folder named for the version:
+    // the database files and the Filelist, no others. The answer is "", and the log says where it is.
+    { Published = True }
+    Procedure Test_DUFBackupEmbedded_Copies_The_Database_Beside_The_Data
+        String sResult sBackup sLog
+
+        Get DUFBackupEmbedded of (oHandler(Self)) 1.8 to sResult
+        Get _LoggedFolder to sBackup
+        Get psLog of (oHandler(Self)) to sLog
+        Send AssertSAreEqual "" sResult "No problem."
+        Send Assert (sLog contains "before version 1.8: ") ("The log names the version:" * sLog)
+        Send Assert (Uppercase(sBackup) contains Uppercase(psFolder(Self) + "Data\DUFBackup\Before-1.8_")) ("The folder:" * sBackup)
+        Send Assert (_FileThere(Self, sBackup + "\Orders.dat")) "The table."
+        Send Assert (_FileThere(Self, sBackup + "\filelist.cfg")) "The Filelist, from its own folder."
+        Send AssertFalse (_FileThere(Self, sBackup + "\Notes.txt")) "Not another file."
+        Send Assert (_FileThere(Self, psFolder(Self) + "Data\Orders.dat")) "The table itself stays."
+    End_Procedure
+
+    // A backup folder of the program's own is used, also without a backslash at its end.
+    { Published = True }
+    Procedure Test_DUFBackupEmbedded_Uses_The_Backup_Folder_That_Is_Set
+        String sResult sBackup
+        Boolean bBesideData
+
+        Set psBackupFolder of (oHandler(Self)) to (psFolder(Self) + "Copies")
+        Get DUFBackupEmbedded of (oHandler(Self)) 2.1 to sResult
+        Get _LoggedFolder to sBackup
+        Get vFolderExists (psFolder(Self) + "Data\DUFBackup") to bBesideData
+        Send AssertSAreEqual "" sResult "No problem."
+        Send Assert (Uppercase(sBackup) contains Uppercase(psFolder(Self) + "Copies\Before-2.1_")) ("The folder:" * sBackup)
+        Send Assert (_FileThere(Self, sBackup + "\Orders.dat")) "The table."
+        Send AssertFalse bBesideData "Nothing beside the data."
+    End_Procedure
+
+    // The folder cannot be made - a file has its name: the answer says so, and the log does not call it a backup.
+    // (vWin32fh raises error 4401 of its own as well.)
+    { Published = True }
+    Procedure Test_DUFBackupEmbedded_A_Folder_That_Cannot_Be_Made_Is_Told
+        String sResult
+        Handle hoOldErrorObject
+
+        Send _WriteFile (psFolder(Self) + "InTheWay") "a file"
+        Set psBackupFolder of (oHandler(Self)) to (psFolder(Self) + "InTheWay")
+        Move Error_Object_Id to hoOldErrorObject
+        Move (oErrors(Self)) to Error_Object_Id
+        Get DUFBackupEmbedded of (oHandler(Self)) 1.8 to sResult
+        Move hoOldErrorObject to Error_Object_Id
+        Move False to Err
+        Send Assert (sResult contains "could not be made") ("What went wrong:" * sResult)
+        Send Assert (sResult contains "InTheWay") ("And where:" * sResult)
+        Send AssertSAreEqual "" (psLog(oHandler(Self))) "No backup in the log."
+    End_Procedure
+
+    // ----- DUFBackupSql -----
+
+    // MS SQL Server: the server is asked for a backup named for the database and the version, in the folder that is
+    // set - a folder of the server, so none is made here. The answer is "", and the log names the backup.
+    { Published = True }
+    Procedure Test_DUFBackupSql_Asks_The_Server_For_A_Backup
+        String sResult sAsked sLog
+        String[] asAsked
+
+        Set psSQLBackupFolder of (oHandler(Self)) to "D:\SqlBackups"
+        Get DUFBackupSql of (oHandler(Self)) MSSQLDRV_ID "Orders" 1.8 to sResult
+        Get psBackupAsked of (oHandler(Self)) to sAsked
+        Get psLog of (oHandler(Self)) to sLog
+        Send AssertSAreEqual "" sResult "No problem."
+        Move (StrSplitToArray(sAsked, "|")) to asAsked
+        Send AssertIAreEqual 5 (SizeOfArray(asAsked)) ("The server was asked:" * sAsked)
+        If (SizeOfArray(asAsked) = 5) Begin
+            Send AssertSAreEqual "Orders" asAsked[0] "The database."
+            Send AssertSAreEqual "Orders_before-1.8_" (Left(asAsked[1], 18)) "The name of the backup."
+            Send AssertSAreEqual "D:\SqlBackups" asAsked[2] "The folder on the server."
+            Send AssertSAreEqual "silent" asAsked[3] "No progress window."
+            Send AssertSAreEqual "server" asAsked[4] "No folder made on this computer."
+            Send Assert (sLog contains ("before version 1.8:" * asAsked[1])) ("The log names it:" * sLog)
+        End
+    End_Procedure
+
+    // The server could not make it: the answer names the database, and the log does not call it a backup.
+    { Published = True }
+    Procedure Test_DUFBackupSql_A_Backup_That_Fails_Is_Told
+        String sResult
+
+        Set pbBackupWorks of (oHandler(Self)) to False
+        Get DUFBackupSql of (oHandler(Self)) MSSQLDRV_ID "Orders" 1.8 to sResult
+        Send Assert (sResult contains "The SQL Server backup of Orders failed") ("What went wrong:" * sResult)
+        Send AssertSAreEqual "" (psLog(oHandler(Self))) "No backup in the log."
+    End_Procedure
+
+    // Another database than MS SQL Server: the answer names the driver, and nothing is asked of the server.
+    { Published = True }
+    Procedure Test_DUFBackupSql_Another_Database_Type_Is_Told
+        String sResult
+
+        Set piTestDbType of (oHandler(Self)) to EN_DbTypeDB2
+        Get DUFBackupSql of (oHandler(Self)) DB2_DRV_ID "Orders" 1.8 to sResult
+        Send Assert (sResult contains ("driver" * DB2_DRV_ID)) ("What went wrong:" * sResult)
+        Send Assert (sResult contains "pbBackupBeforeUpdate") ("And what to do:" * sResult)
+        Send AssertSAreEqual "" (psBackupAsked(oHandler(Self))) "The server is not asked."
+        Send AssertSAreEqual "" (psLog(oHandler(Self))) "No backup in the log."
+    End_Procedure
+
+End_Object
+
+Class cDUFHandlerVersionTableMethods is a cObject
+    Import_Class_Protocol cDbUpdateHandler
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Handle phoLogFile 0
+    End_Procedure
+
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+    End_Procedure
+
+    // Of the library, whose methods are not taken over.
+    Function _NoSQLConnectionHandler Returns Boolean
+        Function_Return (ghoSQLConnectionHandler = 0)
+    End_Function
+End_Class
+
+// The same, with a driver of its own: setting the connection's would log in to a server.
+Class cDUFHandlerDriverSwitch is a cDUFHandlerVersionTableMethods
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String psDriverNow ""
+        Property String psDriversSet ""
+    End_Procedure
+
+    Procedure Set psDriverID String sDriverID
+        Set psDriverNow to sDriverID
+        Set psDriversSet to (psDriversSet(Self) + sDriverID + "|")
+    End_Procedure
+
+    Function psDriverID Returns String
+        Function_Return (psDriverNow(Self))
+    End_Function
+End_Class
+
+Object oDbUpdateHandler_MoreTests2 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler - the DbVersion table made"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property tSQLConnection pOldSQLConnection
+
+    Object oHandler is a cDUFHandlerVersionTableMethods
+    End_Object
+
+    Object oSwitchHandler is a cDUFHandlerDriverSwitch
+    End_Object
+
+    // Stands in for the cDbUpdateLogFile object: the lines.
+    Object oLog is a cObject
+        Property String psLines ""
+        Procedure LogError Number nVersion Integer iError String sErrorText Integer iErrorLine Boolean bError
+            Set psLines to (psLines(Self) + sErrorText + "|")
+        End_Procedure
+    End_Object
+
+    Procedure Setup
+        Handle ho hoWorkspace h
+        String sTemp sFolder sValue
+        tSQLConnection SQLConnection
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFVersionTableTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psDataPath of hoWorkspace to sValue
+        Set psOldDataPath to sValue
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to sFolder
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+
+        // The copy is emptied: only the entries of the test are in it.
+        Move 0 to h
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+                Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+                Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+            End
+        Until (h = 0)
+
+        // A connection of the DataFlex driver: no login is tried.
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Set pOldSQLConnection to SQLConnection
+        Move DATAFLEX_ID       to SQLConnection.sDriverID
+        Move EN_DbTypeDataFlex to SQLConnection.iDbType
+        Move ""                to SQLConnection.sConnectionID
+        Move ""                to SQLConnection.sConnectionString
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Set psLines of (oLog(Self)) to ""
+        Set phoLogFile of (oHandler(Self)) to (oLog(Self))
+        Move False to Err
+    End_Procedure
+
+    Procedure _EraseTable String sTable
+        Integer iKey
+        EraseFile (sTable + ".dat")
+        EraseFile (sTable + ".hdr")
+        EraseFile (sTable + ".tag")
+        EraseFile (sTable + ".vld")
+        EraseFile (sTable + ".fd")
+        For iKey from 1 to 15
+            EraseFile (sTable + ".k" + String(iKey))
+        Loop
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace
+        String sFolder
+        Integer iVoid
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to (pOldSQLConnection(Self))
+
+        // Only what the test made, in the folder the test made.
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFVERSIONTABLETESTS")) Begin
+            Send _EraseTable (sFolder + "\DbVersion")
+            EraseFile (sFolder + "\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // An embedded system table with one column, DatabaseVersion, a number of 4.2; and a line in the log.
+    { Published = True }
+    Procedure Test_CreateDbVersionTable_Makes_An_Embedded_System_Table
+        String sRootName sColumn sLines sFile
+        Integer iColumns iType iLength iPrecision
+        Boolean bOpen bSystem bExists
+
+        Send CreateDbVersionTable of (oHandler(Self)) 601
+        Close DF_ALL
+        Move (psFolder(Self) + "\DbVersion.dat") to sFile
+        Get vFilePathExists sFile to bExists
+        Send Assert bExists "The data file is made, in the data folder."
+        Get_Attribute DF_FILE_ROOT_NAME of 601 to sRootName
+        Send AssertSAreEqual "DBVERSION" (Uppercase(sRootName)) "The entry in the Filelist."
+        Get psLines of (oLog(Self)) to sLines
+        Send Assert (sLines contains "was successfully created" and sLines contains "601") ("The log says so. It is:" * sLines)
+        If (bExists = False) Begin
+            Procedure_Return
+        End
+
+        Open 601
+        Get_Attribute DF_FILE_OPENED of 601 to bOpen
+        If (bOpen) Begin
+            Get_Attribute DF_FILE_IS_SYSTEM_FILE of 601 to bSystem
+            Get_Attribute DF_FILE_NUMBER_FIELDS  of 601 to iColumns
+            Get_Attribute DF_FIELD_NAME      of 601 1 to sColumn
+            Get_Attribute DF_FIELD_TYPE      of 601 1 to iType
+            Get_Attribute DF_FIELD_LENGTH    of 601 1 to iLength
+            Get_Attribute DF_FIELD_PRECISION of 601 1 to iPrecision
+        End
+        Close 601
+        Send Assert bOpen "It opens."
+        Send Assert bSystem "It is a system table."
+        Send AssertIAreEqual 1 iColumns "One column."
+        Send AssertSAreEqual "DATABASEVERSION" (Uppercase(sColumn)) "Its name."
+        Send AssertIAreEqual DF_BCD iType "A number."
+        Send AssertIAreEqual 4 iLength "Four digits."
+        Send AssertIAreEqual 2 iPrecision "Two of them decimals."
+    End_Procedure
+
+    // The slot has a table already: it is left alone, and nothing is logged.
+    { Published = True }
+    Procedure Test_CreateDbVersionTable_A_Slot_In_Use_Is_Left_Alone
+        String sRootName
+        Boolean bExists
+
+        Set_Attribute DF_FILE_ROOT_NAME    of 601 to "DUFOTHER"
+        Set_Attribute DF_FILE_LOGICAL_NAME of 601 to "DUFOTHER"
+        Set_Attribute DF_FILE_DISPLAY_NAME of 601 to "DUFOTHER"
+        Send CreateDbVersionTable of (oHandler(Self)) 601
+        Get_Attribute DF_FILE_ROOT_NAME of 601 to sRootName
+        Get vFilePathExists (psFolder(Self) + "\DbVersion.dat") to bExists
+        Send AssertSAreEqual "DUFOTHER" sRootName "The entry is as it was."
+        Send AssertFalse bExists "No data file is made."
+        Send AssertSAreEqual "" (psLines(oLog(Self))) "Nothing is logged."
+    End_Procedure
+
+    // The table is made with the DataFlex driver, and the program has the driver it had after it.
+    { Published = True }
+    Procedure Test_CreateDbVersionTable_Switches_The_Driver_And_Gives_It_Back
+        Handle hoHandler
+        Boolean bExists
+
+        Move (oSwitchHandler(Self)) to hoHandler
+        Set phoLogFile   of hoHandler to (oLog(Self))
+        Set psDriverNow  of hoHandler to MSSQLDRV_ID
+        Set psDriversSet of hoHandler to ""
+        Send CreateDbVersionTable of hoHandler 601
+        Close DF_ALL
+        Get vFilePathExists (psFolder(Self) + "\DbVersion.dat") to bExists
+        Send Assert bExists "The embedded table is made."
+        Send AssertSAreEqual (DATAFLEX_ID + "|" + MSSQLDRV_ID + "|") (psDriversSet(hoHandler)) "The DataFlex driver first, then the one there was."
+    End_Procedure
+
+End_Object
+
+Class cDUFHandlerSettingMethods is a cObject
+    Import_Class_Protocol cDbUpdateHandler
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+    End_Procedure
+
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+    End_Procedure
+
+    // Of the library, whose methods are not taken over.
+    Function _NoSQLConnectionHandler Returns Boolean
+        Function_Return (ghoSQLConnectionHandler = 0)
+    End_Function
+End_Class
+
+Object oDbUpdateHandler_MoreTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler - the server and login passed on"
+
+    Property Handle phOldConnectionHandler 0
+
+    Object oHandler is a cDUFHandlerSettingMethods
+    End_Object
+
+    // Stands in for the cSQLConnectionHandler object.
+    Object oConnectionHandler is a cObject
+        Property String  psServer ""
+        Property String  psDatabase ""
+        Property String  psUserID ""
+        Property Boolean pbTrusted False
+        Property String  psConnectionString ""
+    End_Object
+
+    Procedure Setup
+        Set psServer           of (oConnectionHandler(Self)) to ""
+        Set psDatabase         of (oConnectionHandler(Self)) to ""
+        Set psUserID           of (oConnectionHandler(Self)) to ""
+        Set pbTrusted          of (oConnectionHandler(Self)) to False
+        Set psConnectionString of (oConnectionHandler(Self)) to ""
+        Set phOldConnectionHandler to ghoSQLConnectionHandler
+        Move (oConnectionHandler(Self)) to ghoSQLConnectionHandler
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Move (phOldConnectionHandler(Self)) to ghoSQLConnectionHandler
+        Move False to Err
+    End_Procedure
+
+    // ----- psServer -----
+
+    { Published = True }
+    Procedure Test_psServer_Is_The_Connections
+        Set psServer of (oHandler(Self)) to "DUFServer1"
+        Send AssertSAreEqual "DUFServer1" (psServer(oConnectionHandler(Self))) "Set in the connection."
+        Set psServer of (oConnectionHandler(Self)) to "DUFServer2"
+        Send AssertSAreEqual "DUFServer2" (psServer(oHandler(Self))) "Read from the connection."
+    End_Procedure
+
+    // No connection handler: an empty text, and nothing is set.
+    { Published = True }
+    Procedure Test_psServer_Without_A_Connection_Handler_Is_Empty
+        String sValue
+        Set psServer of (oConnectionHandler(Self)) to "DUFServer1"
+        Move 0 to ghoSQLConnectionHandler
+        Set psServer of (oHandler(Self)) to "DUFServer2"
+        Get psServer of (oHandler(Self)) to sValue
+        Send AssertSAreEqual "" sValue "Nothing is read."
+        Send AssertSAreEqual "DUFServer1" (psServer(oConnectionHandler(Self))) "The old connection keeps its setting."
+    End_Procedure
+
+    // ----- psDatabase -----
+
+    { Published = True }
+    Procedure Test_psDatabase_Is_The_Connections
+        Set psDatabase of (oHandler(Self)) to "Orders"
+        Send AssertSAreEqual "Orders" (psDatabase(oConnectionHandler(Self))) "Set in the connection."
+        Set psDatabase of (oConnectionHandler(Self)) to "Archive"
+        Send AssertSAreEqual "Archive" (psDatabase(oHandler(Self))) "Read from the connection."
+    End_Procedure
+
+    // No connection handler: an empty text, and nothing is set.
+    { Published = True }
+    Procedure Test_psDatabase_Without_A_Connection_Handler_Is_Empty
+        String sValue
+        Set psDatabase of (oConnectionHandler(Self)) to "Orders"
+        Move 0 to ghoSQLConnectionHandler
+        Set psDatabase of (oHandler(Self)) to "Archive"
+        Get psDatabase of (oHandler(Self)) to sValue
+        Send AssertSAreEqual "" sValue "Nothing is read."
+        Send AssertSAreEqual "Orders" (psDatabase(oConnectionHandler(Self))) "The old connection keeps its setting."
+    End_Procedure
+
+    // ----- psUserID -----
+
+    { Published = True }
+    Procedure Test_psUserID_Is_The_Connections
+        Set psUserID of (oHandler(Self)) to "Anna"
+        Send AssertSAreEqual "Anna" (psUserID(oConnectionHandler(Self))) "Set in the connection."
+        Set psUserID of (oConnectionHandler(Self)) to "Bo"
+        Send AssertSAreEqual "Bo" (psUserID(oHandler(Self))) "Read from the connection."
+    End_Procedure
+
+    // No connection handler: an empty text, and nothing is set.
+    { Published = True }
+    Procedure Test_psUserID_Without_A_Connection_Handler_Is_Empty
+        String sValue
+        Set psUserID of (oConnectionHandler(Self)) to "Anna"
+        Move 0 to ghoSQLConnectionHandler
+        Set psUserID of (oHandler(Self)) to "Bo"
+        Get psUserID of (oHandler(Self)) to sValue
+        Send AssertSAreEqual "" sValue "Nothing is read."
+        Send AssertSAreEqual "Anna" (psUserID(oConnectionHandler(Self))) "The old connection keeps its setting."
+    End_Procedure
+
+    // ----- pbTrusted -----
+
+    { Published = True }
+    Procedure Test_pbTrusted_Is_The_Connections
+        Set pbTrusted of (oHandler(Self)) to True
+        Send Assert (pbTrusted(oConnectionHandler(Self))) "Turned on in the connection."
+        Send Assert (pbTrusted(oHandler(Self))) "And read from it."
+        Set pbTrusted of (oHandler(Self)) to False
+        Send AssertFalse (pbTrusted(oConnectionHandler(Self))) "Turned off in the connection."
+        Send AssertFalse (pbTrusted(oHandler(Self))) "And read from it."
+    End_Procedure
+
+    // No connection handler: False, and nothing is set.
+    { Published = True }
+    Procedure Test_pbTrusted_Without_A_Connection_Handler_Is_False
+        Boolean bState
+        Set pbTrusted of (oConnectionHandler(Self)) to True
+        Move 0 to ghoSQLConnectionHandler
+        Set pbTrusted of (oHandler(Self)) to False
+        Get pbTrusted of (oHandler(Self)) to bState
+        Send AssertFalse bState "Off."
+        Send Assert (pbTrusted(oConnectionHandler(Self))) "The old connection keeps its setting."
+    End_Procedure
+
+    // ----- psConnectionString -----
+
+    { Published = True }
+    Procedure Test_psConnectionString_Is_The_Connections
+        Set psConnectionString of (oHandler(Self)) to "SERVER=DUFServer1;DATABASE=Orders"
+        Send AssertSAreEqual "SERVER=DUFServer1;DATABASE=Orders" (psConnectionString(oConnectionHandler(Self))) "Set in the connection."
+        Set psConnectionString of (oConnectionHandler(Self)) to "SERVER=DUFServer2;DATABASE=Archive"
+        Send AssertSAreEqual "SERVER=DUFServer2;DATABASE=Archive" (psConnectionString(oHandler(Self))) "Read from the connection."
+    End_Procedure
+
+    // No connection handler: an empty text, and nothing is set.
+    { Published = True }
+    Procedure Test_psConnectionString_Without_A_Connection_Handler_Is_Empty
+        String sValue
+        Set psConnectionString of (oConnectionHandler(Self)) to "SERVER=DUFServer1;DATABASE=Orders"
+        Move 0 to ghoSQLConnectionHandler
+        Set psConnectionString of (oHandler(Self)) to "SERVER=DUFServer2;DATABASE=Archive"
+        Get psConnectionString of (oHandler(Self)) to sValue
+        Send AssertSAreEqual "" sValue "Nothing is read."
+        Send AssertSAreEqual "SERVER=DUFServer1;DATABASE=Orders" (psConnectionString(oConnectionHandler(Self))) "The old connection keeps its setting."
+    End_Procedure
+
+End_Object
+
+Object oDbUpdateHandler_OpenTableTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler - the open tables, with master and alias"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property tSQLConnection pOldSQLConnection
+
+    Object oHandler is a cDUFHandlerSettingMethods
+    End_Object
+
+    Procedure Setup
+        Handle ho hoWorkspace h
+        String sTemp sFolder sValue
+        tSQLConnection SQLConnection
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFOpenTableTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psDataPath of hoWorkspace to sValue
+        Set psOldDataPath to sValue
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to sFolder
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+
+        // The copy is emptied: only the entries of the test are in it.
+        Move 0 to h
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+                Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+                Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+            End
+        Until (h = 0)
+
+        // A connection of the DataFlex driver: no login is tried.
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Set pOldSQLConnection to SQLConnection
+        Move DATAFLEX_ID       to SQLConnection.sDriverID
+        Move EN_DbTypeDataFlex to SQLConnection.iDbType
+        Move ""                to SQLConnection.sConnectionID
+        Move ""                to SQLConnection.sConnectionString
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move False to Err
+    End_Procedure
+
+    Procedure _EraseTable String sTable
+        Integer iKey
+        EraseFile (sTable + ".dat")
+        EraseFile (sTable + ".hdr")
+        EraseFile (sTable + ".tag")
+        EraseFile (sTable + ".vld")
+        EraseFile (sTable + ".fd")
+        For iKey from 1 to 15
+            EraseFile (sTable + ".k" + String(iKey))
+        Loop
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace
+        String sFolder
+        Integer iVoid
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to (pOldSQLConnection(Self))
+
+        // Only what the test made, in the folder the test made.
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFOPENTABLETESTS")) Begin
+            Send _EraseTable (sFolder + "\DUFOT1")
+            Send _EraseTable (sFolder + "\DUFOT2")
+            EraseFile (sFolder + "\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // An embedded table of one number column, in slot h of the test's Filelist. Closed.
+    Procedure _MakeTable Handle h String sName
+        tAPIColumn[] aColumns
+        tAPIIndex[] aNoIndexes
+        tAPIRelation[] aNoRelations
+        tAPITableNameInfo Info
+        Boolean bOK
+
+        Move 1           to aColumns[0].iFieldNumber
+        Move "Id"        to aColumns[0].sFieldName
+        Move DF_BCD      to aColumns[0].iType
+        Move "Numeric"   to aColumns[0].sType
+        Move 6           to aColumns[0].iLength
+        Move h           to Info.iTableNumber
+        Move sName       to Info.sRootName
+        Move sName       to Info.sLogicalName
+        Move sName       to Info.sDisplayName
+        Move DATAFLEX_ID to Info.sDriverID
+        Get ApiTableUpdate of ghoDbUpdateFunctionLibrary Info aColumns aNoIndexes aNoRelations to bOK
+        Close DF_ALL
+        Move False to Err
+        Send Assert bOK ("The test table" * sName * "is made.")
+    End_Procedure
+
+    // ----- _MasterAndAliasFiles -----
+
+    // The open tables only, in the order of the Filelist, each as it was opened: a table and its alias, and a
+    // table that has none. The closed one is left out.
+    { Published = True }
+    Procedure Test__MasterAndAliasFiles_Gives_The_Open_Tables_With_Their_Mode
+        tDbUpdateHandlerMasterAlias[] aTables
+        Handle h
+
+        Send _MakeTable 601 "DUFOT1"
+        Send _MakeTable 603 "DUFOT2"
+        // 602 is the alias of 601; 604 is not opened.
+        For h from 602 to 604
+            If (h <> 603) Begin
+                Set_Attribute DF_FILE_ROOT_NAME    of h to "DUFOT1"
+                Set_Attribute DF_FILE_LOGICAL_NAME of h to ("DUFOT1A" + String(h))
+                Set_Attribute DF_FILE_DISPLAY_NAME of h to ("DUFOT1A" + String(h))
+            End
+        Loop
+        Open 601
+        Set_Attribute DF_FILE_ALIAS of 601 to DF_FILE_IS_MASTER
+        Open 602
+        Set_Attribute DF_FILE_ALIAS of 602 to DF_FILE_IS_ALIAS
+        Open 603
+
+        Get _MasterAndAliasFiles of (oHandler(Self)) to aTables
+        Close DF_ALL
+        Send AssertIAreEqual 3 (SizeOfArray(aTables)) "Three tables are open."
+        If (SizeOfArray(aTables) = 3) Begin
+            Send AssertIAreEqual 601 aTables[0].hTable "The first."
+            Send AssertIAreEqual DF_FILE_IS_MASTER aTables[0].iMode "It is the master."
+            Send AssertIAreEqual 602 aTables[1].hTable "The second."
+            Send AssertIAreEqual DF_FILE_IS_ALIAS aTables[1].iMode "It is the alias."
+            Send AssertIAreEqual 603 aTables[2].hTable "The third."
+            Send AssertIAreEqual DF_FILE_ALIAS_DEFAULT aTables[2].iMode "Neither master nor alias."
+        End
+    End_Procedure
+
+    // Tables in the Filelist, none of them open: an empty list.
+    { Published = True }
+    Procedure Test__MasterAndAliasFiles_No_Table_Open_Is_Empty
+        tDbUpdateHandlerMasterAlias[] aTables
+
+        Set_Attribute DF_FILE_ROOT_NAME    of 601 to "DUFOT1"
+        Set_Attribute DF_FILE_LOGICAL_NAME of 601 to "DUFOT1"
+        Set_Attribute DF_FILE_DISPLAY_NAME of 601 to "DUFOT1"
+        Get _MasterAndAliasFiles of (oHandler(Self)) to aTables
+        Send AssertIAreEqual 0 (SizeOfArray(aTables)) "No table is open."
+    End_Procedure
+
+End_Object

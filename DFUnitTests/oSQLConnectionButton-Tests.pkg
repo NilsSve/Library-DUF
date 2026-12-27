@@ -1,0 +1,38 @@
+// Unit tests for AppSrc\cSQLConnectionButton.pkg, from the stub DFUnitTestBuilder wrote 2026-12-26.
+// Status_Help: the button shows the name of the ini file of its view in the status bar. The panel is never shown.
+Use DFUnit\Fixturing\Fixture.pkg
+Use Windows.pkg
+Use cSQLConnectionButton.pkg
+
+// Stands in for the view or dialog the button is on.
+Class cDUFIniFilePanel is a ModalPanel
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String psTestIniFile ""
+    End_Procedure
+
+    Function IniFileName Returns String
+        Function_Return (psTestIniFile(Self))
+    End_Function
+End_Class
+
+Object oSQLConnectionButton_Tests is a cTestFixture
+    Set psTestFixtureName to "cSQLConnectionButton - the ini file in the status bar"
+
+    // The name the view has now, not the one it had when the button was made.
+    { Published = True }
+    Procedure Test_Status_Help_Is_The_Ini_File_Of_The_View
+        Handle hoPanel hoButton
+        String sFirst sSecond
+        Get Create (RefClass(cDUFIniFilePanel)) to hoPanel
+        Get Create of hoPanel (RefClass(cSQLConnectionButton)) to hoButton
+        Set psTestIniFile of hoPanel to "C:\WS\Programs\SQLConnections.ini"
+        Get Status_Help of hoButton 0 to sFirst
+        Set psTestIniFile of hoPanel to "C:\WS\Data\DFConnId.ini"
+        Get Status_Help of hoButton 0 to sSecond
+        Send Destroy of hoPanel
+        Send AssertSAreEqual "C:\WS\Programs\SQLConnections.ini" sFirst "The ini file of the view."
+        Send AssertSAreEqual "C:\WS\Data\DFConnId.ini" sSecond "Another file: its name."
+    End_Procedure
+
+End_Object

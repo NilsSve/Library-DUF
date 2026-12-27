@@ -1,0 +1,68 @@
+// Unit tests for AppSrc\cDUFMenuItems.pkg, from the stub DFUnitTestBuilder wrote 2026-12-26.
+// OnExecute of cDUFPreviousViewAction: the client area is told to go to the previous view. No window and no
+// command bar is made: a stand-in for the command bar system names a stand-in for the client area.
+Use DFUnit\Fixturing\Fixture.pkg
+Use cDUFMenuItems.pkg
+
+Object oDUFMenuItems_Tests is a cTestFixture
+    Set psTestFixtureName to "cDUFMenuItems - Shift+Ctrl+Tab goes to the previous view"
+
+    // Stands in for the client area of the program.
+    Object oClientArea is a cObject
+        Property String psCalls ""
+        Procedure Switch_Prior_View
+            Set psCalls to (psCalls(Self) + "prior|")
+        End_Procedure
+        Procedure Switch_Next_View
+            Set psCalls to (psCalls(Self) + "next|")
+        End_Procedure
+    End_Object
+
+    // Stands in for the command bar system, the parent of the action.
+    Object oCommandBars is a cObject
+        // 0 in a program without an MDI client area.
+        Property Handle phoClientArea 0
+        Function CommandBarSystemObject Returns Handle
+            Function_Return Self
+        End_Function
+        Function ClientAreaObject Returns Handle
+            Function_Return (phoClientArea(Self))
+        End_Function
+        // Each program has one: the help items of the package send it, and it does not compile without.
+        Procedure ShowProgramHelp
+        End_Procedure
+        Function AssignId Returns Integer
+            Function_Return 1
+        End_Function
+
+        Object oPreviousView is a cDUFPreviousViewAction
+        End_Object
+    End_Object
+
+    Procedure Setup
+        Set psCalls of (oClientArea(Self)) to ""
+        Set phoClientArea of (oCommandBars(Self)) to (oClientArea(Self))
+        Move False to Err
+    End_Procedure
+
+    // The previous view, once - not the next one.
+    { Published = True }
+    Procedure Test_OnExecute_Goes_To_The_Previous_View
+        Variant vNoControl
+        Send OnExecute of (oPreviousView(oCommandBars(Self))) vNoControl
+        Send AssertSAreEqual "prior|" (psCalls(oClientArea(Self))) "Switch_Prior_View, once."
+    End_Procedure
+
+    // No client area (no MDI program): nothing is sent, and it is no error.
+    { Published = True }
+    Procedure Test_OnExecute_Without_A_Client_Area_Does_Nothing
+        Variant vNoControl
+        Boolean bErr
+        Set phoClientArea of (oCommandBars(Self)) to 0
+        Send OnExecute of (oPreviousView(oCommandBars(Self))) vNoControl
+        Move Err to bErr
+        Send AssertFalse bErr "No error."
+        Send AssertSAreEqual "" (psCalls(oClientArea(Self))) "Nothing sent."
+    End_Procedure
+
+End_Object

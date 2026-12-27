@@ -1,0 +1,1141 @@
+// Unit tests for AppSrc\cDbUpdateVersion.pkg, from the stubs DFUnitTestBuilder wrote 2026-12-19.
+// ProcessUpdate: what one version object decides - stop for a missing version number, a plan-only run, nothing
+// to do, an update - and what it asks of its parent, the cDbUpdateHandler object.
+//
+// The parent is a stand-in (oHandler) that answers the properties the version object reads and keeps a line for
+// each message it is sent. The version table is a small embedded table in a folder of the tests' own in the temp
+// folder, entered in a copy of the workspace's Filelist; both are removed again. A version object runs
+// ProcessUpdate as soon as it is made (End_Construct_Object), before a test can set its version number: each test
+// makes it, forgets what that first run did, and then calls ProcessUpdate itself.
+Use DFUnit\Fixturing\Fixture.pkg
+Use vWin32fh.pkg
+Use cDbUpdateFunctionLibrary.pkg
+// cDbUpdateVersion.pkg is Used by cDbUpdateHandler.pkg, which declares the handler messages it sends.
+Use cDbUpdateHandler.pkg
+Use cDbUpdateVersion.pkg
+
+Object oDbUpdateVersion_Tests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateVersion - ProcessUpdate with a stand-in handler"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property Handle phOldErrorObject 0
+    Property Handle phVersionTable 0
+    Property Handle phoSubject 0
+
+    // Counts the errors while a test expects some (a version table that cannot be opened).
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set piErrors to (piErrors(Self) + 1)
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // Stands in for the cDbUpdateHandler object: the properties a version object reads, and a line in psCalls for
+    // each event it sends.
+    Object oHandler is a cObject
+        Property String psCalls ""
+        Property Boolean Private.pbOnCreateExecuted True
+        Property Boolean Private.pbUpdateVersionObjectError False
+        Property Boolean Private.pbOnPreUpdateExecuted False
+        Property Boolean pbExitIfDebuggerActive False
+        Property Boolean pbPlanOnly False
+        Property Integer piDbVersionFileNumber 0
+        Property Integer piDbVersionFieldNumber 1
+        Property Boolean pbUseCustomDbVersion False
+        Property tDbVersionInfo[] paDbVersionInfoArray
+        Property Boolean pbStopOnFirstError False
+        Property Boolean pbDbUpdateErrorHasOccured False
+        Property Boolean pbContinueOnError True
+        Property Number pnCurrentVersionUpdate 0
+        Property Boolean pbDatabaseWasUpdated False
+        Property String[] paSQLQueryMessages
+
+        Procedure Called String sText
+            Set psCalls to (psCalls(Self) + sText + "|")
+        End_Procedure
+        Function DUFIsPlanOnly Returns Boolean
+            Function_Return (pbPlanOnly(Self))
+        End_Function
+        Procedure DUFApplyRunModes
+        End_Procedure
+        Function piOrgErrorHandlerID Returns Integer
+            Function_Return 0
+        End_Function
+        Procedure StopForSetupError String sText
+            Send Called "StopForSetupError"
+        End_Procedure
+        Procedure OnPreUpdate
+            Send Called "OnPreUpdate"
+        End_Procedure
+        Procedure OnCreateCustomDbVersionTable
+            Send Called "OnCreateCustomDbVersionTable"
+        End_Procedure
+        Procedure OnFindVersionRecord
+            Send Called "OnFindVersionRecord"
+        End_Procedure
+        Procedure CheckForDuplicates Number nVersion
+            Send Called ("CheckForDuplicates " + String(nVersion))
+        End_Procedure
+        Procedure DUFStop Integer iExitCode String sText
+            Send Called ("DUFStop " + String(iExitCode))
+        End_Procedure
+        Procedure DUFRecordPlan Number nCurrent Number nVersion
+            Send Called ("DUFRecordPlan " + String(nCurrent) + " " + String(nVersion))
+        End_Procedure
+        Procedure InitDatabaseUpdate Handle hDbUpdateVersionObject
+            Send Called ("InitDatabaseUpdate " + String(hDbUpdateVersionObject))
+        End_Procedure
+
+        // Back to the answers of a first run, with no event sent yet.
+        Procedure Reset
+            tDbVersionInfo[] aNone
+            Set psCalls to ""
+            Set Private.pbOnPreUpdateExecuted to False
+            Set pbPlanOnly to False
+            Set pbUseCustomDbVersion to False
+            Set paDbVersionInfoArray to aNone
+            Set pbStopOnFirstError to False
+            Set pbDbUpdateErrorHasOccured to False
+            Set pbContinueOnError to True
+            Set pnCurrentVersionUpdate to 0
+            Set pbDatabaseWasUpdated to False
+        End_Procedure
+    End_Object
+
+    Procedure Setup
+        Handle ho hoWorkspace
+        String sTemp sFolder sValue
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFVersionTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psDataPath of hoWorkspace to sValue
+        Set psOldDataPath to sValue
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to (sFolder + ";" + psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+
+        Send MakeVersionTable 1
+        Send Reset of (oHandler(Self))
+        Set piDbVersionFileNumber of (oHandler(Self)) to (phVersionTable(Self))
+        Set phoSubject to 0
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace ho
+        String sFolder
+        Integer iKey iVoid
+
+        Get phoSubject to ho
+        If (ho <> 0) Begin
+            Send Destroy of ho
+        End
+        Set phoSubject to 0
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFVERSIONTESTS")) Begin
+            EraseFile (sFolder + "\DUFVer.dat")
+            EraseFile (sFolder + "\DUFVer.hdr")
+            EraseFile (sFolder + "\DUFVer.tag")
+            EraseFile (sFolder + "\DUFVer.vld")
+            EraseFile (sFolder + "\DUFVer.fd")
+            For iKey from 1 to 15
+                EraseFile (sFolder + "\DUFVer.k" + String(iKey))
+            Loop
+            EraseFile (sFolder + "\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // The version table: one column, Version N4.2, with one record that holds nVersion.
+    Procedure MakeVersionTable Number nVersion
+        Handle h
+        String sRoot
+        tAPIColumn[] aColumns
+        tAPIIndex[] aNoIndexes
+        tAPIRelation[] aNoRelations
+        tAPITableNameInfo Info
+        Boolean bOK
+
+        Move 500 to h
+        Repeat
+            Increment h
+            Get_Attribute DF_FILE_ROOT_NAME of h to sRoot
+        Until (sRoot = "" or h > 4000)
+        Set phVersionTable to h
+
+        Move 1         to aColumns[0].iFieldNumber
+        Move "Version" to aColumns[0].sFieldName
+        Move DF_BCD    to aColumns[0].iType
+        Move "Numeric" to aColumns[0].sType
+        Move 6         to aColumns[0].iLength
+        Move 2         to aColumns[0].iPrecision
+
+        Move h           to Info.iTableNumber
+        Move "DUFVer"    to Info.sRootName
+        Move "DUFVer"    to Info.sLogicalName
+        Move "DUFVer"    to Info.sDisplayName
+        Move DATAFLEX_ID to Info.sDriverID
+        Get ApiTableUpdate of ghoDbUpdateFunctionLibrary Info aColumns aNoIndexes aNoRelations to bOK
+        Close DF_ALL
+        Move False to Err
+        Send Assert bOK "The version table is made."
+
+        Open h
+        Lock
+            Clear h
+            Set_Field_Value h 1 to nVersion
+            SaveRecord h
+        Unlock
+        Close h
+    End_Procedure
+
+    Function StoredVersion Returns Number
+        Handle h
+        Number nValue
+        Get phVersionTable to h
+        Open h
+        Move (DbVersionStoredValue(h, 1)) to nValue
+        Close h
+        Function_Return nValue
+    End_Function
+
+    // A version object of the stand-in handler, with the version number nVersion. Its own first run (version 0)
+    // is forgotten.
+    Function NewVersionObject Number nVersion Returns Handle
+        Handle ho
+        Get Create of (oHandler(Self)) (RefClass(cDbUpdateVersion)) to ho
+        Set phoSubject to ho
+        Close DF_ALL
+        Move False to Err
+        Send Reset of (oHandler(Self))
+        Set pnVersionNumber of ho to nVersion
+        Function_Return ho
+    End_Function
+
+    Function Calls Returns String
+        Function_Return (psCalls(oHandler(Self)))
+    End_Function
+
+    // A newer version than the table's: the update runs - the handler is told, the pre-update hook runs once, the
+    // version is written into the table, and the handler hears that the database was updated.
+    { Published = True }
+    Procedure Test_ProcessUpdate_A_Newer_Version_Updates_The_Database
+        Handle ho
+
+        Get NewVersionObject 1.5 to ho
+        Send ProcessUpdate of ho False
+        Send Assert (Calls(Self) contains "OnPreUpdate|") ("The pre-update hook runs:" * Calls(Self))
+        Send Assert (Calls(Self) contains ("InitDatabaseUpdate " + String(ho) + "|")) ("The handler is told, with the version object:" * Calls(Self))
+        Send AssertNAreEqual 1.5 (pnCurrentVersionUpdate(oHandler(Self))) "The handler's current update."
+        Send Assert (pbDatabaseWasUpdated(oHandler(Self))) "The database was updated."
+        Send Assert (pbVersionUpdate(ho)) "The version object ran its update."
+        Send AssertNAreEqual 1.5 (StoredVersion(Self)) "The new version is in the table."
+    End_Procedure
+
+    // The version the table has already: nothing is done, and the table keeps its version.
+    { Published = True }
+    Procedure Test_ProcessUpdate_The_Same_Version_Does_Nothing
+        Handle ho
+
+        Get NewVersionObject 1 to ho
+        Send ProcessUpdate of ho False
+        Send AssertFalse (Calls(Self) contains "InitDatabaseUpdate") ("No update:" * Calls(Self))
+        Send AssertFalse (pbDatabaseWasUpdated(oHandler(Self))) "The database was not updated."
+        Send AssertFalse (pbVersionUpdate(ho)) "No update ran."
+        Send AssertNAreEqual 1 (StoredVersion(Self)) "The table keeps its version."
+    End_Procedure
+
+    // The pre-update hook runs once, for the first version object only.
+    { Published = True }
+    Procedure Test_ProcessUpdate_The_Pre_Update_Hook_Runs_Once
+        Handle ho
+
+        Get NewVersionObject 1 to ho
+        Send ProcessUpdate of ho False
+        Send ProcessUpdate of ho False
+        Send AssertSAreEqual "OnPreUpdate|" (Calls(Self)) "One OnPreUpdate for two runs."
+    End_Procedure
+
+    // A plan-only run records the table's version and its own, and changes nothing: no hook, no update.
+    { Published = True }
+    Procedure Test_ProcessUpdate_A_Plan_Only_Run_Records_The_Plan
+        Handle ho
+
+        Get NewVersionObject 1.5 to ho
+        Set pbPlanOnly of (oHandler(Self)) to True
+        Send ProcessUpdate of ho False
+        Send AssertSAreEqual ("DUFRecordPlan " + String(1) + " " + String(1.5) + "|") (Calls(Self)) "Only the plan is recorded."
+        Send AssertNAreEqual 1 (StoredVersion(Self)) "The table keeps its version."
+    End_Procedure
+
+    // No version number set by the programmer: the handler is told to stop for a setup error.
+    { Published = True }
+    Procedure Test_ProcessUpdate_No_Version_Number_Stops_For_A_Setup_Error
+        Handle ho
+
+        Get NewVersionObject 0 to ho
+        Send ProcessUpdate of ho False
+        Send Assert (Calls(Self) contains "StopForSetupError|") ("The handler stops:" * Calls(Self))
+    End_Procedure
+
+    // With the duplicate test the version object enters itself in the handler's list and asks it to check.
+    { Published = True }
+    Procedure Test_ProcessUpdate_Enters_Itself_For_The_Duplicate_Check
+        Handle ho
+        tDbVersionInfo[] aInfo
+
+        Get NewVersionObject 1 to ho
+        Send ProcessUpdate of ho True
+        Get paDbVersionInfoArray of (oHandler(Self)) to aInfo
+        Send AssertIAreEqual 1 (SizeOfArray(aInfo)) "One entry."
+        If (SizeOfArray(aInfo) = 1) Begin
+            Send AssertNAreEqual 1 aInfo[0].nVersionNumber "Its version."
+            Send AssertIAreEqual ho aInfo[0].hObject "The version object."
+        End
+        Send Assert (Calls(Self) contains ("CheckForDuplicates " + String(1) + "|")) ("The handler checks:" * Calls(Self))
+    End_Procedure
+
+    // Without the duplicate test the list stays empty.
+    { Published = True }
+    Procedure Test_ProcessUpdate_Without_The_Duplicate_Check_Enters_Nothing
+        Handle ho
+        tDbVersionInfo[] aInfo
+
+        Get NewVersionObject 1 to ho
+        Send ProcessUpdate of ho False
+        Get paDbVersionInfoArray of (oHandler(Self)) to aInfo
+        Send AssertIAreEqual 0 (SizeOfArray(aInfo)) "No entry."
+        Send AssertFalse (Calls(Self) contains "CheckForDuplicates") ("No check:" * Calls(Self))
+    End_Procedure
+
+    // With pbStopOnFirstError and an error before, a pending update is not run.
+    { Published = True }
+    Procedure Test_ProcessUpdate_Stops_After_An_Error_When_Asked_To
+        Handle ho
+
+        Get NewVersionObject 1.5 to ho
+        Set pbStopOnFirstError of (oHandler(Self)) to True
+        Set pbDbUpdateErrorHasOccured of (oHandler(Self)) to True
+        Send ProcessUpdate of ho False
+        Send AssertFalse (Calls(Self) contains "InitDatabaseUpdate") ("No update:" * Calls(Self))
+        Send AssertNAreEqual 1 (StoredVersion(Self)) "The table keeps its version."
+    End_Procedure
+
+    // pbContinueOnError False and an error before: the handler is told, but the update itself does not run.
+    { Published = True }
+    Procedure Test_ProcessUpdate_Does_Not_Continue_After_An_Error_When_Asked_Not_To
+        Handle ho
+
+        Get NewVersionObject 1.5 to ho
+        Set pbContinueOnError of (oHandler(Self)) to False
+        Set pbDbUpdateErrorHasOccured of (oHandler(Self)) to True
+        Send ProcessUpdate of ho False
+        Send Assert (Calls(Self) contains "InitDatabaseUpdate") ("The handler is told:" * Calls(Self))
+        Send AssertFalse (pbDatabaseWasUpdated(oHandler(Self))) "The database was not updated."
+        Send AssertNAreEqual 1 (StoredVersion(Self)) "The table keeps its version."
+    End_Procedure
+
+    // A custom version table that is no system file: the program's own hook finds the version record.
+    { Published = True }
+    Procedure Test_ProcessUpdate_A_Custom_Version_Table_Asks_The_Program_For_The_Record
+        Handle ho
+
+        Get NewVersionObject 1 to ho
+        Set pbUseCustomDbVersion of (oHandler(Self)) to True
+        Send ProcessUpdate of ho False
+        Send Assert (Calls(Self) contains "OnFindVersionRecord|") ("The program finds the record:" * Calls(Self))
+        Send AssertFalse (Calls(Self) contains "OnCreateCustomDbVersionTable") ("The table is there: it is not made:" * Calls(Self))
+    End_Procedure
+
+    // A version table that cannot be opened: the handler is told to stop for a setup error.
+    { Published = True }
+    Procedure Test_ProcessUpdate_A_Missing_Version_Table_Stops
+        Handle ho
+        Integer iErrors
+
+        Get NewVersionObject 1.5 to ho
+        Set_Attribute DF_FILE_ROOT_NAME of (phVersionTable(Self)) to "DUFNoSuchVersionTable"
+        Set piErrors of (oErrors(Self)) to 0
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Send ProcessUpdate of ho False
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Set_Attribute DF_FILE_ROOT_NAME of (phVersionTable(Self)) to "DUFVer"
+        Send Assert (Calls(Self) contains ("DUFStop " + String(CI_DUFExitSetupError) + "|")) ("The handler stops:" * Calls(Self))
+    End_Procedure
+
+End_Object
+
+Class _cTestDbUpdateVersionDefaults is a cDbUpdateVersion
+    Procedure ProcessUpdate Boolean bShouldTestForDuplicateVersionNumbers
+    End_Procedure
+End_Class
+
+Object oDbUpdateVersion_MoreTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateVersion - driver defaults of a version object"
+
+    Property Handle phoSubject 0
+    Property Handle phOldErrorObject 0
+
+    // Stands in for the program's error object: it counts the errors, except error 98 while that is ignored.
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Property String  psErrors ""
+        Property Integer piIgnored 0
+        Property Integer piTimesIgnored 0
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            If (iErr = DFERR_BAD_MESSAGE and piIgnored(Self) > 0) Begin
+                Procedure_Return
+            End
+            Set piErrors to (piErrors(Self) + 1)
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+            If (iErr = DFERR_BAD_MESSAGE) Begin
+                Set piIgnored      to (piIgnored(Self) + 1)
+                Set piTimesIgnored to (piTimesIgnored(Self) + 1)
+            End
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+            If (iErr = DFERR_BAD_MESSAGE) Begin
+                Set piIgnored to (piIgnored(Self) - 1)
+            End
+        End_Procedure
+    End_Object
+
+    // Stands in for the cDbUpdateHandler object.
+    Object oHost is a cObject
+        Property Boolean Private.pbOnCreateExecuted True
+        // A version object empties it when it is made.
+        Property String[] paSQLQueryMessages
+        Property String  psDriverDefaultValueASCII ""
+        Property String  psDriverDefaultValueBinary ""
+        Property String  psDriverDefaultValueDate ""
+        Property String  psDriverDefaultValueDateTime ""
+        Property String  psDriverDefaultValueNumeric ""
+        Property String  psDriverDefaultValueText ""
+        Property Boolean pbDriverDefaultNullableASCII False
+        Property Boolean pbDriverDefaultNullableBinary False
+        Property Boolean pbDriverDefaultNullableDate False
+        Property Boolean pbDriverDefaultNullableDateTime False
+        Property Boolean pbDriverDefaultNullableNumeric False
+        Property Boolean pbDriverDefaultNullableText False
+
+        // Each default value is the name of its column type; each nullability is bNullable.
+        Procedure Reset Boolean bNullable
+            Set psDriverDefaultValueASCII to "ASCII"
+            Set psDriverDefaultValueBinary to "Binary"
+            Set psDriverDefaultValueDate to "Date"
+            Set psDriverDefaultValueDateTime to "DateTime"
+            Set psDriverDefaultValueNumeric to "Numeric"
+            Set psDriverDefaultValueText to "Text"
+            Set pbDriverDefaultNullableASCII to bNullable
+            Set pbDriverDefaultNullableBinary to bNullable
+            Set pbDriverDefaultNullableDate to bNullable
+            Set pbDriverDefaultNullableDateTime to bNullable
+            Set pbDriverDefaultNullableNumeric to bNullable
+            Set pbDriverDefaultNullableText to bNullable
+        End_Procedure
+
+        // All six default values, in the order ASCII, Binary, Date, DateTime, Numeric, Text.
+        Function AllValues Returns String
+            String sAll
+            Move (psDriverDefaultValueASCII(Self) + "|") to sAll
+            Move (sAll + psDriverDefaultValueBinary(Self) + "|") to sAll
+            Move (sAll + psDriverDefaultValueDate(Self) + "|") to sAll
+            Move (sAll + psDriverDefaultValueDateTime(Self) + "|") to sAll
+            Move (sAll + psDriverDefaultValueNumeric(Self) + "|") to sAll
+            Move (sAll + psDriverDefaultValueText(Self) + "|") to sAll
+            Function_Return sAll
+        End_Function
+
+        // All six nullabilities in the same order, Y or N.
+        Function AllNullables Returns String
+            String sAll
+            Move (If(pbDriverDefaultNullableASCII(Self), "Y", "N")) to sAll
+            Move (sAll + If(pbDriverDefaultNullableBinary(Self), "Y", "N")) to sAll
+            Move (sAll + If(pbDriverDefaultNullableDate(Self), "Y", "N")) to sAll
+            Move (sAll + If(pbDriverDefaultNullableDateTime(Self), "Y", "N")) to sAll
+            Move (sAll + If(pbDriverDefaultNullableNumeric(Self), "Y", "N")) to sAll
+            Move (sAll + If(pbDriverDefaultNullableText(Self), "Y", "N")) to sAll
+            Function_Return sAll
+        End_Function
+    End_Object
+
+    // A parent that has none of the twelve properties.
+    Object oBareHost is a cObject
+        Property Boolean Private.pbOnCreateExecuted True
+        Property String[] paSQLQueryMessages
+    End_Object
+
+    Procedure Setup
+        Handle ho
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Send Reset of (oHost(Self)) False
+        Get Create of (oHost(Self)) (RefClass(_cTestDbUpdateVersionDefaults)) to ho
+        Set phoSubject to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        If (phoSubject(Self) <> 0) Begin
+            Send Destroy of (phoSubject(Self))
+        End
+        Set phoSubject to 0
+        Move False to Err
+    End_Procedure
+
+    Procedure _BeginCatch
+        Handle hoErrors
+        Move (oErrors(Self)) to hoErrors
+        Set piErrors       of hoErrors to 0
+        Set psErrors       of hoErrors to ""
+        Set piIgnored      of hoErrors to 0
+        Set piTimesIgnored of hoErrors to 0
+        Set phOldErrorObject to Error_Object_Id
+        Move hoErrors to Error_Object_Id
+        Move False to Err
+    End_Procedure
+
+    // The number of errors since _BeginCatch; their text is in psErrors of oErrors.
+    Function _EndCatch Returns Integer
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Function_Return (piErrors(oErrors(Self)))
+    End_Function
+
+    // A version object whose parent lacks the properties, in place of the one Setup made.
+    Function _BareVersionObject Returns Handle
+        Handle ho
+        Send Destroy of (phoSubject(Self))
+        Set phoSubject to 0
+        Get Create of (oBareHost(Self)) (RefClass(_cTestDbUpdateVersionDefaults)) to ho
+        Set phoSubject to ho
+        Function_Return ho
+    End_Function
+
+    // ----- psDriverDefaultValueASCII -----
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueASCII_Not_Set_Is_The_Parents
+        String sResult
+        Get psDriverDefaultValueASCII of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "ASCII" sResult "The parent's default for this type."
+    End_Procedure
+
+    // The version object's own value goes before the parent's, also when the parent's is changed afterwards.
+    { Published = True }
+    Procedure Test_psDriverDefaultValueASCII_Set_Goes_Before_The_Parents
+        String sResult
+        Set psDriverDefaultValueASCII of (phoSubject(Self)) to "Own"
+        Set psDriverDefaultValueASCII of (oHost(Self)) to "Later"
+        Get psDriverDefaultValueASCII of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "Own" sResult "Its own value."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueASCII_Set_Is_Told_To_The_Parent
+        Set psDriverDefaultValueASCII of (phoSubject(Self)) to "Changed"
+        Send AssertSAreEqual "Changed|Binary|Date|DateTime|Numeric|Text|" (AllValues(oHost(Self))) "Only this one is changed."
+    End_Procedure
+
+    // ----- psDriverDefaultValueBinary -----
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueBinary_Not_Set_Is_The_Parents
+        String sResult
+        Get psDriverDefaultValueBinary of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "Binary" sResult "The parent's default for this type."
+    End_Procedure
+
+    // The version object's own value goes before the parent's, also when the parent's is changed afterwards.
+    { Published = True }
+    Procedure Test_psDriverDefaultValueBinary_Set_Goes_Before_The_Parents
+        String sResult
+        Set psDriverDefaultValueBinary of (phoSubject(Self)) to "Own"
+        Set psDriverDefaultValueBinary of (oHost(Self)) to "Later"
+        Get psDriverDefaultValueBinary of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "Own" sResult "Its own value."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueBinary_Set_Is_Told_To_The_Parent
+        Set psDriverDefaultValueBinary of (phoSubject(Self)) to "Changed"
+        Send AssertSAreEqual "ASCII|Changed|Date|DateTime|Numeric|Text|" (AllValues(oHost(Self))) "Only this one is changed."
+    End_Procedure
+
+    // ----- psDriverDefaultValueDate -----
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueDate_Not_Set_Is_The_Parents
+        String sResult
+        Get psDriverDefaultValueDate of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "Date" sResult "The parent's default for this type."
+    End_Procedure
+
+    // The version object's own value goes before the parent's, also when the parent's is changed afterwards.
+    { Published = True }
+    Procedure Test_psDriverDefaultValueDate_Set_Goes_Before_The_Parents
+        String sResult
+        Set psDriverDefaultValueDate of (phoSubject(Self)) to "Own"
+        Set psDriverDefaultValueDate of (oHost(Self)) to "Later"
+        Get psDriverDefaultValueDate of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "Own" sResult "Its own value."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueDate_Set_Is_Told_To_The_Parent
+        Set psDriverDefaultValueDate of (phoSubject(Self)) to "Changed"
+        Send AssertSAreEqual "ASCII|Binary|Changed|DateTime|Numeric|Text|" (AllValues(oHost(Self))) "Only this one is changed."
+    End_Procedure
+
+    // ----- psDriverDefaultValueDateTime -----
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueDateTime_Not_Set_Is_The_Parents
+        String sResult
+        Get psDriverDefaultValueDateTime of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "DateTime" sResult "The parent's default for this type."
+    End_Procedure
+
+    // The version object's own value goes before the parent's, also when the parent's is changed afterwards.
+    { Published = True }
+    Procedure Test_psDriverDefaultValueDateTime_Set_Goes_Before_The_Parents
+        String sResult
+        Set psDriverDefaultValueDateTime of (phoSubject(Self)) to "Own"
+        Set psDriverDefaultValueDateTime of (oHost(Self)) to "Later"
+        Get psDriverDefaultValueDateTime of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "Own" sResult "Its own value."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueDateTime_Set_Is_Told_To_The_Parent
+        Set psDriverDefaultValueDateTime of (phoSubject(Self)) to "Changed"
+        Send AssertSAreEqual "ASCII|Binary|Date|Changed|Numeric|Text|" (AllValues(oHost(Self))) "Only this one is changed."
+    End_Procedure
+
+    // ----- psDriverDefaultValueNumeric -----
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueNumeric_Not_Set_Is_The_Parents
+        String sResult
+        Get psDriverDefaultValueNumeric of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "Numeric" sResult "The parent's default for this type."
+    End_Procedure
+
+    // The version object's own value goes before the parent's, also when the parent's is changed afterwards.
+    { Published = True }
+    Procedure Test_psDriverDefaultValueNumeric_Set_Goes_Before_The_Parents
+        String sResult
+        Set psDriverDefaultValueNumeric of (phoSubject(Self)) to "Own"
+        Set psDriverDefaultValueNumeric of (oHost(Self)) to "Later"
+        Get psDriverDefaultValueNumeric of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "Own" sResult "Its own value."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueNumeric_Set_Is_Told_To_The_Parent
+        Set psDriverDefaultValueNumeric of (phoSubject(Self)) to "Changed"
+        Send AssertSAreEqual "ASCII|Binary|Date|DateTime|Changed|Text|" (AllValues(oHost(Self))) "Only this one is changed."
+    End_Procedure
+
+    // ----- psDriverDefaultValueText -----
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueText_Not_Set_Is_The_Parents
+        String sResult
+        Get psDriverDefaultValueText of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "Text" sResult "The parent's default for this type."
+    End_Procedure
+
+    // The version object's own value goes before the parent's, also when the parent's is changed afterwards.
+    { Published = True }
+    Procedure Test_psDriverDefaultValueText_Set_Goes_Before_The_Parents
+        String sResult
+        Set psDriverDefaultValueText of (phoSubject(Self)) to "Own"
+        Set psDriverDefaultValueText of (oHost(Self)) to "Later"
+        Get psDriverDefaultValueText of (phoSubject(Self)) to sResult
+        Send AssertSAreEqual "Own" sResult "Its own value."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_psDriverDefaultValueText_Set_Is_Told_To_The_Parent
+        Set psDriverDefaultValueText of (phoSubject(Self)) to "Changed"
+        Send AssertSAreEqual "ASCII|Binary|Date|DateTime|Numeric|Changed|" (AllValues(oHost(Self))) "Only this one is changed."
+    End_Procedure
+
+    // ----- pbDriverDefaultNullableASCII -----
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableASCII_Not_Set_Is_The_Parents
+        Boolean bResult
+
+        Set pbDriverDefaultNullableASCII of (oHost(Self)) to True
+        Get pbDriverDefaultNullableASCII of (phoSubject(Self)) to bResult
+        Send Assert bResult "Nullable: the only one of the parent's that is."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableASCII of (oHost(Self)) to False
+        Get pbDriverDefaultNullableASCII of (phoSubject(Self)) to bResult
+        Send AssertFalse bResult "Not nullable: the only one of the parent's that is not."
+    End_Procedure
+
+    // Turned on in the version object: on, also when the parent's is turned off afterwards.
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableASCII_Set_Goes_Before_The_Parents
+        Boolean bResult
+        Set pbDriverDefaultNullableASCII of (phoSubject(Self)) to True
+        Set pbDriverDefaultNullableASCII of (oHost(Self)) to False
+        Get pbDriverDefaultNullableASCII of (phoSubject(Self)) to bResult
+        Send Assert bResult "Its own True."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableASCII_Set_Is_Told_To_The_Parent
+        Set pbDriverDefaultNullableASCII of (phoSubject(Self)) to True
+        Send AssertSAreEqual "YNNNNN" (AllNullables(oHost(Self))) "Only this one is turned on."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableASCII of (phoSubject(Self)) to False
+        Send AssertSAreEqual "NYYYYY" (AllNullables(oHost(Self))) "Only this one is turned off."
+    End_Procedure
+
+    // ----- pbDriverDefaultNullableBinary -----
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableBinary_Not_Set_Is_The_Parents
+        Boolean bResult
+
+        Set pbDriverDefaultNullableBinary of (oHost(Self)) to True
+        Get pbDriverDefaultNullableBinary of (phoSubject(Self)) to bResult
+        Send Assert bResult "Nullable: the only one of the parent's that is."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableBinary of (oHost(Self)) to False
+        Get pbDriverDefaultNullableBinary of (phoSubject(Self)) to bResult
+        Send AssertFalse bResult "Not nullable: the only one of the parent's that is not."
+    End_Procedure
+
+    // Turned on in the version object: on, also when the parent's is turned off afterwards.
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableBinary_Set_Goes_Before_The_Parents
+        Boolean bResult
+        Set pbDriverDefaultNullableBinary of (phoSubject(Self)) to True
+        Set pbDriverDefaultNullableBinary of (oHost(Self)) to False
+        Get pbDriverDefaultNullableBinary of (phoSubject(Self)) to bResult
+        Send Assert bResult "Its own True."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableBinary_Set_Is_Told_To_The_Parent
+        Set pbDriverDefaultNullableBinary of (phoSubject(Self)) to True
+        Send AssertSAreEqual "NYNNNN" (AllNullables(oHost(Self))) "Only this one is turned on."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableBinary of (phoSubject(Self)) to False
+        Send AssertSAreEqual "YNYYYY" (AllNullables(oHost(Self))) "Only this one is turned off."
+    End_Procedure
+
+    // ----- pbDriverDefaultNullableDate -----
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableDate_Not_Set_Is_The_Parents
+        Boolean bResult
+
+        Set pbDriverDefaultNullableDate of (oHost(Self)) to True
+        Get pbDriverDefaultNullableDate of (phoSubject(Self)) to bResult
+        Send Assert bResult "Nullable: the only one of the parent's that is."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableDate of (oHost(Self)) to False
+        Get pbDriverDefaultNullableDate of (phoSubject(Self)) to bResult
+        Send AssertFalse bResult "Not nullable: the only one of the parent's that is not."
+    End_Procedure
+
+    // Turned on in the version object: on, also when the parent's is turned off afterwards.
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableDate_Set_Goes_Before_The_Parents
+        Boolean bResult
+        Set pbDriverDefaultNullableDate of (phoSubject(Self)) to True
+        Set pbDriverDefaultNullableDate of (oHost(Self)) to False
+        Get pbDriverDefaultNullableDate of (phoSubject(Self)) to bResult
+        Send Assert bResult "Its own True."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableDate_Set_Is_Told_To_The_Parent
+        Set pbDriverDefaultNullableDate of (phoSubject(Self)) to True
+        Send AssertSAreEqual "NNYNNN" (AllNullables(oHost(Self))) "Only this one is turned on."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableDate of (phoSubject(Self)) to False
+        Send AssertSAreEqual "YYNYYY" (AllNullables(oHost(Self))) "Only this one is turned off."
+    End_Procedure
+
+    // ----- pbDriverDefaultNullableDateTime -----
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableDateTime_Not_Set_Is_The_Parents
+        Boolean bResult
+
+        Set pbDriverDefaultNullableDateTime of (oHost(Self)) to True
+        Get pbDriverDefaultNullableDateTime of (phoSubject(Self)) to bResult
+        Send Assert bResult "Nullable: the only one of the parent's that is."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableDateTime of (oHost(Self)) to False
+        Get pbDriverDefaultNullableDateTime of (phoSubject(Self)) to bResult
+        Send AssertFalse bResult "Not nullable: the only one of the parent's that is not."
+    End_Procedure
+
+    // Turned on in the version object: on, also when the parent's is turned off afterwards.
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableDateTime_Set_Goes_Before_The_Parents
+        Boolean bResult
+        Set pbDriverDefaultNullableDateTime of (phoSubject(Self)) to True
+        Set pbDriverDefaultNullableDateTime of (oHost(Self)) to False
+        Get pbDriverDefaultNullableDateTime of (phoSubject(Self)) to bResult
+        Send Assert bResult "Its own True."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableDateTime_Set_Is_Told_To_The_Parent
+        Set pbDriverDefaultNullableDateTime of (phoSubject(Self)) to True
+        Send AssertSAreEqual "NNNYNN" (AllNullables(oHost(Self))) "Only this one is turned on."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableDateTime of (phoSubject(Self)) to False
+        Send AssertSAreEqual "YYYNYY" (AllNullables(oHost(Self))) "Only this one is turned off."
+    End_Procedure
+
+    // ----- pbDriverDefaultNullableNumeric -----
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableNumeric_Not_Set_Is_The_Parents
+        Boolean bResult
+
+        Set pbDriverDefaultNullableNumeric of (oHost(Self)) to True
+        Get pbDriverDefaultNullableNumeric of (phoSubject(Self)) to bResult
+        Send Assert bResult "Nullable: the only one of the parent's that is."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableNumeric of (oHost(Self)) to False
+        Get pbDriverDefaultNullableNumeric of (phoSubject(Self)) to bResult
+        Send AssertFalse bResult "Not nullable: the only one of the parent's that is not."
+    End_Procedure
+
+    // Turned on in the version object: on, also when the parent's is turned off afterwards.
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableNumeric_Set_Goes_Before_The_Parents
+        Boolean bResult
+        Set pbDriverDefaultNullableNumeric of (phoSubject(Self)) to True
+        Set pbDriverDefaultNullableNumeric of (oHost(Self)) to False
+        Get pbDriverDefaultNullableNumeric of (phoSubject(Self)) to bResult
+        Send Assert bResult "Its own True."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableNumeric_Set_Is_Told_To_The_Parent
+        Set pbDriverDefaultNullableNumeric of (phoSubject(Self)) to True
+        Send AssertSAreEqual "NNNNYN" (AllNullables(oHost(Self))) "Only this one is turned on."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableNumeric of (phoSubject(Self)) to False
+        Send AssertSAreEqual "YYYYNY" (AllNullables(oHost(Self))) "Only this one is turned off."
+    End_Procedure
+
+    // ----- pbDriverDefaultNullableText -----
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableText_Not_Set_Is_The_Parents
+        Boolean bResult
+
+        Set pbDriverDefaultNullableText of (oHost(Self)) to True
+        Get pbDriverDefaultNullableText of (phoSubject(Self)) to bResult
+        Send Assert bResult "Nullable: the only one of the parent's that is."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableText of (oHost(Self)) to False
+        Get pbDriverDefaultNullableText of (phoSubject(Self)) to bResult
+        Send AssertFalse bResult "Not nullable: the only one of the parent's that is not."
+    End_Procedure
+
+    // Turned on in the version object: on, also when the parent's is turned off afterwards.
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableText_Set_Goes_Before_The_Parents
+        Boolean bResult
+        Set pbDriverDefaultNullableText of (phoSubject(Self)) to True
+        Set pbDriverDefaultNullableText of (oHost(Self)) to False
+        Get pbDriverDefaultNullableText of (phoSubject(Self)) to bResult
+        Send Assert bResult "Its own True."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullableText_Set_Is_Told_To_The_Parent
+        Set pbDriverDefaultNullableText of (phoSubject(Self)) to True
+        Send AssertSAreEqual "NNNNNY" (AllNullables(oHost(Self))) "Only this one is turned on."
+        Send Reset of (oHost(Self)) True
+        Set pbDriverDefaultNullableText of (phoSubject(Self)) to False
+        Send AssertSAreEqual "YYYYYN" (AllNullables(oHost(Self))) "Only this one is turned off."
+    End_Procedure
+
+    // ----- A parent without the properties -----
+
+    // A Set ignores the parent's "Invalid message", traps it again afterwards, and keeps the value.
+    { Published = True }
+    Procedure Test_psDriverDefaultValues_Set_Under_A_Parent_Without_Them
+        Handle ho
+        Integer iErrors
+        String sResult
+
+        Get _BareVersionObject to ho
+        Send _BeginCatch
+        Set psDriverDefaultValueASCII of ho to "Own ASCII"
+        Set psDriverDefaultValueBinary of ho to "Own Binary"
+        Set psDriverDefaultValueDate of ho to "Own Date"
+        Set psDriverDefaultValueDateTime of ho to "Own DateTime"
+        Set psDriverDefaultValueNumeric of ho to "Own Numeric"
+        Set psDriverDefaultValueText of ho to "Own Text"
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertIAreEqual 6 (piTimesIgnored(oErrors(Self))) "Each Set ignores the error."
+        Send AssertIAreEqual 0 (piIgnored(oErrors(Self))) "The error is trapped again."
+        Get psDriverDefaultValueASCII of ho to sResult
+        Send AssertSAreEqual "Own ASCII" sResult "ASCII"
+        Get psDriverDefaultValueBinary of ho to sResult
+        Send AssertSAreEqual "Own Binary" sResult "Binary"
+        Get psDriverDefaultValueDate of ho to sResult
+        Send AssertSAreEqual "Own Date" sResult "Date"
+        Get psDriverDefaultValueDateTime of ho to sResult
+        Send AssertSAreEqual "Own DateTime" sResult "DateTime"
+        Get psDriverDefaultValueNumeric of ho to sResult
+        Send AssertSAreEqual "Own Numeric" sResult "Numeric"
+        Get psDriverDefaultValueText of ho to sResult
+        Send AssertSAreEqual "Own Text" sResult "Text"
+    End_Procedure
+
+    // The same for the nullabilities.
+    { Published = True }
+    Procedure Test_pbDriverDefaultNullables_Set_Under_A_Parent_Without_Them
+        Handle ho
+        Integer iErrors
+        Boolean bResult
+
+        Get _BareVersionObject to ho
+        Send _BeginCatch
+        Set pbDriverDefaultNullableASCII of ho to True
+        Set pbDriverDefaultNullableBinary of ho to True
+        Set pbDriverDefaultNullableDate of ho to True
+        Set pbDriverDefaultNullableDateTime of ho to True
+        Set pbDriverDefaultNullableNumeric of ho to True
+        Set pbDriverDefaultNullableText of ho to True
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertIAreEqual 6 (piTimesIgnored(oErrors(Self))) "Each Set ignores the error."
+        Send AssertIAreEqual 0 (piIgnored(oErrors(Self))) "The error is trapped again."
+        Get pbDriverDefaultNullableASCII of ho to bResult
+        Send Assert bResult "ASCII"
+        Get pbDriverDefaultNullableBinary of ho to bResult
+        Send Assert bResult "Binary"
+        Get pbDriverDefaultNullableDate of ho to bResult
+        Send Assert bResult "Date"
+        Get pbDriverDefaultNullableDateTime of ho to bResult
+        Send Assert bResult "DateTime"
+        Get pbDriverDefaultNullableNumeric of ho to bResult
+        Send Assert bResult "Numeric"
+        Get pbDriverDefaultNullableText of ho to bResult
+        Send Assert bResult "Text"
+    End_Procedure
+
+End_Object
+
+Class _cTestDbUpdateVersion is a cDbUpdateVersion
+    Procedure ProcessUpdate Boolean bShouldTestForDuplicateVersionNumbers
+    End_Procedure
+End_Class
+
+Object oDbUpdateVersion_StubTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateVersion - ApiTableConvertToSQL hands the conversion to the handler"
+
+    Property Handle phoSubject 0
+    Property tSQLConnection pOldSQLConnection
+
+    // Stands in for the cDbUpdateHandler object: the driver, and the conversion, which it only writes down.
+    Object oHost is a cObject
+        Property Boolean Private.pbOnCreateExecuted True
+        Property String psDriverID ""
+        Property Boolean pbAnswer True
+        Property String psCall ""
+        Property String psBaseTableSpace ""
+        Property String psLongTableSpace ""
+        Property String psIndexTableSpace ""
+        Property Boolean pbToANSI True
+        Property Boolean pbRecnum True
+        Property Boolean pbCopyData True
+        // A version object empties it when it is made.
+        Property String[] paSQLQueryMessages
+
+        Function ApiTableConvertToSQL_Ex Handle hTable String sDriverID Boolean bUseConnectionID Boolean bToANSI Boolean bRecnum Boolean bCopyData Returns Boolean
+            Set psCall to (String(hTable) + "|" + sDriverID + "|" + String(bUseConnectionID) + "|" + String(bToANSI) + "|" + String(bRecnum) + "|" + String(bCopyData))
+            Function_Return (pbAnswer(Self))
+        End_Function
+    End_Object
+
+    Procedure Setup
+        Handle ho
+        tSQLConnection SQLConnection
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Set pOldSQLConnection to SQLConnection
+        Move "" to SQLConnection.sBaseTableSpace
+        Move "" to SQLConnection.sLongTableSpace
+        Move "" to SQLConnection.sIndexTableSpace
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+
+        Set psDriverID        of (oHost(Self)) to MSSQLDRV_ID
+        Set pbAnswer          of (oHost(Self)) to True
+        Set psCall            of (oHost(Self)) to ""
+        Set psBaseTableSpace  of (oHost(Self)) to ""
+        Set psLongTableSpace  of (oHost(Self)) to ""
+        Set psIndexTableSpace of (oHost(Self)) to ""
+
+        Get Create of (oHost(Self)) (RefClass(_cTestDbUpdateVersion)) to ho
+        Set phoSubject to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Handle ho
+        Get phoSubject to ho
+        If (ho <> 0) Begin
+            Send Destroy of ho
+        End
+        Set phoSubject to 0
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to (pOldSQLConnection(Self))
+        Move False to Err
+    End_Procedure
+
+    Function _Call Returns String
+        Function_Return (psCall(oHost(Self)))
+    End_Function
+
+    // The table number, the handler's driver, and the version object's four settings, in that order.
+    { Published = True }
+    Procedure Test_ApiTableConvertToSQL_Hands_On_The_Table_The_Driver_And_The_Settings
+        Handle ho
+        Boolean bResult
+
+        Get phoSubject to ho
+        Set pbUseConnectionID of ho to False
+        Set private.pbToANSI  of ho to False
+        Set private.pbRecnum  of ho to True
+        Set private.pbCopyData of ho to False
+        Get ApiTableConvertToSQL of ho 42 to bResult
+        Send AssertSAreEqual ("42|" + MSSQLDRV_ID + "|0|0|1|0") (_Call(Self)) "What the handler was given."
+        Send Assert bResult "The handler's True."
+    End_Procedure
+
+    // The settings a version object has when nothing is set: all True.
+    { Published = True }
+    Procedure Test_ApiTableConvertToSQL_The_Settings_Are_True_Unless_Set
+        Handle ho
+        Boolean bResult
+
+        Get phoSubject to ho
+        Set psDriverID of (oHost(Self)) to DB2_DRV_ID
+        Get ApiTableConvertToSQL of ho 7 to bResult
+        Send AssertSAreEqual ("7|" + DB2_DRV_ID + "|1|1|1|1") (_Call(Self)) "What the handler was given."
+    End_Procedure
+
+    // The handler's answer is the answer: False when the conversion failed.
+    { Published = True }
+    Procedure Test_ApiTableConvertToSQL_Answers_What_The_Handler_Answered
+        Handle ho
+        Boolean bResult
+
+        Get phoSubject to ho
+        Set pbAnswer of (oHost(Self)) to False
+        Get ApiTableConvertToSQL of ho 42 to bResult
+        Send AssertFalse bResult "The handler's False."
+    End_Procedure
+
+    // The table spaces set in the version object are told to the handler before the conversion.
+    { Published = True }
+    Procedure Test_ApiTableConvertToSQL_Tells_The_Handler_The_Table_Spaces_Of_The_Object
+        Handle ho
+        Boolean bResult
+
+        Get phoSubject to ho
+        Set private.psBaseTableSpace  of ho to "BaseTs"
+        Set private.psLongTableSpace  of ho to "LongTs"
+        Set private.psIndexTableSpace of ho to "IndexTs"
+        Get ApiTableConvertToSQL of ho 42 to bResult
+        Send AssertSAreEqual "BaseTs"  (psBaseTableSpace(oHost(Self)))  "The base table space."
+        Send AssertSAreEqual "LongTs"  (psLongTableSpace(oHost(Self)))  "The long table space."
+        Send AssertSAreEqual "IndexTs" (psIndexTableSpace(oHost(Self))) "The index table space."
+    End_Procedure
+
+    // Not set in the object: the table spaces of the SQL connection (SQLConnections.ini) are told to the handler.
+    { Published = True }
+    Procedure Test_ApiTableConvertToSQL_Takes_The_Table_Spaces_Of_The_Connection
+        Handle ho
+        Boolean bResult
+        tSQLConnection SQLConnection
+
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move "ConnBase" to SQLConnection.sBaseTableSpace
+        Move "ConnLong" to SQLConnection.sLongTableSpace
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get phoSubject to ho
+        Get ApiTableConvertToSQL of ho 42 to bResult
+        Send AssertSAreEqual "ConnBase" (psBaseTableSpace(oHost(Self))) "The base table space of the connection."
+        Send AssertSAreEqual "ConnLong" (psLongTableSpace(oHost(Self))) "The long table space of the connection."
+        Send AssertSAreEqual "" (psIndexTableSpace(oHost(Self))) "No index table space: none is told."
+    End_Procedure
+
+    // No table space anywhere: the handler's own are left as they are.
+    { Published = True }
+    Procedure Test_ApiTableConvertToSQL_Without_Table_Spaces_Leaves_The_Handler_Alone
+        Handle ho
+        Boolean bResult
+
+        Set psBaseTableSpace of (oHost(Self)) to "HostBase"
+        Get phoSubject to ho
+        Get ApiTableConvertToSQL of ho 42 to bResult
+        Send AssertSAreEqual "HostBase" (psBaseTableSpace(oHost(Self))) "The handler keeps its own."
+    End_Procedure
+
+End_Object

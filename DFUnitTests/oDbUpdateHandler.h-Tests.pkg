@@ -1,0 +1,164 @@
+// Unit tests for AppSrc\cDbUpdateHandler.h.pkg, from the stub DFUnitTestBuilder wrote 2026-12-19.
+// DUFCommandLineArguments: the arguments the program was started with. The test program's own arguments differ from
+// run to run, so the tests give the application a command-line object of their own, and put the real one back.
+Use DFUnit\Fixturing\Fixture.pkg
+Use cApplication.pkg
+Use cDbUpdateHandler.h.pkg
+
+Object oDbUpdateHandler.h_Tests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler.h - DUFCommandLineArguments"
+
+    Property Handle phOldCommandLine 0
+
+    // Stands in for the application's cCommandLine object: arguments are numbered from 1.
+    Object oCommandLine is a cObject
+        Property String[] pasArguments
+
+        Function CountOfArgs Returns Integer
+            Function_Return (SizeOfArray(pasArguments(Self)))
+        End_Function
+
+        Function Argument Integer iIndex Returns String
+            String[] asArguments
+            Get pasArguments to asArguments
+            Function_Return asArguments[iIndex - 1]
+        End_Function
+    End_Object
+
+    Procedure Setup
+        String[] asNone
+        Set phOldCommandLine to (phoCommandLine(ghoApplication))
+        Set pasArguments of (oCommandLine(Self)) to asNone
+        Set phoCommandLine of ghoApplication to (oCommandLine(Self))
+    End_Procedure
+
+    Procedure TearDown
+        Set phoCommandLine of ghoApplication to (phOldCommandLine(Self))
+    End_Procedure
+
+    // Every argument, in the order it was written, as it was written.
+    { Published = True }
+    Procedure Test_DUFCommandLineArguments_Gives_Each_Argument_In_Order
+        String[] asArguments asResult
+        Move "/duf-quiet"      to asArguments[0]
+        Move "C:\WS\Shop X.sws" to asArguments[1]
+        Move "-DUF-Plan"       to asArguments[2]
+        Set pasArguments of (oCommandLine(Self)) to asArguments
+        Get DUFCommandLineArguments to asResult
+        Send AssertIAreEqual 3 (SizeOfArray(asResult)) "Three arguments."
+        If (SizeOfArray(asResult) = 3) Begin
+            Send AssertSAreEqual "/duf-quiet" asResult[0] "The first."
+            Send AssertSAreEqual "C:\WS\Shop X.sws" asResult[1] "The second, with its space."
+            Send AssertSAreEqual "-DUF-Plan" asResult[2] "The last, in its own letter case."
+        End
+    End_Procedure
+
+    // A program started without arguments: an empty array.
+    { Published = True }
+    Procedure Test_DUFCommandLineArguments_Without_Arguments_Is_Empty
+        String[] asResult
+        Get DUFCommandLineArguments to asResult
+        Send AssertIAreEqual 0 (SizeOfArray(asResult)) "No argument."
+    End_Procedure
+
+    // An application without a command-line object: an empty array, and no message to object 0.
+    { Published = True }
+    Procedure Test_DUFCommandLineArguments_Without_A_Command_Line_Object_Is_Empty
+        String[] asResult
+        Set phoCommandLine of ghoApplication to 0
+        Get DUFCommandLineArguments to asResult
+        Send AssertIAreEqual 0 (SizeOfArray(asResult)) "No argument."
+    End_Procedure
+
+    // A program without an application object: an empty array, and no message to object 0.
+    { Published = True }
+    Procedure Test_DUFCommandLineArguments_Without_An_Application_Is_Empty
+        Handle hoApplication
+        String[] asArguments asResult
+        Move "/duf-quiet" to asArguments[0]
+        Set pasArguments of (oCommandLine(Self)) to asArguments
+        Move ghoApplication to hoApplication
+        Move 0 to ghoApplication
+        Get DUFCommandLineArguments to asResult
+        Move hoApplication to ghoApplication
+        Send AssertIAreEqual 0 (SizeOfArray(asResult)) "No argument."
+    End_Procedure
+
+End_Object
+
+External_Function DUFTest_GetStdHandle "GetStdHandle" Kernel32.dll Integer nStdHandle Returns Handle
+External_Function DUFTest_SetStdHandle "SetStdHandle" Kernel32.dll Integer nStdHandle Handle hHandle Returns Integer
+External_Function DUFTest_CreateConsoleScreenBuffer "CreateConsoleScreenBuffer" Kernel32.dll UInteger dwDesiredAccess UInteger dwShareMode Pointer lpSecurity UInteger dwFlags Pointer lpData Returns Handle
+External_Function DUFTest_ReadConsoleOutputCharacterW "ReadConsoleOutputCharacterW" Kernel32.dll Handle hConsole Pointer lpCharacters UInteger nLength UInteger dwCoord Pointer lpRead Returns Integer
+External_Function DUFTest_CloseConsoleHandle "CloseHandle" Kernel32.dll Handle hObject Returns Integer
+
+Object oDbUpdateHandler.h_MoreTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateHandler.h - a line written to the console"
+
+    Property Handle phOldOutput 0
+    Property Handle phBuffer 0
+
+    Procedure Setup
+        Handle hOutput hBuffer
+
+        Move (DUFTest_GetStdHandle(-11)) to hOutput     // -11 = STD_OUTPUT_HANDLE
+        Set phOldOutput to hOutput
+        // GENERIC_READ + GENERIC_WRITE, shared for both, CONSOLE_TEXTMODE_BUFFER
+        Move (DUFTest_CreateConsoleScreenBuffer(|CI$C0000000, 3, 0, 1, 0)) to hBuffer
+        If (hBuffer = -1) Begin
+            Move 0 to hBuffer
+        End
+        Set phBuffer to hBuffer
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Integer iVoid
+        Move (DUFTest_SetStdHandle(-11, phOldOutput(Self))) to iVoid
+        If (phBuffer(Self) <> 0) Begin
+            Move (DUFTest_CloseConsoleHandle(phBuffer(Self))) to iVoid
+        End
+        Set phBuffer to 0
+        Move False to Err
+    End_Procedure
+
+    // The first iLength characters of line iLine (from 0) of the test's buffer, without the blanks at the end.
+    Function _BufferLine Integer iLine Integer iLength Returns String
+        UShort[] auChars
+        UInteger uiRead
+        Integer iChar iVoid
+        String sResult
+
+        Move (ResizeArray(auChars, iLength, 0)) to auChars
+        // A COORD is two shorts in one number: the column, and the line in the high word.
+        Move (DUFTest_ReadConsoleOutputCharacterW(phBuffer(Self), AddressOf(auChars), iLength, iLine * 65536, AddressOf(uiRead))) to iVoid
+        For iChar from 0 to (iLength - 1)
+            If (auChars[iChar] <> 0) Begin
+                Move (sResult + Character(auChars[iChar])) to sResult
+            End
+        Loop
+        Function_Return (RTrim(sResult))
+    End_Function
+
+    // Each text is a line of its own: a line end after it, so the next one starts at the left again.
+    { Published = True }
+    Procedure Test_DUFConsoleWriteLn_Writes_Each_Text_On_Its_Own_Line
+        Integer iVoid
+
+        If (phBuffer(Self) = 0) Begin
+            Send Skip "This test writes to a console window and reads the text back, so it needs the test program to be started from a Command Prompt or PowerShell window. Started from the Studio, the program has no console window, even with -c. DFUnitTestBuilder 1.3.0 and older also start it without one."
+            Procedure_Return
+        End
+        Move (DUFTest_SetStdHandle(-11, phBuffer(Self))) to iVoid
+        Send DUFConsoleWriteLn "DUF: 2 updates pending"
+        Send DUFConsoleWriteLn ""
+        Send DUFConsoleWriteLn ("Sm" + Character(246) + "rg" + Character(229) + "s")
+        Move (DUFTest_SetStdHandle(-11, phOldOutput(Self))) to iVoid
+
+        Send AssertSAreEqual "DUF: 2 updates pending" (_BufferLine(Self, 0, 40)) "The first text."
+        Send AssertSAreEqual "" (_BufferLine(Self, 1, 40)) "An empty text is an empty line."
+        Send AssertSAreEqual ("Sm" + Character(246) + "rg" + Character(229) + "s") (_BufferLine(Self, 2, 40)) "National characters come out right."
+        Send AssertSAreEqual "" (_BufferLine(Self, 3, 40)) "Nothing after the last line."
+    End_Procedure
+
+End_Object

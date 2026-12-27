@@ -1,0 +1,299 @@
+// Unit tests for AppSrc\cDUFApplication.pkg, from the stubs DFUnitTestBuilder wrote 2026-12-19.
+//
+// ChangeFilelistPathing points the program at another workspace's Filelist.cfg. The test gives it a copy of this
+// workspace's Filelist.cfg (embedded tables only) in a Data folder in the temp folder, and puts back what it
+// changes: the global Filelist and open path, and ghoApplication (a cApplication makes itself ghoApplication).
+// Not tested here, as each shows a message box or needs a database server: a Filelist.cfg that is not there
+// (Info_Box), and a Filelist.cfg with SQL tables (SQLConnections.ini / DFConnId.ini login, or an Info_Box).
+//
+// Only procedures carrying { Published = True } are run as tests.
+
+Use DFUnit\Fixturing\Fixture.pkg
+Use vWin32fh.pkg
+Use cDbUpdateFunctionLibrary.pkg
+Use cDUFApplication.pkg
+Use cDbUpdateHandler.h.pkg
+
+Object oDUFApplication_Tests is a cTestFixture
+    Set psTestFixtureName to "cDUFApplication"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+
+    Procedure Setup
+        String sTemp sFolder sValue sWsFileList
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psFileList of (phoWorkspace(ghoApplication)) to sWsFileList
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFChangeFilelistTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Make_Directory (sFolder + "\Data")
+        Set psFolder to sFolder
+        CopyFile sWsFileList to (sFolder + "\Data\Filelist.cfg")
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        String sFolder
+        Integer iVoid
+
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+
+        Get psFolder to sFolder
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFCHANGEFILELISTTESTS")) Begin
+            EraseFile (sFolder + "\Data\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder + "\Data")) to iVoid
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // A Filelist.cfg with only embedded tables: True, and the workspace, the Filelist and the open path all point
+    // at its Data folder - the blanks around the name are trimmed, the Data folder has no backslash at its end.
+    { Published = True }
+    Procedure Test_ChangeFilelistPathing_An_Embedded_Filelist_Is_Taken
+        Handle hoSubject hoProgramApp hoLibrary hoProgramLibrary
+        String sFolder sFileList sDataPath sOrgOpenPath sValue
+        Boolean bResult
+
+        Get psFolder to sFolder
+        Move (sFolder + "\Data\Filelist.cfg") to sFileList
+        Send Assert (vFilePathExists(sFileList)) "The copy of the Filelist.cfg is there."
+        If (vFilePathExists(sFileList) = False) Begin
+            Procedure_Return
+        End
+
+        Move ghoDbUpdateFunctionLibrary to hoProgramLibrary
+        Move 0 to hoLibrary
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to hoLibrary
+        End
+
+        // The application object of the test makes itself ghoApplication: the program's is put back at once.
+        Move ghoApplication to hoProgramApp
+        Get Create (RefClass(cDUFApplication)) to hoSubject
+        Move hoProgramApp to ghoApplication
+        Get psOrgOpenPath of hoSubject to sOrgOpenPath
+
+        Get ChangeFilelistPathing of hoSubject ("  " + sFileList + "  ") to bResult
+
+        Send Assert bResult "An embedded Filelist.cfg is taken."
+        Get psDataPath of (phoWorkspace(hoSubject)) to sDataPath
+        Send AssertSAreEqual (sFolder + "\Data") sDataPath "The workspace's Data folder, with no backslash at its end."
+        Get psFileList of (phoWorkspace(hoSubject)) to sValue
+        Send AssertSAreEqual sFileList sValue "The workspace's Filelist, with the blanks trimmed."
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Send AssertSAreEqual sFileList sValue "The program's Filelist."
+        Get_Attribute DF_OPEN_PATH to sValue
+        // The runtime ends each folder of DF_OPEN_PATH in a backslash as it stores it.
+        Send AssertSAreEqual (sFolder + "\Data\;" + sOrgOpenPath) sValue "The open path: the Data folder first."
+
+        Send Destroy of hoSubject
+        Move hoProgramApp to ghoApplication
+        If (hoLibrary <> 0) Begin
+            Send Destroy of hoLibrary
+        End
+        Move hoProgramLibrary to ghoDbUpdateFunctionLibrary
+    End_Procedure
+
+End_Object
+
+Object oDUFApplication_MoreTests2 is a cTestFixture
+    Set psTestFixtureName to "cDUFApplication - the Home folder of the workspace"
+
+    Property Handle phOldApplication 0
+    Property Handle phOldLibrary 0
+    Property Handle phoSubject 0
+
+    Procedure Setup
+        Handle ho
+
+        // An application object makes itself ghoApplication: the program's is put back at once.
+        Set phOldApplication to ghoApplication
+        Set phOldLibrary     to ghoDbUpdateFunctionLibrary
+        Get Create (RefClass(cDUFApplication)) to ho
+        Move (phOldApplication(Self)) to ghoApplication
+        Set phoSubject to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        If (phoSubject(Self) <> 0) Begin
+            Send Destroy of (phoSubject(Self))
+        End
+        Set phoSubject to 0
+        Move (phOldApplication(Self)) to ghoApplication
+        Move (phOldLibrary(Self))     to ghoDbUpdateFunctionLibrary
+        Move False to Err
+    End_Procedure
+
+    // ----- psWorkspaceHomePath -----
+
+    // The Home folder of this application's workspace object, not of the one the program has in ghoApplication.
+    { Published = True }
+    Procedure Test_psWorkspaceHomePath_Is_The_Home_Of_Its_Own_Workspace
+        Handle hoSubject hoWorkspace hoProgramWorkspace
+        String sOldHome sProgramHome sResult sProgramAfter
+
+        Get phoSubject to hoSubject
+        Get phoWorkspace of hoSubject to hoWorkspace
+        Get phoWorkspace of ghoApplication to hoProgramWorkspace
+        Send Assert (hoWorkspace <> 0) "The application has a workspace object."
+        If (hoWorkspace = 0) Begin
+            Procedure_Return
+        End
+        Get psHome of hoProgramWorkspace to sProgramHome
+        Get psHome of hoWorkspace to sOldHome
+
+        // A made-up folder: it is only passed on, never opened.
+        Set psHome of hoWorkspace to "C:\WS\Shop\"
+        Get psWorkspaceHomePath of hoSubject to sResult
+        Get psHome of hoProgramWorkspace to sProgramAfter
+        Set psHome of hoWorkspace to sOldHome
+
+        Send AssertSAreEqual "C:\WS\Shop\" sResult "The Home folder of its workspace."
+        Send AssertSAreEqual sProgramHome sProgramAfter "The program's own workspace is another one: its Home stays."
+    End_Procedure
+
+End_Object
+
+Object oDUFApplication_MoreTests is a cTestFixture
+    Set psTestFixtureName to "cDUFApplication - back to the program's own Filelist"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property Handle phOldApplication 0
+    Property Handle phOldLibrary 0
+    Property Handle phoLibrary 0
+    Property Handle phoSubject 0
+    Property tSQLConnection pOldSQLConnection
+
+    Procedure Setup
+        Handle ho
+        String sTemp sFolder sValue sWsFileList
+        tSQLConnection SQLConnection
+
+        Set phoSubject to 0
+        Set phoLibrary to 0
+        Set phOldApplication to ghoApplication
+        Set phOldLibrary     to ghoDbUpdateFunctionLibrary
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+            Set phoLibrary to ho
+        End
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Set pOldSQLConnection to SQLConnection
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psFileList of (phoWorkspace(ghoApplication)) to sWsFileList
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFResetFilelistTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Make_Directory (sFolder + "\Data")
+        Set psFolder to sFolder
+        CopyFile sWsFileList to (sFolder + "\Data\Filelist.cfg")
+
+        Get Create (RefClass(cDUFApplication)) to ho
+        Move (phOldApplication(Self)) to ghoApplication
+        Set phoSubject to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        String sFolder
+        Integer iVoid
+
+        Close DF_ALL
+        If (phoSubject(Self) <> 0) Begin
+            Send Destroy of (phoSubject(Self))
+        End
+        Set phoSubject to 0
+        Move (phOldApplication(Self)) to ghoApplication
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to (pOldSQLConnection(Self))
+        If (phoLibrary(Self) <> 0) Begin
+            Send Destroy of (phoLibrary(Self))
+        End
+        Set phoLibrary to 0
+        Move (phOldLibrary(Self)) to ghoDbUpdateFunctionLibrary
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+
+        // Only what the test made, in the folder the test made.
+        Get psFolder to sFolder
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFRESETFILELISTTESTS")) Begin
+            EraseFile (sFolder + "\Data\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder + "\Data")) to iVoid
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // After another workspace's Filelist: the program's own one again, its Data folder, and the open path without the
+    // other workspace's folder.
+    { Published = True }
+    Procedure Test_ResetFilelistPathing_Points_Back_At_The_Programs_Filelist
+        Handle hoSubject
+        String sOwnFileList sOwnDataPath sOrgOpenPath sOther sValue
+        Boolean bResult
+
+        Get phoSubject to hoSubject
+        Get psFileList of (phoWorkspace(hoSubject)) to sOwnFileList
+        Get ParseFolderName sOwnFileList to sOwnDataPath
+        Move (Left(sOwnDataPath, Length(sOwnDataPath) - 1)) to sOwnDataPath
+        Get psOrgOpenPath of hoSubject to sOrgOpenPath
+        Move (psFolder(Self) + "\Data\Filelist.cfg") to sOther
+        Get ChangeFilelistPathing of hoSubject sOther to bResult
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Send AssertSAreEqual (Uppercase(sOther)) (Uppercase(sValue)) "The other Filelist is taken first."
+
+        Send ResetFilelistPathing of hoSubject
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Send AssertSAreEqual (Uppercase(sOwnFileList)) (Uppercase(sValue)) "The program's Filelist."
+        Get psFileList of (phoWorkspace(hoSubject)) to sValue
+        Send AssertSAreEqual (Uppercase(sOwnFileList)) (Uppercase(sValue)) "The workspace's Filelist."
+        Get psDataPath of (phoWorkspace(hoSubject)) to sValue
+        Send AssertSAreEqual (Uppercase(sOwnDataPath)) (Uppercase(sValue)) "The Data folder of that Filelist, with no backslash at its end."
+        Get_Attribute DF_OPEN_PATH to sValue
+        Send AssertFalse (Uppercase(sValue) contains (Uppercase(psFolder(Self)))) ("The other Data folder is out of the open path. It is:" * sValue)
+        // The runtime ends each folder of DF_OPEN_PATH in a backslash as it stores it.
+        Send AssertSAreEqual (Uppercase(Replaces("\", sOrgOpenPath, ""))) (Uppercase(Replaces("\", sValue, ""))) "The open path the program started with."
+    End_Procedure
+
+    // The connection to the other workspace's server is forgotten: the DataFlex driver, and no server.
+    { Published = True }
+    Procedure Test_ResetFilelistPathing_Forgets_The_Server
+        tSQLConnection SQLConnection
+        String sServer sDriverID
+
+        // In the struct, with the DataFlex driver: there is no server to log out from.
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move DATAFLEX_ID       to SQLConnection.sDriverID
+        Move EN_DbTypeDataFlex to SQLConnection.iDbType
+        Move "OTHERSERVER"     to SQLConnection.sServer
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Send ResetFilelistPathing of (phoSubject(Self))
+        Get psServer   of ghoDbUpdateFunctionLibrary to sServer
+        Get psDriverID of ghoDbUpdateFunctionLibrary to sDriverID
+        Send AssertSAreEqual "" sServer "No server."
+        Send AssertSAreEqual DATAFLEX_ID sDriverID "The DataFlex driver."
+    End_Procedure
+
+End_Object

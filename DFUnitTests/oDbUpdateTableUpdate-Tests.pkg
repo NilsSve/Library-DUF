@@ -14,6 +14,52 @@ Use cDbUpdateFunctionLibrary.pkg
 Use cDbUpdateHandler.h.pkg
 Use cDbUpdateIntFileBackup.pkg
 
+// A library with a server of the test's making: what is on it, and the calls that would reach it. The driver is the
+// test's too: Set psDriverID would log in.
+Class cDUFTableCreateLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String  psTestDriver "MSSQLDRV"
+        Property Boolean pbHandleOnServer False
+        Property Boolean pbNameOnServer False
+        Property Boolean pbHasConnectionID False
+        // The calls, a "|" after each.
+        Property String  psCalls ""
+    End_Procedure
+
+    Function psDriverID Returns String
+        Function_Return (psTestDriver(Self))
+    End_Function
+
+    Function AutoConnectionIDLogin Returns Boolean
+        Function_Return True
+    End_Function
+
+    Function SqlUtilCheckIfTableHandleExists Handle hTable String sDriverID Returns Boolean
+        Function_Return (pbHandleOnServer(Self))
+    End_Function
+
+    Function _SqlUtilCheckIfTableNameExists String sTableName String sDriverID Returns Boolean
+        Set psCalls to (psCalls(Self) + "name" * sTableName + "|")
+        Function_Return (pbNameOnServer(Self))
+    End_Function
+
+    Function _SqlUtilCreateIntFile Handle hTable String sDriverID String sConnectionID Boolean bAnsi Boolean bSysFile Boolean bBackup Returns Boolean
+        Set psCalls to (psCalls(Self) + "int" * String(hTable) * sDriverID * sConnectionID * If(bAnsi, "ansi", "oem") + If(bSysFile, " system", "") + "|")
+        Function_Return True
+    End_Function
+
+    Function IsConnectionID String sConnectionID String sDriverID Returns Boolean
+        Set psCalls to (psCalls(Self) + "is id" * sConnectionID + "|")
+        Function_Return (pbHasConnectionID(Self))
+    End_Function
+
+    Function AutoSetConnectionID String sConnectionID Returns Boolean
+        Set psCalls to (psCalls(Self) + "set id" * sConnectionID + "|")
+        Function_Return False
+    End_Function
+End_Class
+
 Object oDbUpdateTableUpdate_Tests is a cTestFixture
     Set psTestFixtureName to "ApiTableUpdate on embedded tables"
 
@@ -1751,6 +1797,527 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
         If (iEmb >= 0) Begin
             Send AssertFalse (aEntries[iEmb].bIsDriverTable) "A drive in the root name: an embedded table."
             Send AssertSAreEqual "" aEntries[iEmb].sIntFileName "It has no .int file."
+        End
+    End_Procedure
+
+    // ----- ApiColumnChangeByColumnNumber: its other ways -----
+
+    // A column's form: "Name|type|length|precision".
+    Function ColumnForm Integer iColumn Returns String
+        Handle h
+        String sName
+        Integer iType iLength iPrecision
+
+        Get phTable to h
+        Open h
+        Get_Attribute DF_FIELD_NAME      of h iColumn to sName
+        Get_Attribute DF_FIELD_TYPE      of h iColumn to iType
+        Get_Attribute DF_FIELD_LENGTH    of h iColumn to iLength
+        Get_Attribute DF_FIELD_PRECISION of h iColumn to iPrecision
+        Close h
+        Function_Return (sName + "|" + String(iType) + "|" + String(iLength) + "|" + String(iPrecision))
+    End_Function
+
+    // The number of the column the library restructured last: a test sets it to 77, and a call that restructures
+    // nothing leaves it so.
+    Function ColumnRestructured Returns Integer
+        Integer iColumn
+        Get Private.piCurrentField of ghoDbUpdateFunctionLibrary to iColumn
+        Function_Return iColumn
+    End_Function
+
+    // An entry without a table: False, and nothing is restructured.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_A_Table_That_Does_Not_Open_Is_False
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Get AddFilelistEntry "DUFCCNONE" "DUFCCNONE" to h
+        Set Private.piCurrentField of ghoDbUpdateFunctionLibrary to 77
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Code" 2 DF_BCD 6 0 0 to bOK
+        Get EndCatch to iErrors
+        Send AssertFalse bOK "No table: False."
+        Send AssertIAreEqual 77 (ColumnRestructured(Self)) "Nothing restructured."
+        Send AssertIAreEqual 0 iErrors ("No error: the open is quiet." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // A column that has the form already: True, without a restructure.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_The_Same_Form_Is_Not_Restructured
+        Boolean bOK
+        Integer iErrors
+        Handle h
+
+        Send MakeBaseTable "DUFCC1" 5 False
+        Get phTable to h
+        Set Private.piCurrentField of ghoDbUpdateFunctionLibrary to 77
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Code" 2 DF_ASCII 5 0 0 to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK "It is so already: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertIAreEqual 77 (ColumnRestructured(Self)) "Nothing restructured."
+        Send AssertSAreEqual ("Code|" + String(DF_ASCII) + "|5|0") (ColumnForm(Self, 2)) "The column."
+    End_Procedure
+
+    // Another name only: renamed, and the values stay.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_Renames_The_Column
+        Boolean bOK
+        Integer iErrors
+        Handle h
+
+        Send MakeBaseTable "DUFCC2" 5 False
+        Get phTable to h
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Label" 2 DF_ASCII 5 0 0 to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK "Renamed: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Id,Label,Name,Created,Amount" (ColumnNames(Self)) "The names."
+        Send AssertSAreEqual (String(DF_ASCII) + "|C1") (ColumnTypeAndFirstValue(Self, "Label")) "Its value."
+    End_Procedure
+
+    // Another length only: longer, and shorter again.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_Changes_The_Length
+        Boolean bLonger bShorter
+        Integer iErrors
+        Handle h
+        String sLonger sShorter
+
+        Send MakeBaseTable "DUFCC3" 5 False
+        Get phTable to h
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Code" 2 DF_ASCII 12 0 0 to bLonger
+        Get ColumnForm 2 to sLonger
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Code" 2 DF_ASCII 3 0 0 to bShorter
+        Get ColumnForm 2 to sShorter
+        Get EndCatch to iErrors
+        Send Assert bLonger "Longer: True."
+        Send Assert bShorter "Shorter: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("Code|" + String(DF_ASCII) + "|12|0") sLonger "12."
+        Send AssertSAreEqual ("Code|" + String(DF_ASCII) + "|3|0") sShorter "3."
+        Send AssertSAreEqual (String(DF_ASCII) + "|C1") (ColumnTypeAndFirstValue(Self, "Code")) "Its value."
+    End_Procedure
+
+    // The precision is the ninth parameter; left out, with the option after it, it is 0.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_The_Precision_May_Be_Left_Out
+        Boolean bGiven bLeftOut
+        Integer iErrors
+        Handle h
+        String sGiven sLeftOut
+
+        Send MakeBaseTable "DUFCC4" 5 False
+        Get phTable to h
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Id" 1 DF_BCD 8 2 to bGiven
+        Get ColumnForm 1 to sGiven
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Id" 1 DF_BCD 8 to bLeftOut
+        Get ColumnForm 1 to sLeftOut
+        Get EndCatch to iErrors
+        Send Assert bGiven "With it: True."
+        Send Assert bLeftOut "Without it: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("Id|" + String(DF_BCD) + "|8|2") sGiven "Two decimals."
+        Send AssertSAreEqual ("Id|" + String(DF_BCD) + "|8|0") sLeftOut "None."
+        Send AssertSAreEqual (String(DF_BCD) + "|1") (ColumnTypeAndFirstValue(Self, "Id")) "Its value."
+    End_Procedure
+
+    // A DataFlex type written as the type less 1500 (as the driver does) is that DataFlex type.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_A_Type_Less_1500_Is_The_DataFlex_Type
+        Boolean bOK
+        Integer iErrors
+        Handle h
+
+        Send MakeBaseTable "DUFCC5" 5 False
+        Get phTable to h
+        Set Private.piCurrentField of ghoDbUpdateFunctionLibrary to 77
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Id" 1 (DF_BCD - 1500) 6 0 0 to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK "A number column already: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertIAreEqual 77 (ColumnRestructured(Self)) "Nothing restructured."
+    End_Procedure
+
+    // An embedded table has no DateTime: asked for one, a Date column is right as it is, and another column
+    // becomes a Date column.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_DateTime_Is_Date_In_An_Embedded_Table
+        Boolean bDate bNumber
+        Integer iErrors iRestructured iLength
+        Handle h
+        String sForm
+
+        Send MakeBaseTable "DUFCC6" 5 False
+        Get phTable to h
+        Open h
+        Get_Attribute DF_FIELD_LENGTH of h 4 to iLength
+        Close h
+        Set Private.piCurrentField of ghoDbUpdateFunctionLibrary to 77
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Created" 4 DF_DATETIME iLength 0 0 to bDate
+        Get ColumnRestructured to iRestructured
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Amount" 5 DF_DATETIME iLength 0 0 to bNumber
+        Get ColumnForm 5 to sForm
+        Get EndCatch to iErrors
+        Send Assert bDate "The Date column: True."
+        Send AssertIAreEqual 77 iRestructured "It is not restructured."
+        Send Assert bNumber "The number column: True."
+        Send AssertSAreEqual ("Amount|" + String(DF_DATE)) (Left(sForm, Length("Amount|" + String(DF_DATE)))) "It is a Date column now."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // The type of a column of an SQL table is read as the DataFlex type it stands for: 12, varchar, is ASCII.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_An_SQL_Type_Becomes_Its_DataFlex_Type
+        Boolean bSame bChanged
+        Integer iErrors iRestructured
+        Handle h
+        tSQLConnection OldConnection SQLConnection
+
+        Send MakeBaseTable "DUFCC7" 5 False
+        Get phTable to h
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to OldConnection
+        Move OldConnection   to SQLConnection
+        Move DATAFLEX_ID     to SQLConnection.sDriverID
+        Move EN_DbTypeMSSQL  to SQLConnection.iDbType
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Set Private.piCurrentField of ghoDbUpdateFunctionLibrary to 77
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary MSSQLDRV_ID h True False "Code" 2 12 5 0 0 to bSame
+        Get ColumnRestructured to iRestructured
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary MSSQLDRV_ID h True False "Id" 1 12 9 0 0 to bChanged
+        Get EndCatch to iErrors
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to OldConnection
+        Send Assert bSame "varchar(5) for an ASCII column of 5: True."
+        Send AssertIAreEqual 77 iRestructured "It is not restructured."
+        Send Assert bChanged "varchar(9) for a number column: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("Id|" + String(DF_ASCII) + "|9|0") (ColumnForm(Self, 1)) "It is an ASCII column now."
+    End_Procedure
+
+    // An embedded table has no identity column: asked for the option, the column keeps its form and values.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_The_Identity_Option_Changes_No_Embedded_Column
+        Boolean bOK
+        Integer iErrors
+        Handle h
+
+        Send MakeBaseTable "DUFCC8" 5 False
+        Get phTable to h
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Id" 1 DF_BCD 6 0 C_tAPIColumn_Identity to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK "True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("Id|" + String(DF_BCD) + "|6|0") (ColumnForm(Self, 1)) "The form stays."
+        Send AssertSAreEqual (String(DF_BCD) + "|1") (ColumnTypeAndFirstValue(Self, "Id")) "The value stays."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "Both records."
+    End_Procedure
+
+    // Name, type and length in one call: all three are changed, and the other columns are not.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_Changes_Name_Type_And_Length_Together
+        Boolean bOK
+        Integer iErrors
+        Handle h
+
+        Send MakeBaseTable "DUFCC9" 5 False
+        Get phTable to h
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Number" 1 DF_ASCII 9 0 0 to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK "True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("Number|" + String(DF_ASCII) + "|9|0") (ColumnForm(Self, 1)) "The new form."
+        Send AssertSAreEqual (String(DF_ASCII) + "|1") (ColumnTypeAndFirstValue(Self, "Number")) "The value, as a text."
+        Send AssertSAreEqual "Number,Code,Name,Created,Amount" (ColumnNames(Self)) "The others keep their names."
+    End_Procedure
+
+    // A number column of six digits made a text of six characters: it holds six, and a number of six digits is whole.
+    { Published=True }
+    Procedure Test_ApiColumnChangeByColumnNumber_Another_Type_Of_The_Same_Length_Has_That_Length
+        Boolean bOK
+        Integer iErrors
+        Handle h
+        String sValue
+
+        Send MakeBaseTable "DUFCC10" 5 False
+        Get phTable to h
+        Open h
+        Lock
+            Clear h
+            Set_Field_Value h 1 to 123456
+            Set_Field_Value h 2 to "C3"
+            SaveRecord h
+        Unlock
+        Close h
+        Send BeginCatch
+        Get ApiColumnChangeByColumnNumber of ghoDbUpdateFunctionLibrary DATAFLEX_ID h False False "Id" 1 DF_ASCII 6 0 0 to bOK
+        Get EndCatch to iErrors
+        Open h
+        Clear h
+        Vfind h 0 LT
+        Get_Field_Value h 1 to sValue
+        Close h
+        Send Assert bOK "True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("Id|" + String(DF_ASCII) + "|6|0") (ColumnForm(Self, 1)) "Six characters."
+        Send AssertSAreEqual "123456" (Trim(sValue)) "The number of the last record."
+    End_Procedure
+
+    // ----- ApiTableCreate: its other ways -----
+
+    // A free slot for a table a test makes itself; TearDown removes the files of sName.
+    Function FreeSlotFor String sName Returns Handle
+        Handle h
+        Get AddFilelistEntry "" "" to h
+        Set phTable to h
+        Set psTable to sName
+        Function_Return h
+    End_Function
+
+    // The three names of a slot, as "root|logical|display".
+    Function EntryOf Handle h Returns String
+        String sRoot sLogical sDisplay
+        Get_Attribute DF_FILE_ROOT_NAME    of h to sRoot
+        Get_Attribute DF_FILE_LOGICAL_NAME of h to sLogical
+        Get_Attribute DF_FILE_DISPLAY_NAME of h to sDisplay
+        Function_Return (sRoot + "|" + sLogical + "|" + sDisplay)
+    End_Function
+
+    // The stand-in with the server, its parent the log host. The program's library stays the one there was.
+    Function CreateServerLibrary Returns Handle
+        Handle ho hoLibrary
+        Set psLines of (oLog(oLogHost(Self))) to ""
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create of (oLogHost(Self)) (RefClass(cDUFTableCreateLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Function_Return ho
+    End_Function
+
+    // One ApiTableCreate of the stand-in, with the connection ID "DUFTestID" in the connection of the program.
+    Function CreateOnServer Handle hoLibrary Handle h String sRoot String sLogical Boolean bUseID Boolean bANSI Returns Boolean
+        tSQLConnection OldConnection SQLConnection
+        Boolean bOK
+
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to OldConnection
+        Move OldConnection  to SQLConnection
+        Move DATAFLEX_ID    to SQLConnection.sDriverID
+        Move EN_DbTypeMSSQL to SQLConnection.iDbType
+        Move "DUFTestID"    to SQLConnection.sConnectionID
+        Move ""             to SQLConnection.sSchema
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get ApiTableCreate of hoLibrary h sRoot "Its display name" sLogical bUseID bANSI False (BaseColumns(Self)) to bOK
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to OldConnection
+        Function_Return bOK
+    End_Function
+
+    // An embedded table in an empty slot: made with its columns, entered under its three names, and closed.
+    { Published=True }
+    Procedure Test_ApiTableCreate_Makes_The_Table_And_Its_Filelist_Entry
+        Handle h
+        Boolean bOK bOpen
+        Integer iErrors
+        tAPIColumn[] aColumns
+
+        Get FreeSlotFor "DUFTC1" to h
+        Get BaseColumns to aColumns
+        Send BeginCatch
+        Get ApiTableCreate of ghoDbUpdateFunctionLibrary h "DUFTC1" "Its display name" "DUFTC1L" False False True aColumns to bOK
+        Get_Attribute DF_FILE_OPENED of h to bOpen
+        Get EndCatch to iErrors
+        Send Assert bOK "Made: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertFalse bOpen "It is closed."
+        Send AssertSAreEqual "DUFTC1|DUFTC1L|Its display name" (EntryOf(Self, h)) "The entry."
+        Send Assert (FileThere(Self, "DUFTC1.dat")) "The data file."
+        If (FileThere(Self, "DUFTC1.dat")) Begin
+            Send AssertSAreEqual "Id,Code,Name,Created,Amount" (ColumnNames(Self)) "The columns."
+            Send AssertSAreEqual ("Name|" + String(DF_ASCII) + "|30|0") (ColumnForm(Self, 3)) "The form of Name."
+            Send AssertIAreEqual 0 (RecordCount(Self)) "No records."
+        End
+    End_Procedure
+
+    // The data file is in the folder and the slot is empty: the table is entered again, with its records - it is not
+    // made anew. The answer is False, as nothing was created.
+    { Published=True }
+    Procedure Test_ApiTableCreate_A_Data_File_That_Is_There_Is_Entered_With_Its_Records
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTC2" 5 False
+        Get phTable to h
+        Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+        Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+        Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+        Send BeginCatch
+        Get ApiTableCreate of ghoDbUpdateFunctionLibrary h "DUFTC2" "Its display name" "DUFTC2L" False False True (BaseColumns(Self)) to bOK
+        Get EndCatch to iErrors
+        Send AssertFalse bOK "Not created: False."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "DUFTC2|DUFTC2L|Its display name" (EntryOf(Self, h)) "The entry."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "Its records."
+    End_Procedure
+
+    // An identity column in an embedded table that is to keep Recnum: the column gets index 1.
+    { Published=True }
+    Procedure Test_ApiTableCreate_An_Identity_Column_Gets_An_Index
+        Handle h
+        Boolean bOK
+        Integer iErrors
+        tAPIColumn[] aColumns
+
+        Get FreeSlotFor "DUFTC3" to h
+        Get BaseColumns to aColumns
+        Move C_tAPIColumn_Identity to aColumns[1].iOptions
+        Send BeginCatch
+        Get ApiTableCreate of ghoDbUpdateFunctionLibrary h "DUFTC3" "DUFTC3" "DUFTC3" False False True aColumns to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK "Made: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        If (bOK = True) Begin
+            Send AssertSAreEqual "Code" (IndexColumns(Self, 1)) "Index 1."
+        End
+    End_Procedure
+
+    // A folder that is not there: the table cannot be made. False, an error, and the slot stays empty.
+    { Published=True }
+    Procedure Test_ApiTableCreate_That_Fails_Leaves_The_Slot_Empty
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Get FreeSlotFor "DUFTC4" to h
+        Send BeginCatch
+        Get ApiTableCreate of ghoDbUpdateFunctionLibrary h "NoSuchDir\DUFTC4" "DUFTC4" "DUFTC4" False False True (BaseColumns(Self)) to bOK
+        Get EndCatch to iErrors
+        Send AssertFalse bOK "Not made: False."
+        Send Assert (iErrors > 0) "An error says so."
+        Send AssertSAreEqual "||" (EntryOf(Self, h)) "The slot."
+    End_Procedure
+
+    // A table that is on the server but not in the Filelist is not made again: it is entered, the driver in front
+    // of its root name, and its .int file is written.
+    { Published=True }
+    Procedure Test_ApiTableCreate_A_Table_On_The_Server_Is_Entered_In_The_Filelist
+        Handle h ho
+        Boolean bOK
+        Integer iErrors
+        String sCalls sEntry
+
+        Get FreeSlotFor "" to h
+        Get CreateServerLibrary to ho
+        Set pbHandleOnServer of ho to True
+        Send BeginCatch
+        Get CreateOnServer ho h "DUFTC5" "DUFTC5L" True True to bOK
+        Get EndCatch to iErrors
+        Get psCalls of ho to sCalls
+        Get EntryOf h to sEntry
+        Send Destroy of ho
+        Send AssertFalse bOK "Not created: False."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "MSSQLDRV:DUFTC5|DUFTC5L|Its display name" sEntry "The entry."
+        Send AssertSAreEqual ("int" * String(h) * "MSSQLDRV DUFTestID ansi|") sCalls "The .int file, for ANSI. The name is not asked for."
+    End_Procedure
+
+    // Found on the server by its name only, with a root name that has the driver in it: entered as it is. bANSI
+    // False: the .int file is for OEM.
+    { Published=True }
+    Procedure Test_ApiTableCreate_A_Table_Found_By_Name_Keeps_The_Driver_In_Its_Root_Name
+        Handle h ho
+        Boolean bOK
+        Integer iErrors
+        String sCalls sEntry
+
+        Get FreeSlotFor "" to h
+        Get CreateServerLibrary to ho
+        Set pbNameOnServer of ho to True
+        Send BeginCatch
+        Get CreateOnServer ho h "MSSQLDRV:DUFTC6" "DUFTC6L" True False to bOK
+        Get EndCatch to iErrors
+        Get psCalls of ho to sCalls
+        Get EntryOf h to sEntry
+        Send Destroy of ho
+        Send AssertFalse bOK "Not created: False."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "MSSQLDRV:DUFTC6|DUFTC6L|Its display name" sEntry "The driver once."
+        Send AssertSAreEqual ("name DUFTC6L|int" * String(h) * "MSSQLDRV DUFTestID oem|") sCalls "Asked for by its logical name; the .int file, for OEM."
+    End_Procedure
+
+    // On the server, and its logical name is in the Filelist already, in another slot: nothing is entered.
+    { Published=True }
+    Procedure Test_ApiTableCreate_A_Table_On_The_Server_And_In_The_Filelist_Is_Left_Alone
+        Handle h hOther ho
+        Boolean bOK
+        Integer iErrors
+        String sCalls sEntry
+
+        Get AddFilelistEntry "MSSQLDRV:DUFTC7" "DUFTC7L" to hOther
+        Get FreeSlotFor "" to h
+        Get CreateServerLibrary to ho
+        Set pbHandleOnServer of ho to True
+        Send BeginCatch
+        Get CreateOnServer ho h "DUFTC7" "duftc7l" True True to bOK
+        Get EndCatch to iErrors
+        Get psCalls of ho to sCalls
+        Get EntryOf h to sEntry
+        Send Destroy of ho
+        Send AssertFalse bOK "Not created: False."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "||" sEntry "The slot stays empty."
+        Send AssertSAreEqual "" sCalls "No .int file."
+        Send AssertSAreEqual "MSSQLDRV:DUFTC7|DUFTC7L|DUFTC7L" (EntryOf(Self, hOther)) "The other entry."
+    End_Procedure
+
+    // A connection ID that is not there and cannot be made: an error that names it, False, and no entry.
+    { Published=True }
+    Procedure Test_ApiTableCreate_Without_Its_Connection_ID_Is_An_Error
+        Handle h ho
+        Boolean bOK
+        Integer iErrors
+        String sCalls sEntry
+
+        Get FreeSlotFor "" to h
+        Get CreateServerLibrary to ho
+        Send BeginCatch
+        Get CreateOnServer ho h "DUFTC8" "DUFTC8L" True True to bOK
+        Get EndCatch to iErrors
+        Get psCalls of ho to sCalls
+        Get EntryOf h to sEntry
+        Send Destroy of ho
+        Send AssertFalse bOK "Not made: False."
+        Send AssertIAreEqual 1 iErrors ("One error." + psErrors(oErrors(Self)))
+        Send Assert (psErrors(oErrors(Self)) contains "The Connection ID: DUFTestID could not be created") ("It names the ID." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "name DUFTC8L|is id DUFTestID|set id DUFTestID|" sCalls "Looked for, then made."
+        Send AssertSAreEqual "||" sEntry "The slot stays empty."
+    End_Procedure
+
+    // Without columns the table is made with a column of its own, "temp", that is taken away again: the caller
+    // adds the columns afterwards.
+    { Published=True }
+    Procedure Test_ApiTableCreate_Without_Columns_Leaves_No_Temporary_Column
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Get FreeSlotFor "DUFTC9" to h
+        Send BeginCatch
+        Get ApiTableCreate of ghoDbUpdateFunctionLibrary h "DUFTC9" "DUFTC9" "DUFTC9" False False True to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK ("Made: True." + psErrors(oErrors(Self)))
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "DUFTC9|DUFTC9|DUFTC9" (EntryOf(Self, h)) "The entry."
+        If (FileThere(Self, "DUFTC9.dat")) Begin
+            Send AssertFalse (Uppercase(ColumnNames(Self)) contains "TEMP") ("The columns:" * ColumnNames(Self))
         End
     End_Procedure
 End_Object

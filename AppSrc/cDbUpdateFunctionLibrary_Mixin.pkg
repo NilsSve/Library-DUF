@@ -256,9 +256,9 @@ Class cDbUpdateFunctionLibrary_Mixin is a Mixin
 
         Send Add_Element CI_SQLRenameTable EN_dbTypeMSSQL   "EXEC sp_rename"
         Send Add_Element CI_SQLRenameTable EN_dbTypeMySQL   "RENAME TABLE"
-        Send Add_Element CI_SQLRenameTable EN_dbTypeOracle  "RENAME TABLE"
+        Send Add_Element CI_SQLRenameTable EN_dbTypeOracle  "RENAME"
         Send Add_Element CI_SQLRenameTable EN_dbTypeDB2     "RENAME TABLE"
-        Send Add_Element CI_SQLRenameTable EN_dbTypePostgre "RENAME TO"
+        Send Add_Element CI_SQLRenameTable EN_dbTypePostgre "RENAME"
 
         Send Add_Element CI_SQLDropColumn EN_dbTypeMSSQL    "DROP COLUMN"
         Send Add_Element CI_SQLDropColumn EN_dbTypeMySQL    "DROP COLUMN"

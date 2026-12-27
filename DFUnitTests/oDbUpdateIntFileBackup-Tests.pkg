@@ -1,0 +1,1549 @@
+// Unit tests for AppSrc\cDbUpdateIntFileBackup.pkg, from the stubs DFUnitTestBuilder wrote 2026-12-19.
+// SaveUpdateIntFiles: the .int files of the Filelist's driver tables saved into the IntFilesTable, and saved again
+// when they changed.
+//
+// As in a program, the backup object is a child of a library object, whose parent stands in for the update
+// handler (oHost: the IntFilesTable's number, the status panel, the log). The tests run on an emptied copy of the
+// workspace's Filelist in a folder of their own in the temp folder, with an IntFilesTable and .int files made
+// there; all is removed again. The tests run without the debugger, so the client-machine branch is the one
+// taken: the Filelist is there, and is not written from the program's resource.
+Use DFUnit\Fixturing\Fixture.pkg
+Use vWin32fh.pkg
+Use cDbUpdateFunctionLibrary.pkg
+Use cDbUpdateIntFileBackup.pkg
+Use seq_chnl.pkg
+
+Object oDbUpdateIntFileBackup_Tests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateIntFileBackup - the .int files saved in the IntFilesTable"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property Handle phOldErrorObject 0
+    Property Handle phoProgramLibrary 0
+    Property Handle phoLibrary 0
+    Property Handle phoBackup 0
+
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Property String psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            If (iErr = DFERR_UNSUPPORTED_ATTRIBUTE) Begin
+                Procedure_Return
+            End
+            If (iErr = 98 and (Uppercase(sMsg) contains "PSDRIVERID")) Begin
+                Procedure_Return
+            End
+            Set piErrors to (piErrors(Self) + 1)
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // Stands in for the update handler.
+    Object oHost is a cObject
+        Property Integer piIntFilesFileNumber 0
+        Property Boolean Private.pbIntFilesTablesCheckDone True
+        Property String psCalls ""
+
+        Procedure StartStatusPanel String sMsg String sMsg2 Integer iSize
+        End_Procedure
+        Procedure StopStatusPanel
+        End_Procedure
+        Procedure StopForSetupError String sText
+            Set psCalls to (psCalls(Self) + "StopForSetupError|")
+        End_Procedure
+        Function pnCurrentVersionUpdate Returns Number
+            Function_Return 0
+        End_Function
+        // The handler's own: the lines that are not blank.
+        Function RemoveBlankLines String[] asIntFile Returns String[]
+            String[] asLines
+            Integer iLine
+            For iLine from 0 to (SizeOfArray(asIntFile) - 1)
+                If (Trim(asIntFile[iLine]) <> "") Begin
+                    Move (Trim(asIntFile[iLine])) to asLines[SizeOfArray(asLines)]
+                End
+            Loop
+            Function_Return asLines
+        End_Function
+        Function phoLogFile Returns Handle
+            Function_Return (oLog(Self))
+        End_Function
+
+        Object oLog is a cObject
+            Property String psLines ""
+            Procedure LogError Number nVersion Integer iError String sText Integer iLine Boolean bError
+                Set psLines to (psLines(Self) + sText + " | ")
+            End_Procedure
+        End_Object
+    End_Object
+
+    Procedure Setup
+        Handle ho hoWorkspace h
+        String sTemp sFolder sValue
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFIntBackupTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psDataPath of hoWorkspace to sValue
+        Set psOldDataPath to sValue
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to sFolder
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+
+        // The copy is emptied: only the entries of the test are in it.
+        Move 0 to h
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+                Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+                Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+            End
+        Until (h = 0)
+
+        Send MakeIntFilesTable
+        Set psLines of (oLog(oHost(Self))) to ""
+        Set psCalls of (oHost(Self)) to ""
+
+        // The library object of the test, and the backup object under it. A library object makes itself
+        // ghoDbUpdateFunctionLibrary: the program's is put back.
+        Set phoProgramLibrary to ghoDbUpdateFunctionLibrary
+        Get Create of (oHost(Self)) (RefClass(cDbUpdateFunctionLibrary)) to ho
+        Set phoLibrary to ho
+        Move (phoProgramLibrary(Self)) to ghoDbUpdateFunctionLibrary
+        Get Create of ho (RefClass(cDbUpdateIntFileBackup)) to ho
+        Set phoBackup to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace
+        String sFolder
+        Integer iKey iVoid
+
+        Send Destroy of (phoBackup(Self))
+        Send Destroy of (phoLibrary(Self))
+        Move (phoProgramLibrary(Self)) to ghoDbUpdateFunctionLibrary
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFINTBACKUPTESTS")) Begin
+            EraseFile (sFolder + "\IntFilesTable.dat")
+            EraseFile (sFolder + "\IntFilesTable.hdr")
+            EraseFile (sFolder + "\IntFilesTable.tag")
+            EraseFile (sFolder + "\IntFilesTable.vld")
+            EraseFile (sFolder + "\IntFilesTable.fd")
+            For iKey from 1 to 15
+                EraseFile (sFolder + "\IntFilesTable.k" + String(iKey))
+            Loop
+            EraseFile (sFolder + "\DUFIB1.int")
+            EraseFile (sFolder + "\DUFIB2.int")
+            EraseFile (sFolder + "\" + CS_FilelistBackupFile)
+            EraseFile (sFolder + "\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    Function AddEntry String sRootName String sLogicalName Returns Handle
+        Handle h
+        String sRoot
+        Move 500 to h
+        Repeat
+            Increment h
+            Get_Attribute DF_FILE_ROOT_NAME of h to sRoot
+        Until (sRoot = "" or h > 4000)
+        Set_Attribute DF_FILE_ROOT_NAME    of h to sRootName
+        Set_Attribute DF_FILE_LOGICAL_NAME of h to sLogicalName
+        Set_Attribute DF_FILE_DISPLAY_NAME of h to sLogicalName
+        Function_Return h
+    End_Function
+
+    Function Col Integer iNo String sName Integer iType Integer iLen Returns tAPIColumn
+        tAPIColumn c
+        Move iNo   to c.iFieldNumber
+        Move sName to c.sFieldName
+        Move iType to c.iType
+        Move (If(iType = DF_ASCII, "ASCII", "Numeric")) to c.sType
+        Move iLen  to c.iLength
+        Move 0     to c.iPrecision
+        Function_Return c
+    End_Function
+
+    // The IntFilesTable as SubCreateIntFilesTable makes it: ID N12, IntFileName A50, IntLineText A100; index 1 ID,
+    // index 2 IntFileName, ID.
+    Procedure MakeIntFilesTable
+        Handle h
+        tAPIColumn[] aColumns
+        tAPIIndex[] aIndexes
+        tAPIRelation[] aNoRelations
+        tAPITableNameInfo Info
+        Boolean bOK
+
+        Get AddEntry "DUFTMPSLOT" "DUFTMPSLOT" to h
+        Set_Attribute DF_FILE_ROOT_NAME of h to ""
+        Set piIntFilesFileNumber of (oHost(Self)) to h
+
+        Get Col 1 "ID" DF_BCD 12            to aColumns[0]
+        Get Col 2 "IntFileName" DF_ASCII 50  to aColumns[1]
+        Get Col 3 "IntLineText" DF_ASCII 100 to aColumns[2]
+        Move 1 to aIndexes[0].iIndexNumber
+        Move 1 to aIndexes[0].IndexSegmentArray[0].iFieldNumber
+        Move "ID" to aIndexes[0].IndexSegmentArray[0].sFieldName
+        Move DF_ASCENDING to aIndexes[0].IndexSegmentArray[0].bAscending
+        Move 2 to aIndexes[1].iIndexNumber
+        Move 2 to aIndexes[1].IndexSegmentArray[0].iFieldNumber
+        Move "IntFileName" to aIndexes[1].IndexSegmentArray[0].sFieldName
+        Move DF_ASCENDING to aIndexes[1].IndexSegmentArray[0].bAscending
+        Move 1 to aIndexes[1].IndexSegmentArray[1].iFieldNumber
+        Move "ID" to aIndexes[1].IndexSegmentArray[1].sFieldName
+        Move DF_ASCENDING to aIndexes[1].IndexSegmentArray[1].bAscending
+
+        Move h                           to Info.iTableNumber
+        Move CS_IntFilesTableLogicalName to Info.sRootName
+        Move CS_IntFilesTableLogicalName to Info.sLogicalName
+        Move CS_IntFilesTableLogicalName to Info.sDisplayName
+        Move DATAFLEX_ID                 to Info.sDriverID
+        Get ApiTableUpdate of ghoDbUpdateFunctionLibrary Info aColumns aIndexes aNoRelations to bOK
+        Close DF_ALL
+        Move False to Err
+        Send Assert bOK "The IntFilesTable is made."
+    End_Procedure
+
+    Procedure WriteIntFile String sName String[] asLines
+        Integer iCh iLine
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh (psFolder(Self) + "\" + sName)
+        For iLine from 0 to (SizeOfArray(asLines) - 1)
+            Writeln channel iCh asLines[iLine]
+        Loop
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+    End_Procedure
+
+    Function IntLines String s1 String s2 String s3 Returns String[]
+        String[] asLines
+        Move s1 to asLines[0]
+        Move s2 to asLines[1]
+        If (s3 <> "") Begin
+            Move s3 to asLines[2]
+        End
+        Function_Return asLines
+    End_Function
+
+    // The lines saved for an .int file, in the order of their IDs, joined by "|".
+    Function SavedLines String sIntFileName Returns String
+        Handle h
+        String sResult sName sLine
+
+        Move "" to sResult
+        Get piIntFilesFileNumber of (oHost(Self)) to h
+        Open h
+        Clear h
+        Set_Field_Value h 2 to sIntFileName
+        Repeat
+            Vfind h 2 GT
+            If (Found) Begin
+                Get_Field_Value h 2 to sName
+                If (Trim(sName) <> sIntFileName) Begin
+                    Move False to Found
+                End
+            End
+            If (Found) Begin
+                Get_Field_Value h 3 to sLine
+                Move (sResult + Trim(sLine) + "|") to sResult
+            End
+        Until (not(Found))
+        Close h
+        Function_Return sResult
+    End_Function
+
+    Function Save Returns Boolean
+        Boolean bResult
+        String sErrorText
+        Integer iErrors
+
+        Set piErrors of (oErrors(Self)) to 0
+        Set psErrors of (oErrors(Self)) to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Move False to Err
+        Get SaveUpdateIntFiles of (phoBackup(Self)) (&sErrorText) to bResult
+        Close DF_ALL
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Function_Return bResult
+    End_Function
+
+    // The .int file of a driver table is saved line by line, under its name in small letters, and the log says so.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_Saves_The_Int_File_Of_A_Driver_Table
+        Handle h
+        Boolean bResult
+
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", "SCHEMA_NAME dbo"))
+        Get Save to bResult
+        Send Assert bResult "Saved: True."
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|SCHEMA_NAME dbo|" (SavedLines(Self, "dufib1.int")) "The lines of the file."
+        Send Assert (psLines(oLog(oHost(Self))) contains "was updated") ("The log says so:" * psLines(oLog(oHost(Self))))
+    End_Procedure
+
+    // A second run with the file unchanged saves nothing twice.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_An_Unchanged_File_Is_Not_Saved_Twice
+        Handle h
+        Boolean bResult
+
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bResult
+        Get Save to bResult
+        Send Assert bResult "The second run: True."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (SavedLines(Self, "dufib1.int")) "The lines once."
+    End_Procedure
+
+    // A file that changed since it was saved: its saved lines are replaced by the new ones.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_A_Changed_File_Is_Saved_Again
+        Handle h
+        Boolean bResult
+
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bResult
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1NEW", "SCHEMA_NAME sales"))
+        Get Save to bResult
+        Send Assert bResult "The second run: True."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1NEW|SCHEMA_NAME sales|" (SavedLines(Self, "dufib1.int")) "The new lines only."
+    End_Procedure
+
+    // Embedded tables and aliases of driver tables have no .int file of their own: nothing is saved for them.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_Leaves_Embedded_Tables_And_Aliases_Out
+        Handle hMaster hAlias hEmbedded
+        Boolean bResult
+
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to hMaster
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1A" to hAlias
+        Get AddEntry "DUFIB2" "DUFIB2" to hEmbedded
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Send WriteIntFile "DUFIB2.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB2", ""))
+        Get Save to bResult
+        Send Assert bResult "Saved: True."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (SavedLines(Self, "dufib1.int")) "The master's file once, not again for its alias."
+        Send AssertSAreEqual "" (SavedLines(Self, "dufib2.int")) "Nothing for the embedded table."
+    End_Procedure
+
+    // A driver table whose .int file is not there: an error, False, and the error text names the file.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_A_Missing_Int_File_Answers_False
+        Handle h
+        Boolean bResult
+        String sErrorText
+        Integer iErrors
+
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB2") "DUFIB2" to h
+        Set piErrors of (oErrors(Self)) to 0
+        Set psErrors of (oErrors(Self)) to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Move False to Err
+        Get SaveUpdateIntFiles of (phoBackup(Self)) (&sErrorText) to bResult
+        Close DF_ALL
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Get piErrors of (oErrors(Self)) to iErrors
+        Send AssertFalse bResult "No file: False."
+        Send Assert (iErrors > 0) "An error."
+        Send Assert (Lowercase(sErrorText) contains "dufib2.int") ("The text names the file:" * sErrorText)
+        Send AssertFalse (psLines(oLog(oHost(Self))) contains "was updated") "The log does not say it was updated."
+    End_Procedure
+
+End_Object
+
+Object oDbUpdateIntFileBackup_MoreTests3 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateIntFileBackup - the Filelist compiled into the program"
+
+    Property Handle phoBackup 0
+    Property Handle phOldErrorObject 0
+
+    // Counts the errors while the function runs.
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set piErrors to (piErrors(Self) + 1)
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    Procedure Setup
+        Handle ho
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get Create of ghoDbUpdateFunctionLibrary (RefClass(cDbUpdateIntFileBackup)) to ho
+        Set phoBackup to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        If (phoBackup(Self) <> 0) Begin
+            Send Destroy of (phoBackup(Self))
+        End
+        Set phoBackup to 0
+        Move False to Err
+    End_Procedure
+
+    Procedure _BeginCatch
+        Set piErrors of (oErrors(Self)) to 0
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Move False to Err
+    End_Procedure
+
+    Function _EndCatch Returns Integer
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Function_Return (piErrors(oErrors(Self)))
+    End_Function
+
+    // The number of the next free channel; it stays free.
+    Function _FreeChannel Returns Integer
+        Integer iCh
+        Get Seq_New_Channel to iCh
+        Send Seq_Release_Channel iCh
+        Function_Return iCh
+    End_Function
+
+    // The Filelist in the program, whole: a Filelist.cfg has 128 bytes for each table number.
+    { Published = True }
+    Procedure Test_ReadFileListResource_Reads_The_Whole_Filelist
+        UChar[] ucData
+        Integer iErrors
+
+        Send _BeginCatch
+        Get ReadFileListResource of (phoBackup(Self)) "res_EmbeddedFilelistCfg" to ucData
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors "No error."
+        Send Assert (SizeOfArray(ucData) >= 128) ("It has bytes:" * String(SizeOfArray(ucData)))
+        Send AssertIAreEqual 0 (mod(SizeOfArray(ucData), 128)) "Whole entries of 128 bytes: nothing is cut off, nothing is added."
+    End_Procedure
+
+    // The bytes as they are, line ends too: a script of the library starts with "declare @default sysname".
+    { Published = True }
+    Procedure Test_ReadFileListResource_Gives_The_Bytes_As_They_Are
+        UChar[] ucData
+        String sStart
+        Integer iByte
+        Boolean bLineEnd
+
+        Get ReadFileListResource of (phoBackup(Self)) "DropConstraintAndColumnNameMSSQL.sql" to ucData
+        For iByte from 0 to (SizeOfArray(ucData) - 2)
+            If (iByte < 24) Begin
+                Move (sStart + Character(ucData[iByte])) to sStart
+            End
+            If (ucData[iByte] = 13 and ucData[iByte + 1] = 10) Begin
+                Move True to bLineEnd
+            End
+        Loop
+        Send AssertSAreEqual "declare @default sysname" sStart "The first bytes."
+        Send Assert bLineEnd "The line ends are bytes too."
+    End_Procedure
+
+    // A resource that is not in the program: no bytes, not those of the one read before.
+    { Published = True }
+    Procedure Test_ReadFileListResource_A_Resource_That_Is_Not_There_Has_No_Bytes
+        UChar[] ucData
+        Integer iErrors
+
+        Get ReadFileListResource of (phoBackup(Self)) "res_EmbeddedFilelistCfg" to ucData
+        Send _BeginCatch
+        Get ReadFileListResource of (phoBackup(Self)) "DUFNoSuchResource" to ucData
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 (SizeOfArray(ucData)) "No bytes."
+    End_Procedure
+
+    // The channel is given back, also when there was nothing to read: the next free one is the same.
+    { Published = True }
+    Procedure Test_ReadFileListResource_Gives_Its_Channel_Back
+        UChar[] ucData
+        Integer iBefore iAfter iErrors
+
+        Get _FreeChannel to iBefore
+        Send _BeginCatch
+        Get ReadFileListResource of (phoBackup(Self)) "res_EmbeddedFilelistCfg" to ucData
+        Get ReadFileListResource of (phoBackup(Self)) "DUFNoSuchResource" to ucData
+        Get _EndCatch to iErrors
+        Get _FreeChannel to iAfter
+        Send AssertIAreEqual iBefore iAfter "The same channel is free."
+    End_Procedure
+
+End_Object
+
+Object oDbUpdateIntFileBackup_MoreTests2 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateIntFileBackup - the Filelist written from its bytes"
+
+    Property String psFolder ""
+    Property Handle phoBackup 0
+    Property Handle phOldErrorObject 0
+
+    // Counts the errors while the function runs.
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set piErrors to (piErrors(Self) + 1)
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    Procedure Setup
+        Handle ho
+        String sTemp sFolder
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFWriteFilelistTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+        Get Create of ghoDbUpdateFunctionLibrary (RefClass(cDbUpdateIntFileBackup)) to ho
+        Set phoBackup to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        String sFolder
+        Integer iVoid
+
+        If (phoBackup(Self) <> 0) Begin
+            Send Destroy of (phoBackup(Self))
+        End
+        Set phoBackup to 0
+        Get psFolder to sFolder
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFWRITEFILELISTTESTS")) Begin
+            EraseFile (sFolder + "\DUFTest.cfg")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    Function _TestFile Returns String
+        Function_Return (psFolder(Self) + "\DUFTest.cfg")
+    End_Function
+
+    // The bytes of the test's file, read back as they are, as "0,13,10,...".
+    Function _FileBytes Returns String
+        Integer iCh iByte
+        UChar[] ucData
+        String sResult
+        Move "" to sResult
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh ("binary:" + _TestFile(Self))
+        Read_Block channel iCh ucData -1
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        For iByte from 0 to (SizeOfArray(ucData) - 1)
+            Move (sResult + String(ucData[iByte]) + ",") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    Function _FileThere Returns Boolean
+        Boolean bThere
+        Get vFilePathExists (_TestFile(Self)) to bThere
+        Function_Return bThere
+    End_Function
+
+    // The bytes as they are - a Filelist is a binary file with zeros, and bytes that look like line ends - and
+    // nothing after them.
+    { Published = True }
+    Procedure Test_WriteFileListResource_Writes_The_Bytes_And_Nothing_More
+        UChar[] ucData
+        Boolean bResult
+        Move 68  to ucData[0]
+        Move 0   to ucData[1]
+        Move 13  to ucData[2]
+        Move 10  to ucData[3]
+        Move 10  to ucData[4]
+        Move 26  to ucData[5]
+        Move 255 to ucData[6]
+        Move 0   to ucData[7]
+        Get WriteFileListResource of (phoBackup(Self)) ucData (_TestFile(Self)) to bResult
+        Send Assert bResult "Written: True."
+        Send AssertSAreEqual "68,0,13,10,10,26,255,0," (_FileBytes(Self)) "The same bytes, no line end after them."
+    End_Procedure
+
+    // A longer file that is there is replaced as a whole.
+    { Published = True }
+    Procedure Test_WriteFileListResource_Replaces_A_Longer_File
+        UChar[] ucLong ucShort
+        Boolean bResult
+        Move (StringToUCharArray("AAAAAAAAAA")) to ucLong
+        Move (StringToUCharArray("BB")) to ucShort
+        Get WriteFileListResource of (phoBackup(Self)) ucLong (_TestFile(Self)) to bResult
+        Get WriteFileListResource of (phoBackup(Self)) ucShort (_TestFile(Self)) to bResult
+        Send Assert bResult "Written: True."
+        Send AssertSAreEqual "66,66," (_FileBytes(Self)) "Nothing of the old file is left."
+    End_Procedure
+
+    // No bytes (the resource is not in the program): False, and no empty Filelist is made.
+    { Published = True }
+    Procedure Test_WriteFileListResource_Without_Bytes_Writes_No_File
+        UChar[] ucNone
+        Boolean bResult
+        Move True to bResult
+        Get WriteFileListResource of (phoBackup(Self)) ucNone (_TestFile(Self)) to bResult
+        Send AssertFalse bResult "Nothing to write: False."
+        Send AssertFalse (_FileThere(Self)) "No file is made."
+    End_Procedure
+
+    // A folder that is not there: an error, and False.
+    { Published = True }
+    Procedure Test_WriteFileListResource_A_Folder_That_Is_Not_There_Is_False
+        UChar[] ucData
+        Boolean bResult
+        Handle hoErrors
+        Move 65 to ucData[0]
+        Move True to bResult
+        Move (oErrors(Self)) to hoErrors
+        Set piErrors of hoErrors to 0
+        Set phOldErrorObject to Error_Object_Id
+        Move hoErrors to Error_Object_Id
+        Get WriteFileListResource of (phoBackup(Self)) ucData (psFolder(Self) + "\NoSuchFolder\DUFTest.cfg") to bResult
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Send AssertFalse bResult "Not written: False."
+        Send Assert (piErrors(hoErrors) > 0) "An error says so."
+    End_Procedure
+
+    // The Err flag of the caller comes back: an error from before is no failure of the write, and is not lost.
+    { Published = True }
+    Procedure Test_WriteFileListResource_Gives_The_Callers_Err_Back
+        UChar[] ucData
+        Boolean bResult bErrAfter
+        Move 65 to ucData[0]
+        Move True to Err
+        Get WriteFileListResource of (phoBackup(Self)) ucData (_TestFile(Self)) to bResult
+        Move Err to bErrAfter
+        Move False to Err
+        Send Assert bResult "The write itself went well: True."
+        Send Assert bErrAfter "Err is True, as before the call."
+    End_Procedure
+
+End_Object
+
+Object oDbUpdateIntFileBackup_AutoCreateTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateIntFileBackup - the IntFilesTable made when it is missing"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property Handle phOldErrorObject 0
+    Property Handle phoProgramLibrary 0
+    Property Handle phoLibrary 0
+    Property Handle phoBackup 0
+
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Property String psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            If (iErr = DFERR_UNSUPPORTED_ATTRIBUTE) Begin
+                Procedure_Return
+            End
+            If (iErr = 98 and (Uppercase(sMsg) contains "PSDRIVERID")) Begin
+                Procedure_Return
+            End
+            Set piErrors to (piErrors(Self) + 1)
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // Stands in for the update handler.
+    Object oHost is a cObject
+        Property Integer piIntFilesFileNumber 0
+        Property Boolean Private.pbIntFilesTablesCheckDone False
+        Property String psCalls ""
+
+        Procedure StartStatusPanel String sMsg String sMsg2 Integer iSize
+        End_Procedure
+        Procedure StopStatusPanel
+        End_Procedure
+        Procedure StopForSetupError String sText
+            Set psCalls to (psCalls(Self) + "StopForSetupError|")
+        End_Procedure
+        Function pnCurrentVersionUpdate Returns Number
+            Function_Return 0
+        End_Function
+        Function phoLogFile Returns Handle
+            Function_Return (oLog(Self))
+        End_Function
+
+        Object oLog is a cObject
+            Property String psLines ""
+            Procedure LogError Number nVersion Integer iError String sText Integer iLine Boolean bError
+                Set psLines to (psLines(Self) + sText + " | ")
+            End_Procedure
+        End_Object
+    End_Object
+
+    Procedure Setup
+        Handle ho hoWorkspace h
+        String sTemp sFolder sValue
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFIntAutoTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psDataPath of hoWorkspace to sValue
+        Set psOldDataPath to sValue
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to sFolder
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+
+        // The copy is emptied: only the entries of the test are in it.
+        Move 0 to h
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+                Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+                Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+            End
+        Until (h = 0)
+
+        Set piIntFilesFileNumber of (oHost(Self)) to 777
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to False
+        Set psLines of (oLog(oHost(Self))) to ""
+        Set psCalls of (oHost(Self)) to ""
+
+        // The library object of the test, and the backup object under it. A library object makes itself
+        // ghoDbUpdateFunctionLibrary: the program's is put back.
+        Set phoProgramLibrary to ghoDbUpdateFunctionLibrary
+        Get Create of (oHost(Self)) (RefClass(cDbUpdateFunctionLibrary)) to ho
+        Set phoLibrary to ho
+        Move (phoProgramLibrary(Self)) to ghoDbUpdateFunctionLibrary
+        Get Create of ho (RefClass(cDbUpdateIntFileBackup)) to ho
+        Set phoBackup to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace
+        String sFolder
+        Integer iKey iVoid
+
+        Send Destroy of (phoBackup(Self))
+        Send Destroy of (phoLibrary(Self))
+        Move (phoProgramLibrary(Self)) to ghoDbUpdateFunctionLibrary
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFINTAUTOTESTS")) Begin
+            EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".dat")
+            EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".hdr")
+            EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".tag")
+            EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".vld")
+            EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".fd")
+            For iKey from 1 to 15
+                EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".k" + String(iKey))
+            Loop
+            EraseFile (sFolder + "\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // AutoCreateIntFilesTable, with the errors counted; their text in psErrors of oErrors.
+    Function _AutoCreate Returns Integer
+        Set piErrors of (oErrors(Self)) to 0
+        Set psErrors of (oErrors(Self)) to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Move False to Err
+        Send AutoCreateIntFilesTable of (phoBackup(Self))
+        Close DF_ALL
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Function_Return (piErrors(oErrors(Self)))
+    End_Function
+
+    Function _Log Returns String
+        Function_Return (psLines(oLog(oHost(Self))))
+    End_Function
+
+    Function _LogicalNameOf Handle h Returns String
+        String sValue
+        Get_Attribute DF_FILE_LOGICAL_NAME of h to sValue
+        Function_Return sValue
+    End_Function
+
+    // The check was done before: nothing is done - the table is not made.
+    { Published = True }
+    Procedure Test_AutoCreateIntFilesTable_Does_Nothing_When_The_Check_Was_Done
+        Integer iErrors
+
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to True
+        Get _AutoCreate to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "" (_LogicalNameOf(Self, 777)) "Slot 777 is still free."
+        Send AssertSAreEqual "" (_Log(Self)) "No log line."
+        Send AssertSAreEqual "" (psCalls(oHost(Self))) "No set-up error."
+    End_Procedure
+
+    // The table is missing: it is made in its slot, and the check is done.
+    { Published = True }
+    Procedure Test_AutoCreateIntFilesTable_Makes_The_Missing_Table
+        Integer iErrors
+        Boolean bOpen
+
+        Get _AutoCreate to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual CS_IntFilesTableLogicalName (_LogicalNameOf(Self, 777)) "The table is in slot 777."
+        Open 777
+        Get_Attribute DF_FILE_OPENED of 777 to bOpen
+        Close 777
+        Send Assert bOpen "It opens."
+        Send Assert (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The check is done."
+        Send Assert (_Log(Self) contains "was successfully created") ("The log says so:" * _Log(Self))
+        Send AssertSAreEqual "" (psCalls(oHost(Self))) "No set-up error."
+    End_Procedure
+
+    // The table is there: it is not made again, and the check is marked done.
+    { Published = True }
+    Procedure Test_AutoCreateIntFilesTable_Marks_The_Check_Done_When_The_Table_Is_There
+        Integer iErrors
+
+        Get _AutoCreate to iErrors
+        Set psLines of (oLog(oHost(Self))) to ""
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to False
+        Get _AutoCreate to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The check is done."
+        Send AssertSAreEqual "" (_Log(Self)) "No log line: nothing made."
+    End_Procedure
+
+End_Object
+
+Object oDbUpdateIntFileBackup_StubTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateIntFileBackup - the IntFilesTable made"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property Handle phOldErrorObject 0
+    Property Handle phoProgramLibrary 0
+    Property Handle phoLibrary 0
+    Property Handle phoBackup 0
+
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Property String psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            If (iErr = DFERR_UNSUPPORTED_ATTRIBUTE) Begin
+                Procedure_Return
+            End
+            If (iErr = 98 and (Uppercase(sMsg) contains "PSDRIVERID")) Begin
+                Procedure_Return
+            End
+            Set piErrors to (piErrors(Self) + 1)
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // Stands in for the update handler.
+    Object oHost is a cObject
+        Property Integer piIntFilesFileNumber 0
+        Property Boolean Private.pbIntFilesTablesCheckDone False
+        Property String psCalls ""
+
+        Procedure StartStatusPanel String sMsg String sMsg2 Integer iSize
+        End_Procedure
+        Procedure StopStatusPanel
+        End_Procedure
+        Procedure StopForSetupError String sText
+            Set psCalls to (psCalls(Self) + "StopForSetupError|")
+        End_Procedure
+        Function pnCurrentVersionUpdate Returns Number
+            Function_Return 0
+        End_Function
+        Function phoLogFile Returns Handle
+            Function_Return (oLog(Self))
+        End_Function
+
+        Object oLog is a cObject
+            Property String psLines ""
+            Procedure LogError Number nVersion Integer iError String sText Integer iLine Boolean bError
+                Set psLines to (psLines(Self) + sText + " | ")
+            End_Procedure
+        End_Object
+    End_Object
+
+    Procedure Setup
+        Handle ho hoWorkspace h
+        String sTemp sFolder sValue
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFIntTableTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psDataPath of hoWorkspace to sValue
+        Set psOldDataPath to sValue
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to sFolder
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+
+        // The copy is emptied: only the entries of the test are in it.
+        Move 0 to h
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+                Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+                Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+            End
+        Until (h = 0)
+
+        Set piIntFilesFileNumber of (oHost(Self)) to 777
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to False
+        Set psLines of (oLog(oHost(Self))) to ""
+        Set psCalls of (oHost(Self)) to ""
+
+        // The library object of the test, and the backup object under it. A library object makes itself
+        // ghoDbUpdateFunctionLibrary: the program's is put back.
+        Set phoProgramLibrary to ghoDbUpdateFunctionLibrary
+        Get Create of (oHost(Self)) (RefClass(cDbUpdateFunctionLibrary)) to ho
+        Set phoLibrary to ho
+        Move (phoProgramLibrary(Self)) to ghoDbUpdateFunctionLibrary
+        Get Create of ho (RefClass(cDbUpdateIntFileBackup)) to ho
+        Set phoBackup to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace
+        String sFolder
+        Integer iKey iVoid
+
+        Send Destroy of (phoBackup(Self))
+        Send Destroy of (phoLibrary(Self))
+        Move (phoProgramLibrary(Self)) to ghoDbUpdateFunctionLibrary
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFINTTABLETESTS")) Begin
+            EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".dat")
+            EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".hdr")
+            EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".tag")
+            EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".vld")
+            EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".fd")
+            For iKey from 1 to 15
+                EraseFile (sFolder + "\" + CS_IntFilesTableLogicalName + ".k" + String(iKey))
+            Loop
+            EraseFile (sFolder + "\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // SubCreateIntFilesTable, with the errors counted; their text in psErrors of oErrors.
+    Function _Create Handle hTable Returns Integer
+        Set piErrors of (oErrors(Self)) to 0
+        Set psErrors of (oErrors(Self)) to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Move False to Err
+        Send SubCreateIntFilesTable of (phoBackup(Self)) hTable
+        Close DF_ALL
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Function_Return (piErrors(oErrors(Self)))
+    End_Function
+
+    Function _Log Returns String
+        Function_Return (psLines(oLog(oHost(Self))))
+    End_Function
+
+    // The table in its slot: its columns, as "name type length", and its indexes, as their field numbers.
+    { Published = True }
+    Procedure Test_SubCreateIntFilesTable_Makes_The_Table_With_Its_Indexes
+        Handle h
+        Integer iErrors iColumns iIndexes iSegments iType iLength iField1 iField2
+        String sLogicalName sName2 sName3
+        Boolean bOpen
+
+        Move 777 to h
+        Get _Create h to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Open h
+        Get_Attribute DF_FILE_OPENED of h to bOpen
+        Send Assert bOpen "The table opens."
+        If (bOpen) Begin
+            Get_Attribute DF_FILE_LOGICAL_NAME   of h to sLogicalName
+            Get_Attribute DF_FILE_NUMBER_FIELDS  of h to iColumns
+            Get_Attribute DF_FIELD_NAME          of h 2 to sName2
+            Get_Attribute DF_FIELD_NAME          of h 3 to sName3
+            Get_Attribute DF_FIELD_TYPE          of h 3 to iType
+            Get_Attribute DF_FIELD_LENGTH        of h 3 to iLength
+            Get_Attribute DF_FILE_LAST_INDEX_NUMBER of h to iIndexes
+            Get_Attribute DF_INDEX_NUMBER_SEGMENTS of h 2 to iSegments
+            Get_Attribute DF_INDEX_SEGMENT_FIELD of h 2 1 to iField1
+            Get_Attribute DF_INDEX_SEGMENT_FIELD of h 2 2 to iField2
+            Close h
+            Send AssertSAreEqual CS_IntFilesTableLogicalName sLogicalName "Its logical name."
+            Send AssertIAreEqual 3 iColumns "Three columns."
+            Send AssertSAreEqual "INTFILENAME" (Uppercase(sName2)) "Column 2."
+            Send AssertSAreEqual "INTLINETEXT" (Uppercase(sName3)) "Column 3."
+            Send AssertIAreEqual DF_ASCII iType "Column 3 is ASCII."
+            Send AssertIAreEqual 100 iLength "Column 3 is 100 long."
+            Send AssertIAreEqual 2 iIndexes "Two indexes."
+            Send AssertIAreEqual 2 iSegments "Index 2 has two segments."
+            Send AssertIAreEqual 2 iField1 "Index 2: IntFileName first."
+            Send AssertIAreEqual 1 iField2 "Index 2: then ID."
+        End
+        Send Assert (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The check is done."
+        Send Assert (_Log(Self) contains "was successfully created") ("The log says so:" * _Log(Self))
+    End_Procedure
+
+    // The table is there already: nothing is done - no log line, and the table is not made again.
+    { Published = True }
+    Procedure Test_SubCreateIntFilesTable_A_Table_That_Is_There_Is_Left_Alone
+        Handle h
+        Integer iErrors
+
+        Move 777 to h
+        Get _Create h to iErrors
+        Set psLines of (oLog(oHost(Self))) to ""
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to False
+        Get _Create h to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "" (_Log(Self)) "No log line: nothing made."
+        Send AssertFalse (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The flag is left as it was."
+    End_Procedure
+
+End_Object
+
+Object oDbUpdateIntFileBackup_MoreTests is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateIntFileBackup - the check of the .int files before an update"
+
+    Property String psFolder ""
+    Property String psOldFilelistName ""
+    Property String psOldOpenPath ""
+    Property String psOldDataPath ""
+    Property String psOldFileList ""
+    Property Handle phOldErrorObject 0
+    Property Handle phoProgramLibrary 0
+    Property Handle phoLibrary 0
+    Property Handle phoBackup 0
+    Property String psOldDdSrcPath ""
+
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Property String psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            If (iErr = DFERR_UNSUPPORTED_ATTRIBUTE) Begin
+                Procedure_Return
+            End
+            If (iErr = 98 and (Uppercase(sMsg) contains "PSDRIVERID")) Begin
+                Procedure_Return
+            End
+            Set piErrors to (piErrors(Self) + 1)
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // Stands in for the update handler.
+    Object oHost is a cObject
+        Property Integer piIntFilesFileNumber 0
+        Property Boolean Private.pbIntFilesTablesCheckDone True
+        Property Boolean pbCheckIntFiles True
+        Property String psCalls ""
+
+        Procedure StartStatusPanel String sMsg String sMsg2 Integer iSize
+        End_Procedure
+        Procedure StopStatusPanel
+        End_Procedure
+        Procedure StopForSetupError String sText
+            Set psCalls to (psCalls(Self) + "StopForSetupError|")
+        End_Procedure
+        // The end of a check that went wrong: the program would stop here.
+        Procedure Exit_Application
+            Set psCalls to (psCalls(Self) + "Exit_Application|")
+        End_Procedure
+        Function pnCurrentVersionUpdate Returns Number
+            Function_Return 0
+        End_Function
+        // The handler's own: the lines that are not blank.
+        Function RemoveBlankLines String[] asIntFile Returns String[]
+            String[] asLines
+            Integer iLine
+            For iLine from 0 to (SizeOfArray(asIntFile) - 1)
+                If (Trim(asIntFile[iLine]) <> "") Begin
+                    Move (Trim(asIntFile[iLine])) to asLines[SizeOfArray(asLines)]
+                End
+            Loop
+            Function_Return asLines
+        End_Function
+        Function phoLogFile Returns Handle
+            Function_Return (oLog(Self))
+        End_Function
+
+        Object oLog is a cObject
+            Property String psLines ""
+            Procedure LogError Number nVersion Integer iError String sText Integer iLine Boolean bError
+                Set psLines to (psLines(Self) + sText + " | ")
+            End_Procedure
+        End_Object
+    End_Object
+
+    Procedure Setup
+        Handle ho hoWorkspace h
+        String sTemp sFolder sValue
+
+        If (ghoDbUpdateFunctionLibrary = 0) Begin
+            Get Create (RefClass(cDbUpdateFunctionLibrary)) to ho
+        End
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Close DF_ALL
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFIntCheckTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+
+        Get_Attribute DF_FILELIST_NAME to sValue
+        Set psOldFilelistName to sValue
+        Get_Attribute DF_OPEN_PATH to sValue
+        Set psOldOpenPath to sValue
+        Get psDataPath of hoWorkspace to sValue
+        Set psOldDataPath to sValue
+        Get psFileList of hoWorkspace to sValue
+        Set psOldFileList to sValue
+        Get psDdSrcPath of hoWorkspace to sValue
+        Set psOldDdSrcPath to sValue
+        // No DdSrc folder: the client-machine way, where .int files are not read into the IntFilesTable.
+        Set psDdSrcPath of hoWorkspace to (sFolder + "\NoDdSrc")
+
+        CopyFile (psOldFileList(Self)) to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_FILELIST_NAME to (sFolder + "\Filelist.cfg")
+        Set_Attribute DF_OPEN_PATH     to sFolder
+        Set psDataPath of hoWorkspace  to sFolder
+        Set psFileList of hoWorkspace  to (sFolder + "\Filelist.cfg")
+
+        // The copy is emptied: only the entries of the test are in it.
+        Move 0 to h
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+                Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+                Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+            End
+        Until (h = 0)
+
+        Send MakeIntFilesTable
+        Set psLines of (oLog(oHost(Self))) to ""
+        Set psCalls of (oHost(Self)) to ""
+
+        // The library object of the test, and the backup object under it. A library object makes itself
+        // ghoDbUpdateFunctionLibrary: the program's is put back.
+        Set phoProgramLibrary to ghoDbUpdateFunctionLibrary
+        Get Create of (oHost(Self)) (RefClass(cDbUpdateFunctionLibrary)) to ho
+        Set phoLibrary to ho
+        Move (phoProgramLibrary(Self)) to ghoDbUpdateFunctionLibrary
+        Get Create of ho (RefClass(cDbUpdateIntFileBackup)) to ho
+        Set phoBackup to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Handle hoWorkspace
+        String sFolder
+        Integer iKey iVoid
+
+        Send Destroy of (phoBackup(Self))
+        Send Destroy of (phoLibrary(Self))
+        Move (phoProgramLibrary(Self)) to ghoDbUpdateFunctionLibrary
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILELIST_NAME to (psOldFilelistName(Self))
+        Set_Attribute DF_OPEN_PATH     to (psOldOpenPath(Self))
+        Set psDataPath of hoWorkspace  to (psOldDataPath(Self))
+        Set psFileList of hoWorkspace  to (psOldFileList(Self))
+        Set psDdSrcPath of hoWorkspace to (psOldDdSrcPath(Self))
+
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFINTCHECKTESTS")) Begin
+            EraseFile (sFolder + "\IntFilesTable.dat")
+            EraseFile (sFolder + "\IntFilesTable.hdr")
+            EraseFile (sFolder + "\IntFilesTable.tag")
+            EraseFile (sFolder + "\IntFilesTable.vld")
+            EraseFile (sFolder + "\IntFilesTable.fd")
+            For iKey from 1 to 15
+                EraseFile (sFolder + "\IntFilesTable.k" + String(iKey))
+            Loop
+            EraseFile (sFolder + "\DUFIB1.int")
+            EraseFile (sFolder + "\DUFIB2.int")
+            EraseFile (sFolder + "\" + CS_FilelistBackupFile)
+            EraseFile (sFolder + "\DUFIB1.cch")
+            EraseFile (sFolder + "\Missing.cfg")
+            EraseFile (sFolder + "\Filelist.cfg")
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    Function AddEntry String sRootName String sLogicalName Returns Handle
+        Handle h
+        String sRoot
+        Move 500 to h
+        Repeat
+            Increment h
+            Get_Attribute DF_FILE_ROOT_NAME of h to sRoot
+        Until (sRoot = "" or h > 4000)
+        Set_Attribute DF_FILE_ROOT_NAME    of h to sRootName
+        Set_Attribute DF_FILE_LOGICAL_NAME of h to sLogicalName
+        Set_Attribute DF_FILE_DISPLAY_NAME of h to sLogicalName
+        Function_Return h
+    End_Function
+
+    Function Col Integer iNo String sName Integer iType Integer iLen Returns tAPIColumn
+        tAPIColumn c
+        Move iNo   to c.iFieldNumber
+        Move sName to c.sFieldName
+        Move iType to c.iType
+        Move (If(iType = DF_ASCII, "ASCII", "Numeric")) to c.sType
+        Move iLen  to c.iLength
+        Move 0     to c.iPrecision
+        Function_Return c
+    End_Function
+
+    // The IntFilesTable as SubCreateIntFilesTable makes it: ID N12, IntFileName A50, IntLineText A100; index 1 ID,
+    // index 2 IntFileName, ID.
+    Procedure MakeIntFilesTable
+        Handle h
+        tAPIColumn[] aColumns
+        tAPIIndex[] aIndexes
+        tAPIRelation[] aNoRelations
+        tAPITableNameInfo Info
+        Boolean bOK
+
+        Get AddEntry "DUFTMPSLOT" "DUFTMPSLOT" to h
+        Set_Attribute DF_FILE_ROOT_NAME of h to ""
+        Set piIntFilesFileNumber of (oHost(Self)) to h
+
+        Get Col 1 "ID" DF_BCD 12            to aColumns[0]
+        Get Col 2 "IntFileName" DF_ASCII 50  to aColumns[1]
+        Get Col 3 "IntLineText" DF_ASCII 100 to aColumns[2]
+        Move 1 to aIndexes[0].iIndexNumber
+        Move 1 to aIndexes[0].IndexSegmentArray[0].iFieldNumber
+        Move "ID" to aIndexes[0].IndexSegmentArray[0].sFieldName
+        Move DF_ASCENDING to aIndexes[0].IndexSegmentArray[0].bAscending
+        Move 2 to aIndexes[1].iIndexNumber
+        Move 2 to aIndexes[1].IndexSegmentArray[0].iFieldNumber
+        Move "IntFileName" to aIndexes[1].IndexSegmentArray[0].sFieldName
+        Move DF_ASCENDING to aIndexes[1].IndexSegmentArray[0].bAscending
+        Move 1 to aIndexes[1].IndexSegmentArray[1].iFieldNumber
+        Move "ID" to aIndexes[1].IndexSegmentArray[1].sFieldName
+        Move DF_ASCENDING to aIndexes[1].IndexSegmentArray[1].bAscending
+
+        Move h                           to Info.iTableNumber
+        Move CS_IntFilesTableLogicalName to Info.sRootName
+        Move CS_IntFilesTableLogicalName to Info.sLogicalName
+        Move CS_IntFilesTableLogicalName to Info.sDisplayName
+        Move DATAFLEX_ID                 to Info.sDriverID
+        Get ApiTableUpdate of ghoDbUpdateFunctionLibrary Info aColumns aIndexes aNoRelations to bOK
+        Close DF_ALL
+        Move False to Err
+        Send Assert bOK "The IntFilesTable is made."
+    End_Procedure
+
+    Procedure WriteIntFile String sName String[] asLines
+        Integer iCh iLine
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh (psFolder(Self) + "\" + sName)
+        For iLine from 0 to (SizeOfArray(asLines) - 1)
+            Writeln channel iCh asLines[iLine]
+        Loop
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+    End_Procedure
+
+    Function IntLines String s1 String s2 String s3 Returns String[]
+        String[] asLines
+        Move s1 to asLines[0]
+        Move s2 to asLines[1]
+        If (s3 <> "") Begin
+            Move s3 to asLines[2]
+        End
+        Function_Return asLines
+    End_Function
+
+    // The lines saved for an .int file, in the order of their IDs, joined by "|".
+    Function SavedLines String sIntFileName Returns String
+        Handle h
+        String sResult sName sLine
+
+        Move "" to sResult
+        Get piIntFilesFileNumber of (oHost(Self)) to h
+        Open h
+        Clear h
+        Set_Field_Value h 2 to sIntFileName
+        Repeat
+            Vfind h 2 GT
+            If (Found) Begin
+                Get_Field_Value h 2 to sName
+                If (Trim(sName) <> sIntFileName) Begin
+                    Move False to Found
+                End
+            End
+            If (Found) Begin
+                Get_Field_Value h 3 to sLine
+                Move (sResult + Trim(sLine) + "|") to sResult
+            End
+        Until (not(Found))
+        Close h
+        Function_Return sResult
+    End_Function
+
+    Function Save Returns Boolean
+        Boolean bResult
+        String sErrorText
+        Integer iErrors
+
+        Set piErrors of (oErrors(Self)) to 0
+        Set psErrors of (oErrors(Self)) to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Move False to Err
+        Get SaveUpdateIntFiles of (phoBackup(Self)) (&sErrorText) to bResult
+        Close DF_ALL
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Function_Return bResult
+    End_Function
+
+    // The lines of a file in the test folder, joined by "|"; "missing" when it is not there.
+    Function _FileLines String sName Returns String
+        Integer iCh
+        String sLine sResult
+        Boolean bEof
+
+        If (vFilePathExists(psFolder(Self) + "\" + sName) = False) Begin
+            Function_Return "missing"
+        End
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh (psFolder(Self) + "\" + sName)
+        Repeat
+            Readln channel iCh sLine
+            Move (SeqEof) to bEof
+            If (bEof = False or sLine <> "") Begin
+                Move (sResult + sLine + "|") to sResult
+            End
+        Until (bEof)
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Function_Return sResult
+    End_Function
+
+    // Runs the check with the test's error object; the number of errors is in piErrors of oErrors.
+    Procedure _Check
+        Set piErrors of (oErrors(Self)) to 0
+        Set psErrors of (oErrors(Self)) to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Move False to Err
+        Send CheckIntFilesIntegrity of (phoBackup(Self))
+        Close DF_ALL
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+    End_Procedure
+
+    Function _Calls Returns String
+        Function_Return (psCalls(oHost(Self)))
+    End_Function
+
+    // pbCheckIntFiles False: nothing is checked - not even the backup copy of Filelist.cfg is made.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_Switched_Off_Does_Nothing
+        Set pbCheckIntFiles of (oHost(Self)) to False
+        Send _Check
+        Set pbCheckIntFiles of (oHost(Self)) to True
+        Send AssertSAreEqual "missing" (_FileLines(Self, CS_FilelistBackupFile)) "No backup copy of Filelist.cfg."
+        Send AssertSAreEqual "" (_Calls(Self)) "Nothing called."
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // All in order: a backup copy of Filelist.cfg is made, the .int file is left as it is, the program goes on.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_All_In_Order_Makes_The_Backup_Copy_Of_The_Filelist
+        Handle h
+        Boolean bSaved
+
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bSaved
+        Send _Check
+        Send Assert bSaved "The .int file was saved first."
+        Send Assert (_FileLines(Self, CS_FilelistBackupFile) <> "missing") "The backup copy of Filelist.cfg is made."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (_FileLines(Self, "DUFIB1.int")) "The .int file is as it was."
+        Send AssertFalse (_Calls(Self) contains "Exit_Application") ("The program goes on:" * _Calls(Self))
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // An .int file that is gone is written again from its lines saved in the IntFilesTable.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_Writes_A_Missing_Int_File_From_Its_Saved_Lines
+        Handle h
+        Boolean bSaved
+
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", "SCHEMA_NAME dbo"))
+        Get Save to bSaved
+        EraseFile (psFolder(Self) + "\DUFIB1.int")
+        Send _Check
+        Send Assert bSaved "The .int file was saved first."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|SCHEMA_NAME dbo|" (_FileLines(Self, "DUFIB1.int")) "The .int file is there again, with its lines."
+        Send AssertFalse (_Calls(Self) contains "Exit_Application") ("The program goes on:" * _Calls(Self))
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // On a development machine - its DdSrc folder is there - an .int file not saved yet is saved in the IntFilesTable.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_On_A_Development_Machine_Saves_The_Int_File
+        Handle h
+
+        Set psDdSrcPath of (phoWorkspace(ghoApplication)) to (psFolder(Self))
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Send _Check
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (SavedLines(Self, "dufib1.int")) "The lines are saved."
+        Send AssertFalse (_Calls(Self) contains "Exit_Application") ("The program goes on:" * _Calls(Self))
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // Filelist.cfg is gone: it is made again from its backup copy beside it.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_Makes_A_Missing_Filelist_From_Its_Backup_Copy
+        String sFolder
+
+        Get psFolder to sFolder
+        CopyFile (sFolder + "\Filelist.cfg") to (sFolder + "\" + CS_FilelistBackupFile)
+        // The workspace's Filelist is one that is not there; the runtime goes on with the copy it has open.
+        Set psFileList of (phoWorkspace(ghoApplication)) to (sFolder + "\Missing.cfg")
+        Send _Check
+        Send Assert (vFilePathExists(sFolder + "\Missing.cfg")) "Filelist.cfg is made from the backup copy."
+        Send AssertFalse (_Calls(Self) contains "Exit_Application") ("The program goes on:" * _Calls(Self))
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+End_Object

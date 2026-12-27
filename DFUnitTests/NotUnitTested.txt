@@ -1,0 +1,15 @@
+﻿_SqlUtilExecuteEmbeddedScript // it connects to the database server (SqlConnect) before it checks anything: it needs a server and a login
+InitDatabaseUpdate // the start of a whole update run of a cDbUpdateHandler: a YesNo_Box unless silent, the DbUpdateLock.ucf lock, Close DF_ALL DF_PERMANENT, the backup, and DUFStop ends the program
+RecreateAllIntFiles // it sets DF_DRIVER_IGNORE_UCASE_SUPPORT of the library's SQL driver before it looks at a table: error 4285 with the embedded driver, 12321 with MSSQLDRV without a SQL client and login; then it opens tables and has the driver make .int files
+Cleanup // the private end of a whole update run of a cDbUpdateHandler, sent by its End_Construct_Object (making a handler runs a whole update): it creates the version table in Filelist.cfg, writes the log, releases the user-count lock, and ends in an Info_Box, Exit_Application or DUFEndProgram
+EnumerateDatabasesEncrypt // it connects to the database server (SQLConnect) before it checks anything: it needs a server and a login
+UtilStructureSqlAttributes // it sets the login, recnum, owner and table spaces of an SQL table inside its restructure (Structure_Start with an SQL driver): it needs a server and a login
+RestoreIntFiles // it asks with a YesNo_Box first (and an Info_Box when the IntFilesTable is missing), and the run waits for a click
+AutoCreateDbVersionTable // a method of cDbUpdateHandler only, and making a handler runs a whole update: its Construct_Object registers with the user-count lock files and takes Error_Object_Id, and its End_Construct_Object sends OnCreate and Cleanup
+_UtilShowErrorList // it opens SQLErrorLog.txt in the workspace's Home folder with Runprogram Shell (Notepad) whenever there is an error to show; with none it only writes an empty file there
+SetAllIndexesToBatch // it requires a real table and rewrites its index structure; no safe isolated table is available to this fixture
+MinMSSQLDRV_And_ClientVersion // it loads the MSSQLDRV driver and answers with this computer's driver and SQL client versions (error 12321 without an SQL client); a version too low shows a Stop_Box and can end the program
+Activate // of the Status_Panel object in ProcessStatusPanel.pkg: it does nothing but show the status window and put its size right
+DUFFinishPlan // the end of a plan-only run: its last line is the global DUFEndProgram, which ends the program at once (TerminateProcess); a global method cannot be taken over by a stand-in (error 4390)
+ShowErrorLog // it opens the log file in Windows' editor or psEditorProgram (Runprogram), and shows an Info_Box when there is no log file: there is no third way through it
+Mouse_Click // of cDUFRichEdit: all it does is start Explorer on the file named in the line clicked (vShellExecute, a global method no stand-in can take over); in every other case it does nothing a test could see

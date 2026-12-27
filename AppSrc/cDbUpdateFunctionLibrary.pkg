@@ -75,7 +75,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         String sCreateDatabaseKeyWord sSelectFromWhereName sCollation sCollateKeyWord
         Handle hConnection hStmt hoSQLManager
         Integer iFetchResult iDbType
-        Boolean bOK bExists bClosed
+        Boolean bOK bExists bClosed bCreated
 
         Get piDbType to iDbType
         If (iDbType <> EN_DbTypeMSSQL and iDbType <> EN_DbTypeDB2 and iDbType <> EN_DbTypeMySQL and iDbType <> EN_DbTypePostgre) Begin
@@ -111,6 +111,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         End
 
         Get psCollation to sCollation
+        Move True to bCreated
 
         Case Begin
             Case (sDriverID = MSSQLDRV_ID)
@@ -158,12 +159,12 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 // ToDo: How should this be set/checked?
                 SQLIncludeScriptFile ..\Scripts\CreateMySQLDatabase.sql as CreateMySQLDatabase.sql
                 // ToDo: this fails, but the SQL script works in MySQL.
-                Get _SqlUtilCreateDatabaseByScript "CreateMySQLDatabase.sql" sDatabase to bOK
+                Get _SqlUtilCreateDatabaseByScript "CreateMySQLDatabase.sql" sDatabase to bCreated
                 Case Break
 
             Case (iDbType = EN_DbTypePostgre and sDriverID = ODBC_DRV_ID)
                 SQLIncludeScriptFile ..\Scripts\CreatePostgreSQLDatabase.sql as CreatePostgreSQLDatabase.sql
-                Get _SqlUtilCreateDatabaseByScript "CreatePostgreSQLDatabase.sql" sDatabase to bOK
+                Get _SqlUtilCreateDatabaseByScript "CreatePostgreSQLDatabase.sql" sDatabase to bCreated
                 Case Break
 
             Case Else
@@ -175,12 +176,13 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             Send SqlDisconnect of hConnection
         End
 
-        If (Err = False) Begin
+        // The script can fail without an error: its answer counts too.
+        If (Err = False and bCreated = True) Begin
             Send LogError ("The Database:" * String(sDatabase) * "was created successfully for driver:" * String(sDriverID)) False
         End
         // If used in e.g. the cDbUpdateHandler we want to change the login database name to
         // the one we just created.
-        If (bUpdateConnectionString = True and Err = False) Begin
+        If (bUpdateConnectionString = True and Err = False and bCreated = True) Begin
             Set psDatabase to sDatabase
             //...and perhaps also the SQLConnections.ini file setting.
             If (bPermanantly = True) Begin
@@ -190,10 +192,10 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             End
         End
 
-        If (Err = False) Begin
+        If (Err = False and bCreated = True) Begin
             Send ResetFillSQLTables
         End
-        Function_Return (Err = False)
+        Function_Return (Err = False and bCreated = True)
     End_Function
 
     // Backs up an SQL database to a folder of choice. If no path is passed the SQL default backup folder
@@ -287,7 +289,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 // The name goes into every line: the placeholder is not in the first one. (Only line 0 was looked at.)
                 For iLine from 0 to (SizeOfArray(SQLScriptArray.sSQLScriptArray) - 1)
                     Move SQLScriptArray.sSQLScriptArray[iLine] to sStatement
-                    Move (Replaces("DATABASE_NAME_XXX", sStatement, sDatabase)) to SQLScriptArray.sSQLScriptArray[iLine]
+                    Move (Replaces("DATABASE_NAME_XXX", sStatement, Replaces("'", sDatabase, "''"))) to SQLScriptArray.sSQLScriptArray[iLine]
                 Loop
                 Get _SqlUtilExecuteEmbeddedScript SQLScriptArray sDriverID False "" bShowProgress to bOK
                 Case Break
@@ -478,6 +480,8 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         // ALTER DATABASE [database] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
         // ALTER DATABASE [database] COLLATE SQL_1xCompat_CP850_CI_AS;
         // ALTER DATABASE [database] SET MULTI_USER;
+        // The database name in brackets for MS SQL, as SqlDatabaseCreate writes it: a blank in it is no problem.
+        Move (SqlQuotedName(Self, iDbType, sDatabase)) to sDatabase
         Move (              sAlterDatabaseKeyWord  * String(sDatabase) * String(sSet) * String(sSingle_User) * String(sWith) * String(sRollback) * String(sImmediate)) to sSQL
         Move (sSQL * String(sAlterDatabaseKeyWord) * String(sDatabase) * String(sCollateKeyWord) * String(sSQLCollation)) to sSQL
 
@@ -901,6 +905,8 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Boolean bRetval bSQLDriver
         Integer iCurrErr iDbType
 
+        // Kept first: Get psDriverID sets Err to False.
+        Move Err to iCurrErr
         Move False to bRetval
         Get piDbType to iDbType
         Get psDriverID to sDriverID
@@ -910,7 +916,6 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         End
         Move (Replaces("'", sColumnValue, "''")) to sColumnValue
 
-        Move Err to iCurrErr
         Move False to Err
         Get _SqlFindKeyWord CI_SQLUpdate       to sUpdate
         Get _SqlFindKeyWord CI_SQLSet          to sSet
@@ -1014,13 +1019,15 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         String sDriverID
         Integer iDataType
 
+        // Before psDriverID: that clears Err.
+        Move Err to bErr
         Get psDriverID to sDriverID
         Get IsSQLDriver sDriverID to bIsSQLDriver
         If (bIsSQLDriver = False) Begin
+            Move bErr to Err
             Function_Return False
         End
 
-        Move Err to bErr
         Move False to Err
 
         // There seems to be a problem with the ODBC_DRV driver that sometimes
@@ -1042,13 +1049,15 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Boolean bOK bErr bCurrentState bOpen bIsSQLDriver
         String sDriverID
 
+        // Before psDriverID: that clears Err.
+        Get _ErrKeep to bErr
         Get psDriverID to sDriverID
         Get IsSQLDriver sDriverID to bIsSQLDriver
         If (bIsSQLDriver = False) Begin
+            Get _ErrGiveBack bErr to bOK
             Function_Return False
         End
 
-        Get _ErrKeep to bErr
         Get_Attribute DF_FIELD_NULL_ALLOWED of hTable iColumn to bCurrentState
         If (bNullable = bCurrentState) Begin
             Get _ErrGiveBack bErr to bOK
@@ -1820,21 +1829,28 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 Get_Attribute DF_FILE_LOGICAL_NAME of hTable to sLogicalName
                 Move (Uppercase(sRootName)) to sVal
                 If (sVal contains MSSQLDRV_ID or sVal contains DB2_DRV_ID or sVal contains ODBC_DRV_ID) Begin
+                    // The driver is found whatever its letter case, so it is taken out by its position.
                     // Prefixes:
-                    Move (Replace((MSSQLDRV_ID + ":"), sRootName, "")) to sRootName
-                    Move (Replace((DB2_DRV_ID  + ":"), sRootName, "")) to sRootName
-                    Move (Replace((ODBC_DRV_ID + ":"), sRootName, "")) to sRootName
+                    If (Uppercase(sRootName) contains (MSSQLDRV_ID + ":")) ;
+                        Move (Remove(sRootName, Pos((MSSQLDRV_ID + ":"), Uppercase(sRootName)), Length((MSSQLDRV_ID + ":")))) to sRootName
+                    If (Uppercase(sRootName) contains (DB2_DRV_ID + ":")) ;
+                        Move (Remove(sRootName, Pos((DB2_DRV_ID + ":"), Uppercase(sRootName)), Length((DB2_DRV_ID + ":")))) to sRootName
+                    If (Uppercase(sRootName) contains (ODBC_DRV_ID + ":")) ;
+                        Move (Remove(sRootName, Pos((ODBC_DRV_ID + ":"), Uppercase(sRootName)), Length((ODBC_DRV_ID + ":")))) to sRootName
                     // Suffixes:
-                    Move (Replace(("." + MSSQLDRV_ID), sRootName, "")) to sRootName
-                    Move (Replace(("." + DB2_DRV_ID),  sRootName, "")) to sRootName
-                    Move (Replace(("." + ODBC_DRV_ID), sRootName, "")) to sRootName
+                    If (Uppercase(sRootName) contains ("." + MSSQLDRV_ID)) ;
+                        Move (Remove(sRootName, Pos(("." + MSSQLDRV_ID), Uppercase(sRootName)), Length(("." + MSSQLDRV_ID)))) to sRootName
+                    If (Uppercase(sRootName) contains ("." + DB2_DRV_ID)) ;
+                        Move (Remove(sRootName, Pos(("." + DB2_DRV_ID), Uppercase(sRootName)), Length(("." + DB2_DRV_ID)))) to sRootName
+                    If (Uppercase(sRootName) contains ("." + ODBC_DRV_ID)) ;
+                        Move (Remove(sRootName, Pos(("." + ODBC_DRV_ID), Uppercase(sRootName)), Length(("." + ODBC_DRV_ID)))) to sRootName
 
                     // Change Filelist entry:
                     Set_Attribute DF_FILE_ROOT_NAME of hTable          to sRootName
 
                     Move (Lowercase(sDisplayName)) to sVal
                     If (sVal contains "dbo.") Begin
-                        Move (Replace("dbo.", sDisplayName, ""))       to sDisplayName
+                        Move (Remove(sDisplayName, Pos("dbo.", sVal), Length("dbo."))) to sDisplayName
 
                         // Change Filelist entry:
                         Set_Attribute DF_FILE_DISPLAY_NAME of hTable   to sDisplayName
@@ -1862,8 +1878,9 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Repeat
             Get_Attribute DF_FILE_NEXT_USED of hTable to hTable
             If (hTable > 0) Begin
-                Get_Attribute DF_FILE_DRIVER of hTable to sDriverID
-                If (sDriverID = MSSQLDRV_ID or sDriverID = DB2_DRV_ID or sDriverID = ODBC_DRV_ID) Begin
+                // The driver its .int file names, "" without one: a closed table cannot be asked for DF_FILE_DRIVER.
+                Get UtilIntFileDriver hTable to sDriverID
+                If (sDriverID = "" or sDriverID = MSSQLDRV_ID or sDriverID = DB2_DRV_ID or sDriverID = ODBC_DRV_ID) Begin
                     Get_Attribute DF_FILE_ROOT_NAME of hTable to sRoot
                     If (Uppercase(sRoot) contains ".INT" or Uppercase(sRoot) contains MSSQLDRV_ID or Uppercase(sRoot) contains DB2_DRV_ID or Uppercase(sRoot) contains ODBC_DRV_ID) Begin
                         Open hTable
@@ -2584,7 +2601,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     // and pbContinueOnError is False, the new SQL table is kept under another name - the logical name with a GUID,
     // as far as it fits - and an error says so; its Filelist entry is not changed.
     Function UtilTableCopyDataOrSetAside Handle hTable String sPhysicalName String sRootName String sDriverID String sLogicalName Returns Boolean
-        Boolean bOK bContinueOnError
+        Boolean bOK bContinueOnError bRenamed
         String sGUIDName
 
         Get ApiTableCopyData hTable sPhysicalName sRootName sDriverID to bOK
@@ -2593,7 +2610,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         End
         If (bOK = False and bContinueOnError = False) Begin
             Get SQLUtilGUIDTempTableName sLogicalName to sGUIDName
-            Get SqlTableRename hTable sLogicalName sGUIDName to bOK
+            Get SqlTableRename hTable sLogicalName sGUIDName to bRenamed
             Error DFERR_PROGRAM ("Copying of" * sLogicalName * " data failed due to bad data. Either duplicate records and/or bad e.g Date/DateTime data. The SQL table was renamed to:" * String(sGUIDName) * "and its Filelist.cfg entry was NOT changed.")
         End
         Function_Return bOK
@@ -2616,7 +2633,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Handle hToTable hoLogFile
         Boolean bOK bExists bOpened bDAWDriver bIsAlias
         String sPhysicalName sRootName sLogicalName sDisplayName sConnectionID sConnectionString
-        String sANSI_OEM sSchema sDatabase sWarning
+        String sANSI_OEM sSchema sDatabase sWarning sDriverFrom
         tSQLConnection SQLConnection
         
         // ToDo: Remake logic. Instead create the new table!?
@@ -2742,17 +2759,22 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
 
         Move False to Err
 
-        Get _StructureWorkFolder hToTable to sWorkFolder
-        Structure_Start hToTable sDriverID
-            Structure_Copy hTable to hToTable
-            Set_Attribute DF_FILE_PHYSICAL_NAME of hToTable to sPhysicalName
+        // An embedded table stays the table it is for the DataFlex driver. (A new one was made under its name, in the
+        // same folder: its records were gone.)
+        Get_Attribute DF_FILE_DRIVER of hTable to sDriverFrom
+        If (sDriverID <> DATAFLEX_ID or sDriverFrom <> DATAFLEX_ID) Begin
+            Get _StructureWorkFolder hToTable to sWorkFolder
+            Structure_Start hToTable sDriverID
+                Structure_Copy hTable to hToTable
+                Set_Attribute DF_FILE_PHYSICAL_NAME of hToTable to sPhysicalName
 
-            If (sDriverID <> DATAFLEX_ID) Begin
-                Send UtilStructureSqlAttributes hToTable sDriverID bUseConnectionID SQLConnection sSchema bRecnum
-            End
+                If (sDriverID <> DATAFLEX_ID) Begin
+                    Send UtilStructureSqlAttributes hToTable sDriverID bUseConnectionID SQLConnection sSchema bRecnum
+                End
 
-            Set Action_Text of ghoStatusPanel to "Restructures table..."
-        Structure_End hToTable DF_STRUCTEND_OPT_NONE sWorkFolder ghoDbUpdateHandler
+                Set Action_Text of ghoStatusPanel to "Restructures table..."
+            Structure_End hToTable DF_STRUCTEND_OPT_NONE sWorkFolder ghoDbUpdateHandler
+        End
         Set Action_Text of ghoStatusPanel to ""
 
         Move (not(Err)) to bOK
@@ -3990,10 +4012,11 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 Create_Index hTable at iIndex
                 Set_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex to 1
                 Set_Attribute DF_INDEX_SEGMENT_FIELD   of hTable iIndex 1 to iColumn
-                Set_Attribute DF_FILE_PRIMARY_INDEX    of hTable iIndex to 1
 
                 // If we have an identity table - we must create a primary_key table.
+                // (An embedded table has no primary index: setting it is an error.)
                 If (bIsSqlTable = True) Begin
+                    Set_Attribute DF_FILE_PRIMARY_INDEX    of hTable iIndex to 1
                     Set_Attribute DF_INDEX_SQL_PRIMARY_KEY of hTable iIndex to True
                     Set_Attribute DF_FIELD_IS_IDENTITY of hTable iColumn to True
                 End
@@ -4168,7 +4191,8 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 End
             End
 
-            If (iLengthFrom <> iLengthTo) Begin
+            // The new type of an embedded column changes its length: it is written then too.
+            If (iLengthFrom <> iLengthTo or (bIsSameDataType = False and bIsSQLTableTo = False)) Begin
                 Set_Attribute DF_FIELD_LENGTH           of hTable iColumn to iLengthFrom
             End
             If (iPrecFrom <> iPrecTo) Begin
@@ -4210,9 +4234,12 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     Function ApiColumnMove Handle hTable Integer iOld Integer iNew Boolean bIsSQLType Integer iLength Integer iPrecision Returns Boolean
         String sWorkFolder
         String sColumn sDriverID
-        Integer iType iSQLType
-        Boolean bOK bIsDate bCallersErr
+        Integer iType iSQLType iMainIndex iIndex iLastIndex iSegment iSegments iField iCount
+        Integer[] aiIndexes aiSegments
+        Boolean bOK bIsDate bCallersErr bErr
 
+        // The caller's Err is kept, from before the login: that clears it.
+        Move Err to bCallersErr
         Close hTable
         Get AutoConnectionIDLogin to bOK
         Get OpenTableExclusive hTable to bOK
@@ -4240,11 +4267,29 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Set Private.phCurrentTable to hTable
         Set Private.piCurrentField to iOld
 
-        // The caller's Err is kept.
-        Get _ErrKeep to bCallersErr
+        // An Err of the login or the open is given back as well.
+        Get _ErrKeep to bErr
+        Move (bCallersErr or bErr) to bCallersErr
 
         Get _StructureWorkFolder hTable to sWorkFolder
         Structure_Start hTable
+            // Delete_Field takes the column out of its indexes. On an embedded table its segments are Recnum
+            // meanwhile, so that the indexes stay, and get the column at its new place below.
+            If (sDriverID = DATAFLEX_ID) Begin
+                Get_Attribute DF_FIELD_INDEX of hTable iOld to iMainIndex
+                Get_Attribute DF_FILE_LAST_INDEX_NUMBER of hTable to iLastIndex
+                For iIndex from 1 to iLastIndex
+                    Get_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex to iSegments
+                    For iSegment from 1 to iSegments
+                        Get_Attribute DF_INDEX_SEGMENT_FIELD of hTable iIndex iSegment to iField
+                        If (iField = iOld) Begin
+                            Move iIndex   to aiIndexes[SizeOfArray(aiIndexes)]
+                            Move iSegment to aiSegments[SizeOfArray(aiSegments)]
+                            Set_Attribute DF_INDEX_SEGMENT_FIELD of hTable iIndex iSegment to 0
+                        End
+                    Loop
+                Loop
+            End
             Delete_Field hTable iOld
             Create_Field hTable At iNew
             
@@ -4266,6 +4311,12 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             End
             If (iType = DF_BCD) Begin
                 Set_Attribute DF_FIELD_PRECISION of hTable iNew to iPrecision
+            End
+            For iCount from 0 to (SizeOfArray(aiIndexes) - 1)
+                Set_Attribute DF_INDEX_SEGMENT_FIELD of hTable aiIndexes[iCount] aiSegments[iCount] to iNew
+            Loop
+            If (iMainIndex > 0) Begin
+                Set_Attribute DF_FIELD_INDEX of hTable iNew to iMainIndex
             End
         Structure_End hTable DF_STRUCTEND_OPT_NONE sWorkFolder ghoDbUpdateHandler
 
@@ -5642,7 +5693,8 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     // Note: This doesn't set Descending attributes - Use function IndexChangeDirection to do that.
     Function ApiIndexCreate Handle hTable Integer iIndex Integer iSegments Integer iSgmnt1 Integer iSgmnt2 Integer iSgmnt3 Integer iSgmnt4 Integer iSgmnt5 Integer iSgmnt6 Integer iSgmnt7 Integer iSgmnt8 Integer iSgmnt9 Integer iSgmnt10 Returns Boolean
         String sWorkFolder
-        Integer iSegment1 iSegment2 iSegment3 iSegment4 iSegment5 iSegment6 iSegment7 iSegment8 iSegment9 iSegment10 iIndexSegments
+        Integer iSegment1 iSegment2 iSegment3 iSegment4 iSegment5 iSegment6 iSegment7 iSegment8 iSegment9 iSegment10 iIndexSegments iNewIndex iFiller
+        Integer[] aiFillers
         String sDriverID
         Boolean bOK bExists bIsSQLTable
 
@@ -5713,7 +5765,20 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Send Ignore_Error of Error_Object_Id CLIERR_GENERAL_ERROR
         Get _StructureWorkFolder hTable to sWorkFolder
         Structure_Start hTable sDriverID
-            Create_Index hTable At iIndex
+            // Create_Index hands back the number it made the index under - the first free one, not always iIndex
+            // (index 3 of a table with index 1 only came out as index 2): it is called until it gets to iIndex,
+            // and the indexes made on the way there are taken away again.
+            Move iIndex to iNewIndex
+            Create_Index hTable At iNewIndex
+            While (iNewIndex < iIndex)
+                Move iNewIndex to aiFillers[SizeOfArray(aiFillers)]
+                Move iIndex to iNewIndex
+                Create_Index hTable At iNewIndex
+            Loop
+            Move iNewIndex to iIndex
+            For iFiller from 0 to (SizeOfArray(aiFillers) - 1)
+                Delete_Index hTable aiFillers[iFiller]
+            Loop
             Set_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex to iSegments
 
             If (iSegment1 <> -1) Begin
@@ -5745,6 +5810,12 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             End
             If (iSegment10 <> -1) Begin
                 Set_Attribute DF_INDEX_SEGMENT_FIELD of hTable iIndex 10 to iSegment10
+            End
+            // An error, a column that is not there for one: nothing is saved. (An index on Recnum was left behind.)
+            If (Err = True) Begin
+                Structure_Abort hTable
+                Send Trap_Error of Error_Object_Id CLIERR_GENERAL_ERROR
+                Function_Return False
             End
             Set Action_Text of ghoStatusPanel to "Restructures table..."
         Structure_End hTable DF_STRUCTEND_OPT_NONE sWorkFolder ghoDbUpdateHandler
@@ -6446,7 +6517,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     // an SQL error will be thrown;
     // "The conversion of a date data type to a datetime data type resulted in an out-of-range value".
     Function UtilTablesFixAllDateBogusValues Boolean bFixZeroDates Boolean bResetIndexesToOnLine Returns Boolean
-        Boolean bOK bIsAlias bIsSQL
+        Boolean bOK bTableOK bIsAlias bIsSQL
         Integer iCount iSize iDateSize
         Handle hTable
         String sLogicalName
@@ -6475,7 +6546,11 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 Get UtilCheckForDateFields hTable to aDateFields
                 Move (SizeOfArray(aDateFields)) to iDateSize
                 If (iDateSize > 0) Begin
-                    Get UtilTableCorrectBogusDateValues hTable aDateFields bFixZeroDates bResetIndexesToOnLine to bOK
+                    Get UtilTableCorrectBogusDateValues hTable aDateFields bFixZeroDates bResetIndexesToOnLine to bTableOK
+                    // One table that fails makes the answer False.
+                    If (bTableOK = False) Begin
+                        Move False to bOK
+                    End
                     Close hTable
                 End
             End
@@ -9823,7 +9898,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         End
         Send Destroy of hoRegistry
 
-        Function_Return sDrivers
+        Function_Return (StrJoinFromArray(sDrivers, "|"))
     End_Function
 
     Procedure IncreaseSortBufferSize
@@ -10995,10 +11070,16 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             Move (sCase + ", ignores accents") to sCase
         End
 
+        // A file that cannot be made gives its error at the first write, not when it is opened.
+        Move False to Err
         #IF (!@ > 191)
             Write channel iCh C_BOM_UTF8
         #ENDIF
         Writeln channel iCh CS_DatabaseUpdateFramework
+        If (Err = True) Begin
+            Send Seq_Close_Channel iCh
+            Function_Return False
+        End
         Writeln channel iCh " ***  PRE-CONVERT CHECK REPORT  ***"
         Writeln channel iCh ""
         Writeln channel iCh "      What a conversion of the embedded tables to MS SQL Server would stop at or change."

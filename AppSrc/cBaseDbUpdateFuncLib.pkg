@@ -310,7 +310,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psServer Returns String
         String sValue
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psServer of ghoSQLConnectionHandler to sValue
         Function_Return sValue
@@ -326,7 +326,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psDatabase Returns String
         String sValue
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psDatabase of ghoSQLConnectionHandler to sValue
         Function_Return sValue
@@ -342,7 +342,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psUserID Returns String
         String sValue
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psUserID of ghoSQLConnectionHandler to sValue
         Function_Return sValue
@@ -358,7 +358,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psPassword Returns String
         String sValue
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psPassword of ghoSQLConnectionHandler to sValue
         Function_Return sValue
@@ -422,7 +422,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psConnectionString Returns String
         String sValue
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psConnectionString of ghoSQLConnectionHandler to sValue
         Function_Return sValue
@@ -435,7 +435,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psFullConnectionString Returns String
         String sConnectionID sConnectionString
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psConnectionID     of ghoSQLConnectionHandler to sConnectionID
         Move (Trim(sConnectionID)) to sConnectionID
@@ -667,7 +667,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psDriverDefaultValueASCII Returns String
         String sRetval
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psDriverDefaultValueASCII of ghoSQLConnectionHandler to sRetval
         Function_Return sRetval
@@ -684,7 +684,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psDriverDefaultValueBinary Returns String
         String sRetval
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psDriverDefaultValueBinary of ghoSQLConnectionHandler to sRetval
         Function_Return sRetval
@@ -701,7 +701,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psDriverDefaultValueDate Returns String
         String sRetval
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psDriverDefaultValueDate of ghoSQLConnectionHandler to sRetval
         Function_Return sRetval
@@ -718,7 +718,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psDriverDefaultValueDateTime Returns String
         String sRetval
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psDriverDefaultValueDateTime of ghoSQLConnectionHandler to sRetval
         Function_Return sRetval
@@ -735,7 +735,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psDriverDefaultValueNumeric Returns String
         String sRetval
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psDriverDefaultValueNumeric of ghoSQLConnectionHandler to sRetval
         Function_Return sRetval
@@ -752,7 +752,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     Function psDriverDefaultValueText Returns String
         String sRetval
         If (_NoSQLConnectionHandler(Self)) Begin
-            Function_Return
+            Function_Return ""
         End
         Get psDriverDefaultValueText of ghoSQLConnectionHandler to sRetval
         Function_Return sRetval
@@ -1408,8 +1408,11 @@ Class cBaseDbUpdateFuncLib is a cObject
         Repeat
             Get DataSources of hoSQLHandler to sDataSource
             Move (Replaces(",", sDataSource, "")) to sDataSource
-            Move (Trim(sDataSource)) to sReturnArray[iItem]
-            Increment iItem
+            // The "" that ends the list is no data source.
+            If (sDataSource <> "") Begin
+                Move (Trim(sDataSource)) to sReturnArray[iItem]
+                Increment iItem
+            End
         Until (sDataSource = "")
 
         Send Trap_Error of Error_Object_Id CLIERR_LOGIN_UNSUCCESSFUL
@@ -2100,6 +2103,7 @@ Class cBaseDbUpdateFuncLib is a cObject
     // to be refreshed by the driver. 
     Function _SqlUtilRefreshIntFile Handle hTable String sDriverID String sConnectionID Boolean bAnsi Boolean bSysFile Returns Boolean        
         String sWorkFolder
+        Handle hTableOrg
         Boolean bErr
         Integer iLastErr iErrLine
         
@@ -2122,11 +2126,12 @@ Class cBaseDbUpdateFuncLib is a cObject
         End
         
         Get _StructureWorkFolder hTable to sWorkFolder
+        Move hTable to hTableOrg // Structure_Start puts its own handle in hTable.
         Structure_Start hTable
         Structure_End hTable DF_STRUCTEND_OPT_FORCE sWorkFolder ghoDbUpdateHandler
 
         If (Err = True) Begin  
-            Error DFERR_PROGRAM ("The table:" * String(hTable) * "could not restructered properly. Error:" * String(LastErr))
+            Error DFERR_PROGRAM ("The table:" * String(hTableOrg) * "could not restructered properly. Error:" * String(LastErr))
             Move bErr to Err
             Move iLastErr to LastErr
             Move iErrLine to ErrLine
@@ -3006,8 +3011,8 @@ Class cBaseDbUpdateFuncLib is a cObject
                 Set Action_Text of ghoStatusPanel to (String(iPerc) * String("% Done (Total Number of Records:") * String(nTotal) + ")")
                 Case Break
             Case Else
-                Set Message_Text to ""
-                Set Action_Text  to ""
+                Set Message_Text of ghoStatusPanel to ""
+                Set Action_Text  of ghoStatusPanel to ""
         Case End
 
         Send ProcessEvents of ghoStatusPanel

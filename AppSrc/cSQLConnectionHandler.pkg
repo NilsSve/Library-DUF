@@ -405,6 +405,7 @@ Class cSQLConnectionHandler is a cObject
         tSQLConnection SQLConnection
         Get Private.pSQLConnection to SQLConnection
         Move eEncryptOption to SQLConnection.eEncryptOption
+        Get ConstructConnectionString SQLConnection to SQLConnection.sConnectionString
         Set pSQLConnection to SQLConnection
     End_Procedure
 
@@ -418,6 +419,7 @@ Class cSQLConnectionHandler is a cObject
         tSQLConnection SQLConnection
         Get Private.pSQLConnection to SQLConnection
         Move bTrustedCertificate to SQLConnection.bTrustedCertificate
+        Get ConstructConnectionString SQLConnection to SQLConnection.sConnectionString
         Set pSQLConnection to SQLConnection
     End_Procedure
 
@@ -443,6 +445,13 @@ Class cSQLConnectionHandler is a cObject
         tSQLConnection SQLConnection
         Get Private.pSQLConnection to SQLConnection
         Function_Return SQLConnection.bSilentLogin
+    End_Function
+
+    // The driver's "Options" of the connection: 1 = silent login, 0 = not. The same setting as pbSilentLogin.
+    Function piConnectionOptions Returns Integer
+        Boolean bSilentLogin
+        Get pbSilentLogin to bSilentLogin
+        Function_Return (If(bSilentLogin, 1, 0))
     End_Function
 
     { MethodType=Property Category="Database" InitialValue=Default }
@@ -684,7 +693,7 @@ Class cSQLConnectionHandler is a cObject
         tConnection[] ConnIdArray
         Integer iCount iSize iConnectionIDCounter
         Boolean bEnabled bFound
-        String sConnectionID2 sDriverID sDriverConn
+        String sConnectionID2 sDriverID sDriverConn sMatchID
 
         Move False to bFound
         If (ghoConnection > 0) Begin
@@ -707,6 +716,9 @@ Class cSQLConnectionHandler is a cObject
                 // connection in the DAW cConnect object _and_ that there is only one!
                 If (sConnectionID = "") Begin
                     Move (sDriverID = sDriverConn and bEnabled = True) to bFound
+                    If (bFound = True) Begin
+                        Move sConnectionID2 to sMatchID
+                    End
                 End
                 Else Begin
                     If (Uppercase(sConnectionID) = Uppercase(sConnectionID2)) Begin
@@ -718,6 +730,9 @@ Class cSQLConnectionHandler is a cObject
                     Increment iConnectionIDCounter
                 End
             Loop
+            If (sMatchID <> "") Begin
+                Move sMatchID to sConnectionID2
+            End
             Move (iConnectionIDCounter <= 1 and sDriverConn <> "" and sConnectionID2 <> "") to bFound
             If (bFound = True) Begin
                 Move sConnectionID2 to sConnectionID
@@ -935,6 +950,7 @@ Class cSQLConnectionHandler is a cObject
                 Get_Attribute DF_DRIVER_CONNECTION_ID of iDriver iConn to sID
                 If (Uppercase(sID) = Uppercase(sConnectionID)) Begin
                     Get DeleteConnectionID of hoCLI sConnectionID -1 to iResult
+                    Move iNumConn to iConn // Done: there is one ID less now, so the last number is gone.
                 End
             Loop
             Send Destroy of hoCLI
@@ -1022,9 +1038,14 @@ Class cSQLConnectionHandler is a cObject
     // This will update connection settings of the cCLIHandler object with that passed struct values.
     Procedure UpdateConnectionString tSQLConnection SQLConnection
         Integer iRetval
+        tSQLConnection SQLConnectionOwn
         Send CreateSQLConnection SQLConnection False
+        // AutoSetConnectionID reads the handler's own connection: the passed one is put there while it runs.
+        Get Private.pSQLConnection to SQLConnectionOwn
+        Set Private.pSQLConnection to SQLConnection
         // Note that this message will first delete the current ConnectionID if it exists; which is needed by the cCLIHandler logic.
         Get AutoSetConnectionID to iRetval
+        Set Private.pSQLConnection to SQLConnectionOwn
     End_Procedure
 
     // Called when the object is constructed.

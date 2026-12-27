@@ -683,7 +683,7 @@ Class cSQLConnectionIniFile is a cIniFile
         End                                              
         Move (SysConf(SYSCONF_DIR_SEPARATOR)) to sDirSep
         Get StringFromRightOfChar sProgramsPath sDirSep to sHomePath
-        Move (Replace(sHomePath, sProgramsPath, "")) to sHomePath
+        Move (Left(sProgramsPath, Length(sProgramsPath) - Length(sHomePath))) to sHomePath
         Get vFolderFormat sHomePath to sHomePath 
         
         // First check if theres an .sws file. If there is we will open it and
@@ -739,7 +739,7 @@ Class cSQLConnectionIniFile is a cIniFile
             Repeat
                 Readln channel iCh sFile
                 If (Trim(sFile) <> "") Begin
-                    Move sFile to asWorkspaceFiles[SizeOfArray(asWorkspaceFiles)]
+                    Move (sProgramsPath + sFile) to asWorkspaceFiles[SizeOfArray(asWorkspaceFiles)]
                 End
             Until (SeqEof = True)
             Send Seq_Close_Channel iCh

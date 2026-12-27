@@ -32,6 +32,17 @@ Object oWorkspace_Tests is a cTestFixture
     Use oSQLConnectionIniFile-Tests.pkg
     Use oSQLConnectionStringMasked-Tests.pkg
     Use oSqlPreflight-Tests.pkg
+    Use oBaseDbUpdateFuncLib-Tests.pkg
+    Use oDbUpdateIntFileBackup-Tests.pkg
+    Use oSQLConnectionHandler-Tests.pkg
+    Use oDbUpdateVersion-Tests.pkg
+    Use oDUFApplication-Tests.pkg
+    Use oDUFMSSQLHandler-Tests.pkg
+    Use oDbUpdateHandler.h-Tests.pkg
+    Use oDbUpdateHandler-Tests.pkg
+    Use oWriteTestProgram-Tests.pkg
+    Use oSQLConnectionButton-Tests.pkg
+    Use oDUFMenuItems-Tests.pkg
     // Test group "SQL Server", run on request: it makes a database of its own and drops it again.
     Use oSqlServer-Tests.pkg
 

@@ -1,0 +1,14 @@
+// The methods an Add more tests round of DFUnitTestBuilder added tests for, one a line - or that rounds added
+// none for, said after the name. The next round gets the next ones on the Need more tests list. Take a line
+// out to give that method another round, add one to leave a method out of the rounds; delete the file to
+// give them all one.
+sqlpreflighttable
+apitablecreate
+apiindexcreate
+apitableconverttosql_ex
+sqldatabasecreate
+apicolumnchangebycolumnnumber
+apitableattachtosql
+sqlpreflightreportwrite
+_sqldatabasesarrayodbc
+utiltableopenasintfile
