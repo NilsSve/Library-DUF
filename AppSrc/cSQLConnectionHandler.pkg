@@ -693,7 +693,7 @@ Class cSQLConnectionHandler is a cObject
         tConnection[] ConnIdArray
         Integer iCount iSize iConnectionIDCounter
         Boolean bEnabled bFound
-        String sConnectionID2 sDriverID sDriverConn sMatchID
+        String sConnectionID2 sDriverID sDriverConn sMatchID sLastEnabled
 
         Move False to bFound
         If (ghoConnection > 0) Begin
@@ -719,6 +719,9 @@ Class cSQLConnectionHandler is a cObject
                     If (bFound = True) Begin
                         Move sConnectionID2 to sMatchID
                     End
+                    If (bEnabled = True) Begin
+                        Move sConnectionID2 to sLastEnabled
+                    End
                 End
                 Else Begin
                     If (Uppercase(sConnectionID) = Uppercase(sConnectionID2)) Begin
@@ -730,6 +733,10 @@ Class cSQLConnectionHandler is a cObject
                     Increment iConnectionIDCounter
                 End
             Loop
+            // No connection of the driver: the last one that is enabled, not simply the last of the list.
+            If (sMatchID = "") Begin
+                Move sLastEnabled to sMatchID
+            End
             If (sMatchID <> "") Begin
                 Move sMatchID to sConnectionID2
             End
@@ -1001,7 +1008,7 @@ Class cSQLConnectionHandler is a cObject
                             End
                             Case Break
                         Case Else
-                            Error ("Wrong driver ID passed:" * sDriverID)
+                            Error DFERR_PROGRAM ("Wrong driver ID passed:" * sDriverID)
                             Case Break
                     Case End
                 End

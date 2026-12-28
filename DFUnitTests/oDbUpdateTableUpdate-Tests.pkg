@@ -2829,4 +2829,285 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
         Send AssertFalse bLost ("The entry is" * sNames + ", and there is a data file DUFRN5.dat only. The answer was" * If(bOK, "True.", "False."))
     End_Procedure
 
+    // *** ApiColumnAdd ***
+
+    // The decimals and all after them left out: a text column behind the others, empty in every record.
+    { Published=True }
+    Procedure Test_ApiColumnAdd_The_Last_Parameters_May_Be_Left_Out
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFAD1" 5 False
+        Send BeginCatch
+        Get ApiColumnAdd of ghoDbUpdateFunctionLibrary (phTable(Self)) "Extra" DF_ASCII 12 to bOK
+        Get EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bOK "Added: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Id,Code,Name,Created,Amount,Extra" (ColumnNames(Self)) "Extra is the last column."
+        Send AssertSAreEqual ("Extra|" + String(DF_ASCII) + "|12|0") (ColumnForm(Self, 6)) "Text of 12."
+        Send AssertSAreEqual (String(DF_ASCII) + "|") (ColumnTypeAndFirstValue(Self, "Extra")) "It is empty."
+        Send AssertSAreEqual (String(DF_ASCII) + "|Anna") (ColumnTypeAndFirstValue(Self, "Name")) "The others keep their values."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "The records are there."
+    End_Procedure
+
+    // The decimals come on top of the length: 6 and 2 make a number of 8 with 2 decimals.
+    { Published=True }
+    Procedure Test_ApiColumnAdd_The_Decimals_Come_On_Top_Of_The_Length
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFAD2" 5 False
+        Send BeginCatch
+        Get ApiColumnAdd of ghoDbUpdateFunctionLibrary (phTable(Self)) "Price" DF_BCD 6 2 to bOK
+        Get EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bOK "Added: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("Price|" + String(DF_BCD) + "|8|2") (ColumnForm(Self, 6)) "Numeric, 8 with 2 decimals."
+    End_Procedure
+
+    // DUF's own type constants are the DataFlex types: a date is a date.
+    { Published=True }
+    Procedure Test_ApiColumnAdd_Takes_The_Type_Constants_Of_DUF
+        Boolean bDate bText
+        Integer iErrors
+
+        Send MakeBaseTable "DUFAD3" 5 False
+        Send BeginCatch
+        Get ApiColumnAdd of ghoDbUpdateFunctionLibrary (phTable(Self)) "Paid" DF_DATE_DUF 6 0 to bDate
+        Get ApiColumnAdd of ghoDbUpdateFunctionLibrary (phTable(Self)) "Note" DF_ASCII_DUF 7 0 to bText
+        Get EndCatch to iErrors
+        Close DF_ALL
+        Send Assert (bDate and bText) "Both added: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("Paid|" + String(DF_DATE) + "|6|0") (ColumnForm(Self, 6)) "Paid is a date."
+        Send AssertSAreEqual ("Note|" + String(DF_ASCII) + "|7|0") (ColumnForm(Self, 7)) "Note is a text."
+    End_Procedure
+
+    // The values of a column in every record, a "|" after each.
+    Function ValuesOf String sColumn Returns String
+        Handle h
+        Integer iField
+        String sValue sResult
+        Get phTable to h
+        Open h
+        Field_Map h sColumn to iField
+        Clear h
+        Repeat
+            Vfind h 0 GT
+            If (Found) Begin
+                Get_Field_Value h iField to sValue
+                Move (sResult + Trim(sValue) + "|") to sResult
+            End
+        Until (not(Found))
+        Close h
+        Function_Return sResult
+    End_Function
+
+    // A first value asked for: every record has it.
+    { Published=True }
+    Procedure Test_ApiColumnAdd_Every_Record_Gets_The_First_Value
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFAD4" 5 False
+        Send BeginCatch
+        Get ApiColumnAdd of ghoDbUpdateFunctionLibrary (phTable(Self)) "Status" DF_ASCII 10 0 True "New" to bOK
+        Get EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bOK "Added: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "New|New|" (ValuesOf(Self, "Status")) "Both records."
+    End_Procedure
+
+    // A value handed in, but not asked for: it is not written.
+    { Published=True }
+    Procedure Test_ApiColumnAdd_A_Value_Not_Asked_For_Is_Not_Written
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFAD5" 5 False
+        Send BeginCatch
+        Get ApiColumnAdd of ghoDbUpdateFunctionLibrary (phTable(Self)) "Status" DF_ASCII 10 0 False "New" to bOK
+        Get EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bOK "Added: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "||" (ValuesOf(Self, "Status")) "Both records are empty."
+    End_Procedure
+
+    // An empty first value: the column is added, and stays empty.
+    { Published=True }
+    Procedure Test_ApiColumnAdd_An_Empty_First_Value
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFAD6" 5 False
+        Send BeginCatch
+        Get ApiColumnAdd of ghoDbUpdateFunctionLibrary (phTable(Self)) "Count" DF_BCD 4 0 True "" to bOK
+        Get EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bOK "Added: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "0|0|" (ValuesOf(Self, "Count")) "0 in both records."
+    End_Procedure
+
+    // The table's .fd file has the new column; a data path of two folders is no hindrance.
+    { Published=True }
+    Procedure Test_ApiColumnAdd_Writes_The_Fd_File
+        Boolean bOK bInFd bSeqEof
+        Integer iErrors iCh
+        String sLine sFolder
+
+        Send MakeBaseTable "DUFAD7" 5 False
+        Get psFolder to sFolder
+        EraseFile (sFolder + "\DUFAD7.fd")
+        Set psDataPath of (phoWorkspace(ghoApplication)) to (sFolder + ";" + sFolder + "\Second")
+        Send BeginCatch
+        Get ApiColumnAdd of ghoDbUpdateFunctionLibrary (phTable(Self)) "Extra" DF_ASCII 12 0 to bOK
+        Get EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bOK "Added: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert (FileThere(Self, "DUFAD7.fd")) "The .fd file is written."
+        If (FileThere(Self, "DUFAD7.fd")) Begin
+            Get Seq_New_Channel to iCh
+            Direct_Input channel iCh (sFolder + "\DUFAD7.fd")
+            Repeat
+                Readln channel iCh sLine
+                Move (SeqEof) to bSeqEof
+                If (Uppercase(sLine) contains "DUFAD7.EXTRA") Begin
+                    Move True to bInFd
+                End
+            Until (bSeqEof)
+            Close_Input channel iCh
+            Send Seq_Release_Channel iCh
+        End
+        Send Assert bInFd "It has the new column."
+    End_Procedure
+
+    // An entry of the Filelist without a data file: there is no table to add a column to. False, and no table is made.
+    { Published=True }
+    Procedure Test_ApiColumnAdd_A_Table_That_Does_Not_Open_Is_False
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Get FreeSlotFor "DUFAD8" to h
+        Set_Attribute DF_FILE_ROOT_NAME    of h to "DUFAD8"
+        Set_Attribute DF_FILE_LOGICAL_NAME of h to "DUFAD8"
+        Set_Attribute DF_FILE_DISPLAY_NAME of h to "DUFAD8"
+        Move True to bOK
+        Send BeginCatch
+        Get ApiColumnAdd of ghoDbUpdateFunctionLibrary h "Extra" DF_ASCII 12 0 to bOK
+        Get EndCatch to iErrors
+        Close DF_ALL
+        Send AssertFalse bOK "It does not open: False."
+        Send AssertFalse (FileThere(Self, "DUFAD8.dat")) "No data file is made."
+    End_Procedure
+
+    // ----- ApiColumnChange -----
+
+    // "type|length|decimals" of a column of the test's table
+    Function _ColumnForm String sColumn Returns String
+        Handle h
+        Integer iField iType iLength iPrecision
+        Get phTable to h
+        Open h
+        Field_Map h sColumn to iField
+        Get_Attribute DF_FIELD_TYPE      of h iField to iType
+        Get_Attribute DF_FIELD_LENGTH    of h iField to iLength
+        Get_Attribute DF_FIELD_PRECISION of h iField to iPrecision
+        Close h
+        Function_Return (String(iType) + "|" + String(iLength) + "|" + String(iPrecision))
+    End_Function
+
+    // Changes a column of the test's table: True is asserted, and no error. iPrecision -1 leaves the last parameter out.
+    Procedure _ChangeColumn String sColumn Integer iType Integer iLength Integer iPrecision
+        Handle h
+        Boolean bOK
+        Integer iErrors
+        Get phTable to h
+        Send BeginCatch
+        If (iPrecision = -1) Begin
+            Get ApiColumnChange of ghoDbUpdateFunctionLibrary h sColumn iType iLength to bOK
+        End
+        Else Begin
+            Get ApiColumnChange of ghoDbUpdateFunctionLibrary h sColumn iType iLength iPrecision to bOK
+        End
+        Get EndCatch to iErrors
+        Send Assert bOK ("Changed: True." + psErrors(oErrors(Self)))
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // A text column gets its new length, with the last parameter left out: no decimals. The records and the other
+    // columns stay.
+    { Published=True }
+    Procedure Test_ApiColumnChange_A_Longer_Text_Column_Without_The_Last_Parameter
+        Send MakeBaseTable "DUFTTC1" 5 True
+        Send _ChangeColumn "Name" DF_ASCII 40 -1
+        Send AssertSAreEqual (String(DF_ASCII) + "|40|0") (_ColumnForm(Self, "Name")) "Forty characters."
+        Send AssertSAreEqual (String(DF_ASCII) + "|Anna") (ColumnTypeAndFirstValue(Self, "Name")) "It holds the names."
+        Send AssertSAreEqual "Id,Code,Name,Created,Amount" (ColumnNames(Self)) "The columns stay."
+        Send AssertSAreEqual "Name,Id" (IndexColumns(Self, 2)) "Its index stays."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "The records stay."
+    End_Procedure
+
+    // A number column: the length is that of the digits before the decimals, which are added to it.
+    { Published=True }
+    Procedure Test_ApiColumnChange_A_Number_Column_Gets_Digits_And_Decimals
+        Send MakeBaseTable "DUFTTC2" 5 False
+        Send _ChangeColumn "Amount" DF_BCD 10 4
+        Send AssertSAreEqual (String(DF_BCD) + "|14|4") (_ColumnForm(Self, "Amount")) "Ten digits and four decimals."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "The records stay."
+    End_Procedure
+
+    // One of DUF's own type numbers (DF_ASCII_DUF) is the DataFlex type it stands for, and a number column becomes text.
+    { Published=True }
+    Procedure Test_ApiColumnChange_A_DUF_Type_Is_Its_DataFlex_Type
+        Send MakeBaseTable "DUFTTC3" 5 False
+        Send _ChangeColumn "Id" DF_ASCII_DUF 12 0
+        Send AssertSAreEqual (String(DF_ASCII) + "|12|0") (_ColumnForm(Self, "Id")) "A text column of twelve."
+        Send AssertSAreEqual (String(DF_ASCII) + "|1") (ColumnTypeAndFirstValue(Self, "Id")) "It holds the number of before."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "The records stay."
+    End_Procedure
+
+    // The name in other letters: the column is found, and takes the name as it is written.
+    { Published=True }
+    Procedure Test_ApiColumnChange_Takes_The_Name_As_It_Is_Written
+        Send MakeBaseTable "DUFTTC4" 5 False
+        Send _ChangeColumn "CODE" DF_ASCII 5 0
+        Send AssertSAreEqual "Id,CODE,Name,Created,Amount" (ColumnNames(Self)) "Its name is CODE now."
+        Send AssertSAreEqual (String(DF_ASCII) + "|C1") (ColumnTypeAndFirstValue(Self, "CODE")) "It holds its values."
+    End_Procedure
+
+    // The Filelist names a table that is not there: False.
+    { Published=True }
+    Procedure Test_ApiColumnChange_A_Table_That_Does_Not_Open_Is_False
+        Handle h
+        Boolean bOK
+        String sRoot
+        Integer iErrors
+        Move 500 to h
+        Repeat
+            Increment h
+            Get_Attribute DF_FILE_ROOT_NAME of h to sRoot
+        Until (sRoot = "" or h > 4000)
+        Move True to bOK
+        Send BeginCatch
+        Get ApiColumnChange of ghoDbUpdateFunctionLibrary h "Name" DF_ASCII 40 0 to bOK
+        Get EndCatch to iErrors
+        Send AssertFalse bOK ("It does not open: False." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // A column of six digits and two decimals (length 8) is to have eight and two: that is a change (length 10).
+    { Published=True }
+    Procedure Test_ApiColumnChange_Two_More_Digits_Are_A_Change
+        Send MakeBaseTable "DUFTTC5" 5 False
+        Send AssertSAreEqual (String(DF_BCD) + "|8|2") (_ColumnForm(Self, "Amount")) "Six digits and two decimals before."
+        Send _ChangeColumn "Amount" DF_BCD 8 2
+        Send AssertSAreEqual (String(DF_BCD) + "|10|2") (_ColumnForm(Self, "Amount")) "Eight digits and two decimals."
+    End_Procedure
+
 End_Object

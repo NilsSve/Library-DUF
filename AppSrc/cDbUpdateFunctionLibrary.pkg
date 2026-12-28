@@ -1846,7 +1846,9 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 Get_Attribute DF_FILE_DISPLAY_NAME of hTable to sDisplayName
                 Get_Attribute DF_FILE_LOGICAL_NAME of hTable to sLogicalName
                 Move (Uppercase(sRootName)) to sVal
-                If (sVal contains MSSQLDRV_ID or sVal contains DB2_DRV_ID or sVal contains ODBC_DRV_ID) Begin
+                // Only as a prefix or a suffix: an embedded table can have a driver's name in its own name.
+                If (sVal contains (MSSQLDRV_ID + ":") or sVal contains (DB2_DRV_ID + ":") or sVal contains (ODBC_DRV_ID + ":") or ;
+                    sVal contains ("." + MSSQLDRV_ID) or sVal contains ("." + DB2_DRV_ID) or sVal contains ("." + ODBC_DRV_ID)) Begin
                     // The driver is found whatever its letter case, so it is taken out by its position.
                     // Prefixes:
                     If (Uppercase(sRootName) contains (MSSQLDRV_ID + ":")) ;
@@ -2826,12 +2828,20 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     // It will first drop all indicies, copy the data and then recreate indicies.
     // An error log file with the sRootname + ".err" will be created in the Data folder.
     Function ApiTableCopyData Integer hFromTable String sPhysicalName String sRootName String sDriverID Returns Boolean
-        Boolean bOpened bOK
+        Boolean bOpened bOK bFromOpened
         Integer hToTable iIndex iRetval iVoid iOrgFreq
         String sErrorFile sEmpty sPath
 
         Get_Attribute DF_FILE_NEXT_EMPTY of 0 to hToTable
+        Get_Attribute DF_FILE_OPENED of hFromTable to bFromOpened
         Get AutoConnectionIDLogin to bOK
+        // The login closes the tables of the server, so the table to copy from too.
+        If (bFromOpened = True) Begin
+            Get_Attribute DF_FILE_OPENED of hFromTable to bOpened
+            If (bOpened = False) Begin
+                Open hFromTable
+            End
+        End
         If (sDriverID = DATAFLEX_ID) Begin
             Send IncreaseSortBufferSize
         End
@@ -4103,7 +4113,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         Get_Attribute DF_FIELD_PRECISION             of hTable iColumn to iPrecTo
 
         // The column has that form already: nothing to do. (False was answered, as for a failure.)
-        If (sFieldNameFrom = sFieldNameTo and iTypeFrom = iTypeTo and iLengthFrom = iLengthTo and iPrecFrom = iPrecTo) Begin
+        If (sFieldNameFrom = sFieldNameTo and iTypeFrom = iTypeTo and (iLengthFrom + iPrecFrom) = iLengthTo and iPrecFrom = iPrecTo) Begin
             Send LogError ("Table number:" * String(hTable) + ". Column" * sFieldNameFrom * "has that form already and was left as it is.") False
             Function_Return True
         End
@@ -9395,14 +9405,16 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             Function_Return EmptyArray
         End
 
+        // The ODBC driver answers the number of a type, the other drivers its name.
         // DF_ASCII
         If (sDriverID = ODBC_DRV_ID) Begin
             Get_Attribute DF_DRIVER_MAP_DFASCII_TO_ODBCTYPE of iDriverID to sDataType
+            Move sDataType to iDataType
         End
         Else Begin
             Get_Attribute DF_DRIVER_MAP_DFASCII_TO_SQLTYPE  of iDriverID to sDataType
+            Get UtilColumnTypeToInteger sDriverID iDbType sDataType to iDataType
         End
-        Get UtilColumnTypeToInteger sDriverID iDbType sDataType to iDataType
         Move DF_ASCII    to ColumnTypeArray[iCount].iDataFlexType
         Move "ASCII"     to ColumnTypeArray[iCount].sDataFlexType
         Move sDataType   to ColumnTypeArray[iCount].sSQLType
@@ -9412,11 +9424,12 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         // DF_BINARY
         If (sDriverID = ODBC_DRV_ID) Begin
             Get_Attribute DF_DRIVER_MAP_DFBINARY_TO_ODBCTYPE of iDriverID to sDataType
+            Move sDataType to iDataType
         End
         Else Begin
             Get_Attribute DF_DRIVER_MAP_DFBINARY_TO_SQLTYPE  of iDriverID to sDataType
+            Get UtilColumnTypeToInteger sDriverID iDbType sDataType to iDataType
         End
-        Get UtilColumnTypeToInteger sDriverID iDbType sDataType to iDataType
         Move DF_BINARY   to ColumnTypeArray[iCount].iDataFlexType
         Move "Binary"    to ColumnTypeArray[iCount].sDataFlexType
         Move sDataType   to ColumnTypeArray[iCount].sSQLType
@@ -9426,11 +9439,12 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         // DF_DATE
         If (sDriverID = ODBC_DRV_ID) Begin
             Get_Attribute DF_DRIVER_MAP_DFDATE_TO_ODBCTYPE of iDriverID to sDataType
+            Move sDataType to iDataType
         End
         Else Begin
             Get_Attribute DF_DRIVER_MAP_DFDATE_TO_SQLTYPE  of iDriverID to sDataType
+            Get UtilColumnTypeToInteger sDriverID iDbType sDataType to iDataType
         End
-        Get UtilColumnTypeToInteger sDriverID iDbType sDataType to iDataType
         Move DF_DATE     to ColumnTypeArray[iCount].iDataFlexType
         Move "Date"      to ColumnTypeArray[iCount].sDataFlexType
         Move sDataType   to ColumnTypeArray[iCount].sSQLType
@@ -9440,11 +9454,12 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         // DF_DATETIME
         If (sDriverID = ODBC_DRV_ID) Begin
             Get_Attribute DF_DRIVER_MAP_DFDATETIME_TO_ODBCTYPE of iDriverID to sDataType
+            Move sDataType to iDataType
         End
         Else Begin
             Get_Attribute DF_DRIVER_MAP_DFDATETIME_TO_SQLTYPE  of iDriverID to sDataType
+            Get UtilColumnTypeToInteger sDriverID iDbType sDataType to iDataType
         End
-        Get UtilColumnTypeToInteger sDriverID iDbType sDataType to iDataType
         Move DF_DATETIME to ColumnTypeArray[iCount].iDataFlexType
         Move "DateTime"  to ColumnTypeArray[iCount].sDataFlexType
         Move sDataType   to ColumnTypeArray[iCount].sSQLType
@@ -9477,11 +9492,12 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         // DF_TEXT
         If (sDriverID = ODBC_DRV_ID) Begin
             Get_Attribute DF_DRIVER_MAP_DFTEXT_TO_ODBCTYPE of iDriverID to sDataType
+            Move sDataType to iDataType
         End
         Else Begin
             Get_Attribute DF_DRIVER_MAP_DFTEXT_TO_SQLTYPE  of iDriverID to sDataType
+            Get UtilColumnTypeToInteger sDriverID iDbType sDataType to iDataType
         End
-        Get UtilColumnTypeToInteger sDriverID iDbType sDataType to iDataType
         Move DF_TEXT     to ColumnTypeArray[iCount].iDataFlexType
         Move "Text"      to ColumnTypeArray[iCount].sDataFlexType
         Move sDataType   to ColumnTypeArray[iCount].sSQLType
@@ -10342,9 +10358,15 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             // Don't bother about CodeType (253, CodeMast (254) or) FlexErrs (Normally table 50)
             If (bIsSQLTable = False and bExists = True and hTable <> 0 and hTable <> 253 and hTable <> 254 and bFlexErrs = False) Begin
                 Set Error_Report_Mode to DUF_ERROR_NO_REPORT
+                Move 0 to LastErr
                 Open hTable
                 Get_Attribute DF_FILE_OPENED of hTable to bOpen
                 Set Error_Report_Mode to DUF_ERROR_REPORT
+                // Another process has the table open exclusively. (A table that does not open for another reason - a
+                // damaged one - is not in use.)
+                If (bOpen = False and LastErr = DFERR_FILE_ACCESS_VIOLATION) Begin
+                    Move False to bOK
+                End
                 If (bOpen = True) Begin
                     // We cannot open an Alias file exclusive as it will generate an error (4177 - "File in use")
                     Get UtilTableIsAlias hTable to bAlias

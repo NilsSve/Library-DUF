@@ -11,6 +11,28 @@ Use cDbUpdateUserCount.pkg
 
 Define CS_UserCountTestFile for "DUFUnitTestLock.ucf"
 
+// A lock object whose file handle is no good: Windows' own calls on it fail, as they do when the file is gone.
+Class cDUFBadHandleUserCount is a cDbUpdateUserCount
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        // True: the file pointer goes to the beginning all the same, and fails only when it is moved on.
+        Property Boolean pbResetWorks False
+    End_Procedure
+
+    Function OpenUserCountFile String sFileName Returns Handle
+        Function_Return 123456788
+    End_Function
+
+    Function ResetUserCountPointer Handle hFile Returns DWord
+        DWord dwPos
+        If (pbResetWorks(Self)) Begin
+            Function_Return 0
+        End
+        Forward Get ResetUserCountPointer hFile to dwPos
+        Function_Return dwPos
+    End_Function
+End_Class
+
 Object oDbUpdateUserCount_Tests is a cTestFixture
     Set psTestFixtureName to "cDbUpdateUserCount - taking and releasing a lock"
 
@@ -89,6 +111,168 @@ Object oDbUpdateUserCount_Tests is a cTestFixture
         Send RemoveTestFile hoFirst
         Send Destroy of hoFirst
         Send Destroy of hoSecond
+    End_Procedure
+
+    // Two places: two users get one each, the third is refused. A place let go is the next one's.
+    { Published=True }
+    Procedure Test_CheckUserCount_Gives_Each_User_A_Place_Until_They_Are_Taken
+        Handle ho1 ho2 ho3
+        tUserCount UserCount1 UserCount2 UserCount3 UserCountAgain
+        Integer iPlace1 iPlace2 iPlaceAgain iLocks
+
+        Get NewLock to ho1
+        Get NewLock to ho2
+        Get NewLock to ho3
+        Set piMaxUsers of ho1 to 2
+        Set piMaxUsers of ho2 to 2
+        Set piMaxUsers of ho3 to 2
+        Get CheckUserCount of ho1 to UserCount1
+        Get CheckUserCount of ho2 to UserCount2
+        Get CheckUserCount of ho3 to UserCount3
+        Get pdwLockPosition of ho1 to iPlace1
+        Get pdwLockPosition of ho2 to iPlace2
+        Get CurrentNumberOfUsers of ho3 to iLocks
+
+        // The first lets go; the third asks anew.
+        Send DoReleaseUserCount of ho1
+        Send DoReleaseUserCount of ho3
+        Get CheckUserCount of ho3 to UserCountAgain
+        Get pdwLockPosition of ho3 to iPlaceAgain
+
+        Send DoReleaseUserCount of ho2
+        Send DoReleaseUserCount of ho3
+        Send RemoveTestFile ho1
+        Send Destroy of ho1
+        Send Destroy of ho2
+        Send Destroy of ho3
+
+        Send AssertIAreEqual 0 UserCount1.iError "The first gets a place."
+        Send AssertIAreEqual 0 UserCount2.iError "The second gets the other place."
+        Send AssertIAreEqual 0 iPlace1 "The first place is byte 0."
+        Send AssertIAreEqual 10 iPlace2 "The second place is 10 bytes on."
+        Send AssertIAreEqual 2 iLocks "Two places are held."
+        Send AssertIAreEqual 4 UserCount3.iError "The third is refused."
+        Send AssertSAreEqual CS_MaxNoOfUserExceeded UserCount3.sErrorTxt "The text says why."
+        Send AssertIAreEqual 0 UserCountAgain.iError "It gets the place that was let go."
+        Send AssertIAreEqual 0 iPlaceAgain "That is the first place."
+    End_Procedure
+
+    // One who holds a place and asks again keeps it, and takes no second one.
+    { Published=True }
+    Procedure Test_CheckUserCount_Asked_Again_Takes_No_Second_Place
+        Handle ho
+        tUserCount UserCount
+        Integer iLocks
+
+        Get NewLock to ho
+        Set piMaxUsers of ho to 3
+        Get CheckUserCount of ho to UserCount
+        Get CheckUserCount of ho to UserCount
+        Get CurrentNumberOfUsers of ho to iLocks
+        Send DoReleaseUserCount of ho
+        Send RemoveTestFile ho
+        Send Destroy of ho
+        Send AssertIAreEqual 0 UserCount.iError "No error."
+        Send AssertIAreEqual 1 iLocks "Still one place."
+    End_Procedure
+
+    // No places at all: refused, though nobody holds one.
+    { Published=True }
+    Procedure Test_CheckUserCount_Without_Places_Is_Refused
+        Handle ho
+        tUserCount UserCount
+        Boolean bHeld
+
+        Get NewLock to ho
+        Set piMaxUsers of ho to 0
+        Get CheckUserCount of ho to UserCount
+        Get pbLockHeld of ho to bHeld
+        Send DoReleaseUserCount of ho
+        Send RemoveTestFile ho
+        Send Destroy of ho
+        Send AssertIAreEqual 4 UserCount.iError "Error 4."
+        Send AssertIAreEqual CI_UserCountMaxUsers UserCount.iUserCount "The places are taken."
+        Send AssertFalse bHeld "No lock is held."
+    End_Procedure
+
+    // A lock file that cannot be made - its folder is not there: error 1, and nothing is held.
+    { Published=True }
+    Procedure Test_CheckUserCount_A_File_That_Cannot_Be_Opened_Is_Error_1
+        Handle ho hFile
+        tUserCount UserCount
+        Boolean bHeld
+
+        Get NewLock to ho
+        Set psLockFileName of ho to "DUFNoSuchFolder\DUFUnitTestLock.ucf"
+        Get CheckUserCount of ho to UserCount
+        Get phUserCountFile of ho to hFile
+        Get pbLockHeld of ho to bHeld
+        Send Destroy of ho
+        Send AssertIAreEqual 1 UserCount.iError "Error 1."
+        Send AssertIAreEqual 1 UserCount.iUserCount "Not the number for taken places."
+        Send AssertSAreEqual CS_UnableToInitUserCountSys UserCount.sErrorTxt "The text says why."
+        Send AssertIAreEqual 0 hFile "No file is kept."
+        Send AssertFalse bHeld "No lock is held."
+    End_Procedure
+
+    // Windows cannot go to the beginning of the file: error 2.
+    { Published=True }
+    Procedure Test_CheckUserCount_The_Beginning_Cannot_Be_Reached_Is_Error_2
+        Handle ho
+        tUserCount UserCount
+        Boolean bHeld
+
+        Get Create (RefClass(cDUFBadHandleUserCount)) to ho
+        Set psLockFileName of ho to CS_UserCountTestFile
+        Set piMaxUsers of ho to 1
+        Get CheckUserCount of ho to UserCount
+        Get pbLockHeld of ho to bHeld
+        Send Destroy of ho
+        Send AssertIAreEqual 2 UserCount.iError "Error 2."
+        Send AssertSAreEqual CS_UnableResetUserCountSys UserCount.sErrorTxt "The text says why."
+        Send AssertFalse bHeld "No lock is held."
+    End_Procedure
+
+    // The first place cannot be locked, and Windows cannot go on to the next one: error 3.
+    { Published=True }
+    Procedure Test_CheckUserCount_The_Next_Place_Cannot_Be_Reached_Is_Error_3
+        Handle ho
+        tUserCount UserCount
+        Boolean bHeld
+
+        Get Create (RefClass(cDUFBadHandleUserCount)) to ho
+        Set pbResetWorks of ho to True
+        Set psLockFileName of ho to CS_UserCountTestFile
+        Set piMaxUsers of ho to 2
+        Get CheckUserCount of ho to UserCount
+        Get pbLockHeld of ho to bHeld
+        Send Destroy of ho
+        Send AssertIAreEqual 3 UserCount.iError "Error 3."
+        Send AssertSAreEqual CS_ErrorAdvancingPointer UserCount.sErrorTxt "The text says why."
+        Send AssertFalse bHeld "No lock is held."
+    End_Procedure
+
+    // Refused, and asked again without a release while the place is still taken: refused again.
+    { Published=True }
+    Procedure Test_CheckUserCount_Refused_And_Asked_Again_Is_Still_Refused
+        Handle hoFirst hoSecond
+        tUserCount UserCountOnce UserCountTwice
+        Boolean bHeld
+
+        Get NewLock to hoFirst
+        Get NewLock to hoSecond
+        Get CheckUserCount of hoFirst to UserCountOnce
+        Get CheckUserCount of hoSecond to UserCountOnce
+        Get CheckUserCount of hoSecond to UserCountTwice
+        Get pbLockHeld of hoSecond to bHeld
+        Send DoReleaseUserCount of hoFirst
+        Send DoReleaseUserCount of hoSecond
+        Send RemoveTestFile hoFirst
+        Send Destroy of hoFirst
+        Send Destroy of hoSecond
+        Send AssertIAreEqual 4 UserCountOnce.iError "Refused the first time."
+        Send AssertFalse bHeld "The second one holds no lock."
+        Send AssertIAreEqual 4 UserCountTwice.iError "So it is refused the second time too."
     End_Procedure
 
 End_Object

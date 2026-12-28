@@ -13,6 +13,7 @@ Use cSQLConnectionHandler.pkg
 Use cDbUpdateFunctionLibrary.h.pkg
 
 Use cRegistry.pkg
+Use cli.pkg
 
 // Puts a key in the place of HKEY_LOCAL_MACHINE or HKEY_CURRENT_USER for this program only; 0 puts it back.
 External_Function DUFTest_RegOverridePredefKey "RegOverridePredefKey" AdvApi32.dll ;
@@ -55,6 +56,28 @@ Class cDUFServerListsLibrary is a cBaseDbUpdateFuncLib
             Forward Get _SqlTableArrayDAW to asTables
         End
         Function_Return asTables
+    End_Function
+End_Class
+
+// The real library, but the statement that asks the server for its columns is kept, and the test's list is the answer.
+Class cDUFColumnListLibrary is a cBaseDbUpdateFuncLib
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String[] pasServerColumns
+        // "<statement>#<column>"; "" when the server was not asked.
+        Property String   psAsked ""
+    End_Procedure
+
+    // The real one loads the driver, which needs its client on the computer.
+    Function _SqlCheckCurrentDriver String sDriverID Returns Boolean
+        Function_Return True
+    End_Function
+
+    Function _SqlEnumerateEsqlDAW String sStmt Integer iColumn Returns String[]
+        String[] asColumns
+        Set psAsked to (sStmt + "#" + String(iColumn))
+        Get pasServerColumns to asColumns
+        Function_Return asColumns
     End_Function
 End_Class
 
@@ -444,6 +467,99 @@ Object oBaseDbUpdateFuncLib_Tests is a cTestFixture
         Send AssertSAreEqual "" (Action_Text(ghoStatusPanel)) "The action text is emptied."
     End_Procedure
 
+    // Headings of the levels 3, 4 and 5 are shown as they come, and empty the action text.
+    { Published = True }
+    Procedure Test_Callback_Shows_The_Heading_Of_Level_3
+        Integer iResult iErrors
+
+        Set Action_Text of ghoStatusPanel to "old"
+        Send BeginCatch
+        Get Callback of ghoDbUpdateFunctionLibrary "Third heading" DF_Message_Heading_3 to iResult
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+        Send AssertIAreEqual 0 iResult "The driver goes on: 0."
+        Send AssertSAreEqual "Third heading" (Message_Text(ghoStatusPanel)) "The message text."
+        Send AssertSAreEqual "" (Action_Text(ghoStatusPanel)) "The action text is emptied."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_Callback_Shows_The_Heading_Of_Level_4
+        Integer iResult iErrors
+
+        Set Action_Text of ghoStatusPanel to "old"
+        Send BeginCatch
+        Get Callback of ghoDbUpdateFunctionLibrary "Fourth heading" DF_Message_Heading_4 to iResult
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+        Send AssertSAreEqual "Fourth heading" (Message_Text(ghoStatusPanel)) "The message text."
+        Send AssertSAreEqual "" (Action_Text(ghoStatusPanel)) "The action text is emptied."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_Callback_Shows_The_Heading_Of_Level_5
+        Integer iResult iErrors
+
+        Set Action_Text of ghoStatusPanel to "old"
+        Send BeginCatch
+        Get Callback of ghoDbUpdateFunctionLibrary "Fifth heading" DF_Message_Heading_5 to iResult
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+        Send AssertSAreEqual "Fifth heading" (Message_Text(ghoStatusPanel)) "The message text."
+        Send AssertSAreEqual "" (Action_Text(ghoStatusPanel)) "The action text is emptied."
+    End_Procedure
+
+    // The title of a progress: the percentage of the progress before it goes.
+    { Published = True }
+    Procedure Test_Callback_A_Progress_Title_Clears_The_Percentage
+        Integer iResult iErrors
+        String sPercentage
+
+        Send BeginCatch
+        Get Callback of ghoDbUpdateFunctionLibrary "50,100" DF_Message_Progress_Value to iResult
+        Get Action_Text of ghoStatusPanel to sPercentage
+        Get Callback of ghoDbUpdateFunctionLibrary "Sorting" DF_Message_Progress_Title to iResult
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+        Send Assert (sPercentage contains "50 %") ("There was a percentage:" * sPercentage)
+        Send AssertSAreEqual "Sorting" (Message_Text(ghoStatusPanel)) "The title."
+        Send AssertSAreEqual "" (Action_Text(ghoStatusPanel)) "The percentage is gone."
+    End_Procedure
+
+    // The driver's other text for indexes that go is put in the program's language too; the table's name stays.
+    { Published = True }
+    Procedure Test_Callback_Shows_The_Delete_Of_All_Indexes_In_The_Programs_Language
+        Integer iResult iErrors
+
+        Send BeginCatch
+        Get Callback of ghoDbUpdateFunctionLibrary "Temporary delete of all indices of table Customer" DF_Message_Heading_1 to iResult
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+        Send AssertSAreEqual (CS_DUF_DeletingIndex + " Customer") (Message_Text(ghoStatusPanel)) "The message text."
+    End_Procedure
+
+    // The first and the last record: 0 and 100 %. In between the percentage is a whole number, and the message text
+    // stays.
+    { Published = True }
+    Procedure Test_Callback_The_Ends_Of_The_Progress
+        Integer iResult iErrors
+        String sFirst sThird sLast
+
+        Set Message_Text of ghoStatusPanel to "Copying"
+        Send BeginCatch
+        Get Callback of ghoDbUpdateFunctionLibrary "0,7" DF_Message_Progress_Value to iResult
+        Get Action_Text of ghoStatusPanel to sFirst
+        Get Callback of ghoDbUpdateFunctionLibrary "1,3" DF_Message_Progress_Value to iResult
+        Get Action_Text of ghoStatusPanel to sThird
+        Get Callback of ghoDbUpdateFunctionLibrary "123456,123456" DF_Message_Progress_Value to iResult
+        Get Action_Text of ghoStatusPanel to sLast
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+        Send AssertSAreEqual "0 % Done (Total Number of Records: 7)" sFirst "None of 7."
+        Send AssertSAreEqual "33 % Done (Total Number of Records: 3)" sThird "One of 3."
+        Send AssertSAreEqual "100 % Done (Total Number of Records: 123456)" sLast "All of them."
+        Send AssertSAreEqual "Copying" (Message_Text(ghoStatusPanel)) "The message text stays."
+    End_Procedure
+
     // *** _SqlUtilEnumerateTables ***
 
     // DataFlex's own driver has no SQL tables: an empty list, no error.
@@ -499,6 +615,159 @@ Object oBaseDbUpdateFuncLib_Tests is a cTestFixture
         Get EndCatch to iErrors
         Send AssertIAreEqual 0 (SizeOfArray(asResult)) "No columns."
         Send Assert (CaughtText(Self) contains "could not be retrieved for: DUFNODRV") ("The error names the driver." + CaughtText(Self))
+    End_Procedure
+
+    // A library with a server that has the columns Id and Name, and a connection of the database type and schema.
+    Function MakeColumnListLibrary Integer iDbType String sSchema Returns Handle
+        Handle ho hoLibrary
+        String[] asColumns
+        tSQLConnection SQLConnection
+
+        // The stand-in makes itself the program's library: the library stays the one there was.
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFColumnListLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Move "Id"   to asColumns[0]
+        Move "Name" to asColumns[1]
+        Set pasServerColumns of ho to asColumns
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move iDbType to SQLConnection.iDbType
+        Move sSchema to SQLConnection.sSchema
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Function_Return ho
+    End_Function
+
+    // MS SQL Server: the columns of the table in the connection's schema, in their order.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateColumns_MSSQL_Asks_For_The_Table_In_The_Schema
+        Handle ho
+        String[] asResult
+        String sAsked
+        Integer iErrors
+
+        Get MakeColumnListLibrary EN_DbTypeMSSQL "sales" to ho
+        Send BeginCatch
+        Get _SqlUtilEnumerateColumns of ho MSSQLDRV_ID "Customer" to asResult
+        Get EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertSAreEqual "Id,Name" (StrJoinFromArray(asResult, ",")) "The columns of the server."
+        Send AssertSAreEqual "select name from sys.columns where [object_id] = object_id('sales.Customer') order by column_id#1" sAsked "The statement."
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+    End_Procedure
+
+    // A connection without a schema: dbo.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateColumns_Without_A_Schema_It_Is_Dbo
+        Handle ho
+        String[] asResult
+        String sAsked
+        Integer iErrors
+
+        Get MakeColumnListLibrary EN_DbTypeMSSQL "" to ho
+        Send BeginCatch
+        Get _SqlUtilEnumerateColumns of ho MSSQLDRV_ID "Customer" to asResult
+        Get EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send Assert (Lowercase(sAsked) contains "object_id('dbo.customer')") ("The table in dbo:" * sAsked)
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+    End_Procedure
+
+    // DB2: its catalogue, by schema and table.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateColumns_DB2_Asks_Its_Catalogue
+        Handle ho
+        String[] asResult
+        String sAsked
+        Integer iErrors
+
+        Get MakeColumnListLibrary EN_DbTypeDB2 "DB2ADMIN" to ho
+        Send BeginCatch
+        Get _SqlUtilEnumerateColumns of ho DB2_DRV_ID "CUSTOMER" to asResult
+        Get EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertSAreEqual "Id,Name" (StrJoinFromArray(asResult, ",")) "The columns of the server."
+        Send AssertSAreEqual "SELECT colname from syscat.columns WHERE tabschema = 'DB2ADMIN' AND tabname = 'CUSTOMER'#1" sAsked "The statement."
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+    End_Procedure
+
+    // The ODBC driver on MySQL.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateColumns_ODBC_On_MySQL
+        Handle ho
+        String[] asResult
+        String sAsked
+        Integer iErrors
+
+        Get MakeColumnListLibrary EN_DbTypeMySQL "" to ho
+        Send BeginCatch
+        Get _SqlUtilEnumerateColumns of ho ODBC_DRV_ID "customer" to asResult
+        Get EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertSAreEqual "Id,Name" (StrJoinFromArray(asResult, ",")) "The columns of the server."
+        Send AssertSAreEqual "SHOW COLUMNS FROM customer#1" sAsked "The statement of MySQL."
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+    End_Procedure
+
+    // The ODBC driver on PostgreSQL.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateColumns_ODBC_On_PostgreSQL
+        Handle ho
+        String[] asResult
+        String sAsked
+        Integer iErrors
+
+        Get MakeColumnListLibrary EN_DbTypePostgre "" to ho
+        Send BeginCatch
+        Get _SqlUtilEnumerateColumns of ho ODBC_DRV_ID "customer" to asResult
+        Get EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertSAreEqual "Id,Name" (StrJoinFromArray(asResult, ",")) "The columns of the server."
+        Send Assert (Lowercase(sAsked) contains "select column_name," and Lowercase(sAsked) contains "information_schema.columns where table_name = 'customer'#1") ("The statement:" * sAsked)
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+    End_Procedure
+
+    // The ODBC driver on MS SQL Server: the statement of the MSSQLDRV driver.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateColumns_ODBC_On_MSSQL
+        Handle ho
+        String[] asResult
+        String sAsked
+        Integer iErrors
+
+        Get MakeColumnListLibrary EN_DbTypeMSSQL "sales" to ho
+        Send BeginCatch
+        Get _SqlUtilEnumerateColumns of ho ODBC_DRV_ID "Customer" to asResult
+        Get EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertSAreEqual "Id,Name" (StrJoinFromArray(asResult, ",")) "The columns of the server."
+        Send AssertSAreEqual "select name from sys.columns where [object_id] = object_id('sales.Customer') order by column_id#1" sAsked "The statement."
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+    End_Procedure
+
+    // A driver that passes the driver check but has no statement here - Pervasive: an error, and the server is not asked.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateColumns_A_Driver_Without_A_Statement_Is_An_Error
+        Handle ho
+        String[] asResult
+        String sAsked
+        Integer iErrors
+
+        Get MakeColumnListLibrary EN_DbTypeMSSQL "dbo" to ho
+        Send BeginCatch
+        Get _SqlUtilEnumerateColumns of ho DFBTRDRV_ID "Customer" to asResult
+        Get EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertIAreEqual 0 (SizeOfArray(asResult)) "No columns."
+        Send AssertSAreEqual "" sAsked "The server is not asked."
+        Send AssertIAreEqual 1 iErrors ("One error." + CaughtText(Self))
+        Send Assert (CaughtText(Self) contains "_SqlUtilEnumerateColumns") ("The error names the function." + CaughtText(Self))
     End_Procedure
 
     // *** _SqlDatabasesArrayODBC ***
@@ -5113,6 +5382,135 @@ Object oBaseDbUpdateFuncLib_MoreTests2 is a cTestFixture
         Send Assert (_CaughtText(Self) contains "DAW drivers") ("The error says why." + _CaughtText(Self))
     End_Procedure
 
+    Object oOdbcCLI is a cCLIHandler
+        Set psDriverID to ODBC_DRV_ID
+    End_Object
+
+    // A CLI handler that does not find the driver among the loaded ones.
+    Object oNoDriverCLI is a cObject
+        Property String psDriverID ""
+        Function DriverIndex String sDriver Returns Integer
+            Function_Return 0
+        End_Function
+    End_Object
+
+    // Three connection IDs of the ODBC driver, on data sources that are not there: nothing logs in.
+    Procedure _MakeConnectionIDs
+        Integer iDriver iVoid
+        // The library's DriverIndex loads the driver.
+        Get DriverIndex of ghoDbUpdateFunctionLibrary ODBC_DRV_ID to iDriver
+        Send Assert (iDriver <> 0) "The ODBC driver is loaded."
+        Get CreateConnectionID of (oOdbcCLI(Self)) "DUFIsID1" "DSN=DUFNoSuchDsn1" 0 to iVoid
+        Get CreateConnectionID of (oOdbcCLI(Self)) "DUFIsID2" "DSN=DUFNoSuchDsn2" 0 to iVoid
+        Get CreateConnectionID of (oOdbcCLI(Self)) "DUFIsID3" "DSN=DUFNoSuchDsn3" 0 to iVoid
+        Move False to Err
+    End_Procedure
+
+    Procedure _DeleteConnectionIDs
+        Integer iVoid
+        Get DeleteConnectionID of (oOdbcCLI(Self)) "DUFIsID1" -1 to iVoid
+        Get DeleteConnectionID of (oOdbcCLI(Self)) "DUFIsID2" -1 to iVoid
+        Get DeleteConnectionID of (oOdbcCLI(Self)) "DUFIsID3" -1 to iVoid
+        Move False to Err
+    End_Procedure
+
+    Function _IsID String sConnectionID Returns Boolean
+        Boolean bResult
+        Get IsConnectionID of ghoDbUpdateFunctionLibrary sConnectionID ODBC_DRV_ID to bResult
+        Function_Return bResult
+    End_Function
+
+    // An ID the driver has, wherever it is in the driver's list; after it is deleted it is none any more.
+    { Published = True }
+    Procedure Test_IsConnectionID_Finds_Each_ID_Of_The_Driver
+        Boolean bFirst bMiddle bLast bDeleted
+        Integer iErrors
+        Send _BeginCatch
+        Send _MakeConnectionIDs
+        Get _IsID "DUFIsID1" to bFirst
+        Get _IsID "DUFIsID2" to bMiddle
+        Get _IsID "DUFIsID3" to bLast
+        Send _DeleteConnectionIDs
+        Get _IsID "DUFIsID2" to bDeleted
+        Get _EndCatch to iErrors
+        Send Assert bFirst "The first."
+        Send Assert bMiddle "The one between."
+        Send Assert bLast "The last."
+        Send AssertFalse bDeleted "Deleted: no ID."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+    End_Procedure
+
+    // An ID the driver does not have: part of a name, a longer name, and no name at all.
+    { Published = True }
+    Procedure Test_IsConnectionID_Another_Name_Is_No_ID
+        Boolean bPart bLonger bEmpty
+        Integer iErrors
+        Send _BeginCatch
+        Send _MakeConnectionIDs
+        Get _IsID "DUFIsID" to bPart
+        Get _IsID "DUFIsID11" to bLonger
+        Get _IsID "" to bEmpty
+        Send _DeleteConnectionIDs
+        Get _EndCatch to iErrors
+        Send AssertFalse bPart "Part of a name."
+        Send AssertFalse bLonger "A longer name."
+        Send AssertFalse bEmpty "No name."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+    End_Procedure
+
+    // The CLI handler does not find the driver: it is loaded, looked up again by the library, and its IDs are read.
+    { Published = True }
+    Procedure Test_IsConnectionID_Loads_A_Driver_That_Is_Not_Found
+        Boolean bFound bOther
+        Integer iErrors
+        Handle hoOldCLI
+        Send _BeginCatch
+        Send _MakeConnectionIDs
+        Get phoCLIHandler of ghoDbUpdateFunctionLibrary to hoOldCLI
+        Set phoCLIHandler of ghoDbUpdateFunctionLibrary to (oNoDriverCLI(Self))
+        Get _IsID "DUFIsID2" to bFound
+        Get _IsID "DUFIsID9" to bOther
+        Set phoCLIHandler of ghoDbUpdateFunctionLibrary to hoOldCLI
+        Send _DeleteConnectionIDs
+        Get _EndCatch to iErrors
+        Send Assert bFound "The ID is found."
+        Send AssertFalse bOther "One that is not there is not."
+        Send AssertSAreEqual ODBC_DRV_ID (psDriverID(oNoDriverCLI(Self))) "The CLI handler is given the driver."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+    End_Procedure
+
+    // A library without a CLI handler: False, and no error.
+    { Published = True }
+    Procedure Test_IsConnectionID_Without_A_CLI_Handler_Is_False
+        Boolean bResult
+        Integer iErrors
+        Handle hoOldCLI
+        Send _BeginCatch
+        Send _MakeConnectionIDs
+        Get phoCLIHandler of ghoDbUpdateFunctionLibrary to hoOldCLI
+        Set phoCLIHandler of ghoDbUpdateFunctionLibrary to 0
+        Move True to bResult
+        Get _IsID "DUFIsID2" to bResult
+        Set phoCLIHandler of ghoDbUpdateFunctionLibrary to hoOldCLI
+        Send _DeleteConnectionIDs
+        Get _EndCatch to iErrors
+        Send AssertFalse bResult "False."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+    End_Procedure
+
+    // The ID in other capitals is the same ID, as for cConnection and for RemoveExistingConnectionID.
+    { Published = True }
+    Procedure Test_IsConnectionID_In_Other_Capitals_Is_The_Same_ID
+        Boolean bResult
+        Integer iErrors
+        Send _BeginCatch
+        Send _MakeConnectionIDs
+        Get _IsID "dufisid2" to bResult
+        Send _DeleteConnectionIDs
+        Get _EndCatch to iErrors
+        Send Assert bResult "It is found."
+    End_Procedure
+
     // ----- _SqlUtilCollectMessages -----
 
     // No messages: nothing is asked, and nothing added.
@@ -5229,9 +5627,17 @@ Object oBaseDbUpdateFuncLib_StubTests is a cTestFixture
             Set piErrors to (piErrors(Self) + 1)
             Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
         End_Procedure
+        // What is done with a failed login: "ignored" or "reported".
+        Property String psLoginError "reported"
         Procedure Ignore_Error Integer iErr
+            If (iErr = CLIERR_LOGIN_UNSUCCESSFUL) Begin
+                Set psLoginError to "ignored"
+            End
         End_Procedure
         Procedure Trap_Error Integer iErr
+            If (iErr = CLIERR_LOGIN_UNSUCCESSFUL) Begin
+                Set psLoginError to "reported"
+            End
         End_Procedure
     End_Object
 
@@ -5414,6 +5820,32 @@ Object oBaseDbUpdateFuncLib_StubTests is a cTestFixture
         Send AssertIAreEqual 0 (SizeOfArray(aiResult)) "No table."
     End_Procedure
 
+    // Every table of the Filelist stays embedded: no table to convert.
+    { Published = True }
+    Procedure Test__AllTablesToConvert_Every_Table_An_Exception_Has_None
+        Integer[] aiResult aiExceptions
+        Send _AddEntry 601 "DUFTC1"
+        Send _AddEntry 602 "DUFTC2"
+        Send _AddEntry 603 "CodeMast"
+        Move 602 to aiExceptions[0]
+        Move 601 to aiExceptions[1]
+        Set paTableConvertExceptions of ghoDbUpdateFunctionLibrary to aiExceptions
+        Get _AllTablesToConvert of ghoDbUpdateFunctionLibrary to aiResult
+        Send AssertIAreEqual 0 (SizeOfArray(aiResult)) "No table."
+    End_Procedure
+
+    // A table whose name only starts like, or ends like, one of the system tables is the application's: it is taken.
+    { Published = True }
+    Procedure Test__AllTablesToConvert_Takes_Names_Like_The_System_Tables
+        Integer[] aiResult
+        Send _AddEntry 601 "CODEMAST2"
+        Send _AddEntry 602 "MYCODETYPE"
+        Send _AddEntry 603 "DBVERSIONS"
+        Send _AddEntry 604 "FLEXERRS2"
+        Get _AllTablesToConvert of ghoDbUpdateFunctionLibrary to aiResult
+        Send AssertSAreEqual "601,602,603,604" (_Joined(Self, aiResult)) "All four."
+    End_Procedure
+
     // ----- _SqlTableArrayDAW -----
 
     // No connection string: no table, and no server is asked.
@@ -5457,6 +5889,180 @@ Object oBaseDbUpdateFuncLib_StubTests is a cTestFixture
         Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
     End_Procedure
 
+    // Stands in for the driver's list of the tables on the server: a row of paRows is a table's name, type and schema.
+    Object oTableServer is a cObject
+        Property String     psDriverID ""
+        Property String     psTrace ""
+        Property String[][] paRows
+
+        Procedure Delete_Data
+            Set psTrace to (psTrace(Self) + "clear|")
+        End_Procedure
+        // A login that fails sets Err, as the driver does.
+        Function EnumerateTables String sLogin Returns Integer
+            String[][] asRows
+            Set psTrace to (psTrace(Self) + psDriverID(Self) * sLogin * psLoginError(oErrors) + "|")
+            Move True to Err
+            Get paRows to asRows
+            Function_Return (SizeOfArray(asRows))
+        End_Function
+        // The driver counts from 1.
+        Function _Cell Integer iRow Integer iColumn Returns String
+            String[][] asRows
+            Get paRows to asRows
+            Function_Return asRows[iRow - 1][iColumn]
+        End_Function
+        Function TableName Integer iIndex Returns String
+            Function_Return (_Cell(Self, iIndex, 0))
+        End_Function
+        Function TableType Integer iIndex Returns String
+            Function_Return (_Cell(Self, iIndex, 1))
+        End_Function
+        Function SchemaName Integer iIndex Returns String
+            Function_Return (_Cell(Self, iIndex, 2))
+        End_Function
+        Function TableComment Integer iIndex Returns String
+            Function_Return ""
+        End_Function
+    End_Object
+
+    Procedure _ServerTable String sName String sType String sSchema
+        String[][] asRows
+        Integer iRow
+        Get paRows of oTableServer to asRows
+        Move (SizeOfArray(asRows)) to iRow
+        Move sName   to asRows[iRow][0]
+        Move sType   to asRows[iRow][1]
+        Move sSchema to asRows[iRow][2]
+        Set paRows of oTableServer to asRows
+    End_Procedure
+
+    Procedure _NoServerTables
+        String[][] asNone
+        Set paRows  of oTableServer to asNone
+        Set psTrace of oTableServer to ""
+    End_Procedure
+
+    // The library's tables with oTableServer as the driver's list, a "|" after each; TearDown puts the connection back.
+    Function _ServerTables String sDriverID Integer iDbType String sSchema Returns String
+        Handle hoOldHandler
+        String[] asResult
+        String sResult
+        Integer iErrors iItem
+        Boolean bErr
+        tSQLConnection SQLConnection
+
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move sDriverID to SQLConnection.sDriverID
+        Move iDbType   to SQLConnection.iDbType
+        Move sSchema   to SQLConnection.sSchema
+        Move "SERVER=DUFNoSuchServer" to SQLConnection.sConnectionString
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get phoCLIHandler of ghoDbUpdateFunctionLibrary to hoOldHandler
+        Set phoCLIHandler of ghoDbUpdateFunctionLibrary to (oTableServer(Self))
+        Set psLoginError of oErrors to "reported"
+        Send _BeginCatch
+        Get _SqlTableArrayDAW of ghoDbUpdateFunctionLibrary to asResult
+        Move Err to bErr
+        Get _EndCatch to iErrors
+        Set phoCLIHandler of ghoDbUpdateFunctionLibrary to hoOldHandler
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertFalse bErr "Err is not left on."
+        For iItem from 0 to (SizeOfArray(asResult) - 1)
+            Move (sResult + asResult[iItem] + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // The tables of every schema, their names without blanks, whatever the letters of the type; no views.
+    { Published = True }
+    Procedure Test__SqlTableArrayDAW_MSSQL_Lists_The_Tables_Not_The_Views
+        String sResult
+        Send _NoServerTables
+        Send _ServerTable "Customer " "TABLE" "dbo"
+        Send _ServerTable "CustomerView" "VIEW" "dbo"
+        Send _ServerTable "Orders" "Table" "sales"
+        Get _ServerTables MSSQLDRV_ID EN_DbTypeMSSQL "dbo" to sResult
+        Send AssertSAreEqual "Customer|Orders|" sResult "Two tables."
+        Send Assert (psTrace(oTableServer(Self)) contains "clear|MSSQLDRV SERVER=DUFNoSuchServer") ("The list is emptied, then the server asked with this driver and login:" * psTrace(oTableServer(Self)))
+    End_Procedure
+
+    // The server's own schemas, sys and SYSTOOLS, are left out, and so is a table without a name.
+    { Published = True }
+    Procedure Test__SqlTableArrayDAW_Leaves_Out_The_System_Schemas
+        String sResult
+        Send _NoServerTables
+        Send _ServerTable "sysobjects" "TABLE" "sys"
+        Send _ServerTable "policy" "TABLE" "SysTools"
+        Send _ServerTable "  " "TABLE" "dbo"
+        Send _ServerTable "Customer" "TABLE" "dbo"
+        Get _ServerTables MSSQLDRV_ID EN_DbTypeMSSQL "dbo" to sResult
+        Send AssertSAreEqual "Customer|" sResult "The one table of the application."
+    End_Procedure
+
+    // DB2: only the tables of the connection's own schema, whatever its letters.
+    { Published = True }
+    Procedure Test__SqlTableArrayDAW_DB2_Lists_Its_Own_Schema_Only
+        String sResult
+        Send _NoServerTables
+        Send _ServerTable "CUSTOMER" "TABLE" "SALES"
+        Send _ServerTable "STAFF" "TABLE" "HR"
+        Send _ServerTable "SALESVIEW" "VIEW" "SALES"
+        Get _ServerTables DB2_DRV_ID EN_DbTypeDB2 "sales" to sResult
+        Send AssertSAreEqual "CUSTOMER|" sResult "The table of schema sales."
+    End_Procedure
+
+    // A table the driver gives no schema for counts as one of schema dbo.
+    { Published = True }
+    Procedure Test__SqlTableArrayDAW_No_Schema_Is_Dbo
+        String sResult
+        Send _NoServerTables
+        Send _ServerTable "CUSTOMER" "TABLE" ""
+        Get _ServerTables DB2_DRV_ID EN_DbTypeDB2 "sales" to sResult
+        Send AssertSAreEqual "" sResult "Not in schema sales."
+        Get _ServerTables DB2_DRV_ID EN_DbTypeDB2 "dbo" to sResult
+        Send AssertSAreEqual "CUSTOMER|" sResult "In schema dbo."
+    End_Procedure
+
+    // The list is made once and kept: the server is not asked again.
+    { Published = True }
+    Procedure Test__SqlTableArrayDAW_Keeps_The_List_It_Made
+        String sFirst sSecond
+        String[] asKept
+        Send _NoServerTables
+        Send _ServerTable "Customer" "TABLE" "dbo"
+        Get _ServerTables MSSQLDRV_ID EN_DbTypeMSSQL "dbo" to sFirst
+        Send _NoServerTables
+        Get _ServerTables MSSQLDRV_ID EN_DbTypeMSSQL "dbo" to sSecond
+        Get pasSQLDataTables of ghoDbUpdateFunctionLibrary to asKept
+        Send AssertSAreEqual "Customer|" sFirst "From the server."
+        Send AssertSAreEqual "Customer|" sSecond "The same list again."
+        Send AssertSAreEqual "" (psTrace(oTableServer(Self))) "The server is not asked a second time."
+        Send AssertIAreEqual 1 (SizeOfArray(asKept)) "The list is kept in pasSQLDataTables."
+    End_Procedure
+
+    // A server without tables: an empty list, which is not kept - the server is asked again the next time.
+    { Published = True }
+    Procedure Test__SqlTableArrayDAW_An_Empty_Server_Is_Asked_Again
+        String sResult
+        Send _NoServerTables
+        Get _ServerTables MSSQLDRV_ID EN_DbTypeMSSQL "dbo" to sResult
+        Send AssertSAreEqual "" sResult "No table."
+        Send _ServerTable "Customer" "TABLE" "dbo"
+        Get _ServerTables MSSQLDRV_ID EN_DbTypeMSSQL "dbo" to sResult
+        Send AssertSAreEqual "Customer|" sResult "The table made since."
+    End_Procedure
+
+    // A failed login is silent while the server is asked, and reported again afterwards.
+    { Published = True }
+    Procedure Test__SqlTableArrayDAW_Reports_Failed_Logins_Again_Afterwards
+        String sResult
+        Send _NoServerTables
+        Get _ServerTables MSSQLDRV_ID EN_DbTypeMSSQL "dbo" to sResult
+        Send Assert (psTrace(oTableServer(Self)) contains " ignored|") ("Ignored while the server is asked:" * psTrace(oTableServer(Self)))
+        Send AssertSAreEqual "reported" (psLoginError(oErrors(Self))) "Reported again."
+    End_Procedure
+
     // ----- _SqlEnumerateDatabaseCollations -----
 
     // No driver: an error, and no collation.
@@ -5471,6 +6077,187 @@ Object oBaseDbUpdateFuncLib_StubTests is a cTestFixture
         Send AssertIAreEqual 0 (SizeOfArray(auResult)) "No collation."
         Send AssertIAreEqual 1 iErrors ("One error." + _CaughtText(Self))
         Send Assert (_CaughtText(Self) contains "driver ID was not passed") ("The error says what is missing." + _CaughtText(Self))
+    End_Procedure
+
+    // The three objects of an SQL connection: the manager gives the connection, the connection the statement. What is
+    // done to them is in psTrace, a "|" after each; the rows of the statement are the test's.
+    Object oCollationServer is a cObject
+        Property String   psTrace ""
+        Property Integer  piConnectError 0
+        Property Boolean  pbNoStatement False
+        Property String[] pasNames
+        Property Integer  piRow -1
+
+        Procedure AddTrace String sText
+            Set psTrace to (psTrace(Self) + sText + "|")
+        End_Procedure
+
+        Object oConnection is a cObject
+            Object oStatement is a cObject
+                Procedure SqlExecDirect String sStmt
+                    Send AddTrace of oCollationServer (Trim(sStmt))
+                End_Procedure
+                Function SQLGetStmtAttribute Integer iAttribute Returns Integer
+                    Function_Return -1
+                End_Function
+                Function SqlFetch Returns Integer
+                    String[] asNames
+                    Integer iRow
+                    Get pasNames of oCollationServer to asNames
+                    Get piRow of oCollationServer to iRow
+                    Increment iRow
+                    Set piRow of oCollationServer to iRow
+                    Function_Return (iRow < SizeOfArray(asNames))
+                End_Function
+                // Column 1 is the name, column 2 its description.
+                Function SQLColumnValue Integer iColumn Returns String
+                    String[] asNames
+                    Integer iRow
+                    Get pasNames of oCollationServer to asNames
+                    Get piRow of oCollationServer to iRow
+                    Function_Return (If(iColumn = 1, asNames[iRow], " About" * Trim(asNames[iRow]) + " "))
+                End_Function
+                Procedure SqlClose
+                    Send AddTrace of oCollationServer "close"
+                End_Procedure
+            End_Object
+
+            Function SqlOpen Returns Handle
+                If (pbNoStatement(oCollationServer)) Begin
+                    Function_Return 0
+                End
+                Function_Return (oStatement(Self))
+            End_Function
+            Procedure SqlDisconnect
+                Send AddTrace of oCollationServer "disconnect"
+            End_Procedure
+        End_Object
+
+        Function SqlConnect String sDriverID String sConnectionString Returns Handle
+            Send AddTrace ("connect" * sDriverID)
+            If (piConnectError(Self) <> 0) Begin
+                Move (piConnectError(Self)) to LastErr
+                Function_Return 0
+            End
+            Function_Return (oConnection(Self))
+        End_Function
+    End_Object
+
+    // The library's collations with oCollationServer as its SQL manager, as "name=description|...". asNames: the rows
+    // of the server. iConnectError: the error of the login, 0 when it works.
+    Function _CollationsOf String[] asNames Integer iConnectError Boolean bNoStatement Returns String
+        Handle hoManager
+        tSQLCollation[] auResult
+        tSQLConnection SQLConnection
+        String sResult
+        Integer iItem
+
+        Set psTrace        of oCollationServer to ""
+        Set piRow          of oCollationServer to -1
+        Set pasNames       of oCollationServer to asNames
+        Set piConnectError of oCollationServer to iConnectError
+        Set pbNoStatement  of oCollationServer to bNoStatement
+        // TearDown puts the connection back.
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move "SERVER=DUFNoSuchServer;UID=DUFUser;PWD=DUFSecret" to SQLConnection.sConnectionString
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get phoSQLManager of ghoDbUpdateFunctionLibrary to hoManager
+        Set phoSQLManager of ghoDbUpdateFunctionLibrary to (oCollationServer(Self))
+        Get _SqlEnumerateDatabaseCollations of ghoDbUpdateFunctionLibrary MSSQLDRV_ID to auResult
+        Set phoSQLManager of ghoDbUpdateFunctionLibrary to hoManager
+        For iItem from 0 to (SizeOfArray(auResult) - 1)
+            Move (sResult + auResult[iItem].sCollation + "=" + auResult[iItem].sDescription + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // Every collation with its description, both without the blanks around them; a name that comes twice in a row is
+    // listed once. All is closed afterwards.
+    { Published = True }
+    Procedure Test__SqlEnumerateDatabaseCollations_Lists_Each_Name_Once
+        String[] asNames
+        String sResult
+        Integer iErrors
+
+        Move "Albanian_BIN"             to asNames[0]
+        Move "Albanian_BIN"             to asNames[1]
+        Move "Latin1_General_CI_AS "    to asNames[2]
+        Send _BeginCatch
+        Get _CollationsOf asNames 0 False to sResult
+        Get _EndCatch to iErrors
+        Send AssertSAreEqual "Albanian_BIN=About Albanian_BIN|Latin1_General_CI_AS=About Latin1_General_CI_AS|" sResult "Two collations."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send Assert (Lowercase(psTrace(oCollationServer(Self))) contains "fn_helpcollations();|close|disconnect|") ("Asked, and closed:" * psTrace(oCollationServer(Self)))
+    End_Procedure
+
+    // The old collations, whose names start with SQL - in any letters -, are left out, the first and the last too. One
+    // that has SQL further on in its name stays.
+    { Published = True }
+    Procedure Test__SqlEnumerateDatabaseCollations_Leaves_Out_The_Old_SQL_Collations
+        String[] asNames
+        String sResult
+        Integer iErrors
+
+        Move "SQL_Latin1_General_CP1_CI_AS" to asNames[0]
+        Move "Finnish_Swedish_CI_AS"        to asNames[1]
+        Move "sql_low"                      to asNames[2]
+        Move "Not_SQL_CI"                   to asNames[3]
+        Move "SQL_Last"                     to asNames[4]
+        Send _BeginCatch
+        Get _CollationsOf asNames 0 False to sResult
+        Get _EndCatch to iErrors
+        Send AssertSAreEqual "Finnish_Swedish_CI_AS=About Finnish_Swedish_CI_AS|Not_SQL_CI=About Not_SQL_CI|" sResult "The other two, one after the other."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+    End_Procedure
+
+    // A server that answers no row: no collation, no error, and all is closed.
+    { Published = True }
+    Procedure Test__SqlEnumerateDatabaseCollations_No_Rows
+        String[] asNames
+        String sResult
+        Integer iErrors
+
+        Send _BeginCatch
+        Get _CollationsOf asNames 0 False to sResult
+        Get _EndCatch to iErrors
+        Send AssertSAreEqual "" sResult "No collation."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send Assert (psTrace(oCollationServer(Self)) contains "|close|disconnect|") ("Closed:" * psTrace(oCollationServer(Self)))
+    End_Procedure
+
+    // The login is refused: one error, with the server but not the password in it, and no statement is opened.
+    { Published = True }
+    Procedure Test__SqlEnumerateDatabaseCollations_A_Refused_Login_Is_An_Error_Without_The_Password
+        String[] asNames
+        String sResult
+        Integer iErrors
+
+        Move "Albanian_BIN" to asNames[0]
+        Send _BeginCatch
+        Get _CollationsOf asNames CLIERR_LOGIN_UNSUCCESSFUL False to sResult
+        Get _EndCatch to iErrors
+        Send AssertSAreEqual "" sResult "No collation."
+        Send AssertIAreEqual 1 iErrors ("One error." + _CaughtText(Self))
+        Send Assert (_CaughtText(Self) contains "SERVER=DUFNoSuchServer") ("It names the server." + _CaughtText(Self))
+        Send AssertFalse (_CaughtText(Self) contains "DUFSecret") "It does not name the password."
+        Send AssertSAreEqual "connect MSSQLDRV|" (psTrace(oCollationServer(Self))) "No more was done."
+    End_Procedure
+
+    // No statement: the error of the connection, no collation, and the connection is closed.
+    { Published = True }
+    Procedure Test__SqlEnumerateDatabaseCollations_Without_A_Statement_Disconnects_And_Is_An_Error
+        String[] asNames
+        String sResult
+        Integer iErrors
+
+        Move "Albanian_BIN" to asNames[0]
+        Send _BeginCatch
+        Get _CollationsOf asNames 0 True to sResult
+        Get _EndCatch to iErrors
+        Send AssertSAreEqual "" sResult "No collation."
+        Send AssertIAreEqual 1 iErrors ("One error." + _CaughtText(Self))
+        Send Assert (_CaughtText(Self) contains CS_DUF_ConnectError) ("The error." + _CaughtText(Self))
+        Send AssertSAreEqual "connect MSSQLDRV|disconnect|" (psTrace(oCollationServer(Self))) "Disconnected."
     End_Procedure
 
     // Another driver than MSSQLDRV: no collation, no error - only SQL Server is asked.
@@ -5646,6 +6433,26 @@ Object oBaseDbUpdateFuncLib_MoreTests is a cTestFixture
         Get _SqlEnumerateEsqlDAW of ghoDbUpdateFunctionLibrary "SELECT name FROM sys.databases" 1 to asValues
         Get _EndCatch to iErrors
         Send AssertIAreEqual 0 (SizeOfArray(asValues)) ("No values." + _CaughtText(Self))
+    End_Procedure
+
+    // Without an SQL manager there is nothing to connect with: both answer nothing, and raise no error.
+    { Published = True }
+    Procedure Test__SqlEnumerateEsql_Without_An_SQL_Manager_Answers_Nothing
+        String[][] aRows
+        String[] asValues
+        Handle hoManager
+        Integer iErrors
+
+        Get phoSQLManager of ghoDbUpdateFunctionLibrary to hoManager
+        Set phoSQLManager of ghoDbUpdateFunctionLibrary to 0
+        Send _BeginCatch
+        Get _SqlEnumerateEsqlRowsDAW of ghoDbUpdateFunctionLibrary "SELECT 'One'" 1 to aRows
+        Get _SqlEnumerateEsqlDAW of ghoDbUpdateFunctionLibrary "SELECT 'One'" 1 to asValues
+        Get _EndCatch to iErrors
+        Set phoSQLManager of ghoDbUpdateFunctionLibrary to hoManager
+        Send AssertIAreEqual 0 (SizeOfArray(aRows)) "No rows."
+        Send AssertIAreEqual 0 (SizeOfArray(asValues)) "No values."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
     End_Procedure
 
 End_Object

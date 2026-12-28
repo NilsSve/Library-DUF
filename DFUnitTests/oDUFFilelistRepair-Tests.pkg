@@ -1790,6 +1790,9 @@ Object oDUFFilelistRepair_MoreTests3 is a cTestFixture
 
 End_Object
 
+External_Function DUFRepairTest_HoldFileW "CreateFileW" Kernel32.dll WString lpFileName UInteger dwDesiredAccess UInteger dwShareMode Pointer lpSecurityAttributes UInteger dwCreationDisposition UInteger dwFlagsAndAttributes Handle hTemplateFile Returns Handle
+External_Function DUFRepairTest_LetGo "CloseHandle" Kernel32.dll Handle hObject Returns Integer
+
 Object oDUFFilelistRepair_StubTests is a cTestFixture
     Set psTestFixtureName to "cDUFFilelistRepair - .int file lines, missing data files and unused data files"
 
@@ -1840,8 +1843,15 @@ Object oDUFFilelistRepair_StubTests is a cTestFixture
         End_Procedure
         Procedure StopStatusPanel
         End_Procedure
+        // The tables Refresh Data reads; none unless a test sets them.
+        Property tFilelist[] pRefreshTables
         Procedure RefreshData
+            tFilelist[] aTables
             Set psCalls to (psCalls(Self) + "RefreshData|")
+            Get pRefreshTables to aTables
+            If (SizeOfArray(aTables) > 0) Begin
+                Set pFileListArray of ghoDUF to aTables
+            End
         End_Procedure
         Function MakeSQLDatabaseBackup Returns Boolean
             Function_Return False
@@ -2385,6 +2395,180 @@ Object oDUFFilelistRepair_StubTests is a cTestFixture
         Move False to Err
         Send AssertIAreEqual -1 iResult "No backup folder: -1."
         Send Assert (_Exists(Self, psFolder(Self) + "\DUFMU2.dat")) "The data file stays."
+    End_Procedure
+
+    // Stands in for the status panel of the move; it is cancelled when it was asked piCancelAt times (0: never).
+    Object oMovePanel is a cObject
+        Property Integer piCancelAt 0
+        Property Integer piAsked 0
+        Property Integer piMaximum 0
+        Property Integer piAdvanced 0
+        Property String  Action_Text ""
+        Procedure DoAdvance
+            Set piAdvanced to (piAdvanced(Self) + 1)
+        End_Procedure
+        Function Check_StatusPanel Returns Boolean
+            Set piAsked to (piAsked(Self) + 1)
+            Function_Return (piAsked(Self) = piCancelAt(Self))
+        End_Function
+    End_Object
+
+    Function _MoveUnused Integer iCancelAt Returns Integer
+        Handle hoPanel
+        Integer iResult
+        Set piCancelAt of oMovePanel to iCancelAt
+        Set piAsked    of oMovePanel to 0
+        Set piAdvanced of oMovePanel to 0
+        Move ghoStatusPanel to hoPanel
+        Move (oMovePanel(Self)) to ghoStatusPanel
+        Get MoveUnusedDatFileToBackupFolder of (_Repair(Self)) "OldData" to iResult
+        Move hoPanel to ghoStatusPanel
+        Move False to Err
+        Function_Return iResult
+    End_Function
+
+    // Cancelled after the first file: that one is moved and counted, the others stay.
+    { Published = True }
+    Procedure Test_MoveUnusedDatFileToBackupFolder_Cancelled_Keeps_The_Rest
+        Handle h
+        Integer iResult iLeft iFile
+        String sFolder
+
+        Get psFolder to sFolder
+        Send _MakeOneLineFile "DUFMU1.dat"
+        Send _MakeOneLineFile "DUFMU2.dat"
+        Send _MakeOneLineFile "DUFMU3.dat"
+        Send _MakeOneLineFile "DUFMU4.dat"
+        Get _AddEntry "DUFMU1" "DUFMU1" "DUFMU1" to h
+        Send _FillFileListArray
+        Get _MoveUnused 1 to iResult
+        For iFile from 2 to 4
+            If (_Exists(Self, sFolder + "\DUFMU" + String(iFile) + ".dat")) Begin
+                Increment iLeft
+            End
+        Loop
+        Send AssertIAreEqual 1 iResult "One file moved."
+        Send AssertIAreEqual 2 iLeft "Two of the three unused files stay."
+        Send AssertIAreEqual 1 (piAdvanced(oMovePanel(Self))) "No file after the cancel."
+    End_Procedure
+
+    // Not cancelled: the panel advances once for each file.
+    { Published = True }
+    Procedure Test_MoveUnusedDatFileToBackupFolder_Advances_For_Each_File
+        Handle h
+        Integer iResult
+
+        Send _MakeOneLineFile "DUFMU1.dat"
+        Send _MakeOneLineFile "DUFMU2.dat"
+        Send _MakeOneLineFile "DUFMU3.dat"
+        Get _AddEntry "DUFMU1" "DUFMU1" "DUFMU1" to h
+        Send _FillFileListArray
+        Get _MoveUnused 0 to iResult
+        Send AssertIAreEqual 2 iResult "Two files moved."
+        Send AssertIAreEqual 2 (piAdvanced(oMovePanel(Self))) "Two steps."
+        Send AssertIAreEqual 2 (piAsked(oMovePanel(Self))) "It can be cancelled after each."
+    End_Procedure
+
+    // The backup folder is there from an earlier run: it is used, and an older copy in it is replaced.
+    { Published = True }
+    Procedure Test_MoveUnusedDatFileToBackupFolder_Uses_A_Folder_That_Is_There
+        Handle h
+        Integer iResult
+        String sFolder
+        String[] asLines
+
+        Get psFolder to sFolder
+        Make_Directory (sFolder + "\OldData")
+        Move "an older copy" to asLines[0]
+        Send _MakeFile "OldData\DUFMU2.dat" asLines
+        Send _MakeFile "OldData\DUFMU9.dat" asLines
+        Send _MakeOneLineFile "DUFMU2.dat"
+        Get _AddEntry "DUFMU1" "DUFMU1" "DUFMU1" to h
+        Send _FillFileListArray
+        Get _MoveUnused 0 to iResult
+        Send AssertIAreEqual 1 iResult "One file moved."
+        Send AssertFalse (_Exists(Self, sFolder + "\DUFMU2.dat")) "It is not in the data folder any more."
+        Get _ReadLines (sFolder + "\OldData\DUFMU2.dat") to asLines
+        Send AssertSAreEqual "x" (_Joined(Self, asLines)) "The older copy is replaced."
+        Send Assert (_Exists(Self, sFolder + "\OldData\DUFMU9.dat")) "The other files of the earlier run stay."
+    End_Procedure
+
+    // A file another program holds cannot be moved: it is not counted, and the next file is moved.
+    { Published = True }
+    Procedure Test_MoveUnusedDatFileToBackupFolder_A_File_In_Use_Is_Not_Counted
+        Handle h hFile hoShell
+        Integer iResult iFlags iVoid
+        String sFolder
+
+        Get psFolder to sFolder
+        Send _MakeOneLineFile "DUFMU2.dat"
+        Send _MakeOneLineFile "DUFMU3.dat"
+        Get _AddEntry "DUFMU1" "DUFMU1" "DUFMU1" to h
+        Send _FillFileListArray
+        // Windows shows a box for a file in use, and the run would wait for a click: FOF_NOERRORUI (1024) leaves it out.
+        Move (oShellFileOperations(Self)) to hoShell
+        Get piMoveFlags of hoShell to iFlags
+        Set piMoveFlags of hoShell to (iFlags ior 1024)
+        // GENERIC_READ, not shared, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL.
+        Move (DUFRepairTest_HoldFileW((sFolder + "\DUFMU2.dat"), 2147483648, 0, 0, 3, 128, 0)) to hFile
+        Get _MoveUnused 0 to iResult
+        If (hFile <> -1 and hFile <> 0) Begin
+            Move (DUFRepairTest_LetGo(hFile)) to iVoid
+        End
+        Set piMoveFlags of hoShell to iFlags
+        Send Assert (hFile <> -1 and hFile <> 0) "The file was held open."
+        Send AssertIAreEqual 1 iResult "One of the two is moved."
+        Send Assert (_Exists(Self, sFolder + "\DUFMU2.dat")) "The file in use stays."
+        Send Assert (_Exists(Self, sFolder + "\OldData\DUFMU3.dat")) "The next one is moved."
+    End_Procedure
+
+    // No list of the tables, and Refresh Data reads one: the unused files are moved, those of its tables stay.
+    { Published = True }
+    Procedure Test_MoveUnusedDatFileToBackupFolder_Moves_After_Refresh_Data_Read_The_List
+        Handle h
+        Integer iResult
+        String sFolder
+        tFilelist[] aTables aNone
+
+        Get psFolder to sFolder
+        Send _MakeOneLineFile "DUFMU1.dat"
+        Send _MakeOneLineFile "DUFMU2.dat"
+        Get _AddEntry "DUFMU1" "DUFMU1" "DUFMU1" to h
+        Send _FillFileListArray
+        Get pFileListArray of ghoDbUpdateFunctionLibrary to aTables
+        Set pFileListArray of ghoDbUpdateFunctionLibrary to aNone
+        Set pRefreshTables of (oView(Self)) to aTables
+        Get _MoveUnused 0 to iResult
+        Set pRefreshTables of (oView(Self)) to aNone
+        Send Assert (_Calls(Self) contains "RefreshData|") "Refresh Data is asked."
+        Send AssertIAreEqual 1 iResult "One file moved."
+        Send Assert (_Exists(Self, sFolder + "\DUFMU1.dat")) "The table in use stays."
+        Send Assert (_Exists(Self, sFolder + "\OldData\DUFMU2.dat")) "The unused file is moved."
+    End_Procedure
+
+    // Only the files of data tables, .dat, .hdr, .vld and .k1 to .k20, in any letters; other files stay.
+    { Published = True }
+    Procedure Test_MoveUnusedDatFileToBackupFolder_Leaves_Other_Files
+        Handle h
+        Integer iResult
+        String sFolder
+
+        Get psFolder to sFolder
+        Send _MakeOneLineFile "DUFMU2.DAT"
+        Send _MakeOneLineFile "DUFMU2.K20"
+        Send _MakeOneLineFile "DUFMU2.vld"
+        Send _MakeOneLineFile "DUFMU2.k21"
+        Send _MakeOneLineFile "DUFMU2.int"
+        Send _MakeOneLineFile "DUFMU2.fd"
+        Get _AddEntry "DUFMU1" "DUFMU1" "DUFMU1" to h
+        Send _FillFileListArray
+        Get _MoveUnused 0 to iResult
+        Send AssertIAreEqual 3 iResult "Three files moved."
+        Send Assert (_Exists(Self, sFolder + "\OldData\DUFMU2.K20")) "The last index file is moved."
+        Send Assert (_Exists(Self, sFolder + "\DUFMU2.k21")) "There is no index 21."
+        Send Assert (_Exists(Self, sFolder + "\DUFMU2.int")) "The .int file stays."
+        Send Assert (_Exists(Self, sFolder + "\DUFMU2.fd")) "The .fd file stays."
+        Send Assert (_Exists(Self, sFolder + "\Filelist.cfg")) "The Filelist stays."
     End_Procedure
 
     // ----- FixAllIntFileErrors -----

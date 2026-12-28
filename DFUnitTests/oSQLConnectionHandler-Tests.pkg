@@ -66,6 +66,34 @@ Object oSQLConnectionHandler_Tests is a cTestFixture
         Send AssertSAreEqual CS_DbTypeMSSQL sName "Microsoft SQL Server and back."
     End_Procedure
 
+    // ----- SqlUtilDbTypeToString -----
+
+    Function _DbTypeName Integer iDbType Returns String
+        String sResult
+        Move "Not answered" to sResult
+        Get SqlUtilDbTypeToString of ghoSQLConnectionHandler iDbType to sResult
+        Function_Return sResult
+    End_Function
+
+    // Each number has its own name, as the ini file and the screens write it.
+    { Published = True }
+    Procedure Test_SqlUtilDbTypeToString_Gives_Each_Type_Its_Name
+        Send AssertSAreEqual "Microsoft SQL Server"     (_DbTypeName(Self, 1)) "1, Microsoft SQL Server."
+        Send AssertSAreEqual "MySQL"                    (_DbTypeName(Self, 2)) "2, MySQL."
+        Send AssertSAreEqual "Oracle"                   (_DbTypeName(Self, 3)) "3, Oracle."
+        Send AssertSAreEqual "IBM DB2"                  (_DbTypeName(Self, 4)) "4, IBM DB2."
+        Send AssertSAreEqual "PostgreSQL"               (_DbTypeName(Self, 5)) "5, PostgreSQL."
+        Send AssertSAreEqual "Pervasive.SQL (Btrieve)"  (_DbTypeName(Self, 6)) "6, Pervasive."
+    End_Procedure
+
+    // A number that is no SQL database type: no name. 0 is the embedded database, and a type nobody has set.
+    { Published = True }
+    Procedure Test_SqlUtilDbTypeToString_No_SQL_Type_Is_Empty
+        Send AssertSAreEqual "" (_DbTypeName(Self, EN_DbTypeDataFlex)) "0."
+        Send AssertSAreEqual "" (_DbTypeName(Self, 7))  "One past the last type."
+        Send AssertSAreEqual "" (_DbTypeName(Self, -1)) "A negative number."
+    End_Procedure
+
 End_Object
 
 Class cDUFReadIniSettingsIniFile is a cSQLConnectionIniFile
@@ -986,6 +1014,77 @@ Object oSQLConnectionHandler_MoreTests5 is a cTestFixture
         Send AssertSAreEqual "DUFTestID1|DUFTestID2|DUFTestID3|" (_TestIDs(Self)) "The connection IDs stay."
     End_Procedure
 
+    // ----- ExistingConnectionSettings -----
+
+    // An ID of the ODBC driver, asked for in other letters: its settings come from its connection string, and the
+    // server is its DSN.
+    { Published = True }
+    Procedure Test_ExistingConnectionSettings_An_ODBC_Connection_With_A_DSN
+        tSQLConnection SQLConnection
+        Integer iVoid iErrors
+        String sString
+        Move "DSN=DUFOrders;DATABASE=Orders;UID=Anna;PWD=a=b#1" to sString
+        Get CreateConnectionID of (oCLI(Self)) "DUFTestID4" sString 1 to iVoid
+        Send _BeginCatch
+        Get ExistingConnectionSettings of ghoSQLConnectionHandler ODBC_DRV_ID "duftestid4" to SQLConnection
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual ODBC_DRV_ID SQLConnection.sDriverID "The driver."
+        Send AssertSAreEqual "DUFTestID4" SQLConnection.sConnectionID "The ID as the driver has it."
+        Send AssertSAreEqual sString SQLConnection.sConnectionString "The connection string."
+        Send AssertSAreEqual "DUFOrders" SQLConnection.sServer "The server is the DSN."
+        Send AssertSAreEqual "Orders" SQLConnection.sDatabase "The database."
+        Send AssertSAreEqual "Anna" SQLConnection.sUserID "The user."
+        Send AssertSAreEqual "a=b#1" SQLConnection.sPassword "The password, with its equals sign."
+        Send Assert SQLConnection.bSilentLogin "It logs in silently: its option is 1."
+        Send AssertFalse SQLConnection.bTrusted "No Windows login."
+    End_Procedure
+
+    // No DSN but a file DSN: that is the server. The option 0 is no silent login.
+    { Published = True }
+    Procedure Test_ExistingConnectionSettings_An_ODBC_Connection_With_A_File_DSN
+        tSQLConnection SQLConnection
+        Integer iVoid iErrors
+        Get CreateConnectionID of (oCLI(Self)) "DUFTestID5" "FILEDSN=C:\WS\Orders.dsn;UID=Bertil" 0 to iVoid
+        Send _BeginCatch
+        Get ExistingConnectionSettings of ghoSQLConnectionHandler ODBC_DRV_ID "DUFTestID5" to SQLConnection
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "C:\WS\Orders.dsn" SQLConnection.sServer "The server is the file DSN."
+        Send AssertSAreEqual "Bertil" SQLConnection.sUserID "The user."
+        Send AssertSAreEqual "" SQLConnection.sPassword "It has no password."
+        Send AssertFalse SQLConnection.bSilentLogin "It does not log in silently: its option is 0."
+    End_Procedure
+
+    // One ID among others: the settings are its own, not those of the last ID. Part of a name is no ID.
+    { Published = True }
+    Procedure Test_ExistingConnectionSettings_One_Among_Others
+        tSQLConnection SQLConnection NoConnection
+        Integer iErrors
+        Send _BeginCatch
+        Get ExistingConnectionSettings of ghoSQLConnectionHandler ODBC_DRV_ID "DUFTestID2" to SQLConnection
+        Get ExistingConnectionSettings of ghoSQLConnectionHandler ODBC_DRV_ID "DUFTestID" to NoConnection
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "DUFTestID2" SQLConnection.sConnectionID "The one asked for."
+        Send AssertSAreEqual "DUFNoSuchDsn2" SQLConnection.sServer "Its DSN."
+        Send AssertSAreEqual "" NoConnection.sConnectionID "Part of a name: no settings."
+        Send AssertSAreEqual "" NoConnection.sConnectionString "No connection string."
+    End_Procedure
+
+    // The driver's name in small letters: the driver and its ID are found, but the name is none of the three - the
+    // error says which name was wrong.
+    { Published = True }
+    Procedure Test_ExistingConnectionSettings_A_Driver_Name_It_Does_Not_Know_Is_Told
+        tSQLConnection SQLConnection
+        Integer iErrors
+        Send _BeginCatch
+        Get ExistingConnectionSettings of ghoSQLConnectionHandler (Lowercase(ODBC_DRV_ID)) "DUFTestID1" to SQLConnection
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 1 iErrors ("One error." + _CaughtText(Self))
+        Send Assert (_CaughtText(Self) contains ("Wrong driver ID passed:" * Lowercase(ODBC_DRV_ID))) ("It names the driver:" + _CaughtText(Self))
+    End_Procedure
+
 End_Object
 
 Class cDUFNoLoginConnectionHandler is a cSQLConnectionHandler
@@ -1298,6 +1397,13 @@ Class _cTestConnection is a cConnection
         Forward Send Construct_Object
         // True: ConnectionIdInfo answers an empty connection, as the real one does for an id it cannot serve.
         Property Boolean pbNoInfo False
+        // False: no connection is logged in, and LoginConnectionId answers piLoginResult (0 is a good login).
+        Property Boolean pbLoggedIn True
+        Property Integer piLoginResult 0
+        // What the login dialog changes the user to; "" for no change.
+        Property String psUserFromLogin ""
+        // The logins asked for, a "|" after each.
+        Property String psLogins ""
     End_Procedure
 
     Function ConnectionIdInfo String sId Returns tConnection
@@ -1316,8 +1422,28 @@ Class _cTestConnection is a cConnection
     End_Function
 
     Function IsConnectionIdLoggedIn String sId Returns Boolean
-        Function_Return True
+        Function_Return (pbLoggedIn(Self))
     End_Function
+
+    Function LoginConnectionId String sId Returns Integer
+        tConnection[] Connections
+        Integer iIndex
+        Set psLogins to (psLogins(Self) + sId + "|")
+        Get ConnectionIdIndex sId to iIndex
+        If (psUserFromLogin(Self) <> "" and iIndex <> -1) Begin
+            Get pConnections to Connections
+            Move (psUserFromLogin(Self)) to Connections[iIndex].sUID
+            Set pConnections to Connections
+        End
+        Function_Return (piLoginResult(Self))
+    End_Function
+End_Class
+
+// A handler that logs in nowhere, and does not end the program.
+Class cDUFNoExitHandler is a cDUFReadIniSettingsHandler
+    Procedure Exit_Application
+        Set psCalls to (psCalls(Self) + "exit|")
+    End_Procedure
 End_Class
 
 Object oSQLConnectionHandler_MoreTests is a cTestFixture
@@ -1507,6 +1633,151 @@ Object oSQLConnectionHandler_MoreTests is a cTestFixture
         Send _AddConnection "OdbcId" ODBC_DRV_ID "DSN=MyDsn" "" "" True 0 "DSN=MyDsn"
         Get ReadcConnections of ghoSQLConnectionHandler to uResult
         Send AssertSAreEqual "PgId" uResult.sConnectionID "The connection of the driver."
+    End_Procedure
+
+    // Counts the errors of the method under test, and keeps their text.
+    Object oErrors is a cObject
+        Property Integer piErrors 0
+        Property String  psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set piErrors to (piErrors(Self) + 1)
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // A handler of the test's own, that logs in nowhere. The program's handler stays the program's.
+    Function _NewHandler Returns Handle
+        Handle ho hoOldHandler
+        Move ghoSQLConnectionHandler to hoOldHandler
+        Get Create (RefClass(cDUFNoExitHandler)) to ho
+        Move hoOldHandler to ghoSQLConnectionHandler
+        Function_Return ho
+    End_Function
+
+    Procedure _DisableConnection Integer iIndex
+        tConnection[] Connections
+        Get pConnections of (phoConnection(Self)) to Connections
+        Move True to Connections[iIndex].bDisabled
+        Set pConnections of (phoConnection(Self)) to Connections
+    End_Procedure
+
+    // A connection that is logged in already is not logged in again.
+    { Published = True }
+    Procedure Test_ReadcConnections_A_Logged_In_Connection_Is_Not_Logged_In_Again
+        tSQLConnection uResult
+        Send _AddConnection "OdbcId" ODBC_DRV_ID "DSN=MyDsn" "sa" "pw" False 0 "DSN=MyDsn"
+        Get ReadcConnections of ghoSQLConnectionHandler to uResult
+        Send AssertSAreEqual "" (psLogins(phoConnection(Self))) "No login."
+        Send AssertSAreEqual "OdbcId" uResult.sConnectionID "The connection."
+    End_Procedure
+
+    // Not logged in yet: it is, once, and what the user changed in the login dialog is what is read.
+    { Published = True }
+    Procedure Test_ReadcConnections_Logs_In_And_Reads_The_Connection_Again
+        tSQLConnection uResult
+        Send _AddConnection "OdbcId" ODBC_DRV_ID "DSN=MyDsn" "sa" "pw" False 0 "DSN=MyDsn"
+        Set pbLoggedIn of (phoConnection(Self)) to False
+        Set psUserFromLogin of (phoConnection(Self)) to "Anna"
+        Get ReadcConnections of ghoSQLConnectionHandler to uResult
+        Send AssertSAreEqual "OdbcId|" (psLogins(phoConnection(Self))) "One login, with its connection id."
+        Send AssertSAreEqual "Anna" uResult.sUserID "The user of the login, not the one before it."
+    End_Procedure
+
+    // The login fails: an error says so, and the program is ended. (Here it is not: the handler only notes it.)
+    { Published = True }
+    Procedure Test_ReadcConnections_A_Login_That_Fails_Ends_The_Program
+        tSQLConnection uResult
+        Handle ho hoOldErrorObject
+        String sCalls
+        Send _AddConnection "OdbcId" ODBC_DRV_ID "DSN=MyDsn" "sa" "pw" False 0 "DSN=MyDsn"
+        Set pbLoggedIn of (phoConnection(Self)) to False
+        Set piLoginResult of (phoConnection(Self)) to 1
+        Get _NewHandler to ho
+        Set piErrors of (oErrors(Self)) to 0
+        Set psErrors of (oErrors(Self)) to ""
+        Move Error_Object_Id to hoOldErrorObject
+        Move (oErrors(Self)) to Error_Object_Id
+        Get ReadcConnections of ho to uResult
+        Move hoOldErrorObject to Error_Object_Id
+        Move False to Err
+        Get psCalls of ho to sCalls
+        Send Destroy of ho
+        Send AssertIAreEqual 1 (piErrors(oErrors(Self))) ("One error." + psErrors(oErrors(Self)))
+        Send Assert (psErrors(oErrors(Self)) contains CS_DUF_CannotLoginToServer) ("It says why." + psErrors(oErrors(Self)))
+        Send Assert (Left(sCalls, 5) = "exit|") ("The program is ended first of all:" * sCalls)
+    End_Procedure
+
+    // An ODBC connection with neither a DSN nor a file DSN: no server.
+    { Published = True }
+    Procedure Test_ReadcConnections_ODBC_Without_A_DSN_Has_No_Server
+        tSQLConnection uResult
+        Send _AddConnection "OdbcId" ODBC_DRV_ID "DRIVER=Some Driver;DATABASE=Shop" "" "" True 0 "DRIVER=Some Driver;DATABASE=Shop"
+        Get ReadcConnections of ghoSQLConnectionHandler to uResult
+        Send AssertSAreEqual "" uResult.sServer "No server."
+        Send AssertSAreEqual "Shop" uResult.sDatabase "The database is read all the same."
+        Send AssertSAreEqual "OdbcId" uResult.sConnectionID "The connection id."
+    End_Procedure
+
+    // A DB2 connection: its own database type, and SERVER= is the server.
+    { Published = True }
+    Procedure Test_ReadcConnections_DB2_Has_Its_Own_Type
+        tSQLConnection uResult
+        Handle ho
+        Send _AddConnection "Db2Id" DB2_DRV_ID "SERVER=db2host;DATABASE=Shop" "db2" "pw" False 0 "SERVER=db2host;DATABASE=Shop"
+        Get _NewHandler to ho
+        Get ReadcConnections of ho to uResult
+        Send Destroy of ho
+        Send AssertIAreEqual EN_DbTypeDB2 uResult.iDbType "DB2."
+        Send AssertSAreEqual DB2_DRV_ID uResult.sDriverID "The driver."
+        Send AssertSAreEqual "db2host" uResult.sServer "SERVER= is the server."
+    End_Procedure
+
+    // A driver DUF has no database type for, and no piDbType either: no type, and still a connection.
+    { Published = True }
+    Procedure Test_ReadcConnections_Unknown_Driver_Without_piDbType_Has_No_Type
+        tSQLConnection uResult
+        Send _AddConnection "PgId" "MDSPGSQL" "SERVER=pghost;DATABASE=Shop" "pg" "pw" False 0 "SERVER=pghost;DATABASE=Shop"
+        Get ReadcConnections of ghoSQLConnectionHandler to uResult
+        Send AssertIAreEqual 0 uResult.iDbType "No type."
+        Send AssertSAreEqual "PgId" uResult.sConnectionID "The connection id."
+        Send Assert (uResult.bError = False) "No error."
+    End_Procedure
+
+    // Two connections of the handler's driver, one disabled: the enabled one, whichever comes first.
+    { Published = True }
+    Procedure Test_ReadcConnections_Passes_Over_A_Disabled_Connection
+        tSQLConnection uFirst uSecond
+        tConnection[] NoConnections
+        Send _SetHandlerDriver ODBC_DRV_ID
+        Send _AddConnection "OldId" ODBC_DRV_ID "DSN=Old" "" "" True 0 "DSN=Old"
+        Send _AddConnection "NewId" ODBC_DRV_ID "DSN=New" "" "" True 0 "DSN=New"
+        Send _DisableConnection 0
+        Get ReadcConnections of ghoSQLConnectionHandler to uFirst
+
+        Set pConnections of (phoConnection(Self)) to NoConnections
+        Send _AddConnection "NewId" ODBC_DRV_ID "DSN=New" "" "" True 0 "DSN=New"
+        Send _AddConnection "OldId" ODBC_DRV_ID "DSN=Old" "" "" True 0 "DSN=Old"
+        Send _DisableConnection 1
+        Get ReadcConnections of ghoSQLConnectionHandler to uSecond
+        Send AssertSAreEqual "NewId" uFirst.sConnectionID "The disabled one first."
+        Send AssertSAreEqual "New" uFirst.sServer "With its own server."
+        Send AssertSAreEqual "NewId" uSecond.sConnectionID "The disabled one last."
+        Send AssertSAreEqual "New" uSecond.sServer "With its own server."
+    End_Procedure
+
+    // The same, and the handler has no driver set: the enabled one is still the only one to use.
+    { Published = True }
+    Procedure Test_ReadcConnections_Without_A_Handler_Driver_Passes_Over_A_Disabled_Connection
+        tSQLConnection uResult
+        Send _AddConnection "NewId" ODBC_DRV_ID "DSN=New" "" "" True 0 "DSN=New"
+        Send _AddConnection "OldId" ODBC_DRV_ID "DSN=Old" "" "" True 0 "DSN=Old"
+        Send _DisableConnection 1
+        Get ReadcConnections of ghoSQLConnectionHandler to uResult
+        Send AssertSAreEqual "NewId" uResult.sConnectionID "The enabled connection."
     End_Procedure
 
 End_Object

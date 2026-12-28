@@ -298,6 +298,24 @@ Object oDbUpdateDatabaseDriver_MoreTests2 is a cTestFixture
 
 End_Object
 
+// A driver object whose client version is the test's, not this computer's; pbDriverOK is the answer to whether the
+// driver can be used at all.
+Class cDUFTestClientDriver is a cDbUpdateMSSQLDriver
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Integer piClient 18
+        Property Boolean pbDriverOK True
+    End_Procedure
+
+    Function _SqlCheckCurrentDriver String sDriverID Returns Boolean
+        Function_Return (pbDriverOK(Self))
+    End_Function
+
+    Function SQLClientVersionInteger String sDriverID Returns Integer
+        Function_Return (piClient(Self))
+    End_Function
+End_Class
+
 Object oDbUpdateDatabaseDriver_MoreTests is a cTestFixture
     Set psTestFixtureName to "cDbUpdateDatabaseDriver - a connection string taken apart"
 
@@ -432,6 +450,155 @@ Object oDbUpdateDatabaseDriver_MoreTests is a cTestFixture
         Send AssertSAreEqual "" SQLConnection.sDriverID "No driver."
         Send AssertSAreEqual "" SQLConnection.sServer "No server."
         Send AssertSAreEqual "" SQLConnection.sConnectionString "No string."
+    End_Procedure
+
+    // A connection string taken apart by a driver object with client version iClient.
+    Function _TakenApartBy Integer iClient String sDriverID String sConnectionString Returns tSQLConnection
+        tSQLConnection SQLConnection
+        Handle hoDriver
+        Integer iErrors
+
+        // As in a program, a child of the ini file object, which has ParseKeyWord.
+        Get Create of (phoSQLConnectionIniFile(ghoSQLConnectionHandler)) (RefClass(cDUFTestClientDriver)) to hoDriver
+        Set piClient of hoDriver to iClient
+        Send BeginCatch
+        Get DeComposeConnectionString of hoDriver sDriverID sConnectionString to SQLConnection
+        Get EndCatch to iErrors
+        Send Destroy of hoDriver
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Function_Return SQLConnection
+    End_Function
+
+    // The SQL Server 2019 client (18), the first with the encrypt options: both are read.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_Client_18_Reads_The_Encrypt_Options
+        tSQLConnection SQLConnection
+
+        Get _TakenApartBy 18 MSSQLDRV_ID "SERVER=host;DATABASE=Sales;Trusted_Connection=yes;Encrypt=Strict;TrustServerCertificate=yes" to SQLConnection
+        Send AssertIAreEqual 18 SQLConnection.iClientVersion "The client version."
+        Send AssertIAreEqual eStrict SQLConnection.eEncryptOption "Encrypt=Strict."
+        Send Assert SQLConnection.bTrustedCertificate "TrustServerCertificate=yes."
+        Send AssertSAreEqual "Sales" SQLConnection.sDatabase "The database."
+    End_Procedure
+
+    // Client 18, the certificate not trusted.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_Client_18_A_Certificate_Not_Trusted
+        tSQLConnection SQLConnection
+
+        Get _TakenApartBy 18 MSSQLDRV_ID "SERVER=host;DATABASE=Sales;Trusted_Connection=yes;Encrypt=Mandatory;TrustServerCertificate=no" to SQLConnection
+        Send AssertIAreEqual eMandatory SQLConnection.eEncryptOption "Encrypt=Mandatory."
+        Send AssertFalse SQLConnection.bTrustedCertificate "TrustServerCertificate=no."
+    End_Procedure
+
+    // Client 18 and a string without the options: the encryption is unknown (-1), the certificate not trusted.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_Client_18_Without_Encrypt_Options
+        tSQLConnection SQLConnection
+
+        Get _TakenApartBy 18 MSSQLDRV_ID "SERVER=host;DATABASE=Sales;Trusted_Connection=yes" to SQLConnection
+        Send AssertIAreEqual -1 SQLConnection.eEncryptOption "No Encrypt: unknown."
+        Send AssertFalse SQLConnection.bTrustedCertificate "No TrustServerCertificate: not trusted."
+    End_Procedure
+
+    // The client before it (17) has no encrypt options: they are not read, even when the string has them.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_Client_17_Leaves_The_Encrypt_Options
+        tSQLConnection SQLConnection
+
+        Get _TakenApartBy 17 MSSQLDRV_ID "SERVER=host;DATABASE=Sales;Trusted_Connection=yes;Encrypt=Strict;TrustServerCertificate=yes" to SQLConnection
+        Send AssertIAreEqual 17 SQLConnection.iClientVersion "The client version."
+        Send AssertIAreEqual 0 SQLConnection.eEncryptOption "Encrypt is not read."
+        Send AssertFalse SQLConnection.bTrustedCertificate "TrustServerCertificate is not read."
+    End_Procedure
+
+    // Another driver has no SQL Server client: no client version, and no encrypt options.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_ODBC_Has_No_Client_Version
+        tSQLConnection SQLConnection
+
+        Get _TakenApartBy 18 ODBC_DRV_ID "DSN=SalesSource;Trusted_Connection=yes;Encrypt=Strict;TrustServerCertificate=yes" to SQLConnection
+        Send AssertIAreEqual 0 SQLConnection.iClientVersion "No client version."
+        Send AssertIAreEqual 0 SQLConnection.eEncryptOption "Encrypt is not read."
+        Send AssertFalse SQLConnection.bTrustedCertificate "TrustServerCertificate is not read."
+    End_Procedure
+
+    // Only "yes", in any letters, is a trusted connection.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_MSSQL_Trusted_Is_Yes_In_Any_Letters
+        tSQLConnection SQLConnection
+
+        Get TakenApart MSSQLDRV_ID "SERVER=host;DATABASE=Sales;Trusted_Connection=YES;UID=dbuser;PWD=secret" to SQLConnection
+        Send Assert SQLConnection.bTrusted "YES is trusted."
+        Get TakenApart MSSQLDRV_ID "SERVER=host;DATABASE=Sales;Trusted_Connection=no;UID=dbuser;PWD=secret" to SQLConnection
+        Send AssertFalse SQLConnection.bTrusted "no is not trusted."
+        Send AssertSAreEqual "dbuser" SQLConnection.sUserID "Not trusted: the user is read."
+        Send AssertSAreEqual "secret" SQLConnection.sPassword "And the password."
+    End_Procedure
+
+    // ODBC with a data source name and a trusted connection: no user and no password are taken.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_ODBC_Trusted_Takes_No_User
+        tSQLConnection SQLConnection
+
+        Get TakenApart ODBC_DRV_ID "DSN=SalesSource;Trusted_Connection=yes;UID=u1;PWD=p1" to SQLConnection
+        Send AssertSAreEqual "SalesSource" SQLConnection.sServer "The data source."
+        Send Assert SQLConnection.bTrusted "A trusted connection."
+        Send AssertSAreEqual "" SQLConnection.sUserID "No user."
+        Send AssertSAreEqual "" SQLConnection.sPassword "No password."
+    End_Procedure
+
+    // ODBC with a file data source and a user.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_ODBC_A_File_DSN_With_A_User
+        tSQLConnection SQLConnection
+
+        Get TakenApart ODBC_DRV_ID "FILEDSN=c:\x\sales.dsn;UID=u1;PWD=p1" to SQLConnection
+        Send AssertSAreEqual "c:\x\sales.dsn" SQLConnection.sServer "The file is the server."
+        Send AssertFalse SQLConnection.bTrusted "Not trusted."
+        Send AssertSAreEqual "u1" SQLConnection.sUserID "The user."
+        Send AssertSAreEqual "p1" SQLConnection.sPassword "The password."
+    End_Procedure
+
+    // DB2 has no trusted connection: the keyword is not read, the user and the password are.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_DB2_Has_No_Trusted_Connection
+        tSQLConnection SQLConnection
+
+        Get TakenApart DB2_DRV_ID "DSN=Db2Source;Trusted_Connection=yes;UID=db2user;PWD=db2pwd" to SQLConnection
+        Send AssertFalse SQLConnection.bTrusted "Not trusted."
+        Send AssertSAreEqual "db2user" SQLConnection.sUserID "The user."
+        Send AssertSAreEqual "db2pwd" SQLConnection.sPassword "The password."
+    End_Procedure
+
+    // An empty string: the driver, and nothing else.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_An_Empty_String_Has_Only_The_Driver
+        tSQLConnection SQLConnection
+
+        Get TakenApart MSSQLDRV_ID "" to SQLConnection
+        Send AssertSAreEqual MSSQLDRV_ID SQLConnection.sDriverID "The driver."
+        Send AssertSAreEqual "" SQLConnection.sConnectionID "No connection ID."
+        Send AssertSAreEqual "" SQLConnection.sServer "No server."
+        Send AssertSAreEqual "" SQLConnection.sDatabase "No database."
+        Send AssertSAreEqual "" SQLConnection.sUserID "No user."
+        Send AssertFalse SQLConnection.bTrusted "Not trusted."
+        Send AssertFalse SQLConnection.bSilentLogin "Not silent."
+    End_Procedure
+
+    // The DataFlex driver, when the driver check lets it pass: only what every driver has - the connection ID, the
+    // whole string and the silent-login flag -, no server and no user.
+    { Published = True }
+    Procedure Test_DeComposeConnectionString_The_DataFlex_Driver_Reads_The_Common_Part_Only
+        tSQLConnection SQLConnection
+
+        Get _TakenApartBy 18 DATAFLEX_ID "DFConnectionId MyId, SERVER=host;UID=u1;, 1" to SQLConnection
+        Send AssertSAreEqual DATAFLEX_ID SQLConnection.sDriverID "The driver."
+        Send AssertSAreEqual "MyId" SQLConnection.sConnectionID "The connection ID."
+        Send AssertSAreEqual "DFConnectionId MyId, SERVER=host;UID=u1;, 1" SQLConnection.sConnectionString "The whole string."
+        Send Assert SQLConnection.bSilentLogin "The silent-login flag."
+        Send AssertSAreEqual "" SQLConnection.sServer "No server."
+        Send AssertSAreEqual "" SQLConnection.sUserID "No user."
     End_Procedure
 
 End_Object

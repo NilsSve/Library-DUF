@@ -105,9 +105,9 @@ Class cDbUpdateIntFileBackup is a cObject
     // NOTE: This relies on the "WriteDateTimeHeaderFile" program and that each Project has
     //       been setup to run it as the "Before Compilation Process:" (See: Project - Project Properties - Compiler tab-page)
     Function SaveUpdateIntFiles String ByRef sErrorText Returns Boolean
-        Boolean bOK bSaved bFileListExist bResult bDevelop bNewer bIsIntFileTable bIsAlias
+        Boolean bOK bSaved bFileListExist bResult bDevelop bNewer bIsIntFileTable bIsAlias bExists bElsewhere
         String sDataPath sIntFileName sFileListName sFileListNameBackup sDDSrcPath
-        Integer iItem iSize iRetval
+        Integer iItem iSize iRetval iOther
         Handle hIntFilesTable
         tDbUpdateIntFileEntry[] aEntries
         UChar[] asFileListArray 
@@ -177,7 +177,19 @@ Class cDbUpdateIntFileBackup is a cObject
                 Set Message_Text of ghoStatusPanel to ("Saving/updating IntFilesTable:" * String(aEntries[iItem].sRootName))
                 Send DoAdvance of ghoProgressBar
                 Get UtilTableIsAlias aEntries[iItem].hTable to bIsAlias
+                // A folder of the data path without the .int file is passed over when another folder has it.
+                Move False to bElsewhere
                 If (aEntries[iItem].bIsDriverTable = True and bIsAlias = False) Begin
+                    Get vFilePathExists (sDataPath + sIntFileName) to bExists
+                    If (bExists = False) Begin
+                        For iOther from 0 to (SizeOfArray(aEntries) - 1)
+                            If (aEntries[iOther].hTable = aEntries[iItem].hTable and bElsewhere = False) Begin
+                                Get vFilePathExists (aEntries[iOther].sDataPath + sIntFileName) to bElsewhere
+                            End
+                        Loop
+                    End
+                End
+                If (aEntries[iItem].bIsDriverTable = True and bIsAlias = False and bElsewhere = False) Begin
                     Get IsIntFileSaved sIntFileName to bSaved
                     Move True to bOK
 
@@ -824,6 +836,8 @@ Class cDbUpdateIntFileBackup is a cObject
         // Check if the new .int file was created. If so and a .dat file exists - delete it.
         If (sDriverID <> DATAFLEX_ID) Begin
             Get psDataPath of (phoWorkspace(ghoApplication)) to sDataPath
+            // The first folder of the data path, as IsIntFileTable takes.
+            Get PathAtIndex of (phoWorkspace(ghoApplication)) sDataPath 1 to sDataPath
             Get vFolderFormat sDataPath to sDataPath
             Move (CS_IntFilesTableLogicalName + ".int") to sTableName
             Get vFilePathExists (sDataPath + sTableName) to bExists

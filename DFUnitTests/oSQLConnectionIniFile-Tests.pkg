@@ -12,6 +12,7 @@ Use vWin32fh.pkg
 Use cSQLConnectionIniFile.pkg
 Use cSQLConnectionHandler.pkg
 Use seq_chnl.pkg
+Use Winkern.pkg
 
 Object oSQLConnectionIniFile_Tests is a cTestFixture
     Set psTestFixtureName to "cSQLConnectionIniFile - the key for the passwords"
@@ -285,6 +286,118 @@ Object oSQLConnectionIniFile_Tests is a cTestFixture
             Send AssertSAreEqual "DUFFIRST" aConnections[0].sConnectionID "The one that was not deleted."
         End
     End_Procedure
+
+    // The key of a key file with these lines, by a new ini file object.
+    Function _KeyOfLines String[] asKeyFile Returns String
+        Handle ho
+        String sKey sFile
+
+        Send MakeTestWorkspace "C" asKeyFile
+        Get TestWorkspace "C" to sFile
+        Get Create (RefClass(cSQLConnectionIniFile)) to ho
+        Get WorkspaceLoginKey of ho (sFile + "AppSrc\LoginEncryptionKey.inc") to sKey
+        Send Destroy of ho
+        Function_Return sKey
+    End_Function
+
+    // A Set line without a whole key - no quotes, one quote, nothing between them - gives none, and the line after it
+    // is read.
+    { Published=True }
+    Procedure Test_WorkspaceLoginKey_A_Line_Without_A_Whole_Key_Gives_None
+        String[] asKeyFile
+
+        Move "Set psEncryptPassword to sMyKey"   to asKeyFile[0]
+        Send AssertSAreEqual "" (_KeyOfLines(Self, asKeyFile)) "No quotes."
+        Move 'Set psEncryptPassword to "abc'     to asKeyFile[0]
+        Send AssertSAreEqual "" (_KeyOfLines(Self, asKeyFile)) "One quote."
+        Move 'Set psEncryptPassword to ""'       to asKeyFile[0]
+        Send AssertSAreEqual "" (_KeyOfLines(Self, asKeyFile)) "An empty key."
+        Move 'Set psEncryptPassword to "Second"' to asKeyFile[1]
+        Send AssertSAreEqual "Second" (_KeyOfLines(Self, asKeyFile)) "The line after an empty key."
+    End_Procedure
+
+    // The first quote says which one ends the key: the other one is a character of it.
+    { Published=True }
+    Procedure Test_WorkspaceLoginKey_A_Single_Quote_In_Double_Quotes_Is_Of_The_Key
+        String[] asKeyFile
+
+        Move ('Set psEncryptPassword to "it' + "'" + 's' + "'" + ' mine"') to asKeyFile[0]
+        Send AssertSAreEqual ("it's' mine") (_KeyOfLines(Self, asKeyFile)) "Both single quotes are in the key."
+    End_Procedure
+
+    // Two Set lines: the first key counts. A key of one character is a key.
+    { Published=True }
+    Procedure Test_WorkspaceLoginKey_The_First_Key_Counts
+        String[] asKeyFile
+
+        Move 'Set psEncryptPassword to "1"'     to asKeyFile[0]
+        Move 'Set psEncryptPassword to "Other"' to asKeyFile[1]
+        Send AssertSAreEqual "1" (_KeyOfLines(Self, asKeyFile)) "The first one, of one character."
+    End_Procedure
+
+    // A file without a line, and one whose last line has no line end.
+    { Published=True }
+    Procedure Test_WorkspaceLoginKey_An_Empty_File_And_A_Last_Line_Without_Its_End
+        Handle ho
+        String[] asNone
+        String sFile sKey
+        Integer iCh
+
+        Send AssertSAreEqual "" (_KeyOfLines(Self, asNone)) "An empty file."
+        Get TestWorkspace "C" to sFile
+        Move (sFile + "AppSrc\LoginEncryptionKey.inc") to sFile
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh sFile
+        Writeln channel iCh "// The key"
+        Write channel iCh 'Set psEncryptPassword to "LastLine"'
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+        Get Create (RefClass(cSQLConnectionIniFile)) to ho
+        Get WorkspaceLoginKey of ho sFile to sKey
+        Send Destroy of ho
+        Send AssertSAreEqual "LastLine" sKey "The last line is read without its line end."
+    End_Procedure
+
+    // What stands after the key is no part of it - a comment with a quoted word neither.
+    { Published=True }
+    Procedure Test_WorkspaceLoginKey_A_Comment_After_The_Key_Is_No_Part_Of_It
+        String[] asKeyFile
+
+        Move 'Set psEncryptPassword to "MyKey" // was "OldKey"' to asKeyFile[0]
+        Send AssertSAreEqual "MyKey" (_KeyOfLines(Self, asKeyFile)) "The key alone, as the compiler reads the line."
+    End_Procedure
+
+    // All channels in use: no key, and no error. With one free the file is read, and the channel is free again.
+    { Published=True }
+    Procedure Test_WorkspaceLoginKey_Without_A_Free_Channel_Gives_None
+        Handle ho
+        Integer[] aiChannels
+        Integer iCh iItem iLast iFreeAfter
+        String sFile sNone sKey
+
+        Get TestWorkspace "A" to sFile
+        Move (sFile + "AppSrc\LoginEncryptionKey.inc") to sFile
+        Get Create (RefClass(cSQLConnectionIniFile)) to ho
+        Repeat
+            Get Seq_New_Channel to iCh
+            If (iCh >= 0) Begin
+                Move iCh to aiChannels[SizeOfArray(aiChannels)]
+            End
+        Until (iCh < 0)
+        Get WorkspaceLoginKey of ho sFile to sNone
+        Move aiChannels[SizeOfArray(aiChannels) - 1] to iLast
+        Send Seq_Release_Channel iLast
+        Get WorkspaceLoginKey of ho sFile to sKey
+        Get Seq_New_Channel to iFreeAfter
+        For iItem from 0 to (SizeOfArray(aiChannels) - 1)
+            Send Seq_Release_Channel aiChannels[iItem]
+        Loop
+        Send Destroy of ho
+        Send AssertSAreEqual "" sNone "No channel: no key."
+        Send AssertSAreEqual "KeyOfWorkspaceA-0123456789-abcdefghij" sKey "With one channel free: the key."
+        Send AssertIAreEqual iLast iFreeAfter "It gave the channel back."
+    End_Procedure
+
 End_Object
 
 Object oSQLConnectionIniFile_MoreTests4 is a cTestFixture
@@ -1123,6 +1236,153 @@ Object oSQLConnectionIniFile_MoreTests is a cTestFixture
         Get SearchLocallyThenGloballyForFile of ho ("DUFNowhere" + String(Random(899999) + 100000) + ".ini") to sResult
         Send Destroy of ho
         Send AssertSAreEqual "" sResult "No folder."
+    End_Procedure
+
+    // ----- SearchLocallyThenGloballyForFile: its other ways -----
+
+    Function _Search String sFileName Returns String
+        Handle ho
+        String sResult
+        Get _IniFile to ho
+        Get SearchLocallyThenGloballyForFile of ho sFileName to sResult
+        Send Destroy of ho
+        Function_Return (Lowercase(sResult))
+    End_Function
+
+    // The file in the ini file's own folder and in the data folder too: its own folder goes first.
+    { Published = True }
+    Procedure Test_SearchLocallyThenGloballyForFile_Its_Own_Folder_Goes_First
+        Send _MakeIniSws "Test.sws" ".\Programs\Config.ws"
+        Send _MakeWs "Config.ws" (psHome(Self) + "Data")
+        Send _MakeSearchedFile "Programs\DUFSearchTest.ini"
+        Send _MakeSearchedFile "Data\DUFSearchTest.ini"
+        Send AssertSAreEqual (Lowercase(_Programs(Self) + "\")) (_Search(Self, "DUFSearchTest.ini")) "The Programs folder."
+    End_Procedure
+
+    // A folder setting with two folders that both have the file: the first one.
+    { Published = True }
+    Procedure Test_SearchLocallyThenGloballyForFile_The_First_Of_Two_Folders_Goes_First
+        Send _MakeIniSws "Test.sws" ".\Programs\Config.ws"
+        Send _MakeWs "Config.ws" (psHome(Self) + "Data;" + psHome(Self) + "Data2")
+        Send _MakeSearchedFile "Data\DUFSearchTest.ini"
+        Send _MakeSearchedFile "Data2\DUFSearchTest.ini"
+        Send AssertSAreEqual (Lowercase(psHome(Self) + "Data\")) (_Search(Self, "DUFSearchTest.ini")) "The first data folder."
+    End_Procedure
+
+    // Found in the first setting: the settings after it do not change the answer - neither one that has the file
+    // too, nor one that does not.
+    { Published = True }
+    Procedure Test_SearchLocallyThenGloballyForFile_The_First_Setting_That_Has_It_Goes_First
+        String[] asLines
+        Send _MakeIniSws "Test.sws" ".\Programs\Config.ws"
+        Move "[Workspace]"                                to asLines[0]
+        Move ("DataPath=" + psHome(Self) + "Data")        to asLines[1]
+        Move ("BitmapPath=" + psHome(Self) + "Data2")     to asLines[2]
+        Move ("HelpPath=" + psHome(Self) + "NoSuch")      to asLines[3]
+        Send _MakeFile "Programs\Config.ws" asLines
+        Send _MakeSearchedFile "Data\DUFSearchTest.ini"
+        Send _MakeSearchedFile "Data2\DUFSearchTest.ini"
+        Send AssertSAreEqual (Lowercase(psHome(Self) + "Data\")) (_Search(Self, "DUFSearchTest.ini")) "The folder of the first setting."
+    End_Procedure
+
+    // A setting with no folder, as BitmapPath= often is, and one whose two folders both lack the file: the search
+    // goes on to the next setting.
+    { Published = True }
+    Procedure Test_SearchLocallyThenGloballyForFile_Goes_On_After_Settings_Without_The_File
+        String[] asLines
+        Send _MakeIniSws "Test.sws" ".\Programs\Config.ws"
+        Move "[Workspace]"                                                        to asLines[0]
+        Move "BitmapPath="                                                        to asLines[1]
+        Move ("AppSrcPath=" + psHome(Self) + "Data;" + psHome(Self) + "NoSuch")   to asLines[2]
+        Move ("DataPath=" + psHome(Self) + "Data2")                               to asLines[3]
+        Send _MakeFile "Programs\Config.ws" asLines
+        Send _MakeSearchedFile "Data2\DUFSearchTest.ini"
+        Send AssertSAreEqual (Lowercase(psHome(Self) + "Data2\")) (_Search(Self, "DUFSearchTest.ini")) "The folder of the last setting."
+    End_Procedure
+
+    // Two .ws files in Programs and no .sws file: a folder of the one is found, and one of the other.
+    { Published = True }
+    Procedure Test_SearchLocallyThenGloballyForFile_Reads_Each_Ws_File
+        Send _MakeWs "Config.ws" (psHome(Self) + "Data")
+        Send _MakeWs "Second.ws" (psHome(Self) + "Data2")
+        Send _MakeSearchedFile "Data\DUFSearchOne.ini"
+        Send _MakeSearchedFile "Data2\DUFSearchTwo.ini"
+        Send AssertSAreEqual (Lowercase(psHome(Self) + "Data\"))  (_Search(Self, "DUFSearchOne.ini")) "The data folder of Config.ws."
+        Send AssertSAreEqual (Lowercase(psHome(Self) + "Data2\")) (_Search(Self, "DUFSearchTwo.ini")) "The data folder of Second.ws."
+    End_Procedure
+
+    // Folders as the Studio writes them, from the workspace's home folder: .\Data. The program is in its Programs
+    // folder, as a DataFlex program is.
+    { Published = True }
+    Procedure Test_SearchLocallyThenGloballyForFile_A_Folder_From_The_Home_Folder
+        String sWasCurrent sOne sTwo
+        Integer iDone
+        Send _MakeIniSws "Test.sws" ".\Programs\Config.ws"
+        Send _MakeWs "Config.ws" ".\Data;.\Data2"
+        Send _MakeSearchedFile "Data\DUFSearchOne.ini"
+        Send _MakeSearchedFile "Data2\DUFSearchTwo.ini"
+        Get_Current_Directory to sWasCurrent
+        Move (SetCurrentDirectory(_Programs(Self))) to iDone
+        Get _Search "DUFSearchOne.ini" to sOne
+        Get _Search "DUFSearchTwo.ini" to sTwo
+        Move (SetCurrentDirectory(sWasCurrent)) to iDone
+        Send AssertSAreEqual (Lowercase(psHome(Self) + "Data\"))  sOne "The first data folder."
+        Send AssertSAreEqual (Lowercase(psHome(Self) + "Data2\")) sTwo "The second data folder."
+    End_Procedure
+
+    // Not in the workspace, but in a folder of the DataFlex path: that folder, with a backslash at its end too.
+    { Published = True }
+    Procedure Test_SearchLocallyThenGloballyForFile_Finds_The_File_On_The_DataFlex_Path
+        String sWasPath sResult
+        Send _MakeIniSws "Test.sws" ".\Programs\Config.ws"
+        Send _MakeWs "Config.ws" (psHome(Self) + "Data")
+        Send _MakeSearchedFile "Data2\DUFSearchTest.ini"
+        Get_Attribute DF_OPEN_PATH to sWasPath
+        Set_Attribute DF_OPEN_PATH to (psHome(Self) + "Data2;" + sWasPath)
+        Get _Search "DUFSearchTest.ini" to sResult
+        Set_Attribute DF_OPEN_PATH to sWasPath
+        Send AssertSAreEqual (Lowercase(psHome(Self) + "Data2\")) sResult "The folder on the path."
+    End_Procedure
+
+    // No workspace files at all: the DataFlex path is searched all the same.
+    { Published = True }
+    Procedure Test_SearchLocallyThenGloballyForFile_Without_Workspace_Files_Searches_The_Path
+        String sWasPath sResult
+        Send _MakeSearchedFile "Data2\DUFSearchTest.ini"
+        Get_Attribute DF_OPEN_PATH to sWasPath
+        Set_Attribute DF_OPEN_PATH to (psHome(Self) + "Data2;" + sWasPath)
+        Get _Search "DUFSearchTest.ini" to sResult
+        Set_Attribute DF_OPEN_PATH to sWasPath
+        Send AssertSAreEqual (Lowercase(psHome(Self) + "Data2\")) sResult "The folder on the path."
+    End_Procedure
+
+    // A workspace that is itself below a folder named Programs, as D:\Programs\Shop: its data folder is found.
+    { Published = True }
+    Procedure Test_SearchLocallyThenGloballyForFile_A_Workspace_Below_A_Folder_Named_Programs
+        String sShop sResult
+        Handle ho
+        String[] asLines
+        Integer iVoid
+        Move (psHome(Self) + "Programs\Shop\") to sShop
+        Make_Directory sShop
+        Make_Directory (sShop + "Programs")
+        Make_Directory (sShop + "Data")
+        Move "[Workspace]"                  to asLines[0]
+        Move ("DataPath=" + sShop + "Data") to asLines[1]
+        Send _MakeFile "Programs\Shop\Programs\Config.ws" asLines
+        Send _MakeSearchedFile "Programs\Shop\Data\DUFSearchTest.ini"
+
+        Get Create (RefClass(cSQLConnectionIniFile)) to ho
+        Set psIniFilePath of ho to (sShop + "Programs")
+        Get SearchLocallyThenGloballyForFile of ho "DUFSearchTest.ini" to sResult
+        Send Destroy of ho
+        // Erased here: TearDown knows only the folders it made itself.
+        Move (vDeleteFile(sShop + "Programs\Config.ws")) to iVoid
+        Move (vDeleteFile(sShop + "Data\DUFSearchTest.ini")) to iVoid
+        Move (vRemoveDirectory(sShop + "Data")) to iVoid
+        Move (vRemoveDirectory(sShop + "Programs")) to iVoid
+        Move (vRemoveDirectory(sShop)) to iVoid
+        Send AssertSAreEqual (Lowercase(sShop + "Data\")) (Lowercase(sResult)) "The data folder of the workspace."
     End_Procedure
 
     // ----- WorkspaceIniFiles: its other ways -----

@@ -213,4 +213,151 @@ Object oDbUpdateUnattended_Tests is a cTestFixture
         Send Assert (vPathIsDirectory(sTo)) "The folder is made anyway."
     End_Procedure
 
+    // A backup folder that is there already: a file of the same name is replaced, the others stay. The answer is "",
+    // and the copy flags of the program are its own again.
+    { Published=True }
+    Procedure Test_The_Backup_Into_A_Folder_That_Is_There_Replaces_The_Files
+        String sFolder sData sTo sProblem sText
+        Integer iCh iFlags iFlagsAfter
+
+        Get psFolder to sFolder
+        Move (sFolder + "Data\") to sData
+        Move (sFolder + "Backup\") to sTo
+        Make_Directory sData
+        Make_Directory sTo
+        Move (sTo + "Before-1.8\") to sTo
+        Make_Directory sTo
+        Send _WriteFile (sData + "Orders.dat") "new"
+        Send _WriteFile (sTo + "Orders.dat")   "old"
+        Send _WriteFile (sTo + "Notes.txt")    "mine"
+
+        Get piCopyFlags of oShellFileOperations to iFlags
+        Move (DUFBackupEmbeddedFiles(sData, "", sTo)) to sProblem
+        Get piCopyFlags of oShellFileOperations to iFlagsAfter
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh (sTo + "Orders.dat")
+        Readln channel iCh sText
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Send AssertSAreEqual "" sProblem "No problem."
+        Send AssertSAreEqual "new" sText "The file of the backup is the new one."
+        Send Assert (_FileExists(Self, sTo + "Notes.txt")) "Another file in the folder stays."
+        Send AssertIAreEqual iFlags iFlagsAfter "The copy flags are as they were."
+    End_Procedure
+
+    // Folder names without the backslash at their end, and an index file with a number of two digits.
+    { Published=True }
+    Procedure Test_The_Backup_Takes_Folder_Names_Without_A_Backslash
+        String sFolder sData sTo sProblem
+        Boolean bDat bIndex
+
+        Get psFolder to sFolder
+        Move (sFolder + "Data\") to sData
+        Move (sFolder + "Backup\Before-1.8\") to sTo
+        Make_Directory sData
+        Send _WriteFile (sData + "Orders.dat") "d"
+        Send _WriteFile (sData + "Orders.k15") "k"
+        Move (DUFBackupEmbeddedFiles((sFolder + "Data"), "", (sFolder + "Backup\Before-1.8"))) to sProblem
+        Get _FileExists (sTo + "Orders.dat") to bDat
+        Get _FileExists (sTo + "Orders.k15") to bIndex
+        EraseFile (sData + "Orders.k15")
+        If (bIndex) Begin
+            EraseFile (sTo + "Orders.k15")
+        End
+        Send AssertSAreEqual "" sProblem "No problem."
+        Send Assert bDat ".dat copied into the folder."
+        Send Assert bIndex ".k15 copied into the folder."
+    End_Procedure
+
+    // A filelist that is not there is left out: the database files are copied, and that is no problem.
+    { Published=True }
+    Procedure Test_The_Backup_Without_The_Filelist_It_Is_Told_Of_Copies_The_Rest
+        String sFolder sData sTo sProblem
+
+        Get psFolder to sFolder
+        Move (sFolder + "Data\") to sData
+        Move (sFolder + "Backup\Before-1.8\") to sTo
+        Make_Directory sData
+        Send _WriteFile (sData + "Orders.dat") "d"
+        Move (DUFBackupEmbeddedFiles(sData, (sFolder + "List\filelist.cfg"), sTo)) to sProblem
+        Send AssertSAreEqual "" sProblem "No problem."
+        Send Assert (_FileExists(Self, sTo + "Orders.dat")) ".dat copied"
+        Send AssertFalse (_FileExists(Self, sTo + "filelist.cfg")) "There is no filelist to copy."
+    End_Procedure
+
+    // The backup folder cannot be made - a file stands where its parent folder should be: the answer names it.
+    { Published=True }
+    Procedure Test_A_Backup_Folder_That_Cannot_Be_Made_Is_Told
+        String sFolder sData sTo sProblem
+
+        Get psFolder to sFolder
+        Move (sFolder + "Data\") to sData
+        Make_Directory sData
+        Send _WriteFile (sData + "Orders.dat") "d"
+        Move (sData + "Orders.dat\Before-1.8\") to sTo
+        // The folder function of vWin32fh raises an error too; in an update run the handler logs it.
+        Send ExpectError DFERR_OPERATOR
+        Move (DUFBackupEmbeddedFiles(sData, "", sTo)) to sProblem
+        Send UnExpectError DFERR_OPERATOR
+        Send AssertSAreEqual ("The backup folder could not be made:" * sTo) sProblem "What went wrong, and the folder."
+        Send Assert (_FileExists(Self, sData + "Orders.dat")) "The file in the way stays."
+    End_Procedure
+
+    // A database file that cannot be copied - a folder has its name in the backup: the answer names the files, what
+    // comes after them is not copied, and the copy flags of the program are its own again.
+    { Published=True }
+    Procedure Test_A_Database_File_That_Cannot_Be_Copied_Is_Told
+        String sFolder sData sList sTo sProblem
+        Integer iFlags iFlagsAfter iVoid
+
+        Get psFolder to sFolder
+        Move (sFolder + "Data\") to sData
+        Move (sFolder + "List\") to sList
+        Move (sFolder + "Backup\Before-1.8\") to sTo
+        Make_Directory sData
+        Make_Directory sList
+        Make_Directory (sFolder + "Backup")
+        Make_Directory sTo
+        Make_Directory (sTo + "Orders.hdr")
+        Send _WriteFile (sData + "Orders.dat") "d"
+        Send _WriteFile (sData + "Orders.hdr") "h"
+        Send _WriteFile (sList + "filelist.cfg") "f"
+
+        Get piCopyFlags of oShellFileOperations to iFlags
+        Move (DUFBackupEmbeddedFiles(sData, (sList + "filelist.cfg"), sTo)) to sProblem
+        Get piCopyFlags of oShellFileOperations to iFlagsAfter
+        Move (vRemoveDirectory(sTo + "Orders.hdr")) to iVoid
+        Send AssertIAreEqual 1 (Pos(("Copying" * sData + "*.hdr to" * sTo * "failed ("), sProblem)) ("The files and the folder:" * sProblem)
+        Send Assert (_FileExists(Self, sTo + "Orders.dat")) "The .dat files come before the .hdr files."
+        Send AssertFalse (_FileExists(Self, sTo + "filelist.cfg")) "It stopped there: no filelist."
+        Send AssertIAreEqual iFlags iFlagsAfter "The copy flags are as they were."
+    End_Procedure
+
+    // The filelist cannot be copied: the answer names it, and the copy flags of the program are its own again.
+    { Published=True }
+    Procedure Test_A_Filelist_That_Cannot_Be_Copied_Is_Told
+        String sFolder sData sList sTo sProblem
+        Integer iFlags iFlagsAfter iVoid
+
+        Get psFolder to sFolder
+        Move (sFolder + "Data\") to sData
+        Move (sFolder + "List\") to sList
+        Move (sFolder + "Backup\Before-1.8\") to sTo
+        Make_Directory sData
+        Make_Directory sList
+        Make_Directory (sFolder + "Backup")
+        Make_Directory sTo
+        Make_Directory (sTo + "filelist.cfg")
+        Send _WriteFile (sData + "Orders.dat") "d"
+        Send _WriteFile (sList + "filelist.cfg") "f"
+
+        Get piCopyFlags of oShellFileOperations to iFlags
+        Move (DUFBackupEmbeddedFiles(sData, (sList + "filelist.cfg"), sTo)) to sProblem
+        Get piCopyFlags of oShellFileOperations to iFlagsAfter
+        Move (vRemoveDirectory(sTo + "filelist.cfg")) to iVoid
+        Send AssertIAreEqual 1 (Pos(("Copying" * sList + "filelist.cfg to" * sTo * "failed ("), sProblem)) ("The filelist and the folder:" * sProblem)
+        Send Assert (_FileExists(Self, sTo + "Orders.dat")) "The database files are copied."
+        Send AssertIAreEqual iFlags iFlagsAfter "The copy flags are as they were."
+    End_Procedure
+
 End_Object

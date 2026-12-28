@@ -1288,6 +1288,8 @@ Class cBaseDbUpdateFuncLib is a cObject
         // SELECT name, description
         //   from sys.fn_helpcollations();
         Move (sSelect  * String(sName) * String(",") * String(sDescription) * String(sFrom) * String(sSys) * String(".fn_helpcollations();")) to sSQL
+        // In small letters: a case-sensitive database does not know SYS, NAME and DESCRIPTION.
+        Move (Lowercase(sSQL)) to sSQL
 
         Move 1 to iColumn
         Send SqlExecDirect of hStmt sSQL
@@ -1559,29 +1561,38 @@ Class cBaseDbUpdateFuncLib is a cObject
     // (A line that held "*/" was dropped whole, code and all, and "--" in a text was taken for a comment.)
     Function _SqlUtilSanitizeScript tSQLScriptArray SqlScriptArray Returns tSQLScriptArray
         String[] sSQLScriptArray
-        String sLine sOut sChar sNext
-        Integer iSize iCount iPos iLength
-        Boolean bInComment bInText
+        String sLine sOut sChar sNext sDriverID
+        Integer iSize iCount iPos iLength iDepth
+        Boolean bNested bInText
 
-        Move False to bInComment
+        // How many comments are open. SQL Server and DB2 let comments stand in comments, each with an end mark of its
+        // own; in MySQL and Oracle, which the ODBC driver is for, the first end mark ends the comment.
+        Move 0 to iDepth
+        Get psDriverID to sDriverID
+        Move (sDriverID <> ODBC_DRV_ID) to bNested
+        // A text may run over several lines, as a comment may.
+        Move False to bInText
         Move (SizeOfArray(SqlScriptArray.sSQLScriptArray)) to iSize
         For iCount from 0 to (iSize - 1)
             Move SqlScriptArray.sSQLScriptArray[iCount] to sLine
             Move "" to sOut
-            Move False to bInText
             Move (Length(sLine)) to iLength
             Move 1 to iPos
             While (iPos <= iLength)
                 Move (Mid(sLine, 1, iPos)) to sChar
                 Move (Mid(sLine, 1, (iPos + 1))) to sNext
-                If (bInComment = True) Begin
+                If (iDepth > 0) Begin
                     If (sChar = "*" and sNext = "/") Begin
-                        Move False to bInComment
+                        Decrement iDepth
+                        Increment iPos
+                    End
+                    Else If (bNested = True and sChar = "/" and sNext = "*") Begin
+                        Increment iDepth
                         Increment iPos
                     End
                 End
                 Else If (bInText = False and sChar = "/" and sNext = "*") Begin
-                    Move True to bInComment
+                    Increment iDepth
                     Increment iPos
                 End
                 Else If (bInText = False and sChar = "-" and sNext = "-") Begin
@@ -3380,7 +3391,8 @@ Class cBaseDbUpdateFuncLib is a cObject
                 For iCount from 0 to iNumConn
                     Get_Attribute DF_DRIVER_CONNECTION_ID_STRING of iDriver iCount to sConnString
                     Get_Attribute DF_DRIVER_CONNECTION_ID of iDriver iCount to sID
-                    If (sID = sConnectionID) Begin
+                    // An ID in other capitals is the same ID, as for cConnection.
+                    If (Uppercase(sID) = Uppercase(sConnectionID)) Begin
                         Move True to bOK
                     End
                 Loop
@@ -3893,9 +3905,6 @@ Class cBaseDbUpdateFuncLib is a cObject
             Readln channel iChIn sExistingColumn
             If (Uppercase(sExistingColumn) = Uppercase(sColumnName)) Begin
                 Move True to bExists
-            End
-            If (Trim(sExistingColumn) = "") Begin
-                Move True to SeqEof
             End
         Loop
         Close_Input channel iChIn

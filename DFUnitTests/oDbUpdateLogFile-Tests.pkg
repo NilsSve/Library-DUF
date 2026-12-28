@@ -576,4 +576,190 @@ Object oDbUpdateLogFile_MoreTests4 is a cTestFixture
         Send AssertIAreEqual -1 (piChannel(hoLog)) "No channel is taken."
     End_Procedure
 
+    // ----- LogError -----
+
+    // Stands in for the update handler, the parent of the log: the table and the column the update works on. It has a
+    // log written to a file, and one written to a data table that notes how many rows each event is sent with.
+    Object oLogErrorHost is a cObject
+        Property Handle  Private.phCurrentTable 0
+        Property Integer Private.piCurrentField 0
+
+        Object oFileLog is a cDbUpdateLogFile
+        End_Object
+
+        Object oRowLog is a cDbUpdateLogFile
+            Set pbUseDataTableLog to True
+            Property String psRowEvents ""
+            Procedure OnWriteHeader_DataTable DateTime dtUpdateStart
+            End_Procedure
+            Procedure OnWriteRow_DataTable
+                Set psRowEvents to (psRowEvents(Self) + String(SizeOfArray(paDbUpdateErrorArray(Self))) + "|")
+            End_Procedure
+        End_Object
+    End_Object
+
+    // The log written to a file, as at the start of a run whose header is written, at work on this table and column.
+    Function _HostedLog Boolean bQuickWrite Handle hTable Integer iField Returns Handle
+        tDbUpdateError[] aNone
+        Handle ho
+        Set Private.phCurrentTable of (oLogErrorHost(Self)) to hTable
+        Set Private.piCurrentField of (oLogErrorHost(Self)) to iField
+        Move (oFileLog(oLogErrorHost(Self))) to ho
+        Set paDbUpdateErrorArray of ho to aNone
+        Set pbHeaderWritten of ho to True
+        Set pbQuickWrite of ho to bQuickWrite
+        Function_Return ho
+    End_Function
+
+    // The first table of the Filelist
+    Function _AnyTable Returns Handle
+        Handle hTable
+        Move 0 to hTable
+        Get_Attribute DF_FILE_NEXT_USED of hTable to hTable
+        Function_Return hTable
+    End_Function
+
+    // Without quick write nothing is written yet: the entries are kept, in their order, each with what it was given.
+    { Published = True }
+    Procedure Test_LogError_Without_Quick_Write_Keeps_The_Entries
+        tDbUpdateError[] aRows
+        Handle ho
+
+        Get _HostedLog False 0 7 to ho
+        Send LogError of ho 1.5 12 "Cannot save" 40 True
+        Send LogError of ho 1.6 0 "A note" 0 False
+        Get paDbUpdateErrorArray of ho to aRows
+        Send AssertFalse (_LogThere(Self)) "No log file."
+        Send AssertIAreEqual 2 (SizeOfArray(aRows)) "Two entries."
+        If (SizeOfArray(aRows) = 2) Begin
+            Send AssertNAreEqual 1.5 aRows[0].nUpdateVersion "The version of the first."
+            Send AssertIAreEqual 12 aRows[0].iError "Its error number."
+            Send AssertSAreEqual "Cannot save" aRows[0].sErrorText "Its text."
+            Send AssertIAreEqual 40 aRows[0].iErrorLine "Its program line."
+            Send AssertIAreEqual 7 aRows[0].iField "Its column."
+            Send Assert aRows[0].bError "It is an error."
+            Send AssertSAreEqual "A note" aRows[1].sErrorText "The text of the second."
+            Send AssertNAreEqual 1.6 aRows[1].nUpdateVersion "Its version."
+            Send AssertFalse aRows[1].bError "It is no error."
+        End
+    End_Procedure
+
+    // An error at work on a table: the table's root name, and DataFlex's own text of the error.
+    { Published = True }
+    Procedure Test_LogError_An_Error_On_A_Table_Has_Its_Name_And_DataFlexs_Text
+        tDbUpdateError[] aRows
+        Handle ho hTable
+        String sRoot
+
+        Get _AnyTable to hTable
+        Get_Attribute DF_FILE_ROOT_NAME of hTable to sRoot
+        Get _HostedLog False hTable 2 to ho
+        Send LogError of ho 1 DFERR_CANT_OPEN_DATA_FILE "Did not open" 40 True
+        Get paDbUpdateErrorArray of ho to aRows
+        Send Assert (Trim(sRoot) <> "") "The Filelist has a table."
+        Send AssertIAreEqual 1 (SizeOfArray(aRows)) "One entry."
+        If (SizeOfArray(aRows) = 1) Begin
+            Send AssertIAreEqual hTable aRows[0].hTable "The table."
+            Send AssertSAreEqual sRoot aRows[0].sTableRootName "Its root name."
+            Send AssertSAreEqual (Error_Text(Desktop, DFERR_CANT_OPEN_DATA_FILE)) aRows[0].sOrgErrorText "DataFlex's own text."
+        End
+    End_Procedure
+
+    // Without a table, or without an error number, there is no root name and no text of DataFlex's.
+    { Published = True }
+    Procedure Test_LogError_Without_A_Table_Or_An_Error_Number_Has_Neither
+        tDbUpdateError[] aRows
+        Handle ho hTable
+
+        Get _HostedLog False 0 0 to ho
+        Send LogError of ho 1 DFERR_CANT_OPEN_DATA_FILE "No table" 40 True
+        Get _AnyTable to hTable
+        Set Private.phCurrentTable of (oLogErrorHost(Self)) to hTable
+        Send LogError of ho 1 0 "No error number" 0 True
+        Get paDbUpdateErrorArray of ho to aRows
+        Send AssertIAreEqual 2 (SizeOfArray(aRows)) "Two entries."
+        If (SizeOfArray(aRows) = 2) Begin
+            Send AssertSAreEqual "" aRows[0].sTableRootName "No table: no root name."
+            Send AssertSAreEqual "" aRows[0].sOrgErrorText "No table: no text of DataFlex's."
+            Send AssertIAreEqual hTable aRows[1].hTable "The table is noted without an error number too."
+            Send AssertSAreEqual "" aRows[1].sTableRootName "No error number: no root name."
+            Send AssertSAreEqual "" aRows[1].sOrgErrorText "No error number: no text of DataFlex's."
+        End
+    End_Procedure
+
+    // The last parameter may be left out: not the short format.
+    { Published = True }
+    Procedure Test_LogError_The_Short_Format_Is_Asked_For
+        tDbUpdateError[] aRows
+        Handle ho
+
+        Get _HostedLog False 0 0 to ho
+        Send LogError of ho 1 0 "Left out" 0 False
+        Send LogError of ho 1 0 "Short" 0 False True
+        Send LogError of ho 1 0 "Not short" 0 False False
+        Get paDbUpdateErrorArray of ho to aRows
+        Send AssertIAreEqual 3 (SizeOfArray(aRows)) "Three entries."
+        If (SizeOfArray(aRows) = 3) Begin
+            Send AssertFalse aRows[0].bShortFormat "Left out: the long format."
+            Send Assert aRows[1].bShortFormat "True: the short one."
+            Send AssertFalse aRows[2].bShortFormat "False: the long one."
+        End
+    End_Procedure
+
+    // With quick write each entry is in the file at once, one time, and is not kept; the header comes first, once.
+    { Published = True }
+    Procedure Test_LogError_With_Quick_Write_Writes_Each_Entry_At_Once
+        tDbUpdateError[] aRows
+        String[] asLines
+        Handle ho
+        Integer iFirst iKept
+
+        Get _HostedLog True 0 0 to ho
+        Set pbHeaderWritten of ho to False
+        Send LogError of ho 2 12 "The first" 40 True
+        Get _LogLines to asLines
+        Move (_LineCountWith(Self, asLines, "The first")) to iFirst
+        Get paDbUpdateErrorArray of ho to aRows
+        Move (SizeOfArray(aRows)) to iKept
+        Send LogError of ho 2 0 "The second" 0 False
+        Get _LogLines to asLines
+        Send AssertIAreEqual 1 iFirst "The first is in the file before the second comes."
+        Send AssertIAreEqual 0 iKept "It is not kept."
+        Send AssertIAreEqual 1 (_LineCountWith(Self, asLines, "The first")) "The first is there once."
+        Send AssertIAreEqual 1 (_LineCountWith(Self, asLines, "The second")) "The second too."
+        Send AssertIAreEqual 1 (_LineCountWith(Self, asLines, "*** Database Update Started:")) "One header."
+        Send Assert (pbHeaderWritten(ho)) "The header counts as written."
+    End_Procedure
+
+    // A log written to a data table: with quick write its event comes for each entry, which is then dropped; without
+    // it no event comes, and the entries are kept. No file is made.
+    { Published = True }
+    Procedure Test_LogError_To_A_Data_Table_Sends_The_Event_With_Quick_Write_Only
+        tDbUpdateError[] aNone aRows
+        Handle ho
+        String sQuick
+        Integer iKeptQuick
+
+        Move (oRowLog(oLogErrorHost(Self))) to ho
+        Set Private.phCurrentTable of (oLogErrorHost(Self)) to 0
+        Set paDbUpdateErrorArray of ho to aNone
+        Set psRowEvents of ho to ""
+        Set pbQuickWrite of ho to True
+        Send LogError of ho 1 0 "One" 0 False
+        Send LogError of ho 1 0 "Two" 0 False
+        Get psRowEvents of ho to sQuick
+        Get paDbUpdateErrorArray of ho to aRows
+        Move (SizeOfArray(aRows)) to iKeptQuick
+        Set psRowEvents of ho to ""
+        Set pbQuickWrite of ho to False
+        Send LogError of ho 1 0 "Three" 0 False
+        Send LogError of ho 1 0 "Four" 0 False
+        Get paDbUpdateErrorArray of ho to aRows
+        Send AssertSAreEqual "1|1|" sQuick "Quick: an event for each entry, with that entry alone."
+        Send AssertIAreEqual 0 iKeptQuick "Quick: nothing is kept."
+        Send AssertSAreEqual "" (psRowEvents(ho)) "Not quick: no event."
+        Send AssertIAreEqual 2 (SizeOfArray(aRows)) "Not quick: both are kept."
+        Send AssertFalse (_LogThere(Self)) "No log file."
+    End_Procedure
+
 End_Object

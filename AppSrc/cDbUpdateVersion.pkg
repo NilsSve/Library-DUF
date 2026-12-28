@@ -573,7 +573,9 @@ Class cDbUpdateVersion is a cObject
     Procedure UpdateVersionColumnValue
         Number nVersion nCurrentValue
         Integer hTable iColumn
-        Boolean bVersionUpdate bDbUpdateErrorHasOccured bUseCustomDbVersion
+        Boolean bVersionUpdate bDbUpdateErrorHasOccured bUseCustomDbVersion bSystemTable bFound
+        Integer iStatus
+        RowID riRecord
 
         Move False to Err
         Move 0 to LastErr
@@ -604,6 +606,16 @@ Class cDbUpdateVersion is a cObject
                 Lock
                     If (bUseCustomDbVersion = False) Begin
                         Vfind hTable Recnum GE                            
+                    End
+                    Else Begin
+                        // The record OnFindVersionRecord found is found again within the lock: a record found
+                        // before it cannot be saved (error 4155).
+                        Get_Attribute DF_FILE_IS_SYSTEM_FILE of hTable to bSystemTable
+                        Get_Attribute DF_FILE_STATUS         of hTable to iStatus
+                        If (bSystemTable = False and iStatus <> DF_FILE_INACTIVE) Begin
+                            Move (GetRowID(hTable)) to riRecord
+                            Move (FindByRowID(hTable, riRecord)) to bFound
+                        End
                     End
                     Set_Field_Value hTable iColumn to nVersion
                     SaveRecord hTable

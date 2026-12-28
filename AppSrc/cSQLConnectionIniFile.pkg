@@ -530,7 +530,7 @@ Class cSQLConnectionIniFile is a cIniFile
                 End
                 If (iFirst > 0) Begin
                     Move (Mid(sLine, 1, iFirst)) to sQuote
-                    Move (RightPos(sQuote, sLine)) to iLast
+                    Move (iFirst + Pos(sQuote, Mid(sLine, Length(sLine), iFirst + 1))) to iLast
                     If (iLast > (iFirst + 1)) Begin
                         Move (Mid(sLine, iLast - iFirst - 1, iFirst + 1)) to sKey
                     End
@@ -627,7 +627,16 @@ Class cSQLConnectionIniFile is a cIniFile
                     For iCountPath from 1 to iNoOfPaths
                         Get PathAtIndex of (phoWorkspace(ghoApplication)) sRelativePaths iCountPath to sRelativePath
                         Get FullPathNames of (phoWorkspace(ghoApplication)) sRelativePath to sPath   
-                        Move (Replace((sDirSep + sProgramsDir + sDirSep), sPath, sDirSep)) to sPath
+                        // A folder written in full is taken as it is. One from the home folder is made full from the
+                        // program's folder: that folder is taken out, and not another of its name above the workspace.
+                        If (not(sRelativePath contains ":") and Left(sRelativePath, 1) <> "\") Begin
+                            If (Lowercase(Left(sPath, Length(sProgramsPath) + 1)) = Lowercase(sProgramsPath + sDirSep)) Begin
+                                Move (Remove(sPath, Length(sProgramsPath) - Length(sProgramsDir), Length(sProgramsDir) + 1)) to sPath
+                            End
+                            Else Begin
+                                Move (Replace((sDirSep + sProgramsDir + sDirSep), sPath, sDirSep)) to sPath
+                            End
+                        End
                         Get vFolderFormat sPath to sPath
                         Get vFilePathExists (sPath + sSearchFileName) to bExists
                         If (bExists = True) Begin
@@ -639,7 +648,16 @@ Class cSQLConnectionIniFile is a cIniFile
                 End
                 Else Begin
                     Get FullPathNames of (phoWorkspace(ghoApplication)) sRelativePath to sPath   
-                    Move (Replace((sDirSep + sProgramsDir + sDirSep), sPath, sDirSep)) to sPath
+                    // A folder written in full is taken as it is. One from the home folder is made full from the
+                    // program's folder: that folder is taken out, and not another of its name above the workspace.
+                    If (not(sRelativePath contains ":") and Left(sRelativePath, 1) <> "\") Begin
+                        If (Lowercase(Left(sPath, Length(sProgramsPath) + 1)) = Lowercase(sProgramsPath + sDirSep)) Begin
+                            Move (Remove(sPath, Length(sProgramsPath) - Length(sProgramsDir), Length(sProgramsDir) + 1)) to sPath
+                        End
+                        Else Begin
+                            Move (Replace((sDirSep + sProgramsDir + sDirSep), sPath, sDirSep)) to sPath
+                        End
+                    End
                     Get vFolderFormat sPath to sPath
                     Get vFilePathExists (sPath + sSearchFileName) to bExists
                     If (bExists = True) Begin

@@ -215,6 +215,164 @@ Object oDbUpdateFunctionLibrary_Tests is a cTestFixture
         Send AssertSAreEqual "ID,NAME,CITY," sNames "NAME stays once, CITY is added once."
     End_Procedure
 
+    // A .tag file of these lines in the temp folder, _UtilUpdateTAGFile of it, and the lines it has then, a "," after
+    // each. bNoFile: the file is not made first. The errors go to oTagErrors.
+    Function _TagAfterUpdate String[] asLines Boolean bNoFile String sColumnName Boolean ByRef bOK Returns String
+        String sTemp sFile sResult
+        Integer iCh iLine iCount
+        String[] asResult
+        Handle hoOldErrorObject
+
+        Get_Environment "TEMP" to sTemp
+        Move (sTemp + "\DUF Tag Test" + String(Random(899999) + 100000) + ".tag") to sFile
+        If (bNoFile = False) Begin
+            Get Seq_New_Channel to iCh
+            Direct_Output channel iCh sFile
+            For iLine from 0 to (SizeOfArray(asLines) - 1)
+                Writeln channel iCh asLines[iLine]
+            Loop
+            Close_Output channel iCh
+            Send Seq_Release_Channel iCh
+        End
+
+        Set psErrors of (oTagErrors(Self)) to ""
+        Move Error_Object_Id to hoOldErrorObject
+        Move (oTagErrors(Self)) to Error_Object_Id
+        Get _UtilUpdateTAGFile of ghoDbUpdateFunctionLibrary sFile sColumnName to bOK
+        Move hoOldErrorObject to Error_Object_Id
+        Move False to Err
+
+        Move "" to sResult
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh sFile
+        Move 0 to iCount
+        While (not(SeqEof))
+            Readln channel iCh asResult[iCount]
+            Increment iCount
+        Loop
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        EraseFile sFile
+        Move False to Err
+        // The read at the end of the file gave no line.
+        For iLine from 0 to (iCount - 2)
+            Move (sResult + asResult[iLine] + ",") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    Object oTagErrors is a cObject
+        Property String psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set psErrors to (psErrors(Self) + " [" + String(iErr) + ": " + sMsg + "]")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // The name in other capitals is the same column, the first and the last line count too, and nothing is added.
+    { Published=True }
+    Procedure Test_UtilUpdateTAGFile_Finds_A_Name_In_Other_Capitals
+        String[] asLines
+        String sFirst sLast
+        Boolean bFirst bLast
+        Move "Id"   to asLines[0]
+        Move "Name" to asLines[1]
+        Move "City" to asLines[2]
+        Get _TagAfterUpdate asLines False "ID" (&bFirst) to sFirst
+        Get _TagAfterUpdate asLines False "city" (&bLast) to sLast
+        Send AssertSAreEqual "Id,Name,City," sFirst "The first name is there."
+        Send AssertSAreEqual "Id,Name,City," sLast "The last name is there."
+        Send Assert bFirst "Nothing to add is no failure."
+        Send Assert bLast "Nor for the last."
+    End_Procedure
+
+    // Part of a name is another column: it is added, at the end, as it is written.
+    { Published=True }
+    Procedure Test_UtilUpdateTAGFile_Part_Of_A_Name_Is_Another_Column
+        String[] asLines
+        String sResult
+        Boolean bOK
+        Move "ID"       to asLines[0]
+        Move "NameLong" to asLines[1]
+        Get _TagAfterUpdate asLines False "Name" (&bOK) to sResult
+        Send Assert bOK "True."
+        Send AssertSAreEqual "ID,NameLong,Name," sResult "Added at the end."
+    End_Procedure
+
+    // An empty file, and a file that is not there: the name is its first line.
+    { Published=True }
+    Procedure Test_UtilUpdateTAGFile_An_Empty_Or_Missing_File_Gets_The_Name
+        String[] asNone
+        String sEmpty sMissing
+        Boolean bEmpty bMissing
+        Get _TagAfterUpdate asNone False "NAME" (&bEmpty) to sEmpty
+        Get _TagAfterUpdate asNone True "NAME" (&bMissing) to sMissing
+        Send AssertSAreEqual "NAME," sEmpty "The empty file."
+        Send Assert bEmpty "True."
+        Send AssertSAreEqual "NAME," sMissing ("The file that was not there." + psErrors(oTagErrors(Self)))
+        Send Assert bMissing ("True." + psErrors(oTagErrors(Self)))
+    End_Procedure
+
+    // No file channel left: False, and the file is as it was.
+    { Published=True }
+    Procedure Test_UtilUpdateTAGFile_Without_A_Free_Channel_Is_False
+        String sTemp sFile sLine sNames
+        Integer iCh iTaken
+        Integer[] aiTaken
+        Boolean bOK
+
+        Get_Environment "TEMP" to sTemp
+        Move (sTemp + "\DUF Tag Test No Channel.tag") to sFile
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh sFile
+        Writeln channel iCh "ID"
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+
+        Repeat
+            Get Seq_New_Channel to iCh
+            If (iCh <> DF_SEQ_CHANNEL_NOT_AVAILABLE) Begin
+                Move iCh to aiTaken[SizeOfArray(aiTaken)]
+            End
+        Until (iCh = DF_SEQ_CHANNEL_NOT_AVAILABLE)
+        Move True to bOK
+        Get _UtilUpdateTAGFile of ghoDbUpdateFunctionLibrary sFile "NAME" to bOK
+        For iTaken from 0 to (SizeOfArray(aiTaken) - 1)
+            Send Seq_Release_Channel aiTaken[iTaken]
+        Loop
+
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh sFile
+        While (not(SeqEof))
+            Readln channel iCh sLine
+            If (Trim(sLine) <> "") Begin
+                Move (sNames + Trim(sLine) + ",") to sNames
+            End
+        Loop
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        EraseFile sFile
+        Send Assert (SizeOfArray(aiTaken) > 0) "The test took the channels."
+        Send AssertFalse bOK "False."
+        Send AssertSAreEqual "ID," sNames "The file is as it was."
+    End_Procedure
+
+    // A name below a blank line is there too: it is not added once more.
+    { Published=True }
+    Procedure Test_UtilUpdateTAGFile_Finds_A_Name_Below_A_Blank_Line
+        String[] asLines
+        String sResult
+        Boolean bOK
+        Move "ID"   to asLines[0]
+        Move ""     to asLines[1]
+        Move "NAME" to asLines[2]
+        Get _TagAfterUpdate asLines False "NAME" (&bOK) to sResult
+        Send AssertSAreEqual "ID,,NAME," sResult "As it was."
+    End_Procedure
+
     // A driver prefix or an .int file makes a root name that of a database driver's table. A drive in front is a
     // folder: a driver id is longer than one letter.
     { Published=True }
@@ -406,6 +564,132 @@ Object oDbUpdateFunctionLibrary_Tests is a cTestFixture
             Send AssertSAreEqual "SELECT 1" (Trim(Script.sSQLScriptArray[1])) "The code after the end of a comment."
             Send AssertSAreEqual "SELECT '--no comment'" (Trim(Script.sSQLScriptArray[2])) "Dashes in a text stay."
         End
+    End_Procedure
+
+    // A script of the lines of sLines, which are parted by "|".
+    Function ScriptOfLines String sLines Returns tSQLScriptArray
+        tSQLScriptArray Script
+        Move (StrSplitToArray(sLines, "|")) to Script.sSQLScriptArray
+        Function_Return Script
+    End_Function
+
+    // The lines of a script, a "|" after each.
+    Function LinesOfScript tSQLScriptArray Script Returns String
+        String sLines
+        Integer iLine
+        For iLine from 0 to (SizeOfArray(Script.sSQLScriptArray) - 1)
+            Move (sLines + Script.sSQLScriptArray[iLine] + "|") to sLines
+        Loop
+        Function_Return sLines
+    End_Function
+
+    // A script without a line stays one.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_No_Lines
+        tSQLScriptArray Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertIAreEqual 0 (SizeOfArray(Script.sSQLScriptArray)) "No lines."
+    End_Procedure
+
+    // Code without a comment stays as it is, its indent too; only the blanks at the end of a line go. A "-", "/" or "*"
+    // by itself is code, also as the last character of a line.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_Code_Stays_As_It_Is
+        tSQLScriptArray Script
+        Get ScriptOfLines "SELECT a - b / c * d|    , e-1   |FROM t WHERE x = y /|2 *|3 -|1" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual "SELECT a - b / c * d|    , e-1|FROM t WHERE x = y /|2 *|3 -|1|" (LinesOfScript(Self, Script)) "The same code."
+    End_Procedure
+
+    // Empty lines and lines of blanks are dropped.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_Drops_The_Blank_Lines
+        tSQLScriptArray Script
+        Get ScriptOfLines "|SELECT 1||   |SELECT 2|" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual "SELECT 1|SELECT 2|" (LinesOfScript(Self, Script)) "The two lines of code."
+    End_Procedure
+
+    // PRINT lines are dropped in any letters, with an indent and after a comment. A line that has the word elsewhere, or
+    // starts with a longer word, is code.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_Drops_The_Print_Lines_Only
+        tSQLScriptArray Script
+        Get ScriptOfLines "Print 'a'|    print 'b'|/* c */ PRINT 'c'|PRINTERS = 1|SELECT 'PRINT x'" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual "PRINTERS = 1|SELECT 'PRINT x'|" (LinesOfScript(Self, Script)) "The two lines that do not print."
+    End_Procedure
+
+    // "--" ends the line, wherever it stands, and what is after it starts no comment and no text.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_A_Line_Comment_Ends_With_Its_Line
+        tSQLScriptArray Script
+        Get ScriptOfLines "SELECT 1 -- a /* b|SELECT 2 -- don't|SELECT 3--|--|SELECT 4" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual "SELECT 1|SELECT 2|SELECT 3|SELECT 4|" (LinesOfScript(Self, Script)) "The four statements."
+    End_Procedure
+
+    // Two comments in one line, one of them empty: the code before, between and after them stays.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_Two_Comments_In_One_Line
+        tSQLScriptArray Script
+        Get ScriptOfLines "SELECT/* a */ 1/**/, 2 /* b */FROM t" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual "SELECT 1, 2 FROM t|" (LinesOfScript(Self, Script)) "The code."
+    End_Procedure
+
+    // Inside a comment only "*/" counts: not a "*" by itself, not "--", not a quote. "/*/" opens a comment, no more.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_Only_The_End_Mark_Ends_A_Comment
+        tSQLScriptArray Script
+        Get ScriptOfLines "/* a * b / c **/ SELECT 1|/* -- */ SELECT 2|/* don't */ SELECT 3 -- d|/*/ e */ SELECT 4" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual " SELECT 1| SELECT 2| SELECT 3| SELECT 4|" (LinesOfScript(Self, Script)) "The four statements."
+    End_Procedure
+
+    // A comment over several lines, with an empty line and a PRINT in it; the code before it and after it stays.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_A_Comment_Over_Several_Lines
+        tSQLScriptArray Script
+        Get ScriptOfLines "SELECT 1 /* a||PRINT 'b'|-- c|d */ , 2|FROM t" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual "SELECT 1| , 2|FROM t|" (LinesOfScript(Self, Script)) "The code around it."
+    End_Procedure
+
+    // A comment that is never closed runs to the end of the script.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_A_Comment_Without_An_End
+        tSQLScriptArray Script
+        Get ScriptOfLines "SELECT 1 /* a|SELECT 2|SELECT 3" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual "SELECT 1|" (LinesOfScript(Self, Script)) "The code before it."
+    End_Procedure
+
+    // Comment marks in a text are text, and a doubled quote does not end it; after the text they count again.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_Comment_Marks_In_A_Text_Are_Text
+        tSQLScriptArray Script
+        Get ScriptOfLines "SELECT '/* a */' /* b */|SELECT 'O''Brien -- c' -- d|SELECT '' -- e" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual "SELECT '/* a */'|SELECT 'O''Brien -- c'|SELECT ''|" (LinesOfScript(Self, Script)) "The texts are whole."
+    End_Procedure
+
+    // A text may run over several lines: comment marks in its second line are text still.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_A_Text_Over_Two_Lines
+        tSQLScriptArray Script
+        Get ScriptOfLines "SELECT 'a|b -- c' AS x" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual "SELECT 'a|b -- c' AS x|" (LinesOfScript(Self, Script)) "The text is whole."
+    End_Procedure
+
+    // SQL Server and DB2 let comments stand in comments: the outer one ends with its own end mark.
+    { Published=True }
+    Procedure Test__SqlUtilSanitizeScript_A_Comment_In_A_Comment
+        tSQLScriptArray Script
+        Get ScriptOfLines "/* a /* b */ c */ SELECT 1" to Script
+        Get _SqlUtilSanitizeScript of ghoDbUpdateFunctionLibrary Script to Script
+        Send AssertSAreEqual " SELECT 1|" (LinesOfScript(Self, Script)) "The code after both."
     End_Procedure
 
     // The generated type tables give a column type its DataFlex type by its name.
@@ -1009,6 +1293,69 @@ Object oDbUpdateFunctionLibrary_Tests is a cTestFixture
         Send AssertSAreEqual "|yes|" (_KeyWordValue(Self, "SERVER=x;Encrypt=yes;UID=u", "Encrypt")) "The equals sign is not in the value."
         Send AssertSAreEqual "|=ab|" (_KeyWordValue(Self, "SERVER=x;PWD==ab;UID=u", "PWD=")) "Passed with it: a value that starts with one keeps it."
         Send AssertSAreEqual "|=ab|" (_KeyWordValue(Self, "SERVER=x;PWD==ab;UID=u", "PWD")) "Passed without it: one is taken off, not two."
+    End_Procedure
+
+    // No lines at all, and a hidden line before the first column: it is no column's.
+    { Published=True }
+    Procedure Test_UtilIntFileHiddenColumnsNeeded_Without_A_Column_Is_0
+        String[] asInt
+        Integer iNeeded
+
+        Get UtilIntFileHiddenColumnsNeeded of ghoDbUpdateFunctionLibrary asInt to iNeeded
+        Send AssertIAreEqual 0 iNeeded "An empty file."
+        Move "RECNUM_TABLE YES"              to asInt[0]
+        Move "NEXT_COLUMN_HIDDEN UPPERCASED" to asInt[1]
+        Move "FIELD_NUMBER 1"                to asInt[2]
+        Get UtilIntFileHiddenColumnsNeeded of ghoDbUpdateFunctionLibrary asInt to iNeeded
+        Send AssertIAreEqual 0 iNeeded "The hidden line comes before every column."
+    End_Procedure
+
+    // The columns need not stand in their order: the highest one that has a hidden column counts.
+    { Published=True }
+    Procedure Test_UtilIntFileHiddenColumnsNeeded_Columns_Out_Of_Order_Keep_The_Highest
+        String[] asInt
+        Integer iNeeded
+
+        Move "FIELD_NUMBER 9"                to asInt[0]
+        Move "NEXT_COLUMN_HIDDEN UPPERCASED" to asInt[1]
+        Move "FIELD_NUMBER 2"                to asInt[2]
+        Move "NEXT_COLUMN_HIDDEN UPPERCASED" to asInt[3]
+        Get UtilIntFileHiddenColumnsNeeded of ghoDbUpdateFunctionLibrary asInt to iNeeded
+        Send AssertIAreEqual 10 iNeeded "Column 9 and its hidden one; column 2 needs less."
+    End_Procedure
+
+    // RECNUM_TABLE counts for YES only, in any case: a line without a value, or with another one, is no record number.
+    { Published=True }
+    Procedure Test_UtilIntFileHiddenColumnsNeeded_Recnum_Counts_For_Yes_Only
+        String[] asInt
+        Integer iNeeded
+
+        Move "RECNUM_TABLE"                  to asInt[0]
+        Move "FIELD_NUMBER 1"                to asInt[1]
+        Move "NEXT_COLUMN_HIDDEN"            to asInt[2]
+        Get UtilIntFileHiddenColumnsNeeded of ghoDbUpdateFunctionLibrary asInt to iNeeded
+        Send AssertIAreEqual 2 iNeeded "No value: the column and its hidden one. A hidden line without a value counts."
+        Move "RECNUM_TABLE 1"                to asInt[0]
+        Get UtilIntFileHiddenColumnsNeeded of ghoDbUpdateFunctionLibrary asInt to iNeeded
+        Send AssertIAreEqual 2 iNeeded "Another value than YES."
+        Move "recnum_table   yes  "          to asInt[0]
+        Get UtilIntFileHiddenColumnsNeeded of ghoDbUpdateFunctionLibrary asInt to iNeeded
+        Send AssertIAreEqual 3 iNeeded "yes, with blanks around it: the record number column too."
+    End_Procedure
+
+    // Once the first index is reached no hidden line counts, though a FIELD_NUMBER comes after it; those before it do.
+    { Published=True }
+    Procedure Test_UtilIntFileHiddenColumnsNeeded_Nothing_Counts_After_The_First_Index
+        String[] asInt
+        Integer iNeeded
+
+        Move "FIELD_NUMBER 1"                to asInt[0]
+        Move "NEXT_COLUMN_HIDDEN UPPERCASED" to asInt[1]
+        Move "INDEX_NUMBER 1"                to asInt[2]
+        Move "FIELD_NUMBER 5"                to asInt[3]
+        Move "NEXT_COLUMN_HIDDEN UPPERCASED" to asInt[4]
+        Get UtilIntFileHiddenColumnsNeeded of ghoDbUpdateFunctionLibrary asInt to iNeeded
+        Send AssertIAreEqual 2 iNeeded "Column 1 and its hidden one only."
     End_Procedure
 
 End_Object
@@ -7424,6 +7771,178 @@ Object oDbUpdateFunctionLibrary_MoreTests6 is a cTestFixture
         Send AssertFalse bResult "It does not open: False."
     End_Procedure
 
+    // The columns of an index by number, as "4,5"; "" when there is no such index.
+    Function _Segments Handle h Integer iIndex Returns String
+        Integer iSegments iSegment iField
+        String sResult
+        Open h
+        Get_Attribute DF_INDEX_NUMBER_SEGMENTS of h iIndex to iSegments
+        For iSegment from 1 to iSegments
+            Get_Attribute DF_INDEX_SEGMENT_FIELD of h iIndex iSegment to iField
+            Move (sResult + If(iSegment > 1, ",", "") + String(iField)) to sResult
+        Loop
+        Close h
+        Function_Return sResult
+    End_Function
+
+    // The main index of a column; 0 when it has none.
+    Function _MainIndex Handle h Integer iColumn Returns Integer
+        Integer iIndex
+        Open h
+        Get_Attribute DF_FIELD_INDEX of h iColumn to iIndex
+        Close h
+        Function_Return iIndex
+    End_Function
+
+    // A column that is in two indexes, in one of them as the second segment: both have it at its new place, and the
+    // other segments are the columns they were.
+    { Published = True }
+    Procedure Test_ApiColumnMove_A_Column_In_Two_Indexes_Stays_In_Both
+        Boolean bResult bIndex
+        Integer iErrors
+
+        Send _UseEmptyFilelist
+        Send _MakeTable 601 "DUFCM7"
+        Send _BeginCatch
+        Get ApiIndexCreate of ghoDbUpdateFunctionLibrary 601 3 2 2 5 to bIndex
+        Close DF_ALL
+        Get ApiColumnMove of ghoDbUpdateFunctionLibrary 601 5 2 False 5 0 to bResult
+        Get _EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bIndex "Index 3 was made: Name, Code."
+        Send Assert bResult ("Moved: True." + _CaughtText(Self))
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "1" (_Segments(Self, 601, 1)) "Index 1: Id."
+        Send AssertSAreEqual "2" (_Segments(Self, 601, 2)) "Index 2: Code, column 2 now."
+        Send AssertSAreEqual "3,2" (_Segments(Self, 601, 3)) "Index 3: Name, column 3 now, and Code."
+    End_Procedure
+
+    // The main index of the moved column is its main index still, and the records are found by it.
+    { Published = True }
+    Procedure Test_ApiColumnMove_The_Main_Index_Is_Kept
+        Boolean bResult bFound
+        Integer iErrors iBefore iAfter iId
+
+        Send _UseEmptyFilelist
+        Send _MakeTable 601 "DUFCM8"
+        Get _MainIndex 601 5 to iBefore
+        Send _BeginCatch
+        Get ApiColumnMove of ghoDbUpdateFunctionLibrary 601 5 2 False 5 0 to bResult
+        Get _EndCatch to iErrors
+        Close DF_ALL
+        Get _MainIndex 601 2 to iAfter
+        Open 601
+        Clear 601
+        Set_Field_Value 601 2 to "BB"
+        Vfind 601 2 EQ
+        Move (Found) to bFound
+        Get_Field_Value 601 1 to iId
+        Close 601
+        Send Assert bResult ("Moved: True." + _CaughtText(Self))
+        Send AssertIAreEqual 2 iBefore "Code had main index 2."
+        Send AssertIAreEqual 2 iAfter "It has it still."
+        Send Assert bFound "BB is found by index 2."
+        Send AssertIAreEqual 2 iId "It is the second record."
+    End_Procedure
+
+    // A column without an index gets none, and the indexes of the columns that make room follow those.
+    { Published = True }
+    Procedure Test_ApiColumnMove_A_Column_Without_An_Index_Gets_None
+        Boolean bResult
+        Integer iErrors
+
+        Send _UseEmptyFilelist
+        Send _MakeTable 601 "DUFCM9"
+        Send _BeginCatch
+        Get ApiColumnMove of ghoDbUpdateFunctionLibrary 601 2 5 False 20 0 to bResult
+        Get _EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bResult ("Moved: True." + _CaughtText(Self))
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "id born amount code name" (_Columns(Self, 601)) "Name is the last column."
+        Send AssertIAreEqual 0 (_MainIndex(Self, 601, 5)) "Name has no main index."
+        Send AssertSAreEqual "1" (_Segments(Self, 601, 1)) "Index 1: Id."
+        Send AssertSAreEqual "4" (_Segments(Self, 601, 2)) "Index 2: Code, column 4 now."
+        Send AssertSAreEqual "100|1990-2-3|1250|AA|Anna" (_Record(Self, 601, 1)) "The first record."
+    End_Procedure
+
+    // The first column to the last place: its index follows it.
+    { Published = True }
+    Procedure Test_ApiColumnMove_The_First_Column_To_The_End
+        Boolean bResult
+        Integer iErrors
+
+        Send _UseEmptyFilelist
+        Send _MakeTable 601 "DUFCMA"
+        Send _BeginCatch
+        Get ApiColumnMove of ghoDbUpdateFunctionLibrary 601 1 5 False 6 0 to bResult
+        Get _EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bResult ("Moved: True." + _CaughtText(Self))
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "name born amount code id" (_Columns(Self, 601)) "Id is the last column."
+        Send AssertSAreEqual "5" (_Segments(Self, 601, 1)) "Index 1 is Id still."
+        Send AssertSAreEqual "4" (_Segments(Self, 601, 2)) "Index 2 is Code still."
+    End_Procedure
+
+    // To the place it has: nothing changes, and no value is lost.
+    { Published = True }
+    Procedure Test_ApiColumnMove_To_Its_Own_Place_Changes_Nothing
+        Boolean bResult
+        Integer iErrors
+        String sForm
+
+        Send _UseEmptyFilelist
+        Send _MakeTable 601 "DUFCMB"
+        Get _Form 601 5 to sForm
+        Send _BeginCatch
+        Get ApiColumnMove of ghoDbUpdateFunctionLibrary 601 5 5 False 5 0 to bResult
+        Get _EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bResult ("Done: True." + _CaughtText(Self))
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "id name born amount code" (_Columns(Self, 601)) "The same order."
+        Send AssertSAreEqual sForm (_Form(Self, 601, 5)) "The same column."
+        Send AssertSAreEqual "5" (_Segments(Self, 601, 2)) "Index 2 is Code still."
+        Send AssertSAreEqual "200|Bo|1700-6-15|725|BB" (_Record(Self, 601, 2)) "The second record."
+    End_Procedure
+
+    // The length handed in is the length of the column at its new place, and a text that fits stays whole.
+    { Published = True }
+    Procedure Test_ApiColumnMove_Gives_The_Column_The_Length_Handed_In
+        Boolean bResult
+        Integer iErrors
+
+        Send _UseEmptyFilelist
+        Send _MakeTable 601 "DUFCMC"
+        Send _BeginCatch
+        Get ApiColumnMove of ghoDbUpdateFunctionLibrary 601 5 2 False 12 0 to bResult
+        Get _EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bResult ("Moved: True." + _CaughtText(Self))
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual (String(DF_ASCII) + ",12,0") (_Form(Self, 601, 2)) "Text of 12."
+        Send AssertSAreEqual "100|AA|Anna|1990-2-3|1250" (_Record(Self, 601, 1)) "The first record."
+    End_Procedure
+
+    // A table the program has open is closed and opened exclusively: the column is moved.
+    { Published = True }
+    Procedure Test_ApiColumnMove_A_Table_That_Is_Open
+        Boolean bResult
+        Integer iErrors
+
+        Send _UseEmptyFilelist
+        Send _MakeTable 601 "DUFCMD"
+        Open 601
+        Send _BeginCatch
+        Get ApiColumnMove of ghoDbUpdateFunctionLibrary 601 5 2 False 5 0 to bResult
+        Get _EndCatch to iErrors
+        Close DF_ALL
+        Send Assert bResult ("Moved: True." + _CaughtText(Self))
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "id code name born amount" (_Columns(Self, 601)) "Code is column 2."
+    End_Procedure
+
     // ----- UtilTablesFixAllDateBogusValues -----
 
     // Every table with date columns, and no other; what the caller asked for is passed on.
@@ -8094,6 +8613,59 @@ Object oDbUpdateFunctionLibrary_MoreTests5 is a cTestFixture
         Send _MakeOtherFilelist "MSSQLDRV:DUFORDERS" "DBO.Orders"
         Get _RemoveDriverInfo to iResult
         Send AssertSAreEqual "DUFORDERS|Orders" (_OtherEntry(Self, 601)) ("The schema is gone. It is:" * _OtherEntry(Self, 601))
+    End_Procedure
+
+    // The DB2 and the ODBC driver behind the name, in small letters too: gone.
+    { Published = True }
+    Procedure Test_SqlUtilFilelistRemoveDriverInfo_DB2_And_ODBC_Behind_The_Name
+        Integer iResult
+        Send _MakeOtherFilelist "DUFORDERS.DB2_DRV" "Orders"
+        Set_Attribute DF_FILELIST_NAME to (psFolder(Self) + "\Other.cfg")
+        Send _SetEntry 602 "DUFITEMS.ODBC_DRV" "DUFITEMS" "dbo.Items"
+        Send _SetEntry 603 "DUFPARTS.odbc_drv" "DUFPARTS" "Parts"
+        Set_Attribute DF_FILELIST_NAME to (psFolder(Self) + "\Filelist.cfg")
+        Get _RemoveDriverInfo to iResult
+        Send AssertIAreEqual 3 iResult "Three tables."
+        Send AssertSAreEqual "DUFORDERS|Orders" (_OtherEntry(Self, 601)) ("DB2_DRV. It is:" * _OtherEntry(Self, 601))
+        Send AssertSAreEqual "DUFITEMS|Items" (_OtherEntry(Self, 602)) ("ODBC_DRV, and the schema. It is:" * _OtherEntry(Self, 602))
+        Send AssertSAreEqual "DUFPARTS|Parts" (_OtherEntry(Self, 603)) ("ODBC_DRV in small letters. It is:" * _OtherEntry(Self, 603))
+    End_Procedure
+
+    // A Filelist with no table in it: 0, and the current Filelist is back.
+    { Published = True }
+    Procedure Test_SqlUtilFilelistRemoveDriverInfo_An_Empty_Filelist_Is_0
+        Integer iResult
+        String sName
+        Send _MakeOtherFilelist "" ""
+        Set_Attribute DF_FILELIST_NAME to (psFolder(Self) + "\Other.cfg")
+        Send _SetEntry 601 "" "" ""
+        Set_Attribute DF_FILELIST_NAME to (psFolder(Self) + "\Filelist.cfg")
+        Get _RemoveDriverInfo to iResult
+        Get_Attribute DF_FILELIST_NAME to sName
+        Send AssertIAreEqual 0 iResult "None."
+        Send AssertSAreEqual (Uppercase(psFolder(Self) + "\Filelist.cfg")) (Uppercase(sName)) "The current Filelist is back."
+    End_Procedure
+
+    // Run a second time on the same Filelist: nothing is left to take out.
+    { Published = True }
+    Procedure Test_SqlUtilFilelistRemoveDriverInfo_A_Second_Time_Is_0
+        Integer iFirst iSecond
+        Send _MakeOtherFilelist "ODBC_DRV:DUFORDERS" "dbo.Orders"
+        Get _RemoveDriverInfo to iFirst
+        Get _RemoveDriverInfo to iSecond
+        Send AssertIAreEqual 1 iFirst "One table."
+        Send AssertIAreEqual 0 iSecond "None the second time."
+        Send AssertSAreEqual "DUFORDERS|Orders" (_OtherEntry(Self, 601)) ("As the first time left it. It is:" * _OtherEntry(Self, 601))
+    End_Procedure
+
+    // An embedded table whose own name has a driver's name in it: it is no table of a driver, and stays as it is.
+    { Published = True }
+    Procedure Test_SqlUtilFilelistRemoveDriverInfo_A_Table_Named_After_A_Driver_Is_Left_Alone
+        Integer iResult
+        Send _MakeOtherFilelist "MSSQLDRVLOG" "dbo.Log"
+        Get _RemoveDriverInfo to iResult
+        Send AssertIAreEqual 0 iResult "None."
+        Send AssertSAreEqual "MSSQLDRVLOG|dbo.Log" (_OtherEntry(Self, 601)) ("As it was. It is:" * _OtherEntry(Self, 601))
     End_Procedure
 
     // ----- CodeMast and CodeType, on copies of the workspace's -----
@@ -9264,6 +9836,16 @@ Class cDUFLibraryStandIn is a cDbUpdateFunctionLibrary
     End_Function
 End_Class
 
+// The real library, but a driver of the test's choice has the number of the MSSQLDRV driver: the DB2 driver needs its
+// client on the computer to load. Its types are asked for by the same attributes.
+Class cDUFDriverNumberLibrary is a cDbUpdateFunctionLibrary
+    Function DriverIndex String sDriverID Returns Integer
+        Integer iDriver
+        Forward Get DriverIndex MSSQLDRV_ID to iDriver
+        Function_Return iDriver
+    End_Function
+End_Class
+
 Object oDbUpdateFunctionLibrary_MoreTests3 is a cTestFixture
     Set psTestFixtureName to "cDbUpdateFunctionLibrary - relations, SQL statements and type helpers without a server"
 
@@ -9618,6 +10200,141 @@ Object oDbUpdateFunctionLibrary_MoreTests3 is a cTestFixture
             // The others are what the driver maps them to.
             Send Assert (aTypes[0].sSQLType <> "") "The driver names an SQL type for ASCII."
             Send Assert (aTypes[2].sSQLType <> "") "The driver names an SQL type for Date."
+        End
+    End_Procedure
+
+    // The mappings as "ASCII=varchar:12|...": the DataFlex type, the SQL type and its number.
+    Function _MappingsText tColumnType[] aTypes Returns String
+        String sText
+        Integer iItem
+        For iItem from 0 to (SizeOfArray(aTypes) - 1)
+            Move (sText + aTypes[iItem].sDataFlexType + "=" + Lowercase(aTypes[iItem].sSQLType) + ":" + String(aTypes[iItem].iSQLType) + "|") to sText
+        Loop
+        Function_Return sText
+    End_Function
+
+    // MS SQL: each type is the one the driver is set to, in its own place, with the number of that type. The driver's
+    // settings are put back.
+    { Published = True }
+    Procedure Test_UtilDefaultSqlTypeMappings_Of_MSSQL_Are_The_Drivers_Settings
+        tColumnType[] aTypes
+        Integer iErrors iDriver
+        String sAscii sBinary sDate sDateTime sText sExpected
+
+        Get DriverIndex of ghoDbUpdateFunctionLibrary MSSQLDRV_ID to iDriver
+        Get_Attribute DF_DRIVER_MAP_DFASCII_TO_SQLTYPE    of iDriver to sAscii
+        Get_Attribute DF_DRIVER_MAP_DFBINARY_TO_SQLTYPE   of iDriver to sBinary
+        Get_Attribute DF_DRIVER_MAP_DFDATE_TO_SQLTYPE     of iDriver to sDate
+        Get_Attribute DF_DRIVER_MAP_DFDATETIME_TO_SQLTYPE of iDriver to sDateTime
+        Get_Attribute DF_DRIVER_MAP_DFTEXT_TO_SQLTYPE     of iDriver to sText
+        Set_Attribute DF_DRIVER_MAP_DFASCII_TO_SQLTYPE    of iDriver to "varchar"
+        Set_Attribute DF_DRIVER_MAP_DFBINARY_TO_SQLTYPE   of iDriver to "image"
+        Set_Attribute DF_DRIVER_MAP_DFDATE_TO_SQLTYPE     of iDriver to "date"
+        Set_Attribute DF_DRIVER_MAP_DFDATETIME_TO_SQLTYPE of iDriver to "datetime"
+        Set_Attribute DF_DRIVER_MAP_DFTEXT_TO_SQLTYPE     of iDriver to "text"
+        Send _BeginCatch
+        Get UtilDefaultSqlTypeMappings of ghoDbUpdateFunctionLibrary MSSQLDRV_ID EN_DbTypeMSSQL to aTypes
+        Get _EndCatch to iErrors
+        Set_Attribute DF_DRIVER_MAP_DFASCII_TO_SQLTYPE    of iDriver to sAscii
+        Set_Attribute DF_DRIVER_MAP_DFBINARY_TO_SQLTYPE   of iDriver to sBinary
+        Set_Attribute DF_DRIVER_MAP_DFDATE_TO_SQLTYPE     of iDriver to sDate
+        Set_Attribute DF_DRIVER_MAP_DFDATETIME_TO_SQLTYPE of iDriver to sDateTime
+        Set_Attribute DF_DRIVER_MAP_DFTEXT_TO_SQLTYPE     of iDriver to sText
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Move ("ASCII=varchar:" + String(SQL_VARCHAR) + "|Binary=image:" + String(SQL_LONGVARBINARY) + "|Date=date:" + String(SQL_TYPE_DATE)) to sExpected
+        Move (sExpected + "|DateTime=datetime:" + String(SQL_TYPE_TIMESTAMP) + "|Numeric=numeric:" + String(SQL_NUMERIC) + "|Text=text:" + String(SQL_LONGVARCHAR) + "|") to sExpected
+        Send AssertSAreEqual sExpected (_MappingsText(Self, aTypes)) "The six types."
+    End_Procedure
+
+    // DB2: Numeric is its "NUMERIC", SQL_NUMERIC, and there are six types.
+    { Published = True }
+    Procedure Test_UtilDefaultSqlTypeMappings_Of_DB2
+        Handle ho hoLibrary
+        tColumnType[] aTypes
+        Integer iErrors
+
+        // The stand-in makes itself the program's library: the library stays the one there was.
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFDriverNumberLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Send _BeginCatch
+        Get UtilDefaultSqlTypeMappings of ho DB2_DRV_ID EN_DbTypeDB2 to aTypes
+        Get _EndCatch to iErrors
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertIAreEqual 6 (SizeOfArray(aTypes)) "Six mappings."
+        If (SizeOfArray(aTypes) = 6) Begin
+            Send AssertIAreEqual DF_BCD      aTypes[4].iDataFlexType "5: Numeric."
+            Send AssertSAreEqual "NUMERIC" aTypes[4].sSQLType "In capitals."
+            Send AssertIAreEqual SQL_NUMERIC aTypes[4].iSQLType "SQL_NUMERIC."
+            Send AssertIAreEqual DF_TEXT     aTypes[5].iDataFlexType "6: Text."
+        End
+    End_Procedure
+
+    // The mappings of the ODBC driver, and its number; 0 and no mappings when it does not load on this computer.
+    Function _ODBCMappings Integer ByRef iDriver Returns tColumnType[]
+        tColumnType[] aTypes
+        Integer iErrors
+        Send _BeginCatch
+        Get DriverIndex of ghoSQLConnectionHandler ODBC_DRV_ID to iDriver
+        Get _EndCatch to iErrors
+        If (iDriver = 0) Begin
+            Function_Return aTypes
+        End
+        Send _BeginCatch
+        Get UtilDefaultSqlTypeMappings of ghoDbUpdateFunctionLibrary ODBC_DRV_ID EN_DbTypeMySQL to aTypes
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Function_Return aTypes
+    End_Function
+
+    // ODBC: the six DataFlex types in their order; Numeric is DataFlex's own type.
+    { Published = True }
+    Procedure Test_UtilDefaultSqlTypeMappings_Of_ODBC_Has_The_Six_DataFlex_Types
+        tColumnType[] aTypes
+        Integer iDriver
+
+        Get _ODBCMappings (&iDriver) to aTypes
+        If (iDriver = 0) Begin
+            Send Skip "The ODBC driver of DataFlex does not load on this computer."
+            Procedure_Return
+        End
+        Send AssertIAreEqual 6 (SizeOfArray(aTypes)) "Six mappings."
+        If (SizeOfArray(aTypes) = 6) Begin
+            Send AssertIAreEqual DF_ASCII    aTypes[0].iDataFlexType "1: ASCII."
+            Send AssertIAreEqual DF_BINARY   aTypes[1].iDataFlexType "2: Binary."
+            Send AssertIAreEqual DF_DATE     aTypes[2].iDataFlexType "3: Date."
+            Send AssertIAreEqual DF_DATETIME aTypes[3].iDataFlexType "4: DateTime."
+            Send AssertIAreEqual DF_BCD      aTypes[4].iDataFlexType "5: Numeric."
+            Send AssertIAreEqual DF_TEXT     aTypes[5].iDataFlexType "6: Text."
+            Send AssertSAreEqual "Numeric"   aTypes[4].sSQLType "The type of Numeric."
+            Send AssertIAreEqual DF_BCD      aTypes[4].iSQLType "The number of DataFlex's type."
+        End
+    End_Procedure
+
+    // ODBC: the driver is set to a type number for each DataFlex type - 12 for ASCII, say. That is the SQL type.
+    { Published = True }
+    Procedure Test_UtilDefaultSqlTypeMappings_Of_ODBC_Are_The_Drivers_Type_Numbers
+        tColumnType[] aTypes
+        Integer iDriver iAscii iBinary iDate iDateTime iText
+
+        Get _ODBCMappings (&iDriver) to aTypes
+        If (iDriver = 0) Begin
+            Send Skip "The ODBC driver of DataFlex does not load on this computer."
+            Procedure_Return
+        End
+        Get_Attribute DF_DRIVER_MAP_DFASCII_TO_ODBCTYPE    of iDriver to iAscii
+        Get_Attribute DF_DRIVER_MAP_DFBINARY_TO_ODBCTYPE   of iDriver to iBinary
+        Get_Attribute DF_DRIVER_MAP_DFDATE_TO_ODBCTYPE     of iDriver to iDate
+        Get_Attribute DF_DRIVER_MAP_DFDATETIME_TO_ODBCTYPE of iDriver to iDateTime
+        Get_Attribute DF_DRIVER_MAP_DFTEXT_TO_ODBCTYPE     of iDriver to iText
+        Send AssertIAreEqual 6 (SizeOfArray(aTypes)) "Six mappings."
+        If (SizeOfArray(aTypes) = 6) Begin
+            Send AssertIAreEqual iAscii    aTypes[0].iSQLType "ASCII."
+            Send AssertIAreEqual iBinary   aTypes[1].iSQLType "Binary."
+            Send AssertIAreEqual iDate     aTypes[2].iSQLType "Date."
+            Send AssertIAreEqual iDateTime aTypes[3].iSQLType "DateTime."
+            Send AssertIAreEqual iText     aTypes[5].iSQLType "Text."
         End
     End_Procedure
 
@@ -10140,10 +10857,91 @@ Object oDbUpdateFunctionLibrary_MoreTests3 is a cTestFixture
         Send AssertSAreEqual "ALTER TABLE dbo.DUFORDERS ALTER COLUMN [Stamp] date NOT NULL|" (psStatements(ho)) "No length for date."
     End_Procedure
 
+    // Without an SQL manager no server can be asked: -1, the server counts as asked, and what was read of another
+    // server stays.
+    { Published = True }
+    Procedure Test__SqlUtilServerColumnCount_Without_An_SQL_Manager_Is_Minus_1
+        String[] asServers asTables
+        Integer[] aiCounts
+        Handle ho hoManager
+        Integer iColumns iOther iErrors
+        Move ghoDbUpdateFunctionLibrary to ho
+        Move (MSSQLDRV_ID + ":OTHERSERVER")            to asServers[0]
+        Move (MSSQLDRV_ID + ":OTHERSERVER|dbo.vendor") to asTables[0]
+        Move 3                                         to aiCounts[0]
+        Set private.pasSafeOpenServers of ho to asServers
+        Set private.pasSafeOpenTables  of ho to asTables
+        Set private.paiSafeOpenCounts  of ho to aiCounts
+
+        Get phoSQLManager of ho to hoManager
+        Set phoSQLManager of ho to 0
+        Send _BeginCatch
+        Get _SqlUtilServerColumnCount of ho MSSQLDRV_ID "DUFSERVER" "dbo.orders" to iColumns
+        Get _EndCatch to iErrors
+        Set phoSQLManager of ho to hoManager
+        Get _SqlUtilServerColumnCount of ho MSSQLDRV_ID "OTHERSERVER" "dbo.vendor" to iOther
+        Get private.pasSafeOpenServers of ho to asServers
+        Send _UtilSafeOpenForget of ho
+        Send AssertIAreEqual -1 iColumns "Not known: -1."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertIAreEqual 3 iOther "The other server's table keeps its count."
+        Send AssertIAreEqual 2 (SizeOfArray(asServers)) "The server counts as asked."
+    End_Procedure
+
 End_Object
 
 External_Function DUFTest_CreateFileW "CreateFileW" Kernel32.dll WString lpFileName UInteger dwDesiredAccess UInteger dwShareMode Pointer lpSecurityAttributes UInteger dwCreationDisposition UInteger dwFlagsAndAttributes Handle hTemplateFile Returns Handle
 External_Function DUFTest_CloseHandle "CloseHandle" Kernel32.dll Handle hObject Returns Integer
+
+// The real library, but the server's part and the exclusive open are the test's: which tables were tried is in psTried,
+// and phInUse is the one somebody else uses.
+Class cDUFTestInUseLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String[] pasServerTables
+        Property String   psTried ""
+        Property Handle   phInUse 0
+    End_Procedure
+
+    Function AutoConnectionIDLogin Returns Boolean
+        Function_Return True
+    End_Function
+
+    Function _SqlUtilEnumerateTables String sDriverID String sDatabase String sSchema Returns String[]
+        String[] asTables
+        Get pasServerTables to asTables
+        Function_Return asTables
+    End_Function
+
+    Function OpenTableExclusive Handle hTable Returns Boolean
+        Set psTried to (psTried(Self) + String(hTable) + "|")
+        Function_Return (hTable <> phInUse(Self))
+    End_Function
+End_Class
+
+// The real library, but reading one table is the test's: each is listed in psRead as "<number> open|" or
+// "<number> closed|". phUnsafe is a table that must not be opened.
+Class cDUFTestStructListLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String psRead ""
+        Property Handle phUnsafe 0
+    End_Procedure
+
+    Function UtilTableIsSafeToOpen Handle hTable Returns Boolean
+        Function_Return (hTable <> phUnsafe(Self))
+    End_Function
+
+    Function UtilTableStructFill Handle hTable Boolean bFromTables Returns tAPITable
+        tAPITable ApiTable
+        Boolean bOpen
+        Get_Attribute DF_FILE_OPENED of hTable to bOpen
+        Set psRead to (psRead(Self) + String(hTable) * If(bOpen, "open", "closed") + "|")
+        Move hTable      to ApiTable.hTable
+        Move bFromTables to ApiTable.bFromTable
+        Function_Return ApiTable
+    End_Function
+End_Class
 
 Object oDbUpdateFunctionLibrary_StubTests is a cTestFixture
     Set psTestFixtureName to "cDbUpdateFunctionLibrary - table helpers and SQL guards on a Filelist of its own"
@@ -10481,6 +11279,195 @@ Object oDbUpdateFunctionLibrary_StubTests is a cTestFixture
         Send AssertIAreEqual 0 iErrors ("No error: a table in use is the answer, not an error." + _CaughtText(Self))
     End_Procedure
 
+    // ----- IsDatabaseInUse: which tables are tried -----
+
+    // The tables the last _RunInUse tried to open exclusively, the errors, and the tables of the server it kept.
+    Property String  psInUseTried ""
+    Property Integer piInUseErrors 0
+    Property Integer piInUseKept 0
+
+    // Runs the check; hInUse is the table somebody else uses, 0 for none.
+    Function _RunInUse Handle hInUse String[] asServerTables Returns Boolean
+        Handle ho hoLibrary
+        Boolean bResult
+        Integer iErrors
+
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFTestInUseLibrary)) to ho
+        Set phInUse of ho to hInUse
+        Set pasServerTables of ho to asServerTables
+        Send _BeginCatch
+        Get IsDatabaseInUse of ho to bResult
+        Get _EndCatch to iErrors
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Set psInUseTried  to (psTried(ho))
+        Set piInUseErrors to iErrors
+        Set piInUseKept   to (SizeOfArray(pasSQLDataTables(ho)))
+        Send Destroy of ho
+        Function_Return bResult
+    End_Function
+
+    // The entry of a table moved to another number of the Filelist.
+    Procedure _MoveEntry Handle hFrom Handle hTo String sName
+        Set_Attribute DF_FILE_ROOT_NAME    of hFrom to ""
+        Set_Attribute DF_FILE_LOGICAL_NAME of hFrom to ""
+        Set_Attribute DF_FILE_DISPLAY_NAME of hFrom to ""
+        Set_Attribute DF_FILE_ROOT_NAME    of hTo to sName
+        Set_Attribute DF_FILE_LOGICAL_NAME of hTo to sName
+        Set_Attribute DF_FILE_DISPLAY_NAME of hTo to sName
+    End_Procedure
+
+    // Each embedded table is tried, in the order of their numbers; the status panel is left empty.
+    { Published = True }
+    Procedure Test_IsDatabaseInUse_Tries_Each_Embedded_Table
+        Handle h1 h2
+        Boolean bResult
+        String[] asNone
+        String sText
+
+        Get _MakeTable "DUFIU1" to h1
+        Get _MakeTable "DUFIU2" to h2
+        Get _RunInUse 0 asNone to bResult
+        Get Action_Text of ghoStatusPanel to sText
+        Send Assert bResult "Not in use: True."
+        Send AssertSAreEqual (String(h1) + "|" + String(h2) + "|") (psInUseTried(Self)) "Both tables."
+        Send AssertSAreEqual "" sText "The status panel's text is taken away."
+    End_Procedure
+
+    // One table in use is enough: the tables after it are not tried.
+    { Published = True }
+    Procedure Test_IsDatabaseInUse_Stops_At_The_First_Table_In_Use
+        Handle h1 h2 h3
+        Boolean bResult
+        String[] asNone
+
+        Get _MakeTable "DUFIU1" to h1
+        Get _MakeTable "DUFIU2" to h2
+        Get _MakeTable "DUFIU3" to h3
+        Get _RunInUse h2 asNone to bResult
+        Send AssertFalse bResult "In use: False."
+        Send AssertSAreEqual (String(h1) + "|" + String(h2) + "|") (psInUseTried(Self)) "The third is not tried."
+    End_Procedure
+
+    // FlexErrs is left out, whatever the letters of its name.
+    { Published = True }
+    Procedure Test_IsDatabaseInUse_Leaves_FlexErrs_Out
+        Handle h1 hFlexErrs
+        Boolean bResult
+        String[] asNone
+
+        Get _MakeTable "FlexErrs" to hFlexErrs
+        Get _MakeTable "DUFIU1" to h1
+        Get _RunInUse hFlexErrs asNone to bResult
+        Send Assert bResult "FlexErrs in use does not count: True."
+        Send AssertSAreEqual (String(h1) + "|") (psInUseTried(Self)) "Only the other table."
+    End_Procedure
+
+    // Tables 253 and 254 (CodeType and CodeMast) are left out; 252 and 255 beside them are not.
+    { Published = True }
+    Procedure Test_IsDatabaseInUse_Leaves_Tables_253_And_254_Out
+        Handle h1 h2 h3 h4
+        Boolean bResult
+        String[] asNone
+
+        Get _MakeTable "DUFIU1" to h1
+        Get _MakeTable "DUFIU2" to h2
+        Get _MakeTable "DUFIU3" to h3
+        Get _MakeTable "DUFIU4" to h4
+        Send _MoveEntry h1 252 "DUFIU1"
+        Send _MoveEntry h2 253 "DUFIU2"
+        Send _MoveEntry h3 254 "DUFIU3"
+        Send _MoveEntry h4 255 "DUFIU4"
+        Get _RunInUse 0 asNone to bResult
+        Send Assert bResult "Not in use: True."
+        Send AssertSAreEqual "252|255|" (psInUseTried(Self)) "253 and 254 are not tried."
+    End_Procedure
+
+    // An entry without its .dat file is no table: it is not tried, and it is no error.
+    { Published = True }
+    Procedure Test_IsDatabaseInUse_Leaves_An_Entry_Without_A_File_Out
+        Handle h1
+        Boolean bResult
+        String[] asNone
+
+        Send _MoveEntry 700 701 "DUFIUNOFILE"
+        Get _MakeTable "DUFIU1" to h1
+        Get _RunInUse 0 asNone to bResult
+        Send Assert bResult "Not in use: True."
+        Send AssertSAreEqual (String(h1) + "|") (psInUseTried(Self)) "Only the table that is there."
+        Send AssertIAreEqual 0 (piInUseErrors(Self)) ("No error." + _CaughtText(Self))
+    End_Procedure
+
+    // An alias cannot be opened exclusively beside its master: only the master is tried.
+    { Published = True }
+    Procedure Test_IsDatabaseInUse_Tries_The_Master_Not_Its_Alias
+        Handle hMaster
+        Boolean bResult
+        String[] asNone
+
+        Get _MakeTable "DUFIU1" to hMaster
+        Set_Attribute DF_FILE_ROOT_NAME    of 702 to "DUFIU1"
+        Set_Attribute DF_FILE_LOGICAL_NAME of 702 to "DUFIU1ALIAS"
+        Set_Attribute DF_FILE_DISPLAY_NAME of 702 to "DUFIU1ALIAS"
+        Get _RunInUse 702 asNone to bResult
+        Send Assert bResult "Not in use: True."
+        Send AssertSAreEqual (String(hMaster) + "|") (psInUseTried(Self)) "The master only."
+    End_Procedure
+
+    // A table on the server is not tried - SQL tables are not locked so -, and the list of the server's tables that was
+    // made for the check is dropped again.
+    { Published = True }
+    Procedure Test_IsDatabaseInUse_Leaves_SQL_Tables_Out
+        Handle h1
+        Boolean bResult
+        String[] asServerTables
+        tSQLConnection SQLConnection
+
+        Send _SetDriver MSSQLDRV_ID EN_DbTypeMSSQL
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move "DUFTestDb" to SQLConnection.sDatabase
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move "DUFIUSQL" to asServerTables[0]
+        Send _MoveEntry 700 703 (MSSQLDRV_ID + ":DUFIUSQL")
+        Send _MoveEntry 700 704 "DUFIU1"
+        Get _RunInUse 703 asServerTables to bResult
+        Send Assert bResult "Not in use: True."
+        Send AssertSAreEqual "" (psInUseTried(Self)) "The SQL table is not tried."
+        Send AssertIAreEqual 0 (piInUseErrors(Self)) ("No error." + _CaughtText(Self))
+        Send AssertIAreEqual 0 (piInUseKept(Self)) "The server's tables are not kept."
+    End_Procedure
+
+    // An empty Filelist: nothing is in use.
+    { Published = True }
+    Procedure Test_IsDatabaseInUse_An_Empty_Filelist_Answers_True
+        Boolean bResult
+        String[] asNone
+
+        Get _RunInUse 0 asNone to bResult
+        Send Assert bResult "Not in use: True."
+        Send AssertSAreEqual "" (psInUseTried(Self)) "Nothing is tried."
+    End_Procedure
+
+    // A table another program has open exclusively cannot be opened at all: the database is in use, False.
+    { Published = True }
+    Procedure Test_IsDatabaseInUse_A_Table_Open_Exclusively_Elsewhere_Answers_False
+        Handle h1 hFile
+        Boolean bResult
+        Integer iErrors iVoid
+
+        Get _MakeTable "DUFIU1" to h1
+        // GENERIC_READ, not shared, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL.
+        Move (DUFTest_CreateFileW((psFolder(Self) + "\DUFIU1.dat"), 2147483648, 0, 0, 3, 128, 0)) to hFile
+        Send Assert (hFile <> -1 and hFile <> 0) "The .dat file is held open."
+        Send _BeginCatch
+        Get IsDatabaseInUse of ghoDbUpdateFunctionLibrary to bResult
+        Get _EndCatch to iErrors
+        If (hFile <> -1 and hFile <> 0) Begin
+            Move (DUFTest_CloseHandle(hFile)) to iVoid
+        End
+        Send AssertFalse bResult "Somebody has the table: False."
+    End_Procedure
+
     // ----- SqlUtilCheckIfDatabaseExists -----
 
     // DB2 has no database name: True, and no server is asked.
@@ -10670,6 +11657,134 @@ Object oDbUpdateFunctionLibrary_StubTests is a cTestFixture
         Send AssertSAreEqual "Reading 'TO' Table Structure: (2 of 3)" sText "TO in a compare."
     End_Procedure
 
+    // ----- UtilTablesStructArrayFill: cancelled, and tables that are not opened -----
+
+    // Stands in for the status panel; it is cancelled when it was asked piCancelAt times (0: never).
+    Object oStructListPanel is a cObject
+        Property Integer piCancelAt 0
+        Property Integer piAsked 0
+        Property String  Message_Text ""
+        Property String  Action_Text ""
+        Function Check_StatusPanel Returns Boolean
+            Set piAsked to (piAsked(Self) + 1)
+            Function_Return (piAsked(Self) = piCancelAt(Self))
+        End_Function
+    End_Object
+
+    // The tables the last _RunStructList read.
+    Property String psStructListRead ""
+
+    Function _RunStructList Boolean bStatusPanel Integer iCancelAt Handle hUnsafe Returns tAPITable[]
+        Handle ho hoLibrary hoPanel
+        tAPITable[] auResult
+        Integer iErrors
+
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Move ghoStatusPanel to hoPanel
+        Get Create (RefClass(cDUFTestStructListLibrary)) to ho
+        Set phUnsafe of ho to hUnsafe
+        Set piCancelAt  of oStructListPanel to iCancelAt
+        Set piAsked     of oStructListPanel to 0
+        Set Action_Text of oStructListPanel to ""
+        Move (oStructListPanel(Self)) to ghoStatusPanel
+        Send _BeginCatch
+        Get UtilTablesStructArrayFill of ho bStatusPanel False True to auResult
+        Get _EndCatch to iErrors
+        Move hoPanel to ghoStatusPanel
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Close DF_ALL
+        Set psStructListRead to (psRead(ho))
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Function_Return auResult
+    End_Function
+
+    // Cancelled at the second table: one element that says so, none of the tables read, and the third is not read.
+    { Published = True }
+    Procedure Test_UtilTablesStructArrayFill_Cancelled_Answers_One_Cancelled_Struct
+        Handle h1 h2 h3
+        tAPITable[] auResult
+
+        Get _MakeTable "DUFSF1" to h1
+        Get _MakeTable "DUFSF2" to h2
+        Get _MakeTable "DUFSF3" to h3
+        Get _RunStructList True 2 0 to auResult
+        Send AssertSAreEqual (String(h1) * "open|" + String(h2) * "open|") (psStructListRead(Self)) "The third table is not read."
+        Send AssertIAreEqual 1 (SizeOfArray(auResult)) "One element."
+        If (SizeOfArray(auResult) = 1) Begin
+            Send Assert auResult[0].bCancel "It says cancelled."
+            Send AssertIAreEqual 0 auResult[0].hTable "It is no table."
+        End
+    End_Procedure
+
+    // With the status panel shown and not cancelled, every table is read, and the panel names the last one.
+    { Published = True }
+    Procedure Test_UtilTablesStructArrayFill_Not_Cancelled_Reads_Every_Table
+        Handle h1 h2
+        tAPITable[] auResult
+
+        Get _MakeTable "DUFSF1" to h1
+        Get _MakeTable "DUFSF2" to h2
+        Get _RunStructList True 0 0 to auResult
+        Send Assert (piAsked(oStructListPanel(Self)) >= 2) "The panel is asked for each table."
+        Send AssertSAreEqual ("Number:" * String(h2) * "DUFSF2") (Action_Text(oStructListPanel(Self))) "The last table's number and name."
+        Send AssertIAreEqual 2 (piMaximum(ghoProgressBar)) "The progress bar goes to the number of tables."
+        Send AssertIAreEqual 2 (SizeOfArray(auResult)) "Two tables."
+        If (SizeOfArray(auResult) = 2) Begin
+            Send AssertFalse auResult[0].bCancel "Not cancelled."
+            Send AssertIAreEqual h2 auResult[1].hTable "The second table."
+        End
+    End_Procedure
+
+    // Without the status panel nobody can cancel: it is not asked.
+    { Published = True }
+    Procedure Test_UtilTablesStructArrayFill_Without_The_Panel_Does_Not_Ask_It
+        Handle h1 h2
+        tAPITable[] auResult
+
+        Get _MakeTable "DUFSF1" to h1
+        Get _MakeTable "DUFSF2" to h2
+        Get _RunStructList False 1 0 to auResult
+        Send AssertIAreEqual 0 (piAsked(oStructListPanel(Self))) "The panel is not asked."
+        Send AssertIAreEqual 2 (SizeOfArray(auResult)) "Two tables."
+    End_Procedure
+
+    // A table that is not safe to open is not opened, but it keeps its place in the list.
+    { Published = True }
+    Procedure Test_UtilTablesStructArrayFill_Does_Not_Open_An_Unsafe_Table
+        Handle h1 h2
+        tAPITable[] auResult
+
+        Get _MakeTable "DUFSF1" to h1
+        Get _MakeTable "DUFSF2" to h2
+        Get _RunStructList False 0 h1 to auResult
+        Send AssertSAreEqual (String(h1) * "closed|" + String(h2) * "open|") (psStructListRead(Self)) "Only the second is opened."
+        Send AssertIAreEqual 2 (SizeOfArray(auResult)) "Both are in the list."
+    End_Procedure
+
+    // An entry whose table cannot be opened: its struct says so and has its number and name; the next table is read.
+    { Published = True }
+    Procedure Test_UtilTablesStructArrayFill_A_Table_That_Does_Not_Open_Is_Marked
+        Handle h
+        tAPITable[] auResult
+        Integer iErrors
+
+        Send _MoveEntry 400 401 "DUFSFNOFILE"
+        Get _MakeTable "DUFSF1" to h
+        Send _BeginCatch
+        Get UtilTablesStructArrayFill of ghoDbUpdateFunctionLibrary False False True to auResult
+        Get _EndCatch to iErrors
+        Close DF_ALL
+        Send AssertIAreEqual 2 (SizeOfArray(auResult)) "Two entries, two structs."
+        If (SizeOfArray(auResult) = 2) Begin
+            Send Assert auResult[0].bError "The first could not be opened."
+            Send AssertIAreEqual 401 auResult[0].hTable "Its number."
+            Send AssertSAreEqual "DUFSFNOFILE" auResult[0].ApiTableInfo.sLogicalName "Its name."
+            Send AssertFalse auResult[1].bError "The second is read."
+            Send AssertIAreEqual 3 (SizeOfArray(auResult[1].aApiColumns)) "With its columns."
+        End
+    End_Procedure
+
     // ----- SqlTableConvertToEmbedded -----
 
     // A table that is not a SQL table: False, no error, and the Filelist has no new table.
@@ -10851,6 +11966,105 @@ Object oDUFSqlServerClientVersionName_Tests is a cTestFixture
     End_Procedure
 
 End_Object
+
+// A library whose server is the test's: the databases each driver lists, and what the pre-convert check asks for. The
+// driver and the database type are the test's too: Set psDriverID would log in.
+Class cDUFServerAnswersLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String[] pasMSSQL
+        Property String[] pasDB2
+        Property tSQLIntTableInfo[] pauODBC
+        // The collation of each database but "DUFNew", which is not made yet, and that of the server.
+        Property String  psDatabaseCollation "Latin1_General_CI_AS"
+        Property String  psServerCollation ""
+        Property String  psCodePage "1252"
+        Property String  psDateTypes "date"
+        Property Boolean pbTestRecnum False
+        // What the server was asked, a "|" after each.
+        Property String  psAsked ""
+    End_Procedure
+
+    Procedure AddAsked String sText
+        Set psAsked to (psAsked(Self) + sText + "|")
+    End_Procedure
+
+    Function psDriverID Returns String
+        Function_Return MSSQLDRV_ID
+    End_Function
+
+    Function piDbType Returns Integer
+        Function_Return EN_DbTypeMSSQL
+    End_Function
+
+    Function pbRecnum Returns Boolean
+        Function_Return (pbTestRecnum(Self))
+    End_Function
+
+    // The real one loads the driver, which needs its client on the computer.
+    Function _SqlCheckCurrentDriver String sDriverID Returns Boolean
+        Function_Return True
+    End_Function
+
+    Function _SqlDatabasesArrayMSSQL Returns String[]
+        String[] asDatabases
+        Get pasMSSQL to asDatabases
+        Function_Return asDatabases
+    End_Function
+
+    Function _SqlDatabasesArrayDB2 Returns String[]
+        String[] asDatabases
+        Get pasDB2 to asDatabases
+        Function_Return asDatabases
+    End_Function
+
+    Function _SqlDatabasesArrayODBC Returns tSQLIntTableInfo[]
+        tSQLIntTableInfo[] auSources
+        Get pauODBC to auSources
+        Function_Return auSources
+    End_Function
+
+    Function SqlDatabaseCollationQuery String sDatabase Boolean bSilent Returns String
+        Send AddAsked ("database" * sDatabase * If(bSilent, "silent", "loud"))
+        Function_Return (If(sDatabase = "DUFNew", "", psDatabaseCollation(Self)))
+    End_Function
+
+    // The server's collation, or the code page of a collation. No row when there is no answer.
+    Function _SqlEnumerateEsqlRowsDAW String sStmt Integer iColumns Returns String[][]
+        String[][] aRows
+        String sAnswer
+        If (sStmt contains "SERVERPROPERTY") Begin
+            Send AddAsked "server"
+            Get psServerCollation to sAnswer
+        End
+        Else Begin
+            Send AddAsked ("page" * sStmt)
+            Get psCodePage to sAnswer
+        End
+        If (sAnswer <> "") Begin
+            Move sAnswer to aRows[0][0]
+        End
+        Function_Return aRows
+    End_Function
+
+    // The driver's types, with capitals and blanks.
+    Function _UtilDUFDataTypeToSqlTypeMapping String sDriverID Integer iDbType Integer iType Returns tColumnType
+        tColumnType ColumnType
+        If (iType = DF_ASCII_DUF) Begin
+            Move " NVarChar " to ColumnType.sSQLType
+        End
+        If (iType = DF_TEXT_DUF) Begin
+            Move "NVARCHAR(MAX)" to ColumnType.sSQLType
+        End
+        If (iType = DF_DATE_DUF) Begin
+            Move (If(psDateTypes(Self) = "old", "SmallDateTime", "Date")) to ColumnType.sSQLType
+        End
+        If (iType = DF_DATETIME_DUF) Begin
+            Move (If(psDateTypes(Self) = "old", "DateTime", "DateTime2")) to ColumnType.sSQLType
+        End
+        Function_Return ColumnType
+    End_Function
+End_Class
 
 Object oDbUpdateFunctionLibrary_MoreTests2 is a cTestFixture
     Set psTestFixtureName to "cDbUpdateFunctionLibrary - open by name, bogus dates, and the SQL guards"
@@ -11375,6 +12589,105 @@ Object oDbUpdateFunctionLibrary_MoreTests2 is a cTestFixture
         Send Assert (_CaughtText(Self) contains "MSSQLDRV, DB2_DRV, or ODBC_DRV") ("The error names the drivers." + _CaughtText(Self))
     End_Procedure
 
+    // A library with a server of the test's making; the program's library stays the one there was. sServer and
+    // sDatabase are those of the connection; TearDown puts the connection back.
+    Function _MakeAnswersLibrary String sServer String sDatabase Returns Handle
+        Handle ho hoLibrary
+        tSQLConnection SQLConnection
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFServerAnswersLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move sServer   to SQLConnection.sServer
+        Move sDatabase to SQLConnection.sDatabase
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Function_Return ho
+    End_Function
+
+    // The databases the ODBC driver lists, a "," between them. sSources: "server=database|..." the data sources found;
+    // sServer: the data source of the connection.
+    Function _ODBCDatabases String sSources String sServer Returns String
+        Handle ho
+        String[] asSources asResult
+        tSQLIntTableInfo[] auSources
+        Integer iItem iPos iErrors
+
+        Get _MakeAnswersLibrary sServer "" to ho
+        If (sSources <> "") Begin
+            Move (StrSplitToArray(sSources, "|")) to asSources
+        End
+        For iItem from 0 to (SizeOfArray(asSources) - 1)
+            Move (Pos("=", asSources[iItem])) to iPos
+            Move (Left(asSources[iItem], iPos - 1)) to auSources[iItem].sServerName
+            Move (Mid(asSources[iItem], 255, iPos + 1)) to auSources[iItem].sDatabaseName
+        Loop
+        Set pauODBC of ho to auSources
+        Send _BeginCatch
+        Get SqlUtilEnumerateDatabases of ho ODBC_DRV_ID to asResult
+        Get _EndCatch to iErrors
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Function_Return (StrJoinFromArray(asResult, ","))
+    End_Function
+
+    // MSSQLDRV and DB2_DRV: each the databases of its own server.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateDatabases_Each_Driver_Has_Its_Own_List
+        Handle ho
+        String[] asMSSQL asDB2 asResult1 asResult2
+        Integer iErrors
+
+        Get _MakeAnswersLibrary "" "" to ho
+        Move "master" to asMSSQL[0]
+        Move "Orders" to asMSSQL[1]
+        Move "SAMPLE" to asDB2[0]
+        Set pasMSSQL of ho to asMSSQL
+        Set pasDB2   of ho to asDB2
+        Send _BeginCatch
+        Get SqlUtilEnumerateDatabases of ho MSSQLDRV_ID to asResult1
+        Get SqlUtilEnumerateDatabases of ho DB2_DRV_ID to asResult2
+        Get _EndCatch to iErrors
+        Send Destroy of ho
+        Send AssertSAreEqual "master,Orders" (StrJoinFromArray(asResult1, ",")) "MSSQLDRV."
+        Send AssertSAreEqual "SAMPLE" (StrJoinFromArray(asResult2, ",")) "DB2_DRV."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+    End_Procedure
+
+    // ODBC without a data source: no database.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateDatabases_ODBC_Without_A_Data_Source
+        Send AssertSAreEqual "" (_ODBCDatabases(Self, "", "Shop")) "None."
+    End_Procedure
+
+    // ODBC with a file data source: it has no name, and its database is the only one.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateDatabases_ODBC_Of_A_File_Data_Source
+        Send AssertSAreEqual "ShopDb" (_ODBCDatabases(Self, "=ShopDb", "C:\Dsn\Shop.dsn")) "The database of the file."
+    End_Procedure
+
+    // ODBC with the data sources of Windows: the database of the connection's data source, in any letters - the first,
+    // one in the middle and the last.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateDatabases_ODBC_Of_The_Connections_Data_Source
+        Send AssertSAreEqual "AccDb"  (_ODBCDatabases(Self, "Accounts=AccDb|Shop=ShopDb|Stock=StockDb", "Accounts")) "The first."
+        Send AssertSAreEqual "ShopDb" (_ODBCDatabases(Self, "Accounts=AccDb|Shop=ShopDb|Stock=StockDb", "SHOP")) "The second, in capitals."
+        Send AssertSAreEqual "StockDb" (_ODBCDatabases(Self, "Accounts=AccDb|Shop=ShopDb|Stock=StockDb", "Stock")) "The last."
+        Send AssertSAreEqual "ShopDb" (_ODBCDatabases(Self, "Shop=ShopDb", "Shop")) "The only one there is."
+    End_Procedure
+
+    // A system and a user data source of one name: the system one, which is listed first.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateDatabases_ODBC_Two_Data_Sources_Of_One_Name
+        Send AssertSAreEqual "SystemDb" (_ODBCDatabases(Self, "Shop=SystemDb|Shop=UserDb", "Shop")) "The first one."
+    End_Procedure
+
+    // No data source of that name - a longer name is another one: no database.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateDatabases_ODBC_Another_Data_Source_Is_Not_Taken
+        Send AssertSAreEqual "" (_ODBCDatabases(Self, "Accounts=AccDb|Shop2=ShopDb", "Shop")) "None of the two."
+        Send AssertSAreEqual "" (_ODBCDatabases(Self, "Shop2=ShopDb", "Shop")) "Not the only one either."
+    End_Procedure
+
     // ----- SqlPreflightSettings -----
 
     // The pre-convert check is for MS SQL Server: with another driver an error, and empty settings.
@@ -11391,6 +12704,165 @@ Object oDbUpdateFunctionLibrary_MoreTests2 is a cTestFixture
         Send AssertSAreEqual "" Settings.sDatabase "No database in the settings."
         Send AssertSAreEqual "" Settings.sCollation "No collation."
         Send AssertSAreEqual "" Settings.sAsciiType "No SQL type."
+    End_Procedure
+
+    // The database named: its collation, the code page and flags of that, and the driver's types in small letters.
+    { Published = True }
+    Procedure Test_SqlPreflightSettings_Of_A_Database
+        Handle ho
+        tSqlPreflightSettings Settings
+        Integer iErrors
+        String sAsked
+
+        Get _MakeAnswersLibrary "" "Other" to ho
+        Send _BeginCatch
+        Get SqlPreflightSettings of ho "Orders" to Settings
+        Get _EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "Orders" Settings.sDatabase "The database asked for, not the connection's."
+        Send AssertSAreEqual "Latin1_General_CI_AS" Settings.sCollation "Its collation."
+        Send AssertIAreEqual 1252 Settings.iCodePage "The code page."
+        Send Assert Settings.bCaseInsensitive "_CI."
+        Send AssertFalse Settings.bAccentInsensitive "Not _AI."
+        Send AssertSAreEqual "nvarchar" Settings.sAsciiType "ASCII."
+        Send AssertSAreEqual "nvarchar(max)" Settings.sTextType "Text."
+        Send AssertSAreEqual "date" Settings.sDateType "Date."
+        Send AssertSAreEqual "datetime2" Settings.sDateTimeType "DateTime."
+        Send AssertIAreEqual 0 Settings.iDateMinYear "date holds any year."
+        Send AssertIAreEqual 0 Settings.iDateTimeMinYear "datetime2 too."
+        Send AssertFalse Settings.bRecnum "No Recnum column."
+        Send Assert (sAsked contains "database Orders silent|page ") ("The database is asked, without a message box:" * sAsked)
+        Send Assert (sAsked contains "'Latin1_General_CI_AS'") ("The code page of its collation:" * sAsked)
+        Send AssertFalse (sAsked contains "server|") "The server's collation is not asked for."
+    End_Procedure
+
+    // No name: the database of the connection.
+    { Published = True }
+    Procedure Test_SqlPreflightSettings_Without_A_Name_It_Is_The_Connections_Database
+        Handle ho
+        tSqlPreflightSettings Settings
+        Integer iErrors
+        String sAsked
+
+        Get _MakeAnswersLibrary "" "Shop" to ho
+        Send _BeginCatch
+        Get SqlPreflightSettings of ho "" to Settings
+        Get _EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "Shop" Settings.sDatabase "The connection's database."
+        Send Assert (sAsked contains "database Shop silent|") ("Its collation is asked for:" * sAsked)
+    End_Procedure
+
+    // A database that is not made yet: the collation of the server, its flags too.
+    { Published = True }
+    Procedure Test_SqlPreflightSettings_A_New_Database_Gets_The_Servers_Collation
+        Handle ho
+        tSqlPreflightSettings Settings
+        Integer iErrors
+        String sAsked
+
+        Get _MakeAnswersLibrary "" "Shop" to ho
+        Set psServerCollation of ho to "Finnish_Swedish_100_CS_AI_SC_UTF8"
+        Set psCodePage of ho to "65001"
+        Send _BeginCatch
+        Get SqlPreflightSettings of ho "DUFNew" to Settings
+        Get _EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "DUFNew" Settings.sDatabase "Its name."
+        Send AssertSAreEqual "Finnish_Swedish_100_CS_AI_SC_UTF8" Settings.sCollation "The server's collation."
+        Send AssertIAreEqual 65001 Settings.iCodePage "UTF-8."
+        Send AssertFalse Settings.bCaseInsensitive "Not _CI."
+        Send Assert Settings.bAccentInsensitive "_AI."
+        Send Assert (sAsked contains "database DUFNew silent|server|page ") ("First the database, then the server:" * sAsked)
+    End_Procedure
+
+    // No name, and the connection has none: no database is asked for, the server's collation is taken.
+    { Published = True }
+    Procedure Test_SqlPreflightSettings_No_Database_At_All
+        Handle ho
+        tSqlPreflightSettings Settings
+        Integer iErrors
+        String sAsked
+
+        Get _MakeAnswersLibrary "" "" to ho
+        Set psServerCollation of ho to "Latin1_General_CS_AS"
+        Send _BeginCatch
+        Get SqlPreflightSettings of ho "" to Settings
+        Get _EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "" Settings.sDatabase "No database."
+        Send AssertSAreEqual "Latin1_General_CS_AS" Settings.sCollation "The server's collation."
+        Send AssertSAreEqual "server|" (Left(sAsked, 7)) ("No database is asked:" * sAsked)
+    End_Procedure
+
+    // The server gives no answer: no collation, and no code page is asked for. The driver's types are there still.
+    { Published = True }
+    Procedure Test_SqlPreflightSettings_A_Server_Without_An_Answer
+        Handle ho
+        tSqlPreflightSettings Settings
+        Integer iErrors
+        String sAsked
+
+        Get _MakeAnswersLibrary "" "" to ho
+        Send _BeginCatch
+        Get SqlPreflightSettings of ho "DUFNew" to Settings
+        Get _EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "" Settings.sCollation "No collation."
+        Send AssertIAreEqual 0 Settings.iCodePage "The code page is not known."
+        Send AssertFalse Settings.bCaseInsensitive "No flag."
+        Send AssertSAreEqual "database DUFNew silent|server|" sAsked "No code page is asked for."
+        Send AssertSAreEqual "nvarchar" Settings.sAsciiType "The type of ASCII."
+    End_Procedure
+
+    // The server knows no code page for the collation: 0. The collation stays.
+    { Published = True }
+    Procedure Test_SqlPreflightSettings_A_Collation_Without_A_Code_Page
+        Handle ho
+        tSqlPreflightSettings Settings
+        Integer iErrors
+
+        Get _MakeAnswersLibrary "" "" to ho
+        Set psCodePage of ho to ""
+        Send _BeginCatch
+        Get SqlPreflightSettings of ho "Orders" to Settings
+        Get _EndCatch to iErrors
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "Latin1_General_CI_AS" Settings.sCollation "The collation."
+        Send AssertIAreEqual 0 Settings.iCodePage "Not known."
+    End_Procedure
+
+    // The old date types: their first years, each its own. And a conversion that keeps the Recnum column.
+    { Published = True }
+    Procedure Test_SqlPreflightSettings_The_Old_Date_Types_And_Recnum
+        Handle ho
+        tSqlPreflightSettings Settings
+        Integer iErrors
+
+        Get _MakeAnswersLibrary "" "" to ho
+        Set psDateTypes  of ho to "old"
+        Set pbTestRecnum of ho to True
+        Send _BeginCatch
+        Get SqlPreflightSettings of ho "Orders" to Settings
+        Get _EndCatch to iErrors
+        Send Destroy of ho
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "smalldatetime" Settings.sDateType "Date."
+        Send AssertIAreEqual 1900 Settings.iDateMinYear "smalldatetime starts in 1900."
+        Send AssertSAreEqual "datetime" Settings.sDateTimeType "DateTime."
+        Send AssertIAreEqual 1753 Settings.iDateTimeMinYear "datetime starts in 1753."
+        Send Assert Settings.bRecnum "The Recnum column is kept."
     End_Procedure
 
     // ----- SqlColumnAddByTableName -----
@@ -12537,6 +14009,148 @@ Object oDbUpdateFunctionLibrary_MoreTests is a cTestFixture
         Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
     End_Procedure
 
+    // The three objects of an SQL connection, as the library asks them for a collation: the manager gives the
+    // connection, the connection the statement. What is done to them is in psTrace, a "|" after each.
+    Object oCollationQueryServer is a cObject
+        Property String  psTrace ""
+        Property String  psStatement ""
+        Property Boolean pbNoConnection False
+        Property Boolean pbNoStatement False
+        Property Boolean pbNoRow False
+
+        Procedure AddTrace String sText
+            Set psTrace to (psTrace(Self) + sText + "|")
+        End_Procedure
+
+        Object oQueryConnection is a cObject
+            Object oQueryStatement is a cObject
+                Procedure SqlExecDirect String sStmt
+                    Set psStatement of oCollationQueryServer to sStmt
+                    Send AddTrace of oCollationQueryServer "run"
+                End_Procedure
+                Function SQLStmtAttribute Integer iAttribute Returns String
+                    Function_Return "-1"
+                End_Function
+                Function SqlFetch Returns Integer
+                    Function_Return (not(pbNoRow(oCollationQueryServer)))
+                End_Function
+                Function SQLColumnValue Integer iColumn Returns String
+                    Function_Return (If(iColumn = 2, "Finnish_Swedish_CI_AS", "Column" * String(iColumn)))
+                End_Function
+                Procedure SqlClose
+                    Send AddTrace of oCollationQueryServer "close"
+                End_Procedure
+            End_Object
+
+            Function SqlOpen Returns Handle
+                If (pbNoStatement(oCollationQueryServer)) Begin
+                    Function_Return 0
+                End
+                Function_Return (oQueryStatement(Self))
+            End_Function
+            Procedure SqlDisconnect
+                Send AddTrace of oCollationQueryServer "disconnect"
+            End_Procedure
+        End_Object
+
+        Function SqlConnect String sDriverID String sConnectionString Returns Handle
+            Send AddTrace ("connect" * sDriverID * sConnectionString)
+            If (pbNoConnection(Self)) Begin
+                Function_Return 0
+            End
+            Function_Return (oQueryConnection(Self))
+        End_Function
+    End_Object
+
+    // The collation of a database asked of hoManager, on a connection to MS SQL Server; TearDown puts the connection back.
+    Function _CollationAskedOf Handle hoManager String sDatabase Returns String
+        Handle hoOldManager
+        String sResult
+        Integer iErrors
+        tSQLConnection SQLConnection
+
+        Set psTrace     of oCollationQueryServer to ""
+        Set psStatement of oCollationQueryServer to ""
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move MSSQLDRV_ID    to SQLConnection.sDriverID
+        Move EN_DbTypeMSSQL to SQLConnection.iDbType
+        Move "SERVER=DUFNoSuchServer" to SQLConnection.sConnectionString
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get phoSQLManager of ghoDbUpdateFunctionLibrary to hoOldManager
+        Set phoSQLManager of ghoDbUpdateFunctionLibrary to hoManager
+        Send BeginCatch
+        Get SqlDatabaseCollationQuery of ghoDbUpdateFunctionLibrary sDatabase True to sResult
+        Get EndCatch to iErrors
+        Set phoSQLManager of ghoDbUpdateFunctionLibrary to hoOldManager
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+        Function_Return sResult
+    End_Function
+
+    // MS SQL Server: the database is put into the query, the second column is the collation, and all is closed.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationQuery_MSSQL_Answers_The_Collation
+        String sResult sStatement
+
+        Set pbNoConnection of oCollationQueryServer to False
+        Set pbNoStatement  of oCollationQueryServer to False
+        Set pbNoRow        of oCollationQueryServer to False
+        Get _CollationAskedOf (oCollationQueryServer(Self)) "DUFTestDb" to sResult
+        Get psStatement of oCollationQueryServer to sStatement
+        Send AssertSAreEqual "Finnish_Swedish_CI_AS" sResult "The second column."
+        Send Assert (sStatement contains "'DUFTestDb'") ("The query names the database:" * sStatement)
+        Send AssertFalse (sStatement contains "DATABASE_NAME_XXX") ("The script's stand-in name is gone:" * sStatement)
+        Send AssertSAreEqual "connect MSSQLDRV SERVER=DUFNoSuchServer|run|close|disconnect|" (psTrace(oCollationQueryServer(Self))) "Asked, and closed."
+    End_Procedure
+
+    // The server answers no row: no collation, and all is closed.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationQuery_MSSQL_Without_A_Row_Has_None
+        String sResult
+
+        Set pbNoConnection of oCollationQueryServer to False
+        Set pbNoStatement  of oCollationQueryServer to False
+        Set pbNoRow        of oCollationQueryServer to True
+        Get _CollationAskedOf (oCollationQueryServer(Self)) "DUFTestDb" to sResult
+        Send AssertSAreEqual "" sResult "No collation."
+        Send Assert (Right(psTrace(oCollationQueryServer(Self)), 21) = "run|close|disconnect|") ("Asked, and closed:" * psTrace(oCollationQueryServer(Self)))
+    End_Procedure
+
+    // No statement can be opened: no collation, and the connection is closed.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationQuery_MSSQL_Without_A_Statement_Has_None
+        String sResult
+
+        Set pbNoConnection of oCollationQueryServer to False
+        Set pbNoStatement  of oCollationQueryServer to True
+        Set pbNoRow        of oCollationQueryServer to False
+        Get _CollationAskedOf (oCollationQueryServer(Self)) "DUFTestDb" to sResult
+        Send AssertSAreEqual "" sResult "No collation."
+        Send AssertSAreEqual "connect MSSQLDRV SERVER=DUFNoSuchServer|disconnect|" (psTrace(oCollationQueryServer(Self))) "Nothing is run, and the connection is closed."
+    End_Procedure
+
+    // No connection to the server: no collation, and nothing more is asked.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationQuery_MSSQL_Without_A_Connection_Has_None
+        String sResult
+
+        Set pbNoConnection of oCollationQueryServer to True
+        Set pbNoStatement  of oCollationQueryServer to False
+        Set pbNoRow        of oCollationQueryServer to False
+        Get _CollationAskedOf (oCollationQueryServer(Self)) "DUFTestDb" to sResult
+        Send AssertSAreEqual "" sResult "No collation."
+        Send AssertSAreEqual "connect MSSQLDRV SERVER=DUFNoSuchServer|" (psTrace(oCollationQueryServer(Self))) "Only the connection was tried."
+    End_Procedure
+
+    // No SQL manager object: no collation, and no error 98 of a message to nothing.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationQuery_MSSQL_Without_A_Manager_Has_None
+        String sResult
+
+        Get _CollationAskedOf 0 "DUFTestDb" to sResult
+        Send AssertSAreEqual "" sResult "No collation."
+        Send AssertSAreEqual "" (psTrace(oCollationQueryServer(Self))) "No server is asked."
+    End_Procedure
+
     // *** ApiTableCopyData ***
 
     // For the DataFlex driver the records of one table are copied into another of the same structure, opened by
@@ -13030,6 +14644,27 @@ Object oDbUpdateFunctionLibrary_MoreTests is a cTestFixture
         Send AssertFalse bOpened "The table is closed."
         Send AssertSAreEqual "DATAFLEX:DUFCV8" sRoot "The driver in front."
         Send AssertFalse (sCalls contains "copy") ("Nothing copied:" * sCalls)
+    End_Procedure
+
+    // ----- SqlTableConvertToEmbedded -----
+
+    // The server has the table, but it does not open: an error that names its number, False, and the entry stays.
+    { Published = True }
+    Procedure Test_SqlTableConvertToEmbedded_A_Table_That_Does_Not_Open_Is_An_Error
+        Handle ho h
+        Boolean bResult
+
+        Get MakeServer to ho
+        Set pbHandleOnServer of ho to True
+        Get AddFilelistEntry "DUFMT90.int" "DUFMT90" to h
+        Move True to bResult
+        Send BeginTraps ho
+        Get SqlTableConvertToEmbedded of ho h True to bResult
+        Send EndTraps
+        Send Destroy of ho
+        Send AssertFalse bResult "False."
+        Send Assert (TrapTexts(Self) contains ("Could not open table number:" * String(h))) ("The error:" * TrapTexts(Self))
+        Send AssertSAreEqual "DUFMT90.int" (RootNameOf(Self, h)) "The entry stays."
     End_Procedure
 
     // ----- SqlDatabaseCreate: its other ways -----

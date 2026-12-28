@@ -300,6 +300,9 @@ Class cDbUpdateUserCount is a cObject
                     Move 1 to UserCount.iUserCount
                     Move 2 to UserCount.iError
                     Move CS_UnableResetUserCountSys to UserCount.sErrorTxt
+                    // Refused: the file is closed again, here and below. With its handle kept, the next call
+                    // answered "no error" without trying for a lock.
+                    Send DoReleaseUserCount
                     Function_Return UserCount
                 End
                 For iCurUser from 1 to iMaxUsers
@@ -310,6 +313,7 @@ Class cDbUpdateUserCount is a cObject
                             Move 1 to UserCount.iUserCount
                             Move 3 to UserCount.iError
                             Move CS_ErrorAdvancingPointer to UserCount.sErrorTxt
+                            Send DoReleaseUserCount
                             Function_Return UserCount
                         End
                     End
@@ -324,6 +328,7 @@ Class cDbUpdateUserCount is a cObject
                     Move CI_UserCountMaxUsers to UserCount.iUserCount
                     Move 4 to UserCount.iError
                     Move CS_MaxNoOfUserExceeded to UserCount.sErrorTxt
+                    Send DoReleaseUserCount
                     Function_Return UserCount
                 End
             End

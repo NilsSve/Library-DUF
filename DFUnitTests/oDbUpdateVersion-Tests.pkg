@@ -50,6 +50,8 @@ Object oDbUpdateVersion_Tests is a cTestFixture
         Property Integer piDbVersionFileNumber 0
         Property Integer piDbVersionFieldNumber 1
         Property Boolean pbUseCustomDbVersion False
+        // The program finds the record of its custom version table.
+        Property Boolean pbFindsRecord False
         Property tDbVersionInfo[] paDbVersionInfoArray
         Property Boolean pbStopOnFirstError False
         Property Boolean pbDbUpdateErrorHasOccured False
@@ -79,7 +81,13 @@ Object oDbUpdateVersion_Tests is a cTestFixture
             Send Called "OnCreateCustomDbVersionTable"
         End_Procedure
         Procedure OnFindVersionRecord
+            Handle h
             Send Called "OnFindVersionRecord"
+            If (pbFindsRecord(Self)) Begin
+                Get piDbVersionFileNumber to h
+                Clear h
+                Vfind h 0 GE
+            End
         End_Procedure
         Procedure CheckForDuplicates Number nVersion
             Send Called ("CheckForDuplicates " + String(nVersion))
@@ -101,6 +109,7 @@ Object oDbUpdateVersion_Tests is a cTestFixture
             Set Private.pbOnPreUpdateExecuted to False
             Set pbPlanOnly to False
             Set pbUseCustomDbVersion to False
+            Set pbFindsRecord to False
             Set paDbVersionInfoArray to aNone
             Set pbStopOnFirstError to False
             Set pbDbUpdateErrorHasOccured to False
@@ -400,6 +409,211 @@ Object oDbUpdateVersion_Tests is a cTestFixture
         Move False to Err
         Set_Attribute DF_FILE_ROOT_NAME of (phVersionTable(Self)) to "DUFVer"
         Send Assert (Calls(Self) contains ("DUFStop " + String(CI_DUFExitSetupError) + "|")) ("The handler stops:" * Calls(Self))
+    End_Procedure
+
+    // The version table without a record.
+    Procedure _EmptyVersionTable
+        Handle h
+        Get phVersionTable to h
+        Open h
+        Clear h
+        Vfind h 0 GE
+        If (Found) Begin
+            Lock
+                Delete h
+            Unlock
+        End
+        Close h
+    End_Procedure
+
+    // Runs ProcessUpdate of ho with the root name of the version table one that is not there.
+    Procedure _RunWithoutVersionTable Handle ho
+        Set_Attribute DF_FILE_ROOT_NAME of (phVersionTable(Self)) to "DUFNoSuchVersionTable"
+        Set piErrors of (oErrors(Self)) to 0
+        Set phOldErrorObject to Error_Object_Id
+        Move (oErrors(Self)) to Error_Object_Id
+        Send ProcessUpdate of ho False
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Set_Attribute DF_FILE_ROOT_NAME of (phVersionTable(Self)) to "DUFVer"
+    End_Procedure
+
+    // A version number below 0 is no version number either: the handler is told to stop.
+    { Published = True }
+    Procedure Test_ProcessUpdate_A_Version_Number_Below_0_Stops_For_A_Setup_Error
+        Handle ho
+
+        Get NewVersionObject -1 to ho
+        Send ProcessUpdate of ho False
+        Send Assert (Calls(Self) contains "StopForSetupError|") ("The handler stops:" * Calls(Self))
+    End_Procedure
+
+    // A version lower than the table's: nothing is done, and the table keeps its higher version.
+    { Published = True }
+    Procedure Test_ProcessUpdate_A_Lower_Version_Does_Nothing
+        Handle ho
+
+        Get NewVersionObject 0.99 to ho
+        Send ProcessUpdate of ho False
+        Send AssertSAreEqual "OnPreUpdate|" (Calls(Self)) "The pre-update hook only."
+        Send AssertFalse (pbVersionUpdate(ho)) "No update ran."
+        Send AssertNAreEqual 1 (StoredVersion(Self)) "The table keeps its version."
+    End_Procedure
+
+    // A version table without a record counts as version 0: the update runs, and makes the record.
+    { Published = True }
+    Procedure Test_ProcessUpdate_An_Empty_Version_Table_Counts_As_Version_0
+        Handle ho
+
+        Send _EmptyVersionTable
+        Send AssertNAreEqual 0 (StoredVersion(Self)) "The table has no version."
+        Get NewVersionObject 0.01 to ho
+        Send ProcessUpdate of ho False
+        Send Assert (pbVersionUpdate(ho)) "The update ran."
+        Send AssertNAreEqual 0.01 (StoredVersion(Self)) "The version is in the table."
+    End_Procedure
+
+    // pbStopOnFirstError without an error before: the update runs.
+    { Published = True }
+    Procedure Test_ProcessUpdate_Stop_On_First_Error_Without_An_Error_Updates
+        Handle ho
+
+        Get NewVersionObject 1.5 to ho
+        Set pbStopOnFirstError of (oHandler(Self)) to True
+        Send ProcessUpdate of ho False
+        Send Assert (pbDatabaseWasUpdated(oHandler(Self))) "The database was updated."
+        Send AssertNAreEqual 1.5 (StoredVersion(Self)) "The new version is in the table."
+    End_Procedure
+
+    // pbContinueOnError False without an error before: the update runs.
+    { Published = True }
+    Procedure Test_ProcessUpdate_No_Continue_On_Error_Without_An_Error_Updates
+        Handle ho
+
+        Get NewVersionObject 1.5 to ho
+        Set pbContinueOnError of (oHandler(Self)) to False
+        Send ProcessUpdate of ho False
+        Send Assert (pbDatabaseWasUpdated(oHandler(Self))) "The database was updated."
+        Send AssertNAreEqual 1.5 (StoredVersion(Self)) "The new version is in the table."
+    End_Procedure
+
+    // An error before, and the handler continues on errors: the update runs, but its version is not written, so that
+    // it runs again next time.
+    { Published = True }
+    Procedure Test_ProcessUpdate_Continues_After_An_Error_Without_Writing_The_Version
+        Handle ho
+
+        Get NewVersionObject 1.5 to ho
+        Set pbDbUpdateErrorHasOccured of (oHandler(Self)) to True
+        Send ProcessUpdate of ho False
+        Send Assert (pbVersionUpdate(ho)) "The update ran."
+        Send AssertNAreEqual 1.5 (pnCurrentVersionUpdate(oHandler(Self))) "The handler's current update."
+        Send AssertNAreEqual 1 (StoredVersion(Self)) "The table keeps its version."
+    End_Procedure
+
+    // A custom version table that is not there: the program is asked to make it.
+    { Published = True }
+    Procedure Test_ProcessUpdate_A_Missing_Custom_Version_Table_Is_To_Be_Made
+        Handle ho
+
+        Get NewVersionObject 1.5 to ho
+        Set pbUseCustomDbVersion of (oHandler(Self)) to True
+        Send _RunWithoutVersionTable ho
+        Send Assert (Calls(Self) contains "OnPreUpdate|OnCreateCustomDbVersionTable|") ("After the pre-update hook:" * Calls(Self))
+        Send Assert (Calls(Self) contains ("DUFStop " + String(CI_DUFExitSetupError) + "|")) ("The program did not make it: the handler stops:" * Calls(Self))
+    End_Procedure
+
+    // A plan-only run changes nothing: a custom version table that is not there is not made.
+    { Published = True }
+    Procedure Test_ProcessUpdate_A_Plan_Only_Run_Makes_No_Custom_Version_Table
+        Handle ho
+
+        Get NewVersionObject 1.5 to ho
+        Set pbUseCustomDbVersion of (oHandler(Self)) to True
+        Set pbPlanOnly of (oHandler(Self)) to True
+        Send _RunWithoutVersionTable ho
+        Send AssertFalse (Calls(Self) contains "OnCreateCustomDbVersionTable") ("Not made:" * Calls(Self))
+        Send AssertFalse (Calls(Self) contains "InitDatabaseUpdate") ("No update:" * Calls(Self))
+        Send Assert (Calls(Self) contains "DUFRecordPlan ") ("The plan is recorded:" * Calls(Self))
+    End_Procedure
+
+    // A custom version table: the version of the record the program finds counts, and the new one is written into it.
+    { Published = True }
+    Procedure Test_ProcessUpdate_Updates_The_Record_The_Program_Finds
+        Handle ho h
+        Integer iRecords
+
+        Get NewVersionObject 1.5 to ho
+        Set pbUseCustomDbVersion of (oHandler(Self)) to True
+        Set pbFindsRecord of (oHandler(Self)) to True
+        Send ProcessUpdate of ho False
+        Send Assert (pbDatabaseWasUpdated(oHandler(Self))) "The database was updated."
+        Send Assert (Title_Text(ghoStatusPanel) contains String(1.5)) "The status panel names the new version."
+        Get phVersionTable to h
+        Open h
+        Get_Attribute DF_FILE_RECORDS_USED of h to iRecords
+        Close h
+        Send AssertIAreEqual 1 iRecords "No second record."
+        Send AssertNAreEqual 1.5 (StoredVersion(Self)) "The record has the new version."
+    End_Procedure
+
+    // The program's record has the version already: nothing is done.
+    { Published = True }
+    Procedure Test_ProcessUpdate_The_Record_The_Program_Finds_Is_Up_To_Date
+        Handle ho
+
+        Get NewVersionObject 1 to ho
+        Set pbUseCustomDbVersion of (oHandler(Self)) to True
+        Set pbFindsRecord of (oHandler(Self)) to True
+        Send ProcessUpdate of ho False
+        Send AssertSAreEqual "OnPreUpdate|OnFindVersionRecord|" (Calls(Self)) "The record is found, and no update."
+        Send AssertFalse (pbVersionUpdate(ho)) "No update ran."
+    End_Procedure
+
+    // A custom version table that is a system table has one record: the program is not asked for it.
+    { Published = True }
+    Procedure Test_ProcessUpdate_A_Custom_System_Table_Needs_No_Finding
+        Handle ho h
+        Boolean bSystem
+
+        Get phVersionTable to h
+        Open h Mode DF_EXCLUSIVE
+        Structure_Start h DATAFLEX_ID
+            Set_Attribute DF_FILE_IS_SYSTEM_FILE of h to True
+        Structure_End h DF_STRUCTEND_OPT_NONE "."
+        Close DF_ALL
+        // The restructure changes the variable.
+        Get phVersionTable to h
+        Open h
+        Get_Attribute DF_FILE_IS_SYSTEM_FILE of h to bSystem
+        Close h
+        Send Assert bSystem "The version table is a system table."
+
+        Get NewVersionObject 1 to ho
+        Set pbUseCustomDbVersion of (oHandler(Self)) to True
+        Send ProcessUpdate of ho False
+        Send AssertSAreEqual "OnPreUpdate|" (Calls(Self)) "No record is asked for, and version 1 is there already."
+    End_Procedure
+
+    // The duplicate check of a second version object: it is entered after the first, which stays.
+    { Published = True }
+    Procedure Test_ProcessUpdate_Enters_Itself_After_The_Ones_Before_It
+        Handle ho
+        tDbVersionInfo[] aInfo
+
+        Get NewVersionObject 1 to ho
+        Move 0.5 to aInfo[0].nVersionNumber
+        Move 77  to aInfo[0].hObject
+        Set paDbVersionInfoArray of (oHandler(Self)) to aInfo
+        Send ProcessUpdate of ho True
+        Get paDbVersionInfoArray of (oHandler(Self)) to aInfo
+        Send AssertIAreEqual 2 (SizeOfArray(aInfo)) "Two entries."
+        If (SizeOfArray(aInfo) = 2) Begin
+            Send AssertNAreEqual 0.5 aInfo[0].nVersionNumber "The first keeps its version."
+            Send AssertIAreEqual 77 aInfo[0].hObject "And its object."
+            Send AssertNAreEqual 1 aInfo[1].nVersionNumber "The second."
+            Send AssertIAreEqual ho aInfo[1].hObject "The version object."
+        End
     End_Procedure
 
 End_Object

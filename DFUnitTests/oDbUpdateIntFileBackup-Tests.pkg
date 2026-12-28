@@ -13,6 +13,34 @@ Use cDbUpdateFunctionLibrary.pkg
 Use cDbUpdateIntFileBackup.pkg
 Use seq_chnl.pkg
 
+// The real backup object, but making the IntFilesTable is the test's: phMakes is the table number it then has, 0 when
+// it cannot be made. With pbUpdateFails, saved lines cannot be replaced.
+Class cDUFTestIntFileBackup is a cDbUpdateIntFileBackup
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Handle  phMakes 0
+        Property Integer piAskedToMake 0
+        Property Boolean pbUpdateFails False
+    End_Procedure
+
+    Procedure AutoCreateIntFilesTable
+        Set piAskedToMake to (piAskedToMake(Self) + 1)
+        If (phMakes(Self) <> 0) Begin
+            Delegate Set piIntFilesFileNumber to (phMakes(Self))
+            Delegate Set Private.pbIntFilesTablesCheckDone to True
+        End
+    End_Procedure
+
+    Function UpdateIntFileData String sDataPath String sIntFileName String[] asSavedIntFile Returns Boolean
+        Boolean bOK
+        If (pbUpdateFails(Self)) Begin
+            Function_Return False
+        End
+        Forward Get UpdateIntFileData sDataPath sIntFileName asSavedIntFile to bOK
+        Function_Return bOK
+    End_Function
+End_Class
+
 Object oDbUpdateIntFileBackup_Tests is a cTestFixture
     Set psTestFixtureName to "cDbUpdateIntFileBackup - the .int files saved in the IntFilesTable"
 
@@ -391,6 +419,210 @@ Object oDbUpdateIntFileBackup_Tests is a cTestFixture
         Send Assert (iErrors > 0) "An error."
         Send Assert (Lowercase(sErrorText) contains "dufib2.int") ("The text names the file:" * sErrorText)
         Send AssertFalse (psLines(oLog(oHost(Self))) contains "was updated") "The log does not say it was updated."
+    End_Procedure
+
+    // A stand-in backup object in the place of the fixture's; TearDown destroys it.
+    Function _StandIn Returns Handle
+        Handle ho
+        Send Destroy of (phoBackup(Self))
+        Get Create of (phoLibrary(Self)) (RefClass(cDUFTestIntFileBackup)) to ho
+        Set phoBackup to ho
+        Function_Return ho
+    End_Function
+
+    // A table number of the Filelist nothing uses.
+    Function _UnusedNumber Returns Handle
+        Handle h
+        Get AddEntry "DUFTMPSLOT" "DUFTMPSLOT" to h
+        Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+        Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+        Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+        Function_Return h
+    End_Function
+
+    Function _BytesOf String sFileName Returns UChar[]
+        Integer iCh
+        UChar[] ucData
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh sFileName
+        Read_Block channel iCh ucData -1
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Function_Return ucData
+    End_Function
+
+    // No IntFilesTable, and it cannot be made: False, and nothing is saved.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_Without_The_Table_Answers_False
+        Handle ho h hTable
+        Boolean bResult
+
+        Get _StandIn to ho
+        Get piIntFilesFileNumber of (oHost(Self)) to hTable
+        Set piIntFilesFileNumber of (oHost(Self)) to (_UnusedNumber(Self))
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to False
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bResult
+        Set piIntFilesFileNumber of (oHost(Self)) to hTable
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to True
+        Send AssertFalse bResult "No table: False."
+        Send AssertIAreEqual 1 (piAskedToMake(ho)) "It was to be made, once."
+        Send AssertSAreEqual "" (SavedLines(Self, "dufib1.int")) "Nothing is saved."
+        Send AssertSAreEqual "" (psLines(oLog(oHost(Self)))) "The log says nothing."
+    End_Procedure
+
+    // No IntFilesTable yet: it is made, and the .int files are saved in it in the same run.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_Makes_The_Table_And_Saves
+        Handle ho h hTable
+        Boolean bResult
+
+        Get _StandIn to ho
+        Get piIntFilesFileNumber of (oHost(Self)) to hTable
+        Set phMakes of ho to hTable
+        Set piIntFilesFileNumber of (oHost(Self)) to (_UnusedNumber(Self))
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to False
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bResult
+        Set piIntFilesFileNumber of (oHost(Self)) to hTable
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to True
+        Send Assert bResult "Made and saved: True."
+        Send AssertIAreEqual 1 (piAskedToMake(ho)) "The table is made once."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (SavedLines(Self, "dufib1.int")) "The lines of the file."
+    End_Procedure
+
+    // An IntFilesTable that is there is not made again.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_A_Table_That_Is_There_Is_Not_Made_Again
+        Handle ho
+        Boolean bResult
+
+        Get _StandIn to ho
+        Get Save to bResult
+        Send Assert bResult "No driver table to save: True."
+        Send AssertIAreEqual 0 (piAskedToMake(ho)) "The table is not made."
+        Send Assert (psLines(oLog(oHost(Self))) contains "was updated") ("The log says it is up to date:" * psLines(oLog(oHost(Self))))
+    End_Procedure
+
+    // No Filelist.cfg on a client's computer: the one compiled into the program is written, byte for byte.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_A_Missing_Filelist_Is_Written_From_The_Program
+        Boolean bResult
+        String sFile
+        UChar[] ucWritten ucResource
+
+        Move (psFolder(Self) + "\Missing.cfg") to sFile
+        Set psFileList of (phoWorkspace(ghoApplication)) to sFile
+        Get Save to bResult
+        Send Assert bResult "True."
+        Send Assert (vFilePathExists(sFile)) "The Filelist is written."
+        If (vFilePathExists(sFile)) Begin
+            Get _BytesOf sFile to ucWritten
+            Get ReadFileListResource of (phoBackup(Self)) "res_EmbeddedFilelistCfg" to ucResource
+            Send Assert (SizeOfArray(ucResource) > 0) "The program has a Filelist."
+            Send Assert (IsSameArray(ucWritten, ucResource)) "It is the program's Filelist."
+        End
+        EraseFile sFile
+    End_Procedure
+
+    // A Filelist.cfg that is there is left as it is, although it is newer than its backup copy (there is none).
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_A_Filelist_That_Is_There_Is_Not_Overwritten
+        Boolean bResult
+        String sFile
+        UChar[] ucBefore ucAfter
+
+        Send WriteIntFile "Mine.cfg" (IntLines(Self, "The site's", "own entries", ""))
+        Move (psFolder(Self) + "\Mine.cfg") to sFile
+        Get _BytesOf sFile to ucBefore
+        Set psFileList of (phoWorkspace(ghoApplication)) to sFile
+        Get Save to bResult
+        Get _BytesOf sFile to ucAfter
+        EraseFile sFile
+        Send Assert bResult "True."
+        Send Assert (SizeOfArray(ucBefore) > 0) "The test's file has something in it."
+        Send Assert (IsSameArray(ucBefore, ucAfter)) "The file is as the site had it."
+    End_Procedure
+
+    // Table 50 (FlexErrs) is left out: its missing .int file is no error.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_Leaves_Table_50_Out
+        Boolean bResult
+
+        Set_Attribute DF_FILE_ROOT_NAME    of 50 to (MSSQLDRV_ID + ":DUFIB2")
+        Set_Attribute DF_FILE_LOGICAL_NAME of 50 to "DUFIB2"
+        Set_Attribute DF_FILE_DISPLAY_NAME of 50 to "DUFIB2"
+        Get Save to bResult
+        Send Assert bResult "True."
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // Saved lines that cannot be replaced: an error and False - and the other .int files are saved all the same.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_A_Failed_Update_Answers_False_And_Goes_On
+        Handle ho h
+        Boolean bResult
+
+        Get _StandIn to ho
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bResult
+        Send Assert bResult "The first run: True."
+
+        Set pbUpdateFails of ho to True
+        Set psLines of (oLog(oHost(Self))) to ""
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1NEW", ""))
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB2") "DUFIB2" to h
+        Send WriteIntFile "DUFIB2.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB2", ""))
+        Get Save to bResult
+        Send AssertFalse bResult "One update failed: False."
+        Send AssertIAreEqual 1 (piErrors(oErrors(Self))) ("One error." + psErrors(oErrors(Self)))
+        Send Assert (Lowercase(psErrors(oErrors(Self))) contains "could not update .int file data") ("The error says what failed." + psErrors(oErrors(Self)))
+        Send Assert (Lowercase(psErrors(oErrors(Self))) contains "dufib1.int") ("And which file." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB2|" (SavedLines(Self, "dufib2.int")) "The other file is saved."
+        Send AssertSAreEqual "" (psLines(oLog(oHost(Self)))) "The log does not say it was updated."
+    End_Procedure
+
+    // An .int file that is gone since it was saved: the saved lines are kept - they are what brings it back.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_A_File_Gone_Since_Keeps_Its_Saved_Lines
+        Handle h
+        Boolean bResult
+
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bResult
+        EraseFile (psFolder(Self) + "\DUFIB1.int")
+        Get Save to bResult
+        Send Assert bResult "The second run: True."
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (SavedLines(Self, "dufib1.int")) "The saved lines are kept."
+    End_Procedure
+
+    // A data path with two folders, the .int file in the second only, as DataFlex finds it: it is saved.
+    { Published = True }
+    Procedure Test_SaveUpdateIntFiles_Finds_The_File_In_The_Second_Data_Folder
+        Handle h
+        Boolean bResult
+        String sSecond sSaved
+        Integer iVoid iErrors
+
+        Move (psFolder(Self) + "\Second") to sSecond
+        Make_Directory sSecond
+        Set psDataPath of (phoWorkspace(ghoApplication)) to (psFolder(Self) + ";" + sSecond)
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "Second\DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bResult
+        Get piErrors of (oErrors(Self)) to iErrors
+        Get SavedLines "dufib1.int" to sSaved
+        Set psDataPath of (phoWorkspace(ghoApplication)) to (psFolder(Self))
+        EraseFile (sSecond + "\DUFIB1.int")
+        Move (vRemoveDirectory(sSecond)) to iVoid
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" sSaved "The lines of the file."
+        Send Assert bResult "The file is saved: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
     End_Procedure
 
 End_Object
@@ -897,6 +1129,56 @@ Object oDbUpdateIntFileBackup_AutoCreateTests is a cTestFixture
 
 End_Object
 
+// A library that can be told to fail, or to answer an SQL driver while it makes an embedded table.
+Class cDUFIntTableLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String  psAnswerDriver DATAFLEX_ID
+        // The root name of the table made; "" for the one asked for.
+        Property String  psOtherRootName ""
+        Property Boolean pbTableFails False
+        // The number of the index that cannot be made; 0 for none.
+        Property Integer piIndexFails 0
+        // The indexes asked for, a "|" after each.
+        Property String  psIndexes ""
+    End_Procedure
+
+    Function psDriverID Returns String
+        Function_Return (psAnswerDriver(Self))
+    End_Function
+
+    Function ApiTableCreate Handle hTable String sRootName String sDisplayName String sLogicalName Boolean bUseConnectionID Boolean bANSI Boolean bRecnum tAPIColumn[] aColumnIn Returns Boolean
+        Boolean bOK
+        String sName
+        If (pbTableFails(Self)) Begin
+            Function_Return False
+        End
+        // The caller has read the driver by now: the table itself is an embedded one.
+        Set psAnswerDriver to DATAFLEX_ID
+        Move sRootName to sName
+        If (psOtherRootName(Self) <> "") Begin
+            Get psOtherRootName to sName
+        End
+        Forward Get ApiTableCreate hTable sName sName sLogicalName bUseConnectionID bANSI bRecnum aColumnIn to bOK
+        Function_Return bOK
+    End_Function
+
+    Function ApiIndexCreate Handle hTable Integer iIndex Integer iSegments Integer iSgmnt1 Integer iSgmnt2 Returns Boolean
+        Boolean bOK
+        Set psIndexes to (psIndexes(Self) + String(iIndex) + "|")
+        If (iIndex = piIndexFails(Self)) Begin
+            Function_Return False
+        End
+        If (iSegments = 1) Begin
+            Forward Get ApiIndexCreate hTable iIndex iSegments iSgmnt1 to bOK
+        End
+        Else Begin
+            Forward Get ApiIndexCreate hTable iIndex iSegments iSgmnt1 iSgmnt2 to bOK
+        End
+        Function_Return bOK
+    End_Function
+End_Class
+
 Object oDbUpdateIntFileBackup_StubTests is a cTestFixture
     Set psTestFixtureName to "cDbUpdateIntFileBackup - the IntFilesTable made"
 
@@ -1121,6 +1403,210 @@ Object oDbUpdateIntFileBackup_StubTests is a cTestFixture
         Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
         Send AssertSAreEqual "" (_Log(Self)) "No log line: nothing made."
         Send AssertFalse (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The flag is left as it was."
+    End_Procedure
+
+    // The test's library is a cDUFIntTableLibrary from here to TearDown, the program's library too.
+    Function _UseStandIn Returns Handle
+        Handle ho hoBackup
+        Send Destroy of (phoBackup(Self))
+        Send Destroy of (phoLibrary(Self))
+        Get Create of (oHost(Self)) (RefClass(cDUFIntTableLibrary)) to ho
+        Set phoLibrary to ho
+        Move ho to ghoDbUpdateFunctionLibrary
+        Get Create of ho (RefClass(cDbUpdateIntFileBackup)) to hoBackup
+        Set phoBackup to hoBackup
+        Move False to Err
+        Function_Return ho
+    End_Function
+
+    // A file with one line in the test's folder.
+    Procedure _MakeFile String sName
+        Integer iCh
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh (psFolder(Self) + "\" + sName)
+        Writeln channel iCh "DUF test"
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+    End_Procedure
+
+    // The files an embedded IntFilesTable leaves behind, and its .int file when asked for.
+    Procedure _MakeOldFiles Boolean bIntFile
+        Send _MakeFile (CS_IntFilesTableLogicalName + ".dat")
+        Send _MakeFile (CS_IntFilesTableLogicalName + ".hdr")
+        Send _MakeFile (CS_IntFilesTableLogicalName + ".k1")
+        Send _MakeFile (CS_IntFilesTableLogicalName + ".k12")
+        If (bIntFile) Begin
+            Send _MakeFile (CS_IntFilesTableLogicalName + ".int")
+        End
+    End_Procedure
+
+    // Which of those files are there: their extensions, a "|" after each.
+    Function _OldFiles Returns String
+        String[] asExt
+        String sResult
+        Integer iExt
+        Boolean bExists
+        Move "" to sResult
+        Move (StrSplitToArray("dat|hdr|k1|k12|int", "|")) to asExt
+        For iExt from 0 to (SizeOfArray(asExt) - 1)
+            Get vFilePathExists (psFolder(Self) + "\" + CS_IntFilesTableLogicalName + "." + asExt[iExt]) to bExists
+            If (bExists) Begin
+                Move (sResult + asExt[iExt] + "|") to sResult
+            End
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // The files of a test with a stand-in that TearDown does not know.
+    Procedure _EraseOtherFiles
+        Integer iKey
+        String sTable
+        Close DF_ALL
+        EraseFile (psFolder(Self) + "\" + CS_IntFilesTableLogicalName + ".int")
+        Move (psFolder(Self) + "\DUFINTREAL") to sTable
+        EraseFile (sTable + ".dat")
+        EraseFile (sTable + ".hdr")
+        EraseFile (sTable + ".tag")
+        EraseFile (sTable + ".vld")
+        EraseFile (sTable + ".fd")
+        For iKey from 1 to 15
+            EraseFile (sTable + ".k" + String(iKey))
+        Loop
+        Move False to Err
+    End_Procedure
+
+    // The table cannot be made: one error with its name and slot, no index is tried, and the check is not done.
+    { Published = True }
+    Procedure Test_SubCreateIntFilesTable_A_Table_That_Cannot_Be_Made_Is_An_Error
+        Handle ho
+        Integer iErrors
+        Get _UseStandIn to ho
+        Set pbTableFails of ho to True
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to True
+        Get _Create 777 to iErrors
+        Send AssertIAreEqual 1 iErrors ("One error." + psErrors(oErrors(Self)))
+        Send Assert (psErrors(oErrors(Self)) contains CS_IntFilesTableLogicalName) ("It names the table." + psErrors(oErrors(Self)))
+        Send Assert (psErrors(oErrors(Self)) contains "777") ("It names the slot." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "" (psIndexes(ho)) "No index is tried."
+        Send AssertFalse (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The check is not done."
+        Send AssertFalse (_Log(Self) contains "was successfully created") ("The log claims nothing:" * _Log(Self))
+    End_Procedure
+
+    // Index 1 cannot be made: an error, index 2 is not tried, and the check is not done.
+    { Published = True }
+    Procedure Test_SubCreateIntFilesTable_Without_Index_1_Is_An_Error
+        Handle ho
+        Integer iErrors
+        Get _UseStandIn to ho
+        Set piIndexFails of ho to 1
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to True
+        Get _Create 777 to iErrors
+        Send AssertIAreEqual 1 iErrors ("One error." + psErrors(oErrors(Self)))
+        Send Assert (psErrors(oErrors(Self)) contains "Indexes for Int Files Table") ("It is about the indexes." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "1|" (psIndexes(ho)) "Index 2 is not tried."
+        Send AssertFalse (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The check is not done."
+    End_Procedure
+
+    // Index 1 is made and index 2 cannot be: an error too.
+    { Published = True }
+    Procedure Test_SubCreateIntFilesTable_Without_Index_2_Is_An_Error
+        Handle ho
+        Integer iErrors
+        Get _UseStandIn to ho
+        Set piIndexFails of ho to 2
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to True
+        Get _Create 777 to iErrors
+        Send AssertIAreEqual 1 iErrors ("One error." + psErrors(oErrors(Self)))
+        Send Assert (psErrors(oErrors(Self)) contains "Indexes for Int Files Table") ("It is about the indexes." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "1|2|" (psIndexes(ho)) "Both were tried."
+        Send AssertFalse (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The check is not done."
+    End_Procedure
+
+    // An SQL driver, and the table's .int file is there: the embedded table's old files go, the .int file stays.
+    { Published = True }
+    Procedure Test_SubCreateIntFilesTable_SQL_With_Its_Int_File_Deletes_The_Embedded_Files
+        Handle ho
+        Integer iErrors
+        String sFiles
+        Get _UseStandIn to ho
+        Set psAnswerDriver of ho to MSSQLDRV_ID
+        Set psOtherRootName of ho to "DUFINTREAL"
+        Send _MakeOldFiles True
+        Get _Create 777 to iErrors
+        Get _OldFiles to sFiles
+        Send _EraseOtherFiles
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "int|" sFiles "Only the .int file is left."
+        Send Assert (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The check is done."
+    End_Procedure
+
+    // An SQL driver and an .int file, but no old data file: nothing to delete, and no error.
+    { Published = True }
+    Procedure Test_SubCreateIntFilesTable_SQL_Without_Embedded_Files_Deletes_Nothing
+        Handle ho
+        Integer iErrors
+        String sFiles
+        Get _UseStandIn to ho
+        Set psAnswerDriver of ho to MSSQLDRV_ID
+        Set psOtherRootName of ho to "DUFINTREAL"
+        Send _MakeFile (CS_IntFilesTableLogicalName + ".int")
+        Get _Create 777 to iErrors
+        Get _OldFiles to sFiles
+        Send _EraseOtherFiles
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "int|" sFiles "The .int file is left."
+        Send Assert (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The check is done."
+    End_Procedure
+
+    // An SQL driver, but no .int file was made: the embedded files are all there is, and they stay.
+    { Published = True }
+    Procedure Test_SubCreateIntFilesTable_SQL_Without_Its_Int_File_Keeps_The_Embedded_Files
+        Handle ho
+        Integer iErrors
+        String sFiles
+        Get _UseStandIn to ho
+        Set psAnswerDriver of ho to MSSQLDRV_ID
+        Set psOtherRootName of ho to "DUFINTREAL"
+        Send _MakeOldFiles False
+        Get _Create 777 to iErrors
+        Get _OldFiles to sFiles
+        Send _EraseOtherFiles
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "dat|hdr|k1|k12|" sFiles "All are left."
+    End_Procedure
+
+    // The embedded driver: its files are never deleted, whatever .int file lies there.
+    { Published = True }
+    Procedure Test_SubCreateIntFilesTable_Embedded_Keeps_Its_Files_Beside_An_Int_File
+        Handle ho
+        Integer iErrors
+        String sFiles
+        Get _UseStandIn to ho
+        Set psOtherRootName of ho to "DUFINTREAL"
+        Send _MakeOldFiles True
+        Get _Create 777 to iErrors
+        Get _OldFiles to sFiles
+        Send _EraseOtherFiles
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "dat|hdr|k1|k12|int|" sFiles "All are left."
+    End_Procedure
+
+    // A data path of two folders, the files in the first: the embedded files go as with one folder.
+    { Published = True }
+    Procedure Test_SubCreateIntFilesTable_SQL_With_Two_Data_Folders_Deletes_The_Embedded_Files
+        Handle ho
+        Integer iErrors
+        String sFiles
+        Get _UseStandIn to ho
+        Set psAnswerDriver of ho to MSSQLDRV_ID
+        Set psOtherRootName of ho to "DUFINTREAL"
+        Send _MakeOldFiles True
+        Set psDataPath of (phoWorkspace(ghoApplication)) to (psFolder(Self) + ";" + psFolder(Self) + "\Second")
+        Get _Create 777 to iErrors
+        Get _OldFiles to sFiles
+        Send _EraseOtherFiles
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "int|" sFiles "Only the .int file is left."
     End_Procedure
 
 End_Object
