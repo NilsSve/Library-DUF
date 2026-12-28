@@ -458,14 +458,14 @@ End_Object
 
 // Check if a SQLConnections.ini file exists;
 // else the user needs to setup a Connection ID and login info & save the new connection file.
-Procedure CheckIfConnectionExists
-    Boolean bIniFileExists
-    Get pbIniFileExists of ghoApplication to bIniFileExists
-    If (bIniFileExists = False) Begin
-        Send ConnectionDoesNotExist of (oSQLMaintainConnection(Client_Id(phoMainPanel(ghoApplication))))
-    End
-End_Procedure
-Send CheckIfConnectionExists
+//Procedure CheckIfConnectionExists
+//    Boolean bIniFileExists
+//    Get pbIniFileExists of ghoApplication to bIniFileExists
+//    If (bIniFileExists = False) Begin
+//        Send ConnectionDoesNotExist of (oSQLMaintainConnection(Client_Id(phoMainPanel(ghoApplication))))
+//    End
+//End_Procedure
+//Send CheckIfConnectionExists
 
 //  - If you get a compile error: "Can't include resource ..\HELP\ABOUT.RTF",
 //    you need to create a "About.rtf" file in the Help folder.

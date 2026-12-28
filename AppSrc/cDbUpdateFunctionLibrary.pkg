@@ -1242,13 +1242,20 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 // MySQL's name of the type. Only the types that are whole without a length or decimals: the others
                 // stay "Undefined", which the server refuses - "decimal" alone would cut the values of the column.
                 Move "Undefined" to sDataType
-                If (iDataType = SQL_TINYINT)   Move "tinyint"  to sDataType
-                If (iDataType = SQL_SMALLINT)  Move "smallint" to sDataType
-                If (iDataType = SQL_INTEGER)   Move "int"      to sDataType
-                If (iDataType = SQL_BIGINT)    Move "bigint"   to sDataType
-                If (iDataType = SQL_REAL)      Move "float"    to sDataType
-                If (iDataType = SQL_DOUBLE)    Move "double"   to sDataType
-                If (iDataType = SQL_TYPE_DATE) Move "date"     to sDataType
+                If (iDataType = SQL_TINYINT)   ;
+                    Move "tinyint"  to sDataType
+                If (iDataType = SQL_SMALLINT)  ;
+                    Move "smallint" to sDataType
+                If (iDataType = SQL_INTEGER)   ;
+                    Move "int"      to sDataType
+                If (iDataType = SQL_BIGINT)    ;
+                    Move "bigint"   to sDataType
+                If (iDataType = SQL_REAL)      ;
+                    Move "float"    to sDataType
+                If (iDataType = SQL_DOUBLE)    ;
+                    Move "double"   to sDataType
+                If (iDataType = SQL_TYPE_DATE) ;
+                    Move "date"     to sDataType
                 Move (sAlterTable * sDatabase + "." + sTableName * sRenameColumn * sColumnName * sNewColumnName * sDataType) to sStmt
                 Case Break
             Case Else
