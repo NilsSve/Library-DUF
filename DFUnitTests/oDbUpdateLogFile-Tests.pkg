@@ -194,3 +194,386 @@ Object oDbUpdateLogFile_MoreTests is a cTestFixture
     End_Procedure
 
 End_Object
+
+Object oDbUpdateLogFile_MoreTests4 is a cTestFixture
+    Set psTestFixtureName to "cDbUpdateLogFile - the errors written to the log file"
+
+    Property String psFolder ""
+    Property String psOldDataPath ""
+    Property Handle phoLog 0
+
+    // A log written to a data table: the event is counted, no table is touched.
+    Object oTableLog is a cDbUpdateLogFile
+        Set pbUseDataTableLog to True
+        Property Integer piRowEvents 0
+        Property Integer piHeaderEvents 0
+
+        Procedure OnWriteHeader_DataTable DateTime dtUpdateStart
+            Set piHeaderEvents to (piHeaderEvents(Self) + 1)
+        End_Procedure
+
+        Procedure OnWriteRow_DataTable
+            Set piRowEvents to (piRowEvents(Self) + 1)
+        End_Procedure
+    End_Object
+
+    // The log file is in a folder of its own in the temp folder. Its header counts as written, unless a test says
+    // otherwise: what is in the file is what WriteErrorLog wrote.
+    Procedure Setup
+        Handle ho
+        String sTemp sFolder
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFLogTests" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+        Set psOldDataPath to (psDataPath(phoWorkspace(ghoApplication)))
+        Set psDataPath of (phoWorkspace(ghoApplication)) to sFolder
+        Get Create (RefClass(cDbUpdateLogFile)) to ho
+        Set phoLog to ho
+        Set pbHeaderWritten of ho to True
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        Integer iVoid
+        Set psDataPath of (phoWorkspace(ghoApplication)) to (psOldDataPath(Self))
+        Send Destroy of (phoLog(Self))
+        Set phoLog to 0
+        If (Uppercase(psFolder(Self)) contains "DUFLOGTESTS") Begin
+            EraseFile (psFolder(Self) + "\DUFUpdateLog.txt")
+            Move (vRemoveDirectory(psFolder(Self))) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    Function _LogThere Returns Boolean
+        Function_Return (vFilePathExists(psFolder(Self) + "\DUFUpdateLog.txt") <> 0)
+    End_Function
+
+    // The lines of the log file, blank ones too.
+    Function _LogLines Returns String[]
+        String[] asLines
+        String sLine
+        Integer iCh
+        Boolean bEof
+
+        If (_LogThere(Self) = False) Begin
+            Function_Return asLines
+        End
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh (psFolder(Self) + "\DUFUpdateLog.txt")
+        Repeat
+            Readln channel iCh sLine
+            Move (SeqEof) to bEof
+            If (bEof = False) Begin
+                Move sLine to asLines[SizeOfArray(asLines)]
+            End
+        Until (bEof = True)
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Function_Return asLines
+    End_Function
+
+    Function _LineCountWith String[] asLines String sText Returns Integer
+        Integer iLine iFound
+        Move 0 to iFound
+        For iLine from 0 to (SizeOfArray(asLines) - 1)
+            If (asLines[iLine] contains sText) Begin
+                Increment iFound
+            End
+        Loop
+        Function_Return iFound
+    End_Function
+
+    // The number of the next free channel; it stays free.
+    Function _FreeChannel Returns Integer
+        Integer iCh
+        Get Seq_New_Channel to iCh
+        Send Seq_Release_Channel iCh
+        Function_Return iCh
+    End_Function
+
+    Function _Row Integer iError String sErrorText Boolean bError Returns tDbUpdateError
+        tDbUpdateError Row
+        Move 2          to Row.nUpdateVersion
+        Move iError     to Row.iError
+        Move ""         to Row.sOrgErrorText
+        Move sErrorText to Row.sErrorText
+        Move 40         to Row.iErrorLine
+        Move bError     to Row.bError
+        Move 21         to Row.hTable
+        Move "Customer" to Row.sTableRootName
+        Move 3          to Row.iField
+        Move True       to Row.bShortFormat
+        Function_Return Row
+    End_Function
+
+    Procedure _SetRows tDbUpdateError[] aRows
+        Set paDbUpdateErrorArray of (phoLog(Self)) to aRows
+    End_Procedure
+
+    // An error: number, version, text, the line of the program, and the table, its number and column.
+    { Published = True }
+    Procedure Test_WriteErrorLog_An_Error_Has_Its_Line_And_Its_Table
+        tDbUpdateError[] aRows
+        String[] asLines
+
+        Get _Row 12 "Cannot save" True to aRows[0]
+        Send _SetRows aRows
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 1 (SizeOfArray(asLines)) "One line."
+        If (SizeOfArray(asLines) = 1) Begin
+            Send AssertSAreEqual "      12          2   Cannot save [ErrLine: 40]    (Table: Customer 21.3)" asLines[0] "The number ends at 8, the version at 19."
+        End
+    End_Procedure
+
+    // An entry that is no error has no program line and no table; without an error number it is marked Info.
+    { Published = True }
+    Procedure Test_WriteErrorLog_An_Entry_That_Is_No_Error_Has_No_Table
+        tDbUpdateError[] aRows
+        String[] asLines
+
+        Get _Row 0 "Index made" False to aRows[0]
+        Get _Row 75 "Skipped" False to aRows[1]
+        Send _SetRows aRows
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 2 (SizeOfArray(asLines)) "One line for each."
+        If (SizeOfArray(asLines) = 2) Begin
+            Send AssertSAreEqual " Info             2   Index made" asLines[0] "Info for number 0; the version still ends at 19."
+            Send AssertSAreEqual "      75          2   Skipped" asLines[1] "A number that is there is shown."
+        End
+    End_Procedure
+
+    // The first entry decides about the column titles: none in the short format.
+    { Published = True }
+    Procedure Test_WriteErrorLog_The_Column_Titles_Are_Left_Out_In_The_Short_Format
+        tDbUpdateError[] aRows
+        String[] asLines
+
+        Get _Row 0 "First" False to aRows[0]
+        Get _Row 0 "Second" False to aRows[1]
+        Move False to aRows[1].bShortFormat
+        Send _SetRows aRows
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 0 (_LineCountWith(Self, asLines, "[Err No:]")) "The first entry is short: no titles."
+
+        Move False to aRows[0].bShortFormat
+        Send _SetRows aRows
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 5 (SizeOfArray(asLines)) "The second time three lines are added."
+        If (SizeOfArray(asLines) = 5) Begin
+            Send AssertSAreEqual "[Err No:] [Version:] [Status Text:]" asLines[2] "The titles, once, above the entries."
+            Send Assert (asLines[3] contains "First") "Then the first entry."
+            Send Assert (asLines[4] contains "Second") "Then the second."
+        End
+    End_Procedure
+
+    // DataFlex's own text of the error comes on a line below the entry, when there is one.
+    { Published = True }
+    Procedure Test_WriteErrorLog_DataFlexs_Own_Text_Is_On_A_Line_Below
+        tDbUpdateError[] aRows
+        String[] asLines
+
+        Get _Row 72 "With a text" False to aRows[0]
+        Move "Field not indexed" to aRows[0].sOrgErrorText
+        Get _Row 73 "Without one" False to aRows[1]
+        Send _SetRows aRows
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 3 (SizeOfArray(asLines)) "Two entries and one text."
+        If (SizeOfArray(asLines) = 3) Begin
+            Send AssertSAreEqual "   (Field not indexed)" asLines[1] "The text in brackets, below its entry."
+            Send Assert (asLines[2] contains "Without one") "The next entry follows at once."
+        End
+    End_Procedure
+
+    // A successful update is followed by a blank line.
+    { Published = True }
+    Procedure Test_WriteErrorLog_A_Successful_Update_Is_Followed_By_A_Blank_Line
+        tDbUpdateError[] aRows
+        String[] asLines
+
+        Get _Row 0 CS_SuccessfulUpdate False to aRows[0]
+        Get _Row 0 "Next" False to aRows[1]
+        Send _SetRows aRows
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 3 (SizeOfArray(asLines)) "Two entries and a blank line."
+        If (SizeOfArray(asLines) = 3) Begin
+            Send AssertSAreEqual "" asLines[1] "The blank line."
+            Send Assert (asLines[2] contains "Next") "No blank line after another entry."
+        End
+    End_Procedure
+
+    // With quick write the entries are in the file already: the end of the run writes when it finished, and how
+    // long it took.
+    { Published = True }
+    Procedure Test_WriteErrorLog_The_End_Of_A_Quick_Written_Run_Is_Its_Finish_Line
+        String[] asLines
+        DateTime dtStart
+        TimeSpan tsElapsed
+
+        Move (DateAddHour(CurrentDateTime(), -2)) to dtStart
+        Set pdtUpdateStart of (phoLog(Self)) to dtStart
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 1 (SizeOfArray(asLines)) "One line."
+        If (SizeOfArray(asLines) = 1) Begin
+            Send Assert (Pos("*** Database Update Finished:", asLines[0]) = 1) ("It says finished:" * asLines[0])
+            Move (CurrentDateTime() - dtStart) to tsElapsed
+            Send Assert (asLines[0] contains ("Time Elapsed:" * Left(String(tsElapsed), 4))) ("Two hours:" * asLines[0])
+        End
+    End_Procedure
+
+    // A run whose start was never set: the finish line comes without a time, and without an error.
+    { Published = True }
+    Procedure Test_WriteErrorLog_Without_A_Start_Time_Has_A_Finish_Line_Still
+        String[] asLines
+
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 1 (SizeOfArray(asLines)) "One line."
+        If (SizeOfArray(asLines) = 1) Begin
+            Send Assert (Pos("*** Database Update Finished:", asLines[0]) = 1) ("It says finished:" * asLines[0])
+            Send AssertFalse (asLines[0] contains String(DateGetYear(CurrentDateTime()))) ("No date of today:" * asLines[0])
+        End
+    End_Procedure
+
+    // Without quick write everything is written at the end: a blank line, when the run started and finished, and
+    // then the entries.
+    { Published = True }
+    Procedure Test_WriteErrorLog_Without_Quick_Write_Writes_The_Run_And_Its_Entries
+        tDbUpdateError[] aRows
+        String[] asLines
+        DateTime dtStart
+
+        Move (CurrentDateTime()) to dtStart
+        Set pdtUpdateStart of (phoLog(Self)) to dtStart
+        Set pbQuickWrite of (phoLog(Self)) to False
+        Get _Row 0 "Index made" False to aRows[0]
+        Send _SetRows aRows
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 3 (SizeOfArray(asLines)) "Three lines."
+        If (SizeOfArray(asLines) = 3) Begin
+            Send AssertSAreEqual "" asLines[0] "A blank line first."
+            Send Assert (Pos(("*** Database Update Started:" * String(dtStart) * "and finished at:"), asLines[1]) = 1) ("Start and end:" * asLines[1])
+            Send Assert (asLines[2] contains "Index made") "The entry."
+        End
+    End_Procedure
+
+    // Without quick write and without entries: the run alone, no column titles.
+    { Published = True }
+    Procedure Test_WriteErrorLog_Without_Quick_Write_And_Without_Entries_Writes_The_Run_Alone
+        String[] asLines
+
+        Set pdtUpdateStart of (phoLog(Self)) to (CurrentDateTime())
+        Set pbQuickWrite of (phoLog(Self)) to False
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 2 (SizeOfArray(asLines)) "A blank line and the run."
+        Send AssertIAreEqual 1 (_LineCountWith(Self, asLines, "and finished at:")) "The line of the run."
+        Send AssertIAreEqual 0 (_LineCountWith(Self, asLines, "Update Finished:")) "Not the finish line of quick write."
+    End_Procedure
+
+    // With quick write the lines between are entries, not finish lines.
+    { Published = True }
+    Procedure Test_WriteErrorLog_Quick_Write_With_An_Entry_Writes_No_Finish_Line
+        tDbUpdateError[] aRows
+        String[] asLines
+
+        Set pdtUpdateStart of (phoLog(Self)) to (CurrentDateTime())
+        Get _Row 0 "Index made" False to aRows[0]
+        Send _SetRows aRows
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send AssertIAreEqual 1 (SizeOfArray(asLines)) "The entry only."
+        Send AssertIAreEqual 0 (_LineCountWith(Self, asLines, "***")) "No line of the run."
+    End_Procedure
+
+    // The header is written first when it was not yet, and once: the next entries are added below.
+    { Published = True }
+    Procedure Test_WriteErrorLog_Writes_The_Header_First_And_Once
+        tDbUpdateError[] aRows
+        String[] asLines
+
+        Set pbHeaderWritten of (phoLog(Self)) to False
+        Get _Row 0 "Index made" False to aRows[0]
+        Send _SetRows aRows
+        Send WriteErrorLog of (phoLog(Self))
+        Send WriteErrorLog of (phoLog(Self))
+        Get _LogLines to asLines
+        Send Assert (pbHeaderWritten(phoLog(Self))) "The header counts as written."
+        Send AssertIAreEqual 5 (SizeOfArray(asLines)) "The title, a blank line, the start, and two entries."
+        If (SizeOfArray(asLines) = 5) Begin
+            Send Assert (asLines[0] contains Trim(CS_DatabaseUpdateFramework)) ("The title:" * asLines[0])
+            Send Assert (Pos("*** Database Update Started:", asLines[2]) = 1) ("The start:" * asLines[2])
+            Send Assert (asLines[3] contains "Index made") "The first entry."
+            Send Assert (asLines[4] contains "Index made") "The second entry."
+        End
+    End_Procedure
+
+    // The channel is given back: the log's own, and one it was given before (the header leaves it one).
+    { Published = True }
+    Procedure Test_WriteErrorLog_Gives_Its_Channel_Back
+        Integer iBefore iCh
+
+        Get _FreeChannel to iBefore
+        Send WriteErrorLog of (phoLog(Self))
+        Send AssertIAreEqual -1 (piChannel(phoLog(Self))) "The log has no channel any more."
+        Send AssertIAreEqual iBefore (_FreeChannel(Self)) "The same channel is free as before."
+
+        Get Seq_New_Channel to iCh
+        Set piChannel of (phoLog(Self)) to iCh
+        Send WriteErrorLog of (phoLog(Self))
+        Send AssertIAreEqual -1 (piChannel(phoLog(Self))) "The one it had is gone from the log."
+        Send AssertIAreEqual iBefore (_FreeChannel(Self)) "And it is free."
+        Send AssertIAreEqual 2 (SizeOfArray(_LogLines(Self))) "Both runs wrote their line."
+    End_Procedure
+
+    // All channels in use: an error, and nothing is written.
+    { Published = True }
+    Procedure Test_WriteErrorLog_Without_A_Free_Channel_Is_An_Error
+        Integer[] aiChannels
+        Integer iCh iItem
+
+        Repeat
+            Get Seq_New_Channel to iCh
+            If (iCh >= 0) Begin
+                Move iCh to aiChannels[SizeOfArray(aiChannels)]
+            End
+        Until (iCh < 0)
+        Send ExpectError DFERR_PROGRAM
+        Send WriteErrorLog of (phoLog(Self))
+        Send UnExpectError DFERR_PROGRAM
+        For iItem from 0 to (SizeOfArray(aiChannels) - 1)
+            Send Seq_Release_Channel aiChannels[iItem]
+        Loop
+        Send AssertFalse (_LogThere(Self)) "No log file."
+        Send AssertIAreEqual -1 (piChannel(phoLog(Self))) "The log took no channel."
+    End_Procedure
+
+    // A log written to a data table: its event is sent, and no file is made.
+    { Published = True }
+    Procedure Test_WriteErrorLog_To_A_Data_Table_Sends_Its_Event_And_Writes_No_File
+        Handle hoLog
+
+        Move (oTableLog(Self)) to hoLog
+        Set piRowEvents     of hoLog to 0
+        Set piHeaderEvents  of hoLog to 0
+        Set pbHeaderWritten of hoLog to True
+        Send WriteErrorLog of hoLog
+        Send AssertIAreEqual 1 (piRowEvents(hoLog)) "The event of the rows."
+        Send AssertIAreEqual 0 (piHeaderEvents(hoLog)) "Not that of the header, which was written."
+        Send AssertFalse (_LogThere(Self)) "No log file."
+        Send AssertIAreEqual -1 (piChannel(hoLog)) "No channel is taken."
+    End_Procedure
+
+End_Object

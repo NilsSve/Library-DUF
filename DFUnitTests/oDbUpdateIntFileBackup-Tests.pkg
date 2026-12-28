@@ -1546,4 +1546,177 @@ Object oDbUpdateIntFileBackup_MoreTests is a cTestFixture
         Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." + psErrors(oErrors(Self)))
     End_Procedure
 
+    // The IntFilesTable is taken away again: its files and its Filelist entry. The slot stays the one to use.
+    Procedure _RemoveIntFilesTable
+        Handle h
+        String sFolder
+        Integer iKey
+
+        Get piIntFilesFileNumber of (oHost(Self)) to h
+        Get psFolder to sFolder
+        Close DF_ALL
+        Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+        Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+        Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+        EraseFile (sFolder + "\IntFilesTable.dat")
+        EraseFile (sFolder + "\IntFilesTable.hdr")
+        EraseFile (sFolder + "\IntFilesTable.tag")
+        EraseFile (sFolder + "\IntFilesTable.vld")
+        EraseFile (sFolder + "\IntFilesTable.fd")
+        For iKey from 1 to 15
+            EraseFile (sFolder + "\IntFilesTable.k" + String(iKey))
+        Loop
+        Move False to Err
+    End_Procedure
+
+    Procedure _AssertGoesOn
+        Send AssertFalse (_Calls(Self) contains "Exit_Application") ("The program goes on:" * _Calls(Self))
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // No IntFilesTable yet: it is made in its slot, and the .int file is saved in it at once.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_Makes_The_IntFilesTable_When_It_Is_Missing
+        Handle h
+        String sRoot
+
+        Set psDdSrcPath of (phoWorkspace(ghoApplication)) to (psFolder(Self))
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send _RemoveIntFilesTable
+        Set Private.pbIntFilesTablesCheckDone of (oHost(Self)) to False
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Send _Check
+        Get piIntFilesFileNumber of (oHost(Self)) to h
+        Get_Attribute DF_FILE_ROOT_NAME of h to sRoot
+        Send AssertSAreEqual (Uppercase(CS_IntFilesTableLogicalName)) (Uppercase(sRoot)) "The table is in its slot."
+        Send Assert (Private.pbIntFilesTablesCheckDone(oHost(Self))) "The check of the table is done."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (SavedLines(Self, "dufib1.int")) "The .int file is saved in it."
+        Send _AssertGoesOn
+    End_Procedure
+
+    // On a development machine an .int file that was changed since it was saved is saved again.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_On_A_Development_Machine_Saves_A_Changed_Int_File_Again
+        Handle h
+        Boolean bSaved
+
+        Set psDdSrcPath of (phoWorkspace(ghoApplication)) to (psFolder(Self))
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bSaved
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1NEW", "SCHEMA_NAME sales"))
+        Send _Check
+        Send Assert bSaved "The .int file was saved first."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1NEW|SCHEMA_NAME sales|" (SavedLines(Self, "dufib1.int")) "The new lines only."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1NEW|SCHEMA_NAME sales|" (_FileLines(Self, "DUFIB1.int")) "The file keeps its new lines."
+        Send _AssertGoesOn
+    End_Procedure
+
+    // On a development machine an .int file that did not change is not saved a second time.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_On_A_Development_Machine_An_Unchanged_Int_File_Is_Saved_Once
+        Handle h
+
+        Set psDdSrcPath of (phoWorkspace(ghoApplication)) to (psFolder(Self))
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Send _Check
+        Send _AssertGoesOn
+        Send _Check
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (SavedLines(Self, "dufib1.int")) "The lines once."
+        Send _AssertGoesOn
+    End_Procedure
+
+    // On a development machine too an .int file that is gone comes back from its saved lines; they are not emptied by
+    // the file that is not there.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_On_A_Development_Machine_Writes_A_Missing_Int_File
+        Handle h
+        Boolean bSaved
+
+        Set psDdSrcPath of (phoWorkspace(ghoApplication)) to (psFolder(Self))
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bSaved
+        EraseFile (psFolder(Self) + "\DUFIB1.int")
+        Send _Check
+        Send Assert bSaved "The .int file was saved first."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (_FileLines(Self, "DUFIB1.int")) "The .int file is there again."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (SavedLines(Self, "dufib1.int")) "Its saved lines are kept."
+        Send _AssertGoesOn
+    End_Procedure
+
+    // On a client's machine nothing is read into the IntFilesTable: not a changed file, nor one never saved.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_On_A_Client_Machine_Saves_Nothing
+        Handle h
+        Boolean bSaved
+
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Get Save to bSaved
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1NEW", ""))
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB2") "DUFIB2" to h
+        Send WriteIntFile "DUFIB2.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB2", ""))
+        Send _Check
+        Send Assert bSaved "The first .int file was saved first."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1|" (SavedLines(Self, "dufib1.int")) "The lines saved before."
+        Send AssertSAreEqual "" (SavedLines(Self, "dufib2.int")) "The second is not saved."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB1NEW|" (_FileLines(Self, "DUFIB1.int")) "A file that is there is not written over."
+        Send _AssertGoesOn
+    End_Procedure
+
+    // An embedded table has no .int file: none is saved, and none is missed.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_Passes_An_Embedded_Table_By
+        Handle h
+
+        Set psDdSrcPath of (phoWorkspace(ghoApplication)) to (psFolder(Self))
+        Get AddEntry "DUFIB1" "DUFIB1" to h
+        Get AddEntry "DUFIB2" "DUFIB2" to h
+        Send WriteIntFile "DUFIB2.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB2", ""))
+        Send _Check
+        Send AssertSAreEqual "missing" (_FileLines(Self, "DUFIB1.int")) "No .int file is made."
+        Send AssertSAreEqual "" (SavedLines(Self, "dufib2.int")) "One that lies about is not saved."
+        Send _AssertGoesOn
+    End_Procedure
+
+    // Two tables: only the .int file that is gone is written.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_Writes_Only_The_Int_File_That_Is_Missing
+        Handle h
+        Boolean bSaved
+
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB1") "DUFIB1" to h
+        Get AddEntry (MSSQLDRV_ID + ":DUFIB2") "DUFIB2" to h
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB1", ""))
+        Send WriteIntFile "DUFIB2.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", "DATABASE_NAME DUFIB2", ""))
+        Get Save to bSaved
+        // The first gets a blank line of its own, to see that it is not written again.
+        Send WriteIntFile "DUFIB1.int" (IntLines(Self, "DRIVER_NAME MSSQLDRV", " ", "DATABASE_NAME DUFIB1"))
+        EraseFile (psFolder(Self) + "\DUFIB2.int")
+        Send _Check
+        Send Assert bSaved "Both were saved first."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV| |DATABASE_NAME DUFIB1|" (_FileLines(Self, "DUFIB1.int")) "The first is not touched."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|DATABASE_NAME DUFIB2|" (_FileLines(Self, "DUFIB2.int")) "The second is there again, with its own lines."
+        Send _AssertGoesOn
+    End_Procedure
+
+    // An older backup copy of Filelist.cfg is replaced by one of the Filelist as it is now.
+    { Published = True }
+    Procedure Test_CheckIntFilesIntegrity_Replaces_An_Older_Backup_Copy_Of_The_Filelist
+        Integer iOld iNew iFilelist
+        String sFolder
+
+        Get psFolder to sFolder
+        Send WriteIntFile CS_FilelistBackupFile (IntLines(Self, "an old", "copy", ""))
+        Get vWin32_APIFileSize (sFolder + "\" + CS_FilelistBackupFile) to iOld
+        Send _Check
+        Get vWin32_APIFileSize (sFolder + "\" + CS_FilelistBackupFile) to iNew
+        Get vWin32_APIFileSize (sFolder + "\Filelist.cfg") to iFilelist
+        Send AssertIAreNotEqual iFilelist iOld "The old copy was another file."
+        Send AssertIAreEqual iFilelist iNew "The copy is as large as the Filelist."
+        Send _AssertGoesOn
+    End_Procedure
+
 End_Object

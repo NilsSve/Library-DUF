@@ -645,6 +645,372 @@ Object oDbUpdateFunctionLibrary_Tests is a cTestFixture
         End
     End_Procedure
 
+    // *** UtilTableCompare_Ex ***
+
+    // One table, the same on both sides: an embedded table with two columns, an index and a relation.
+    Function _SameTableOnBothSides Returns tAPITableCompare
+        tAPITableCompare Row
+        Integer iColumn
+
+        Move 12         to Row.hTable
+        Move True       to Row.bExistsFrom
+        Move True       to Row.bExistsTo
+        Move 12         to Row.APITableNameInfoCompare.iTableNumber
+        Move True       to Row.APITableNameInfoCompare.bExistsFrom
+        Move True       to Row.APITableNameInfoCompare.bExistsTo
+        Move "Customer" to Row.APITableNameInfoCompare.sRootNameFrom
+        Move "Customer" to Row.APITableNameInfoCompare.sRootNameTo
+        Move "CUSTOMER" to Row.APITableNameInfoCompare.sLogicalNameFrom
+        Move "CUSTOMER" to Row.APITableNameInfoCompare.sLogicalNameTo
+        Move "Customer" to Row.APITableNameInfoCompare.sDisplayNameFrom
+        Move "Customer" to Row.APITableNameInfoCompare.sDisplayNameTo
+        Move DATAFLEX_ID to Row.APITableNameInfoCompare.sDriverIDFrom
+        Move DATAFLEX_ID to Row.APITableNameInfoCompare.sDriverIDTo
+
+        For iColumn from 0 to 1
+            Move (iColumn + 1) to Row.aAPIColumnsCompare[iColumn].iFieldNumber
+            Move True          to Row.aAPIColumnsCompare[iColumn].bExistsFrom
+            Move True          to Row.aAPIColumnsCompare[iColumn].bExistsTo
+            Move (If(iColumn = 0, "NAME", "CREATED"))   to Row.aAPIColumnsCompare[iColumn].sFieldNameFrom
+            Move (If(iColumn = 0, "NAME", "CREATED"))   to Row.aAPIColumnsCompare[iColumn].sFieldNameTo
+            Move (If(iColumn = 0, DF_ASCII, DF_DATE))   to Row.aAPIColumnsCompare[iColumn].iTypeFrom
+            Move (If(iColumn = 0, DF_ASCII, DF_DATE))   to Row.aAPIColumnsCompare[iColumn].iTypeTo
+            Move (If(iColumn = 0, 30, 6))               to Row.aAPIColumnsCompare[iColumn].iLengthFrom
+            Move (If(iColumn = 0, 30, 6))               to Row.aAPIColumnsCompare[iColumn].iLengthTo
+        Loop
+
+        Move 1            to Row.aAPIIndexesCompare[0].iIndexNumber
+        Move True         to Row.aAPIIndexesCompare[0].bExistsFrom
+        Move True         to Row.aAPIIndexesCompare[0].bExistsTo
+        Move 1            to Row.aAPIIndexesCompare[0].IndexSegmentArrayFrom[0].iFieldNumber
+        Move "NAME"       to Row.aAPIIndexesCompare[0].IndexSegmentArrayFrom[0].sFieldName
+        Move DF_ASCENDING to Row.aAPIIndexesCompare[0].IndexSegmentArrayFrom[0].bAscending
+        Move Row.aAPIIndexesCompare[0].IndexSegmentArrayFrom to Row.aAPIIndexesCompare[0].IndexSegmentArrayTo
+
+        Move 12   to Row.aAPIRelationsCompare[0].hTableFrom
+        Move 2    to Row.aAPIRelationsCompare[0].iColumnFrom
+        Move 13   to Row.aAPIRelationsCompare[0].hTableTo
+        Move 1    to Row.aAPIRelationsCompare[0].iColumnTo
+        Move True to Row.aAPIRelationsCompare[0].bExistsFrom
+        Move True to Row.aAPIRelationsCompare[0].bExistsTo
+        Function_Return Row
+    End_Function
+
+    // Compares, with every setting of the compare on.
+    Function _CompareEx tAPITableCompare Row Boolean bCodeGenerateMode Boolean ByRef bFilelistError Returns Boolean
+        tAPITableBooleans Settings
+        Boolean bIsSame
+        Move True to Settings.bCompareDate_DateTime
+        Move True to Settings.bCompareIndexAscending
+        Move True to Settings.bCompareIndexUppercase
+        Get UtilTableCompare_Ex of ghoDbUpdateFunctionLibrary Row Settings bCodeGenerateMode (&bFilelistError) to bIsSame
+        Function_Return bIsSame
+    End_Function
+
+    // The same on both sides: True, in both modes, and an error of the Filelist told before is taken back.
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_The_Same_Table_Is_The_Same
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move True to bFilelistError
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send Assert bIsSame "The same."
+        Send AssertFalse bFilelistError "The Filelist is right."
+        Move True to bFilelistError
+        Get _CompareEx Row True (&bFilelistError) to bIsSame
+        Send Assert bIsSame "The same, for code to be generated."
+        Send AssertFalse bFilelistError "The Filelist is right."
+    End_Procedure
+
+    // In neither Filelist: False, and an error of the Filelist.
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_A_Table_In_Neither_Filelist_Is_A_Filelist_Error
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move False to Row.APITableNameInfoCompare.bExistsFrom
+        Move False to Row.APITableNameInfoCompare.bExistsTo
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "Not the same."
+        Send Assert bFilelistError "An error of the Filelist."
+    End_Procedure
+
+    // The FROM table did not open: a difference, though all that is known of the two is the same.
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_A_From_Table_That_Did_Not_Open_Is_A_Difference
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move True to Row.bOpenErrorFrom
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "Not the same."
+        Send AssertFalse bFilelistError "The Filelist is right."
+    End_Procedure
+
+    // Not in the TO database: a difference in both modes, and no error - the table is one to make.
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_A_Table_Missing_In_TO_Is_A_Difference
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move False to Row.bExistsTo
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "Not the same."
+        Send AssertFalse bFilelistError "The Filelist is right."
+        // The TO name is empty then: no complaint about the logical names either.
+        Move "" to Row.APITableNameInfoCompare.sLogicalNameTo
+        Get _CompareEx Row True (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "Not the same, for code to be generated."
+        Send AssertFalse bFilelistError "The Filelist is right."
+    End_Procedure
+
+    // Not in the FROM database: a difference.
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_A_Table_Missing_In_FROM_Is_A_Difference
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move False to Row.bExistsFrom
+        Move False to Row.APITableNameInfoCompare.bExistsFrom
+        Move ""    to Row.APITableNameInfoCompare.sRootNameFrom
+        Move ""    to Row.APITableNameInfoCompare.sLogicalNameFrom
+        Move ""    to Row.APITableNameInfoCompare.sDisplayNameFrom
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "Not the same."
+        Send AssertFalse bFilelistError "The Filelist is right."
+    End_Procedure
+
+    // Code to be generated for a slot that holds another table on each side: an error for the user, and a Filelist
+    // error.
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_Another_Table_In_The_Slot_Stops_The_Code
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move "ORDERS" to Row.APITableNameInfoCompare.sLogicalNameTo
+        Send ExpectError DFERR_OPERATOR
+        Get _CompareEx Row True (&bFilelistError) to bIsSame
+        Send UnExpectError DFERR_OPERATOR
+        Send AssertFalse bIsSame "Not the same."
+        Send Assert bFilelistError "An error of the Filelist."
+
+        // A compare of two databases: a difference like any other.
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "Not the same."
+        Send AssertFalse bFilelistError "No error of the Filelist."
+    End_Procedure
+
+    // For code to be generated only the logical name counts, in any case: alias, driver, system file and the other
+    // names are not looked at.
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_For_Code_Only_The_Logical_Name_Counts
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move "customer" to Row.APITableNameInfoCompare.sLogicalNameTo
+        Move "Clients"  to Row.APITableNameInfoCompare.sDisplayNameTo
+        Move True       to Row.APITableNameInfoCompare.bIsAliasTo
+        Move True       to Row.APITableNameInfoCompare.bIsSystemFileTo
+        Get _CompareEx Row True (&bFilelistError) to bIsSame
+        Send Assert bIsSame "The same."
+        Send AssertFalse bFilelistError "The Filelist is right."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_An_Alias_On_One_Side_Is_A_Difference
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move True to Row.APITableNameInfoCompare.bIsAliasTo
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "An alias on one side."
+        Move True to Row.APITableNameInfoCompare.bIsAliasFrom
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send Assert bIsSame "An alias on both."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_An_SQL_Table_On_One_Side_Is_A_Difference
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move True        to Row.APITableNameInfoCompare.bIsSQLTo
+        Move MSSQLDRV_ID to Row.APITableNameInfoCompare.sDriverIDTo
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "SQL on one side."
+        Move True        to Row.APITableNameInfoCompare.bIsSQLFrom
+        Move MSSQLDRV_ID to Row.APITableNameInfoCompare.sDriverIDFrom
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send Assert bIsSame "SQL on both."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_A_System_File_On_One_Side_Is_A_Difference
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move True to Row.APITableNameInfoCompare.bIsSystemFileFrom
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "A system file on one side."
+        Move True to Row.APITableNameInfoCompare.bIsSystemFileTo
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send Assert bIsSame "A system file on both."
+    End_Procedure
+
+    // The names: capitals count, unless the setting says they do not.
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_The_Case_Of_The_Names_Counts_By_The_Setting
+        tAPITableCompare Row
+        tAPITableBooleans Settings
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move "CUSTOMER" to Row.APITableNameInfoCompare.sRootNameTo
+        Get UtilTableCompare_Ex of ghoDbUpdateFunctionLibrary Row Settings False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "Customer is not CUSTOMER."
+        Move True to Settings.bCompareFilelistUppercase
+        Get UtilTableCompare_Ex of ghoDbUpdateFunctionLibrary Row Settings False (&bFilelistError) to bIsSame
+        Send Assert bIsSame "It is, compared in capitals."
+    End_Procedure
+
+    // A column that differs is a difference in both modes; Date against DateTime by the setting.
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_A_Column_That_Differs_Is_A_Difference
+        tAPITableCompare Row
+        tAPITableBooleans Settings
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move 40 to Row.aAPIColumnsCompare[0].iLengthTo
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "NAME is longer."
+        Get _CompareEx Row True (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "For code to be generated too."
+
+        Get _SameTableOnBothSides to Row
+        Move DF_DATETIME to Row.aAPIColumnsCompare[1].iTypeTo
+        Get UtilTableCompare_Ex of ghoDbUpdateFunctionLibrary Row Settings False (&bFilelistError) to bIsSame
+        Send Assert bIsSame "Date against DateTime, not compared."
+        Move True to Settings.bCompareDate_DateTime
+        Get UtilTableCompare_Ex of ghoDbUpdateFunctionLibrary Row Settings False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "Date against DateTime, compared."
+    End_Procedure
+
+    // An index that differs is a difference; descending by the setting.
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_An_Index_That_Differs_Is_A_Difference
+        tAPITableCompare Row
+        tAPITableBooleans Settings
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move False to Row.aAPIIndexesCompare[0].bExistsTo
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "The index is missing."
+
+        Get _SameTableOnBothSides to Row
+        Move DF_DESCENDING to Row.aAPIIndexesCompare[0].IndexSegmentArrayTo[0].bAscending
+        Get UtilTableCompare_Ex of ghoDbUpdateFunctionLibrary Row Settings False (&bFilelistError) to bIsSame
+        Send Assert bIsSame "The direction, not compared."
+        Move True to Settings.bCompareIndexAscending
+        Get UtilTableCompare_Ex of ghoDbUpdateFunctionLibrary Row Settings False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "The direction, compared."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_UtilTableCompare_Ex_A_Relation_That_Is_Missing_Is_A_Difference
+        tAPITableCompare Row
+        Boolean bIsSame bFilelistError
+
+        Get _SameTableOnBothSides to Row
+        Move False to Row.aAPIRelationsCompare[0].bExistsTo
+        Get _CompareEx Row False (&bFilelistError) to bIsSame
+        Send AssertFalse bIsSame "The relation is missing."
+        Send AssertFalse bFilelistError "The Filelist is right."
+    End_Procedure
+
+    // *** ParseKeyWord: its other ways ***
+
+    // The value of a keyword; "|" on both sides shows blanks that are left.
+    Function _KeyWordValue String sConnect String sKeyWord Returns String
+        String sValue
+        Get ParseKeyWord of ghoDbUpdateFunctionLibrary sConnect sKeyWord to sValue
+        Function_Return ("|" + sValue + "|")
+    End_Function
+
+    { Published=True }
+    Procedure Test_ParseKeyWord_Nothing_To_Find_Is_Empty
+        Send AssertSAreEqual "||" (_KeyWordValue(Self, "", "SERVER=")) "An empty connection string."
+        Send AssertSAreEqual "||" (_KeyWordValue(Self, "SERVER=;DATABASE=Orders", "SERVER=")) "A keyword without a value."
+        Send AssertSAreEqual "||" (_KeyWordValue(Self, "DATABASE=Orders;SERVER=", "SERVER=")) "The same at the end."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_ParseKeyWord_Any_Case_And_The_First_One_Counts
+        Send AssertSAreEqual "|MyHost|" (_KeyWordValue(Self, "Server=MyHost;Database=Orders", "SERVER=")) "The value keeps its case."
+        Send AssertSAreEqual "|MyHost|" (_KeyWordValue(Self, "SERVER=MyHost;DATABASE=Orders", "server=")) "The keyword asked for in small letters."
+        Send AssertSAreEqual "|One|" (_KeyWordValue(Self, "DATABASE=One;DATABASE=Two", "DATABASE=")) "The first of two."
+    End_Procedure
+
+    // Any number of blanks after a ";" or a ",", and around the string and the value.
+    { Published=True }
+    Procedure Test_ParseKeyWord_Blanks_Around_A_Part_Are_No_Part_Of_It
+        Send AssertSAreEqual "|Orders|" (_KeyWordValue(Self, "  SERVER=x;    DATABASE= Orders ;UID=u  ", "DATABASE=")) "Four blanks before the keyword, one on each side of the value."
+        Send AssertSAreEqual "|x|" (_KeyWordValue(Self, "  SERVER=x;    DATABASE=Orders", "SERVER=")) "Blanks before the first keyword."
+        Send AssertSAreEqual "|host|" (_KeyWordValue(Self, "DFConnectionId=MyId,   SERVER=host;UID=u", "SERVER=")) "Three blanks after a comma."
+    End_Procedure
+
+    // After a "," or after a ";": the one that comes first counts.
+    { Published=True }
+    Procedure Test_ParseKeyWord_The_First_Of_A_Comma_And_A_Semicolon_Counts
+        Send AssertSAreEqual "|One|" (_KeyWordValue(Self, "DFConnectionId=MyId,SERVER=One;UID=u;SERVER=Two", "SERVER=")) "The comma comes first."
+        Send AssertSAreEqual "|One|" (_KeyWordValue(Self, "UID=u;SERVER=One;PWD=a,SERVER=Two", "SERVER=")) "The semicolon comes first."
+    End_Procedure
+
+    // The connection id ends at a comma; its "=" is taken off once.
+    { Published=True }
+    Procedure Test_ParseKeyWord_The_Connection_Id_Ends_At_A_Comma
+        Send AssertSAreEqual "|MyId|" (_KeyWordValue(Self, "DFConnectionId=MyId,SERVER=host;UID=u", CS_SQLConnectionIDText)) "Up to the comma."
+        Send AssertSAreEqual "|MyId|" (_KeyWordValue(Self, "DFConnectionId=MyId", CS_SQLConnectionIDText)) "Alone."
+        Send AssertSAreEqual "|MyId|" (_KeyWordValue(Self, "DFConnectionId = MyId", CS_SQLConnectionIDText)) "With blanks around the equals sign."
+    End_Procedure
+
+    // ", 0" and ", 1" at the very end are the silent-login flag of a driver string.
+    { Published=True }
+    Procedure Test_ParseKeyWord_The_Silent_Login_Flag_Is_No_Part_Of_The_Last_Value
+        Send AssertSAreEqual "|Orders|" (_KeyWordValue(Self, "SERVER=x;DATABASE=Orders, 0", "DATABASE=")) "The flag 0."
+        Send AssertSAreEqual "|Orders|" (_KeyWordValue(Self, "SERVER=x;DATABASE=Orders,1", "DATABASE=")) "The flag 1."
+        Send AssertSAreEqual "|a,b|" (_KeyWordValue(Self, "SERVER=x;PWD=a,b,0", "PWD=")) "Only the last comma is the flag's."
+    End_Procedure
+
+    // Any other comma is part of the value: a port, a password.
+    { Published=True }
+    Procedure Test_ParseKeyWord_Another_Comma_Is_Part_Of_The_Value
+        Send AssertSAreEqual "|host,1433|" (_KeyWordValue(Self, "DATABASE=Orders;SERVER=host,1433", "SERVER=")) "A port at the end."
+        Send AssertSAreEqual "|host,1|" (_KeyWordValue(Self, "SERVER=host,1;DATABASE=Orders", "SERVER=")) "Not at the end: no flag."
+        Send AssertSAreEqual "|a,b,c|" (_KeyWordValue(Self, "SERVER=x;PWD=a,b,c", "PWD=")) "A password with commas."
+        Send AssertSAreEqual "|a,|" (_KeyWordValue(Self, "SERVER=x;PWD=a,", "PWD=")) "A comma with nothing after it."
+    End_Procedure
+
+    // Only a keyword passed without its "=" has one taken off its value.
+    { Published=True }
+    Procedure Test_ParseKeyWord_A_Keyword_Without_Its_Equals_Sign
+        Send AssertSAreEqual "|yes|" (_KeyWordValue(Self, "SERVER=x;Encrypt=yes;UID=u", "Encrypt")) "The equals sign is not in the value."
+        Send AssertSAreEqual "|=ab|" (_KeyWordValue(Self, "SERVER=x;PWD==ab;UID=u", "PWD=")) "Passed with it: a value that starts with one keeps it."
+        Send AssertSAreEqual "|=ab|" (_KeyWordValue(Self, "SERVER=x;PWD==ab;UID=u", "PWD")) "Passed without it: one is taken off, not two."
+    End_Procedure
+
 End_Object
 
 Class cDUFStatementLibrary is a cDbUpdateFunctionLibrary
@@ -684,6 +1050,78 @@ Class cDUFStatementLibrary is a cDbUpdateFunctionLibrary
         Set psAsked to (psAsked(Self) + sDriverID + "," + sDatabase + "," + sSchema + "|")
         Get pasServerTables to asTables
         Function_Return asTables
+    End_Function
+End_Class
+
+// The statement library with a server of the test's making: the columns of its tables, and its scripts, which are
+// kept, not run. Its reading of a table's structure can be cancelled part way.
+Class cDUFMoreWaysLibrary is a cDUFStatementLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String[] pasServerColumns
+        Property Integer  piServerColumnType 0
+        // The script that was to be run, a "|" after each line; and how it was to be run.
+        Property String   psScript ""
+        Property String   psScriptRun ""
+        Property Boolean  pbScriptWorks True
+        Property Boolean  pbSafeToOpen True
+        // "indexes" or "relations": where the reading of a table is cancelled.
+        Property String   psCancelAt ""
+    End_Procedure
+
+    // No driver is loaded for a server that is not there.
+    Function _SqlCheckCurrentDriver String sDriverID Returns Boolean
+        Function_Return (sDriverID <> DATAFLEX_ID)
+    End_Function
+
+    Function _SqlUtilEnumerateColumns String sDriverID String sTableName Returns String[]
+        String[] asColumns
+        Get pasServerColumns to asColumns
+        Function_Return asColumns
+    End_Function
+
+    Function SqlColumnType String sDriverID Handle hTable String sTableName String sColumnName Returns Integer
+        Function_Return (piServerColumnType(Self))
+    End_Function
+
+    Function _SqlUtilExecuteEmbeddedScript tSQLScriptArray SQLScriptArray String sDriverID Boolean bCreateScriptFile String sMemFileName Boolean bShowProgr Returns Boolean
+        Integer iLine
+        String sScript
+        For iLine from 0 to (SizeOfArray(SQLScriptArray.sSQLScriptArray) - 1)
+            Move (sScript + SQLScriptArray.sSQLScriptArray[iLine] + "|") to sScript
+        Loop
+        Set psScript to sScript
+        Set psScriptRun to (sDriverID * sMemFileName + If(bCreateScriptFile, " file", ""))
+        Function_Return (pbScriptWorks(Self))
+    End_Function
+
+    Function UtilTableIsSafeToOpen Handle hTable Returns Boolean
+        Boolean bSafe
+        If (pbSafeToOpen(Self) = False) Begin
+            Function_Return False
+        End
+        Forward Get UtilTableIsSafeToOpen hTable to bSafe
+        Function_Return bSafe
+    End_Function
+
+    Function UtilIndexesStructFill Handle hTable Returns tAPIIndex[]
+        tAPIIndex[] aIndexes aCancelled
+        Forward Get UtilIndexesStructFill hTable to aIndexes
+        If (psCancelAt(Self) = "indexes") Begin
+            Move True to aCancelled[0].bCancel
+            Function_Return aCancelled
+        End
+        Function_Return aIndexes
+    End_Function
+
+    Function UtilRelationsStructFill Handle hTable Returns tAPIRelation[]
+        tAPIRelation[] aRelations aCancelled
+        Forward Get UtilRelationsStructFill hTable to aRelations
+        If (psCancelAt(Self) = "relations") Begin
+            Move True to aCancelled[0].bCancel
+            Function_Return aCancelled
+        End
+        Function_Return aRelations
     End_Function
 End_Class
 
@@ -1358,6 +1796,693 @@ Object oDbUpdateFunctionLibrary_MoreTests12 is a cTestFixture
         Send AssertSAreEqual "8000" (UtilColumnTypePrecision(ho, MSSQLDRV_ID, EN_DbTypeMSSQL, SQL_VARCHAR)) "A varchar of MS SQL."
         Send AssertSAreEqual "32672" (UtilColumnTypePrecision(ho, DB2_DRV_ID, EN_DbTypeDB2, SQL_VARCHAR)) "A varchar of DB2."
         Send AssertSAreEqual "" (UtilColumnTypePrecision(ho, MSSQLDRV_ID, EN_DbTypeMSSQL, 9999)) "A type no list has."
+    End_Procedure
+
+    // *** UtilTableStructFill, SqlColumnRenameByTableName, SqlDatabaseCollationChange: their other ways ***
+
+    // Stands in for the status panel; it is cancelled when pbCancelled is on.
+    Object oMoreWaysPanel is a cObject
+        Property Boolean pbCancelled False
+        Property String Title_Text ""
+        Property String Message_Text ""
+        Property String Action_Text ""
+        Property String TableName_Text ""
+        Function Check_StatusPanel Returns Boolean
+            Function_Return (pbCancelled(Self))
+        End_Function
+    End_Object
+
+    // The stand-in library with more ways, in the place of the fixture's: TearDown destroys it.
+    Function _MoreWays Returns Handle
+        Handle ho hoLibrary
+        Send Destroy of (phoStandIn(Self))
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFMoreWaysLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Set phoStandIn to ho
+        Function_Return ho
+    End_Function
+
+    // ----- UtilTableStructFill -----
+
+    // The structure of a table, read by ho while the status panel is, or is not, cancelled.
+    Function _Structure Handle ho Handle h Boolean bFrom Boolean bCancelled Integer ByRef iErrors Returns tAPITable
+        Handle hoPanel
+        tAPITable ApiTable
+        Move ghoStatusPanel to hoPanel
+        Set pbCancelled of oMoreWaysPanel to bCancelled
+        Move (oMoreWaysPanel(Self)) to ghoStatusPanel
+        Send _BeginCatch
+        Get UtilTableStructFill of ho h bFrom to ApiTable
+        Get _EndCatch to iErrors
+        Move hoPanel to ghoStatusPanel
+        Function_Return ApiTable
+    End_Function
+
+    // A table that opens: its names, its columns, its index and its relation, on the side asked for.
+    { Published = True }
+    Procedure Test_UtilTableStructFill_Reads_The_Whole_Table
+        Handle ho
+        tAPITable ApiTable
+        Integer iErrors
+        Boolean bRelated
+
+        Get _MoreWays to ho
+        Send _MakeTable 601 "DUFSF1"
+        Send _MakeTable 602 "DUFSF2"
+        Set_Attribute DF_FILE_DISPLAY_NAME of 601 to "DUF structure"
+        Get ApiTableChangeRelation of ghoDbUpdateFunctionLibrary 601 602 3 1 to bRelated
+        Close DF_ALL
+        Get _Structure ho 601 True False (&iErrors) to ApiTable
+        Send Assert bRelated "Column 3 relates to the other table."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertFalse ApiTable.bError "It opened."
+        Send AssertIAreEqual 601 ApiTable.hTable "The table number."
+        Send Assert ApiTable.bFromTable "A FROM table."
+        Send AssertFalse ApiTable.bToTable "Not a TO table."
+        Send AssertIAreEqual 601 ApiTable.ApiTableInfo.iTableNumber "The number in the names."
+        Send AssertSAreEqual "DUFSF1" ApiTable.ApiTableInfo.sRootName "The root name."
+        Send AssertSAreEqual "DUFSF1" ApiTable.ApiTableInfo.sLogicalName "The logical name."
+        Send AssertSAreEqual "DUF structure" ApiTable.ApiTableInfo.sDisplayName "The display name."
+        Send AssertSAreEqual DATAFLEX_ID ApiTable.ApiTableInfo.sDriverID "The driver."
+        Send AssertFalse ApiTable.ApiTableInfo.bIsSQL "No SQL table."
+        Send AssertIAreEqual 3 (SizeOfArray(ApiTable.aApiColumns)) "Three columns."
+        If (SizeOfArray(ApiTable.aApiColumns) = 3) Begin
+            Send AssertSAreEqual "NAME" (Uppercase(ApiTable.aApiColumns[1].sFieldName)) "The second is Name."
+            Send AssertIAreEqual 20 ApiTable.aApiColumns[1].iLength "Its length."
+        End
+        Send AssertIAreEqual 1 (SizeOfArray(ApiTable.aApiIndexes)) "One index."
+        If (SizeOfArray(ApiTable.aApiIndexes) = 1) Begin
+            Send AssertIAreEqual 1 ApiTable.aApiIndexes[0].iIndexNumber "Index 1."
+            Send AssertIAreEqual 1 (SizeOfArray(ApiTable.aApiIndexes[0].IndexSegmentArray)) "Of one column."
+        End
+        Send AssertIAreEqual 1 (SizeOfArray(ApiTable.aApiRelations)) "One relation."
+        If (SizeOfArray(ApiTable.aApiRelations) = 1) Begin
+            Send AssertIAreEqual 3 ApiTable.aApiRelations[0].iColumnFrom "From column 3,"
+            Send AssertIAreEqual 602 ApiTable.aApiRelations[0].hTableTo "to the other table,"
+            Send AssertIAreEqual 1 ApiTable.aApiRelations[0].iColumnTo "column 1."
+        End
+    End_Procedure
+
+    // A TO table without a relation, that the program has open: it is read as it is, and stays open.
+    { Published = True }
+    Procedure Test_UtilTableStructFill_A_TO_Table_That_Is_Open_Stays_Open
+        Handle ho
+        tAPITable ApiTable
+        Integer iErrors
+        Boolean bOpen
+
+        Get _MoreWays to ho
+        Send _MakeTable 601 "DUFSF1"
+        Open 601
+        Get _Structure ho 601 False False (&iErrors) to ApiTable
+        Get _IsOpen 601 to bOpen
+        Close 601
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertFalse ApiTable.bError "It was read."
+        Send AssertFalse ApiTable.bFromTable "Not a FROM table."
+        Send Assert ApiTable.bToTable "A TO table."
+        Send AssertIAreEqual 3 (SizeOfArray(ApiTable.aApiColumns)) "Its columns."
+        Send AssertIAreEqual 0 (SizeOfArray(ApiTable.aApiRelations)) "No relation."
+        Send Assert bOpen "The program's table is open still."
+    End_Procedure
+
+    // A table that is not safe to open is not opened, though it could be: bError, on the FROM side, with the names of
+    // its Filelist entry.
+    { Published = True }
+    Procedure Test_UtilTableStructFill_A_Table_Not_Safe_To_Open_Keeps_Its_Names
+        Handle ho
+        tAPITable ApiTable
+        Integer iErrors
+
+        Get _MoreWays to ho
+        Send _MakeTable 601 "DUFSF1"
+        Set_Attribute DF_FILE_LOGICAL_NAME of 601 to "DUFSF1L"
+        Set_Attribute DF_FILE_DISPLAY_NAME of 601 to "DUFSF1D"
+        Set pbSafeToOpen of ho to False
+        Get _Structure ho 601 True False (&iErrors) to ApiTable
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertFalse (_IsOpen(Self, 601)) "It was not opened."
+        Send Assert ApiTable.bError "bError of the table."
+        Send Assert ApiTable.ApiTableInfo.bError "bError of the names."
+        Send AssertIAreEqual 601 ApiTable.hTable "The table number."
+        Send Assert ApiTable.bFromTable "A FROM table."
+        Send AssertFalse ApiTable.bToTable "Not a TO table."
+        Send AssertSAreEqual "DUFSF1" ApiTable.ApiTableInfo.sRootName "The root name."
+        Send AssertSAreEqual "DUFSF1L" ApiTable.ApiTableInfo.sLogicalName "The logical name."
+        Send AssertSAreEqual "DUFSF1D" ApiTable.ApiTableInfo.sDisplayName "The display name."
+        Send AssertIAreEqual 0 (SizeOfArray(ApiTable.aApiColumns)) "No columns."
+    End_Procedure
+
+    // Cancelled while the columns, the indexes or the relations are read: bError and the table number, and nothing
+    // of what was read so far - half a structure would be compared as a whole one.
+    { Published = True }
+    Procedure Test_UtilTableStructFill_Cancelled_At_The_Columns_Gives_No_Structure
+        Handle ho
+        tAPITable ApiTable
+        Integer iErrors
+
+        Get _MoreWays to ho
+        Send _MakeTable 601 "DUFSF1"
+        Get _Structure ho 601 True True (&iErrors) to ApiTable
+        Send Assert ApiTable.bError "bError."
+        Send AssertIAreEqual 601 ApiTable.ApiTableInfo.iTableNumber "The table number."
+        Send AssertIAreEqual 0 (SizeOfArray(ApiTable.aApiColumns)) "No columns."
+        Send AssertIAreEqual 0 (SizeOfArray(ApiTable.aApiIndexes)) "The indexes were not read."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_UtilTableStructFill_Cancelled_At_The_Indexes_Gives_No_Structure
+        Handle ho
+        tAPITable ApiTable
+        Integer iErrors
+
+        Get _MoreWays to ho
+        Send _MakeTable 601 "DUFSF1"
+        Set psCancelAt of ho to "indexes"
+        Get _Structure ho 601 True False (&iErrors) to ApiTable
+        Send Assert ApiTable.bError "bError."
+        Send AssertIAreEqual 601 ApiTable.ApiTableInfo.iTableNumber "The table number."
+        Send AssertIAreEqual 0 (SizeOfArray(ApiTable.aApiColumns)) "Not the columns that were read."
+        Send AssertIAreEqual 0 (SizeOfArray(ApiTable.aApiIndexes)) "No index."
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_UtilTableStructFill_Cancelled_At_The_Relations_Gives_No_Structure
+        Handle ho
+        tAPITable ApiTable
+        Integer iErrors
+
+        Get _MoreWays to ho
+        Send _MakeTable 601 "DUFSF1"
+        Set psCancelAt of ho to "relations"
+        Get _Structure ho 601 True False (&iErrors) to ApiTable
+        Send Assert ApiTable.bError "bError."
+        Send AssertIAreEqual 601 ApiTable.ApiTableInfo.iTableNumber "The table number."
+        Send AssertIAreEqual 0 (SizeOfArray(ApiTable.aApiColumns)) "Not the columns that were read."
+        Send AssertIAreEqual 0 (SizeOfArray(ApiTable.aApiIndexes)) "Nor the index."
+        Send AssertIAreEqual 0 (SizeOfArray(ApiTable.aApiRelations)) "No relation."
+    End_Procedure
+
+    // ----- SqlColumnRenameByTableName -----
+
+    // Renames sColumn of DUFCR1, whose columns on the server are Id and Name; the statement is in sStatement.
+    Function _RenamedColumn Handle ho String sDriverID Integer iDbType String sColumn String sNewName Integer ByRef iErrors String ByRef sStatement Returns Boolean
+        Boolean bResult
+        String[] asColumns
+        Move "Id"   to asColumns[0]
+        Move "Name" to asColumns[1]
+        Set pasServerColumns of ho to asColumns
+        Send _SetDriver sDriverID iDbType
+        Send _BeginCatch
+        Get SqlColumnRenameByTableName of ho "DUFCR1" sColumn sNewName to bResult
+        Get _EndCatch to iErrors
+        Get psStatements of ho to sStatement
+        Function_Return bResult
+    End_Function
+
+    // MS SQL: sp_rename with the table, the column and the new name; a quote in the name is doubled. The cache file
+    // of the table goes.
+    { Published = True }
+    Procedure Test_SqlColumnRenameByTableName_MSSQL_Calls_sp_rename
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sStatement
+
+        Get _MoreWays to ho
+        Send _WriteFile "DUFCR1.cch"
+        Send _WriteFile "DUFCR2.cch"
+        Get _RenamedColumn ho MSSQLDRV_ID EN_DbTypeMSSQL "Name" "Boss's name" (&iErrors) (&sStatement) to bResult
+        Send Assert bResult "Renamed: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "MSSQLDRV: EXEC sp_RENAME 'dbo.DUFCR1.Name', 'Boss''s name', 'COLUMN'|" sStatement "The statement."
+        Send AssertFalse (_FileThere(Self, "DUFCR1.cch")) "The cache file of the table is gone."
+        Send Assert (_FileThere(Self, "DUFCR2.cch")) "That of another table is not."
+    End_Procedure
+
+    // DB2: the schema in small letters.
+    { Published = True }
+    Procedure Test_SqlColumnRenameByTableName_DB2_Alters_The_Table
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sStatement
+
+        Get _MoreWays to ho
+        Get _RenamedColumn ho DB2_DRV_ID EN_DbTypeDB2 "Name" "NewName" (&iErrors) (&sStatement) to bResult
+        Send Assert bResult ("Renamed: True." + _CaughtText(Self))
+        Send AssertSAreEqual 'DB2_DRV: ALTER TABLE dbo.DUFCR1 RENAME COLUMN "Name" TO "NewName"|' sStatement "The statement."
+    End_Procedure
+
+    // PostgreSQL: the table name in quotes once.
+    { Published = True }
+    Procedure Test_SqlColumnRenameByTableName_PostgreSQL_Alters_The_Table
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sStatement
+
+        Get _MoreWays to ho
+        Get _RenamedColumn ho ODBC_DRV_ID EN_DbTypePostgre "Name" "NewName" (&iErrors) (&sStatement) to bResult
+        Send Assert bResult ("Renamed: True." + _CaughtText(Self))
+        Send AssertSAreEqual 'ODBC_DRV: ALTER TABLE "DUFCR1" RENAME COLUMN "Name" TO "NewName"|' sStatement "The statement."
+    End_Procedure
+
+    // Oracle: the user's schema and the table, each in quotes, as the comment in the method shows it.
+    { Published = True }
+    Procedure Test_SqlColumnRenameByTableName_Oracle_Alters_The_Table
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sStatement
+        tSQLConnection SQLConnection
+
+        Get _MoreWays to ho
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move "sys" to SQLConnection.sUserID
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Get _RenamedColumn ho ODBC_DRV_ID EN_DbTypeOracle "Name" "NewName" (&iErrors) (&sStatement) to bResult
+        Send Assert bResult ("Renamed: True." + _CaughtText(Self))
+        Send AssertSAreEqual 'ODBC_DRV: ALTER TABLE "SYS"."DUFCR1" RENAME COLUMN "Name" TO "NewName"|' sStatement "The statement."
+    End_Procedure
+
+    // MySQL: CHANGE needs the type of the column again; the table is found in the Filelist by its name.
+    { Published = True }
+    Procedure Test_SqlColumnRenameByTableName_MySQL_Changes_The_Column_With_Its_Type
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sStatement
+
+        Get _MoreWays to ho
+        Send _MakeTable 601 "DUFCR1"
+        Set piServerColumnType of ho to SQL_INTEGER
+        Get _RenamedColumn ho ODBC_DRV_ID EN_DbTypeMySQL "Name" "NewName" (&iErrors) (&sStatement) to bResult
+        Close DF_ALL
+        Send Assert bResult ("Renamed: True." + _CaughtText(Self))
+        Send AssertSAreEqual (Lowercase("ODBC_DRV: ALTER TABLE DUFTestDb.DUFCR1 CHANGE Name NewName int|")) (Lowercase(sStatement)) "The statement."
+    End_Procedure
+
+    // MySQL and a table that is not in the Filelist, nor has an .int file: its type cannot be asked. False, and no
+    // statement.
+    { Published = True }
+    Procedure Test_SqlColumnRenameByTableName_MySQL_A_Table_That_Does_Not_Open_Is_False
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sStatement
+
+        Get _MoreWays to ho
+        Get _RenamedColumn ho ODBC_DRV_ID EN_DbTypeMySQL "Name" "NewName" (&iErrors) (&sStatement) to bResult
+        Send AssertFalse bResult "Not renamed: False."
+        Send AssertSAreEqual "" sStatement "No statement."
+    End_Procedure
+
+    // A column the table on the server does not have: False, and no statement.
+    { Published = True }
+    Procedure Test_SqlColumnRenameByTableName_A_Column_That_Is_Not_There_Is_False
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sStatement
+
+        Get _MoreWays to ho
+        Get _RenamedColumn ho MSSQLDRV_ID EN_DbTypeMSSQL "City" "Town" (&iErrors) (&sStatement) to bResult
+        Send AssertFalse bResult "Not renamed: False."
+        Send AssertSAreEqual "" sStatement "No statement."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+    End_Procedure
+
+    // The column is found in any case.
+    { Published = True }
+    Procedure Test_SqlColumnRenameByTableName_The_Column_Is_Found_In_Any_Case
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sStatement
+
+        Get _MoreWays to ho
+        Get _RenamedColumn ho MSSQLDRV_ID EN_DbTypeMSSQL "NAME" "NewName" (&iErrors) (&sStatement) to bResult
+        Send Assert bResult "Renamed: True."
+        Send Assert (Uppercase(sStatement) contains "'DBO.DUFCR1.NAME'") ("The statement:" * sStatement)
+    End_Procedure
+
+    // The server refuses the statement: its error is reported, and the answer is False.
+    { Published = True }
+    Procedure Test_SqlColumnRenameByTableName_A_Statement_That_Fails_Is_False
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sStatement
+
+        Get _MoreWays to ho
+        Set pbStatementFails of ho to True
+        Get _RenamedColumn ho MSSQLDRV_ID EN_DbTypeMSSQL "Name" "NewName" (&iErrors) (&sStatement) to bResult
+        Send AssertFalse bResult "Not renamed: False."
+        Send AssertIAreEqual 1 iErrors ("The error is reported." + _CaughtText(Self))
+    End_Procedure
+
+    // ----- SqlDatabaseCollationChange: MS SQL -----
+
+    // The status panel's title is set before the script is run: a panel of the test's takes it.
+    Function _ChangedCollation Handle ho String sDatabase Boolean bFile Boolean bBackup Integer ByRef iErrors Returns Boolean
+        Handle hoPanel
+        Boolean bResult
+        Send _SetDriver MSSQLDRV_ID EN_DbTypeMSSQL
+        Move ghoStatusPanel to hoPanel
+        Move (oMoreWaysPanel(Self)) to ghoStatusPanel
+        Send _BeginCatch
+        Get SqlDatabaseCollationChange of ho sDatabase "Finnish_Swedish_CI_AS" bFile bBackup True to bResult
+        Get _EndCatch to iErrors
+        Move hoPanel to ghoStatusPanel
+        Function_Return bResult
+    End_Function
+
+    // The script of the program is run with the database and the collation in it; no backup and no script file, as
+    // neither is asked for.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationChange_Runs_The_Script_With_The_Names_In_It
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sScript
+
+        Get _MoreWays to ho
+        Get _ChangedCollation ho "Orders 2026" False False (&iErrors) to bResult
+        Get psScript of ho to sScript
+        Send Assert bResult "Changed: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send Assert (sScript contains "('DatabaseName', 'Orders 2026')") "The database."
+        Send Assert (sScript contains "('CollationName', 'Finnish_Swedish_CI_AS')") "The collation."
+        Send AssertFalse (sScript contains "_XXX") "No name is left open."
+        Send Assert (sScript contains "('ShouldBackup', '0')") "No backup."
+        Send AssertSAreEqual "MSSQLDRV SQLChangeCollation.sql" (psScriptRun(ho)) "How it is run: without a script file."
+    End_Procedure
+
+    // A backup is asked for: the script's switch is on, once.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationChange_With_A_Backup_Turns_The_Switch_On
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+
+        Get _MoreWays to ho
+        Get _ChangedCollation ho "Orders" False True (&iErrors) to bResult
+        Send Assert bResult "Changed: True."
+        Send Assert (psScript(ho) contains "('ShouldBackup', '1')") "The switch is on."
+        Send AssertFalse (psScript(ho) contains "('ShouldBackup', '0')") "And nowhere off."
+        Send AssertSAreEqual "MSSQLDRV SQLChangeCollation.sql" (psScriptRun(ho)) "No script file."
+    End_Procedure
+
+    // The script is wanted as a file: that is handed on, and is no backup.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationChange_With_A_Script_File
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+
+        Get _MoreWays to ho
+        Get _ChangedCollation ho "Orders" True False (&iErrors) to bResult
+        Send AssertSAreEqual "MSSQLDRV SQLChangeCollation.sql file" (psScriptRun(ho)) "With a script file."
+        Send Assert (psScript(ho) contains "('ShouldBackup', '0')") "No backup."
+    End_Procedure
+
+    // The last three parameters may be left out: no script file and no backup.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationChange_The_Last_Parameters_May_Be_Left_Out
+        Handle ho hoPanel
+        Boolean bResult
+        Integer iErrors
+
+        Get _MoreWays to ho
+        Send _SetDriver MSSQLDRV_ID EN_DbTypeMSSQL
+        Move ghoStatusPanel to hoPanel
+        Move (oMoreWaysPanel(Self)) to ghoStatusPanel
+        Send _BeginCatch
+        Get SqlDatabaseCollationChange of ho "Orders" "Finnish_Swedish_CI_AS" to bResult
+        Get _EndCatch to iErrors
+        Move hoPanel to ghoStatusPanel
+        Send Assert bResult "Changed: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "MSSQLDRV SQLChangeCollation.sql" (psScriptRun(ho)) "No script file."
+        Send Assert (psScript(ho) contains "('ShouldBackup', '0')") "No backup."
+    End_Procedure
+
+    // The script fails: False.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationChange_A_Script_That_Fails_Is_False
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+
+        Get _MoreWays to ho
+        Set pbScriptWorks of ho to False
+        Get _ChangedCollation ho "Orders" False False (&iErrors) to bResult
+        Send AssertFalse bResult "Not changed: False."
+        Send Assert (psScript(ho) <> "") "The script was run."
+    End_Procedure
+
+    // No collation: an error, and no script.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationChange_Without_A_Collation_Is_An_Error
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+
+        Get _MoreWays to ho
+        Send _SetDriver MSSQLDRV_ID EN_DbTypeMSSQL
+        Send _BeginCatch
+        Get SqlDatabaseCollationChange of ho "Orders" "" False False True to bResult
+        Get _EndCatch to iErrors
+        Send AssertFalse bResult "Not changed: False."
+        Send AssertIAreEqual 1 iErrors ("One error." + _CaughtText(Self))
+        Send AssertSAreEqual "" (psScript(ho)) "No script was run."
+    End_Procedure
+
+    // A quote in the name of the database: it is a value in quotes in the script, so it is to be doubled there.
+    { Published = True }
+    Procedure Test_SqlDatabaseCollationChange_A_Quote_In_The_Database_Name_Is_Doubled
+        Handle ho
+        Boolean bResult
+        Integer iErrors
+        String sScript
+
+        Get _MoreWays to ho
+        Get _ChangedCollation ho "Boss's orders" False False (&iErrors) to bResult
+        Get psScript of ho to sScript
+        Send Assert (sScript contains "('DatabaseName', 'Boss''s orders')") ("The line of the script:" * Mid(sScript, 60, Pos("('DatabaseName'", sScript)))
+    End_Procedure
+
+    // ----- SqlUtilGUIDTempTableName: the limits -----
+
+    // A name of iLimit characters in all is whole; with one character more in the root name the last one is cut.
+    Procedure _AssertTempNameLimit String sDriverID Integer iDbType Integer iLimit String sDatabase
+        String sRoot sResult
+        Integer iGUID
+        Send _SetDriver sDriverID iDbType
+        Move (Length(RandomHexUUID())) to iGUID
+        Move (Repeat("T", (iLimit - 1 - iGUID))) to sRoot
+        Get SqlUtilGUIDTempTableName of ghoDbUpdateFunctionLibrary sRoot to sResult
+        Send AssertIAreEqual iLimit (Length(sResult)) (sDatabase + ": the longest name is whole.")
+        Send AssertSAreEqual (sRoot + "_") (Left(sResult, (Length(sRoot) + 1))) (sDatabase + ": the root name and an underscore.")
+        Move (sRoot + "T") to sRoot
+        Get SqlUtilGUIDTempTableName of ghoDbUpdateFunctionLibrary sRoot to sResult
+        Send AssertIAreEqual iLimit (Length(sResult)) (sDatabase + ": one character more is cut.")
+        Send AssertSAreEqual (sRoot + "_") (Left(sResult, (Length(sRoot) + 1))) (sDatabase + ": it is cut at the end, the root name is whole.")
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_SqlUtilGUIDTempTableName_At_The_Limit_Of_MSSQL_And_One_Past_It
+        Send _AssertTempNameLimit MSSQLDRV_ID EN_DbTypeMSSQL 128 "MS SQL"
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_SqlUtilGUIDTempTableName_At_The_Limit_Of_DB2_And_One_Past_It
+        Send _AssertTempNameLimit DB2_DRV_ID EN_DbTypeDB2 128 "DB2"
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_SqlUtilGUIDTempTableName_At_The_Limit_Of_Oracle_And_One_Past_It
+        Send _AssertTempNameLimit ODBC_DRV_ID EN_DbTypeOracle 128 "Oracle"
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_SqlUtilGUIDTempTableName_At_The_Limit_Of_MySQL_And_One_Past_It
+        Send _AssertTempNameLimit ODBC_DRV_ID EN_DbTypeMySQL 64 "MySQL"
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_SqlUtilGUIDTempTableName_At_The_Limit_Of_PostgreSQL_And_One_Past_It
+        Send _AssertTempNameLimit ODBC_DRV_ID EN_DbTypePostgre 64 "PostgreSQL"
+    End_Procedure
+
+    // ----- UtilTableCombineFromAndToArrays: its other ways -----
+
+    // One side of table h: a column Id, an index on it, and a relation to table 900.
+    Function _Side Handle h String sName Boolean bFrom Returns tAPITable
+        tAPITable ApiTable
+        Move h            to ApiTable.hTable
+        Move bFrom        to ApiTable.bFromTable
+        Move (not(bFrom)) to ApiTable.bToTable
+        Move h            to ApiTable.ApiTableInfo.iTableNumber
+        Move sName        to ApiTable.ApiTableInfo.sLogicalName
+        Move 1            to ApiTable.aApiColumns[0].iFieldNumber
+        Move "Id"         to ApiTable.aApiColumns[0].sFieldName
+        Move 1            to ApiTable.aApiIndexes[0].iIndexNumber
+        Move 1            to ApiTable.aApiIndexes[0].IndexSegmentArray[0].iFieldNumber
+        Move h            to ApiTable.aApiRelations[0].hTableFrom
+        Move 1            to ApiTable.aApiRelations[0].iColumnFrom
+        Move 900          to ApiTable.aApiRelations[0].hTableTo
+        Move 1            to ApiTable.aApiRelations[0].iColumnTo
+        Function_Return ApiTable
+    End_Function
+
+    // Each row as "number:FROM name/TO name", a "|" after it.
+    Function _CombinedRows tAPITableCompare[] aCompare Returns String
+        Integer iRow
+        String sText
+        For iRow from 0 to (SizeOfArray(aCompare) - 1)
+            Move (sText + String(aCompare[iRow].hTable) + ":") to sText
+            Move (sText + If(aCompare[iRow].bExistsFrom, aCompare[iRow].APITableNameInfoCompare.sLogicalNameFrom, "-") + "/") to sText
+            Move (sText + If(aCompare[iRow].bExistsTo, aCompare[iRow].APITableNameInfoCompare.sLogicalNameTo, "-") + "|") to sText
+        Loop
+        Function_Return sText
+    End_Function
+
+    // No table on either side: no row.
+    { Published = True }
+    Procedure Test_UtilTableCombineFromAndToArrays_Without_Tables_Has_No_Row
+        tAPITable[] aFrom aTo
+        tAPITableCompare[] aCompare
+        Get _Side 5 "A" True to aFrom[0]
+        Get UtilTableCombineFromAndToArrays of ghoDbUpdateFunctionLibrary aFrom aTo to aCompare
+        Send AssertIAreEqual 1 (SizeOfArray(aCompare)) "One table, one row."
+        Move (ResizeArray(aFrom, 0)) to aFrom
+        Get UtilTableCombineFromAndToArrays of ghoDbUpdateFunctionLibrary aFrom aTo to aCompare
+        Send AssertIAreEqual 0 (SizeOfArray(aCompare)) "No table, no row."
+    End_Procedure
+
+    // A table on the FROM side only has all it has on that side, and nothing on the other.
+    { Published = True }
+    Procedure Test_UtilTableCombineFromAndToArrays_FROM_Tables_Only
+        tAPITable[] aFrom aTo
+        tAPITableCompare[] aCompare
+        Get _Side 5 "A" True to aFrom[0]
+        Get _Side 7 "B" True to aFrom[1]
+        Get UtilTableCombineFromAndToArrays of ghoDbUpdateFunctionLibrary aFrom aTo to aCompare
+        Send AssertSAreEqual "5:A/-|7:B/-|" (_CombinedRows(Self, aCompare)) "Both rows, on the FROM side."
+        If (SizeOfArray(aCompare) = 2) Begin
+            If (SizeOfArray(aCompare[1].aAPIColumnsCompare) = 1) Begin
+                Send Assert aCompare[1].aAPIColumnsCompare[0].bExistsFrom "The column is in FROM."
+                Send AssertFalse aCompare[1].aAPIColumnsCompare[0].bExistsTo "And not in TO."
+            End
+            Send AssertIAreEqual 1 (SizeOfArray(aCompare[1].aAPIColumnsCompare)) "One column."
+            Send AssertIAreEqual 1 (SizeOfArray(aCompare[1].aAPIIndexesCompare)) "One index."
+            Send AssertIAreEqual 1 (SizeOfArray(aCompare[1].aAPIRelationsCompare)) "One relation."
+        End
+    End_Procedure
+
+    // A table on the TO side only: the other way about.
+    { Published = True }
+    Procedure Test_UtilTableCombineFromAndToArrays_TO_Tables_Only
+        tAPITable[] aFrom aTo
+        tAPITableCompare[] aCompare
+        Get _Side 5 "A" False to aTo[0]
+        Get _Side 7 "B" False to aTo[1]
+        Get UtilTableCombineFromAndToArrays of ghoDbUpdateFunctionLibrary aFrom aTo to aCompare
+        Send AssertSAreEqual "5:-/A|7:-/B|" (_CombinedRows(Self, aCompare)) "Both rows, on the TO side."
+        If (SizeOfArray(aCompare) = 2) Begin
+            Send AssertIAreEqual 1 (SizeOfArray(aCompare[0].aAPIColumnsCompare)) "One column."
+            If (SizeOfArray(aCompare[0].aAPIColumnsCompare) = 1) Begin
+                Send AssertFalse aCompare[0].aAPIColumnsCompare[0].bExistsFrom "The column is not in FROM."
+                Send Assert aCompare[0].aAPIColumnsCompare[0].bExistsTo "It is in TO."
+            End
+        End
+    End_Procedure
+
+    // Tables on both sides and on one, in no order: one row a table, in the order of their numbers, each name on its
+    // own side - after a pair, and with a pair last, too.
+    { Published = True }
+    Procedure Test_UtilTableCombineFromAndToArrays_Pairs_And_Single_Tables_In_The_Order_Of_Their_Numbers
+        tAPITable[] aFrom aTo
+        tAPITableCompare[] aCompare
+        Get _Side 9 "F9" True to aFrom[0]
+        Get _Side 2 "F2" True to aFrom[1]
+        Get _Side 4 "F4" True to aFrom[2]
+        Get _Side 3 "F3" True to aFrom[3]
+        Get _Side 7 "T7" False to aTo[0]
+        Get _Side 9 "T9" False to aTo[1]
+        Get _Side 3 "T3" False to aTo[2]
+        Get _Side 2 "T2" False to aTo[3]
+        Get UtilTableCombineFromAndToArrays of ghoDbUpdateFunctionLibrary aFrom aTo to aCompare
+        Send AssertSAreEqual "2:F2/T2|3:F3/T3|4:F4/-|7:-/T7|9:F9/T9|" (_CombinedRows(Self, aCompare)) "The rows."
+    End_Procedure
+
+    // A pair is combined to the last part: what is the same on both sides is one line, what is on one side a line of
+    // its own.
+    { Published = True }
+    Procedure Test_UtilTableCombineFromAndToArrays_Combines_Columns_Indexes_And_Relations
+        tAPITable[] aFrom aTo
+        tAPITableCompare[] aCompare
+        Get _Side 5 "A" True to aFrom[0]
+        Get _Side 5 "A" False to aTo[0]
+        Move 2      to aTo[0].aApiColumns[1].iFieldNumber
+        Move "Name" to aTo[0].aApiColumns[1].sFieldName
+        Move 2      to aFrom[0].aApiIndexes[1].iIndexNumber
+        Move 5      to aTo[0].aApiRelations[1].hTableFrom
+        Move 2      to aTo[0].aApiRelations[1].iColumnFrom
+        Move 901    to aTo[0].aApiRelations[1].hTableTo
+        Move 1      to aTo[0].aApiRelations[1].iColumnTo
+        Get UtilTableCombineFromAndToArrays of ghoDbUpdateFunctionLibrary aFrom aTo to aCompare
+        Send AssertIAreEqual 1 (SizeOfArray(aCompare)) "One row."
+        If (SizeOfArray(aCompare) = 1) Begin
+            Send AssertIAreEqual 2 (SizeOfArray(aCompare[0].aAPIColumnsCompare)) "Id of both, and Name."
+            If (SizeOfArray(aCompare[0].aAPIColumnsCompare) = 2) Begin
+                Send Assert (aCompare[0].aAPIColumnsCompare[0].bExistsFrom and aCompare[0].aAPIColumnsCompare[0].bExistsTo) "Id is on both sides."
+                Send AssertFalse aCompare[0].aAPIColumnsCompare[1].bExistsFrom "Name is not in FROM."
+                Send AssertSAreEqual "Name" aCompare[0].aAPIColumnsCompare[1].sFieldNameTo "It is in TO."
+            End
+            Send AssertIAreEqual 2 (SizeOfArray(aCompare[0].aAPIIndexesCompare)) "Index 1 of both, and index 2."
+            If (SizeOfArray(aCompare[0].aAPIIndexesCompare) = 2) Begin
+                Send Assert aCompare[0].aAPIIndexesCompare[1].bExistsFrom "Index 2 is in FROM."
+                Send AssertFalse aCompare[0].aAPIIndexesCompare[1].bExistsTo "And not in TO."
+            End
+            Send AssertIAreEqual 2 (SizeOfArray(aCompare[0].aAPIRelationsCompare)) "The relation of both, and the one of TO."
+        End
+    End_Procedure
+
+    // An item without a table number - the structure of a run that was cancelled - is no row, and moves no other.
+    { Published = True }
+    Procedure Test_UtilTableCombineFromAndToArrays_An_Item_Without_A_Table_Number_Is_No_Row
+        tAPITable[] aFrom aTo
+        tAPITableCompare[] aCompare
+        Move True to aFrom[0].bFromTable
+        Move True to aFrom[0].bError
+        Get _Side 5 "A" True to aFrom[1]
+        Get _Side 5 "B" False to aTo[0]
+        Get UtilTableCombineFromAndToArrays of ghoDbUpdateFunctionLibrary aFrom aTo to aCompare
+        Send AssertSAreEqual "5:A/B|" (_CombinedRows(Self, aCompare)) "Table 5 only."
+    End_Procedure
+
+    // A table that did not open on the FROM side is marked there; what it has in TO is still in the row.
+    { Published = True }
+    Procedure Test_UtilTableCombineFromAndToArrays_A_FROM_Table_That_Did_Not_Open_Is_Marked
+        tAPITable[] aFrom aTo
+        tAPITable NoTable
+        tAPITableCompare[] aCompare
+        Get _Side 5 "A" True to aFrom[0]
+        Move True to aFrom[0].bError
+        Move NoTable.aApiColumns to aFrom[0].aApiColumns
+        Get _Side 5 "A" False to aTo[0]
+        Get UtilTableCombineFromAndToArrays of ghoDbUpdateFunctionLibrary aFrom aTo to aCompare
+        Send AssertIAreEqual 1 (SizeOfArray(aCompare)) "One row."
+        If (SizeOfArray(aCompare) = 1) Begin
+            Send Assert aCompare[0].bOpenErrorFrom "FROM did not open."
+            Send AssertFalse aCompare[0].bOpenErrorTo "TO opened."
+            Send AssertFalse aCompare[0].bError "The row itself has no error."
+            Send AssertIAreEqual 1 (SizeOfArray(aCompare[0].aAPIColumnsCompare)) "The column of TO."
+        End
     End_Procedure
 
 End_Object
@@ -10305,6 +11430,427 @@ Object oDbUpdateFunctionLibrary_MoreTests2 is a cTestFixture
         Send Assert (_CaughtText(Self) contains "Unsupported DriverID") ("The error says why." + _CaughtText(Self))
     End_Procedure
 
+    // ----- UtilTableCorrectBogusDateValues: its other ways -----
+
+    // Stands in for the status panel: the user cancels as soon as the panel is asked.
+    Object oCancelledPanel is a cObject
+        Property Boolean pbCancelled True
+        Property Integer piAsked 0
+        Property String Action_Text ""
+        Property String Message_Text ""
+        Property String TableName_Text ""
+        Function Check_StatusPanel Returns Boolean
+            Set piAsked to (piAsked(Self) + 1)
+            Function_Return (pbCancelled(Self))
+        End_Function
+    End_Object
+
+    // iRecords records, Id 1 and up, each with DateOne 0 and DateTwo in 1700.
+    Procedure _AddOldDates Handle h Integer iRecords
+        Integer iRecord
+        Date dOld
+        Move (DateSet(1700, 6, 15)) to dOld
+        Open h
+        Lock
+            For iRecord from 1 to iRecords
+                Clear h
+                Set_Field_Value h 1 to iRecord
+                Set_Field_Value h 3 to dOld
+                SaveRecord h
+            Loop
+        Unlock
+        Close h
+    End_Procedure
+
+    // The number of records whose DateTwo is in iYear.
+    Function _RecordsInYear Handle h Integer iYear Returns Integer
+        Integer iFound
+        Date dTwo
+        Move 0 to iFound
+        Open h
+        Clear h
+        Repeat
+            Vfind h 1 GT
+            If (Found) Begin
+                Get_Field_Value h 3 to dTwo
+                If (DateGetYear(dTwo) = iYear) Begin
+                    Increment iFound
+                End
+            End
+        Until (not(Found))
+        Close h
+        Function_Return iFound
+    End_Function
+
+    // 1753-01-01 is the first good date: it stays, and the day before it does not.
+    { Published = True }
+    Procedure Test_UtilTableCorrectBogusDateValues_The_Lowest_Date_Itself_Is_Good
+        Handle h
+        Integer[] aDateFields
+        Boolean bResult
+        Integer iErrors
+
+        Get _MakeTable "DUFBD4" DF_DATE to h
+        Send _AddDates h 1 (DateSet(1753, 1, 1)) (DateSet(1752, 12, 31))
+        Send _AddDates h 2 (DateSet(1753, 1, 2)) (DateSet(1753, 1, 2))
+        Move 2 to aDateFields[0]
+        Move 3 to aDateFields[1]
+        Send _BeginCatch
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary h aDateFields False False to bResult
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Send Assert bResult "Done: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "1753-1-1|1753-1-1" (_DatesOf(Self, h, 1)) "The day before becomes the lowest date."
+        Send AssertSAreEqual "1753-1-2|1753-1-2" (_DatesOf(Self, h, 2)) "The day after stays."
+    End_Procedure
+
+    // No columns named, or no records: nothing to do, True.
+    { Published = True }
+    Procedure Test_UtilTableCorrectBogusDateValues_Without_Columns_Or_Records_Is_True
+        Handle h
+        Integer[] aDateFields
+        Boolean bNoColumns bNoRecords
+        Integer iErrors
+
+        Get _MakeTable "DUFBD5" DF_DATE to h
+        Move 3 to aDateFields[0]
+        Send _BeginCatch
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary h aDateFields True False to bNoRecords
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Send Assert bNoRecords "No records: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+
+        Send _AddDates h 1 0 (DateSet(1700, 6, 15))
+        Move (ResizeArray(aDateFields, 0)) to aDateFields
+        Send _BeginCatch
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary h aDateFields True False to bNoColumns
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Send Assert bNoColumns "No columns: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "0|1700-6-15" (_DatesOf(Self, h, 1)) "The record stays."
+    End_Procedure
+
+    // A data file that is there but is no table: it does not open, and the answer is False.
+    // The program's date format, changed for the work, is put back - then, and after a table that was done.
+    { Published = True }
+    Procedure Test_UtilTableCorrectBogusDateValues_A_Table_That_Does_Not_Open_Is_False
+        Handle hBroken hGood
+        Integer[] aDateFields
+        String[] asTables
+        Boolean bBroken bGood
+        Integer iErrors iCh iOldFormat iAfterBroken iAfterGood
+
+        Get _MakeTable "DUFBD6" DF_DATE to hGood
+        Get _FreeSlot to hBroken
+        Set_Attribute DF_FILE_ROOT_NAME    of hBroken to "DUFBD7"
+        Set_Attribute DF_FILE_LOGICAL_NAME of hBroken to "DUFBD7"
+        Set_Attribute DF_FILE_DISPLAY_NAME of hBroken to "DUFBD7"
+        Get pasTables to asTables
+        Move "DUFBD7" to asTables[SizeOfArray(asTables)]
+        Set pasTables to asTables
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh (psFolder(Self) + "\DUFBD7.dat")
+            Writeln channel iCh "no table"
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+
+        Move 3 to aDateFields[0]
+        Get_Attribute DF_DATE_FORMAT to iOldFormat
+        Set_Attribute DF_DATE_FORMAT to DF_DATE_MILITARY
+        Send _BeginCatch
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary hBroken aDateFields False False to bBroken
+        Get_Attribute DF_DATE_FORMAT to iAfterBroken
+        Get _EndCatch to iErrors
+        Set_Attribute DF_DATE_FORMAT to DF_DATE_MILITARY
+        Send _BeginCatch
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary hGood aDateFields False False to bGood
+        Get_Attribute DF_DATE_FORMAT to iAfterGood
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Set_Attribute DF_DATE_FORMAT to iOldFormat
+        Send AssertFalse bBroken "Not opened: False."
+        Send AssertIAreEqual DF_DATE_MILITARY iAfterBroken "The date format is put back."
+        Send Assert bGood "The other table is done."
+        Send AssertIAreEqual DF_DATE_MILITARY iAfterGood "The date format is put back there too."
+    End_Procedure
+
+    // A record that cannot be saved - its new date is in a unique index already - is told as an error, and the answer
+    // is False. The records after it are done all the same.
+    { Published = True }
+    Procedure Test_UtilTableCorrectBogusDateValues_A_Save_That_Fails_Is_False
+        Handle h
+        Integer[] aDateFields
+        Boolean bResult bIndex
+        Integer iErrors
+
+        Get _MakeTable "DUFBD8" DF_DATE to h
+        Send _BeginCatch
+        Get ApiIndexCreate of ghoDbUpdateFunctionLibrary h 2 1 2 to bIndex
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Send Assert bIndex ("A unique index on DateOne." + _CaughtText(Self))
+        Send _AddDates h 1 (DateSet(1700, 1, 1)) 0
+        Send _AddDates h 2 (DateSet(1701, 1, 1)) 0
+        Send _AddDates h 3 (DateSet(2020, 5, 4)) (DateSet(1700, 1, 1))
+        Move 2 to aDateFields[0]
+        Move 3 to aDateFields[1]
+        Send _BeginCatch
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary h aDateFields False False to bResult
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Send AssertFalse bResult "One was not saved: False."
+        Send AssertIAreEqual 1 iErrors ("One error." + _CaughtText(Self))
+        Send AssertSAreEqual "1753-1-1|0" (_DatesOf(Self, h, 1)) "The first is changed."
+        Send AssertSAreEqual "1701-1-1|0" (_DatesOf(Self, h, 2)) "The second would have the same date: it stays."
+        Send AssertSAreEqual "2020-5-4|1753-1-1" (_DatesOf(Self, h, 3)) "The third is changed."
+    End_Procedure
+
+    // The panel is asked every 100 records. The user cancels: no more records are changed, and the answer is False.
+    { Published = True }
+    Procedure Test_UtilTableCorrectBogusDateValues_Cancelled_After_A_Hundred_Records_Is_False
+        Handle h hoPanel
+        Integer[] aDateFields
+        Boolean bResult
+        Integer iErrors
+
+        Get _MakeTable "DUFBD9" DF_DATE to h
+        Send _AddOldDates h 101
+        Move 3 to aDateFields[0]
+        Move ghoStatusPanel to hoPanel
+        Set pbCancelled of oCancelledPanel to True
+        Set piAsked     of oCancelledPanel to 0
+        Move (oCancelledPanel(Self)) to ghoStatusPanel
+        Send _BeginCatch
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary h aDateFields False False to bResult
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Move hoPanel to ghoStatusPanel
+        Send AssertFalse bResult "Cancelled: False."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertIAreEqual 1 (piAsked(oCancelledPanel(Self))) "The panel was asked once."
+        Send AssertIAreEqual 100 (_RecordsInYear(Self, h, 1753)) "A hundred records are changed."
+        Send AssertIAreEqual 1 (_RecordsInYear(Self, h, 1700)) "The last one is not."
+    End_Procedure
+
+    // Not cancelled: the records after the hundredth are done too.
+    { Published = True }
+    Procedure Test_UtilTableCorrectBogusDateValues_Goes_On_After_A_Hundred_Records
+        Handle h hoPanel
+        Integer[] aDateFields
+        Boolean bResult
+        Integer iErrors
+
+        Get _MakeTable "DUFBD10" DF_DATE to h
+        Send _AddOldDates h 101
+        Move 3 to aDateFields[0]
+        Move ghoStatusPanel to hoPanel
+        Set pbCancelled of oCancelledPanel to False
+        Set piAsked     of oCancelledPanel to 0
+        Move (oCancelledPanel(Self)) to ghoStatusPanel
+        Send _BeginCatch
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary h aDateFields False False to bResult
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Move hoPanel to ghoStatusPanel
+        Send Assert bResult "Done: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertIAreEqual 1 (piAsked(oCancelledPanel(Self))) "The panel was asked once."
+        Send AssertIAreEqual 101 (_RecordsInYear(Self, h, 1753)) "All are changed."
+    End_Procedure
+
+    // Asked to, it sets the table's indexes back to online when it is done.
+    { Published = True }
+    Procedure Test_UtilTableCorrectBogusDateValues_Sets_The_Indexes_Online_When_Asked
+        Handle h
+        Integer[] aDateFields
+        Boolean bResult
+        Integer iErrors iTypeBefore iTypeKept iTypeAfter
+
+        Get _MakeTable "DUFBD11" DF_DATE to h
+        Send _AddDates h 1 0 (DateSet(1700, 6, 15))
+        Move 3 to aDateFields[0]
+        Send _BeginCatch
+        Send SetAllIndexesToBatch of ghoDbUpdateFunctionLibrary h True
+        Close DF_ALL
+        Open h
+        Get_Attribute DF_INDEX_TYPE of h 1 to iTypeBefore
+        Close DF_ALL
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary h aDateFields False False to bResult
+        Close DF_ALL
+        Open h
+        Get_Attribute DF_INDEX_TYPE of h 1 to iTypeKept
+        Close DF_ALL
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary h aDateFields False True to bResult
+        Close DF_ALL
+        Open h
+        Get_Attribute DF_INDEX_TYPE of h 1 to iTypeAfter
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Send Assert bResult "Done: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertIAreEqual DF_INDEX_TYPE_BATCH iTypeBefore "A batch index first."
+        Send AssertIAreEqual DF_INDEX_TYPE_BATCH iTypeKept "Not asked: it stays one."
+        Send AssertIAreEqual DF_INDEX_TYPE_ONLINE iTypeAfter "Asked: online."
+    End_Procedure
+
+    // ----- SqlUtilEnumerateServers: its other ways -----
+
+    // Stands in for the handler of the MS SQL driver: pasNetwork is what it finds on the network, pasLocal on this
+    // computer. psAsked has the calls.
+    Object oServersMSSQL is a cObject
+        Property String[] pasNetwork
+        Property String[] pasLocal
+        Property String[] pasFound
+        Property String   psAsked ""
+        Function EnumerateServersNetworkOrLocal Integer iNetwork Returns Integer
+            String[] asFound
+            Set psAsked to (psAsked(Self) + String(iNetwork) + "|")
+            If (iNetwork = 1) Begin
+                Get pasNetwork to asFound
+            End
+            Else Begin
+                Get pasLocal to asFound
+            End
+            Set pasFound to asFound
+            Function_Return (SizeOfArray(asFound))
+        End_Function
+        Function String_Value Integer iItem Returns String
+            String[] asFound
+            Get pasFound to asFound
+            Function_Return asFound[iItem]
+        End_Function
+    End_Object
+
+    // Stands in for the handler of the DB2 and of the ODBC driver: one data source for each call and "" after the
+    // last. It has none before its list is made: SeedDataSources for DB2, Set DataSourceType for ODBC.
+    Object oServersDSN is a cObject
+        Property String[] pasSources
+        Property Integer  piNext -1
+        Property String   psAsked ""
+        Procedure SeedDataSources
+            Set piNext to 0
+            Set psAsked to (psAsked(Self) + "seed|")
+        End_Procedure
+        Procedure Set DataSourceType Integer iType
+            Set piNext to 0
+            Set psAsked to (psAsked(Self) + "type" * String(iType) + "|")
+        End_Procedure
+        Function DataSources Returns String
+            String[] asSources
+            Integer iNext
+            Get pasSources to asSources
+            Get piNext to iNext
+            If (iNext < 0 or iNext >= SizeOfArray(asSources)) Begin
+                Function_Return ""
+            End
+            Set piNext to (iNext + 1)
+            Function_Return asSources[iNext]
+        End_Function
+    End_Object
+
+    // The servers found for a driver, a "|" after each, with the stand-ins in the place of the library's handlers.
+    // iType -1: the type of data source is left out of the call.
+    Function _ServersOf String sDriverID Integer iType Returns String
+        Handle hoMSSQL hoDB2 hoODBC
+        String[] asServers
+        String sResult
+        Integer iServer iErrors
+
+        Get phoMSSQLHandler   of ghoDbUpdateFunctionLibrary to hoMSSQL
+        Get phoDB2SQLHandler  of ghoDbUpdateFunctionLibrary to hoDB2
+        Get phoODBCSQLHandler of ghoDbUpdateFunctionLibrary to hoODBC
+        Set phoMSSQLHandler   of ghoDbUpdateFunctionLibrary to (oServersMSSQL(Self))
+        Set phoDB2SQLHandler  of ghoDbUpdateFunctionLibrary to (oServersDSN(Self))
+        Set phoODBCSQLHandler of ghoDbUpdateFunctionLibrary to (oServersDSN(Self))
+        Set psAsked of oServersMSSQL to ""
+        Set psAsked of oServersDSN   to ""
+        Set piNext  of oServersDSN   to -1
+        Send _BeginCatch
+        If (iType = -1) Begin
+            Get SqlUtilEnumerateServers of ghoDbUpdateFunctionLibrary sDriverID to asServers
+        End
+        Else Begin
+            Get SqlUtilEnumerateServers of ghoDbUpdateFunctionLibrary sDriverID iType to asServers
+        End
+        Get _EndCatch to iErrors
+        Set phoMSSQLHandler   of ghoDbUpdateFunctionLibrary to hoMSSQL
+        Set phoDB2SQLHandler  of ghoDbUpdateFunctionLibrary to hoDB2
+        Set phoODBCSQLHandler of ghoDbUpdateFunctionLibrary to hoODBC
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        For iServer from 0 to (SizeOfArray(asServers) - 1)
+            Move (sResult + asServers[iServer] + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // MS SQL: the servers of the network, without the blanks around their names. This computer is not asked on its own.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateServers_MSSQL_Lists_The_Servers_Of_The_Network
+        String[] asNetwork asLocal
+        Move " SERVER1 "     to asNetwork[0]
+        Move "SERVER2\SQL  " to asNetwork[1]
+        Move "THISPC"        to asLocal[0]
+        Set pasNetwork of oServersMSSQL to asNetwork
+        Set pasLocal   of oServersMSSQL to asLocal
+        Send AssertSAreEqual "SERVER1|SERVER2\SQL|" (_ServersOf(Self, MSSQLDRV_ID, 0)) "The two servers."
+        Send AssertSAreEqual "1|" (psAsked(oServersMSSQL(Self))) "Only the network is asked."
+    End_Procedure
+
+    // No server on the network: those of this computer are asked for.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateServers_MSSQL_Without_A_Network_Asks_This_Computer
+        String[] asNetwork asLocal
+        Move "THISPC\SQL" to asLocal[0]
+        Set pasNetwork of oServersMSSQL to asNetwork
+        Set pasLocal   of oServersMSSQL to asLocal
+        Send AssertSAreEqual "THISPC\SQL|" (_ServersOf(Self, MSSQLDRV_ID, 0)) "The server of this computer."
+        Send AssertSAreEqual "1|0|" (psAsked(oServersMSSQL(Self))) "The network first, then this computer."
+    End_Procedure
+
+    // No server at all: an empty list, no error - the program shows its hint for that.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateServers_MSSQL_No_Server_Is_An_Empty_List
+        String[] asNone
+        Set pasNetwork of oServersMSSQL to asNone
+        Set pasLocal   of oServersMSSQL to asNone
+        Send AssertSAreEqual "" (_ServersOf(Self, MSSQLDRV_ID, 0)) "None."
+        Send AssertSAreEqual "1|0|" (psAsked(oServersMSSQL(Self))) "Both were asked."
+    End_Procedure
+
+    // DB2: the data sources, once the list is made; the comma before a description goes. The "" at the end is none.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateServers_DB2_Lists_The_Data_Sources
+        String[] asSources
+        Move "SAMPLE, Test data" to asSources[0]
+        Move "STOCK"             to asSources[1]
+        Set pasSources of oServersDSN to asSources
+        Send AssertSAreEqual "SAMPLE Test data|STOCK|" (_ServersOf(Self, DB2_DRV_ID, 0)) "The two data sources."
+        Send AssertSAreEqual "seed|" (psAsked(oServersDSN(Self))) "The list is made once."
+    End_Procedure
+
+    // ODBC: the data sources of the type asked for; a comma gets a blank after it.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateServers_ODBC_Lists_The_Type_Asked_For
+        String[] asSources
+        Move "Shop,PostgreSQL" to asSources[0]
+        Move "Stock"           to asSources[1]
+        Set pasSources of oServersDSN to asSources
+        Send AssertSAreEqual "Shop, PostgreSQL|Stock|" (_ServersOf(Self, ODBC_DRV_ID, 2)) "The two data sources."
+        Send AssertSAreEqual "type 2|" (psAsked(oServersDSN(Self))) "The type of the call."
+    End_Procedure
+
+    // The type of data source may be left out: 0. No data source: an empty list.
+    { Published = True }
+    Procedure Test_SqlUtilEnumerateServers_ODBC_Without_A_Type_Asks_For_Type_0
+        String[] asNone
+        Set pasSources of oServersDSN to asNone
+        Send AssertSAreEqual "" (_ServersOf(Self, ODBC_DRV_ID, -1)) "None."
+        Send AssertSAreEqual "type 0|" (psAsked(oServersDSN(Self))) "Type 0."
+    End_Procedure
+
 End_Object
 
 // A library whose server is the test's: what is on it, whether the login and the .int file work, and the calls that
@@ -12076,6 +13622,96 @@ Object oDbUpdateFunctionLibrary_MoreTests is a cTestFixture
         Send AssertFalse bFoundLogin "A failed login: Found is False."
         Send AssertFalse bErr "Err is clear."
         Send Assert bResult "The answer is still that the table is open."
+    End_Procedure
+
+    // *** ApiTableCopyData: its other ways ***
+
+    // The error file of a copy before is erased when the copy goes well, and kept when it does not.
+    { Published = True }
+    Procedure Test_ApiTableCopyData_Erases_The_Error_File_Of_A_Copy_Before
+        Handle hFrom hTo hoWorkspace
+        Boolean bGood bBad bThereAfterGood bThereAfterBad
+        Integer iErrors iCh
+        String sHome sTestHome sFile
+
+        Get MakeTable "DUFMT80" 1 to hFrom
+        Get MakeTable "DUFMT81" 0 to hTo
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psHome of hoWorkspace to sHome
+        // The home folder is the test's for the copy, written as the program's is.
+        Move (psFolder(Self) + If(Right(sHome, 1) = "\", "\", "")) to sTestHome
+        Move (psFolder(Self) + "\DUFMT81.err") to sFile
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh sFile
+        Writeln channel iCh "an error of the copy before"
+        Close_Output channel iCh
+
+        Set psHome of hoWorkspace to sTestHome
+        Open hFrom
+        Send BeginCatch
+        Get ApiTableCopyData of ghoDbUpdateFunctionLibrary hFrom "DUFMT81" "DUFMT81" DATAFLEX_ID to bGood
+        Close DF_ALL
+        Get EndCatch to iErrors
+        Move (vFilePathExists(sFile) <> 0) to bThereAfterGood
+
+        // The record is there now: a second copy fails.
+        Direct_Output channel iCh sFile
+        Writeln channel iCh "an error of the copy before"
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+        Open hFrom
+        Send BeginCatch
+        Get ApiTableCopyData of ghoDbUpdateFunctionLibrary hFrom "DUFMT81" "DUFMT81" DATAFLEX_ID to bBad
+        Close DF_ALL
+        Get EndCatch to iErrors
+        Move (vFilePathExists(sFile) <> 0) to bThereAfterBad
+        Set psHome of hoWorkspace to sHome
+        EraseFile sFile
+        Send Assert bGood "The first copy: True."
+        Send AssertFalse bThereAfterGood "The file is erased."
+        Send AssertFalse bBad "The second copy: False."
+        Send Assert bThereAfterBad "The file is kept."
+    End_Procedure
+
+    // A record that is in the new table already: the copy is an error, and the answer is False.
+    { Published = True }
+    Procedure Test_ApiTableCopyData_A_Record_That_Is_There_Already_Answers_False
+        Handle hFrom hTo
+        Boolean bResult
+        Integer iErrors
+
+        Get MakeTable "DUFMT82" 2 to hFrom
+        Get MakeTable "DUFMT83" 1 to hTo
+        Open hFrom
+        Send BeginCatch
+        Get ApiTableCopyData of ghoDbUpdateFunctionLibrary hFrom "DUFMT83" "DUFMT83" DATAFLEX_ID to bResult
+        Close DF_ALL
+        Get EndCatch to iErrors
+        Send AssertFalse bResult "A double record: False."
+        Send Assert (iErrors > 0) "An error tells it."
+        Send Assert (Pos("1:Name1:C1|", TableContents(Self, hTo)) = 1) "The record that was there stays."
+    End_Procedure
+
+    // A table without records is copied too, and a program without a status panel gets no error for that.
+    { Published = True }
+    Procedure Test_ApiTableCopyData_Without_Records_And_Without_A_Status_Panel
+        Handle hFrom hTo hoPanel
+        Boolean bResult
+        Integer iErrors
+
+        Get MakeTable "DUFMT84" 0 to hFrom
+        Get MakeTable "DUFMT85" 0 to hTo
+        Open hFrom
+        Move ghoStatusPanel to hoPanel
+        Move 0 to ghoStatusPanel
+        Send BeginCatch
+        Get ApiTableCopyData of ghoDbUpdateFunctionLibrary hFrom "DUFMT85" "DUFMT85" DATAFLEX_ID to bResult
+        Close DF_ALL
+        Get EndCatch to iErrors
+        Move hoPanel to ghoStatusPanel
+        Send Assert bResult "The copy: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+        Send AssertSAreEqual "" (TableContents(Self, hTo)) "No records."
     End_Procedure
 
 End_Object

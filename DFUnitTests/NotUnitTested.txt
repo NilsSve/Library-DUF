@@ -13,3 +13,7 @@ Activate // of the Status_Panel object in ProcessStatusPanel.pkg: it does nothin
 DUFFinishPlan // the end of a plan-only run: its last line is the global DUFEndProgram, which ends the program at once (TerminateProcess); a global method cannot be taken over by a stand-in (error 4390)
 ShowErrorLog // it opens the log file in Windows' editor or psEditorProgram (Runprogram), and shows an Info_Box when there is no log file: there is no third way through it
 Mouse_Click // of cDUFRichEdit: all it does is start Explorer on the file named in the line clicked (vShellExecute, a global method no stand-in can take over); in every other case it does nothing a test could see
+EnableCancelButton // ProcessStatusPanel.pkg declares the Status_Panel object, and the test program has that object from RDCStatusPanel.pkg already; the method is in no class a test could make.
+Reset_StatusPanel // ProcessStatusPanel.pkg declares the Status_Panel object, and the test program has that object from RDCStatusPanel.pkg already; the method is in no class a test could make.
+Progress_Bar_Visible_State // ProcessStatusPanel.pkg declares the Status_Panel object, and the test program has that object from RDCStatusPanel.pkg already; the method is in no class a test could make.
+Progress_Bar_Overall_Visible_State // ProcessStatusPanel.pkg declares the Status_Panel object, and the test program has that object from RDCStatusPanel.pkg already; the method is in no class a test could make.

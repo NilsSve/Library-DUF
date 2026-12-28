@@ -10,6 +10,7 @@
 Use DFUnit\Fixturing\Fixture.pkg
 Use vWin32fh.pkg
 Use cSQLConnectionIniFile.pkg
+Use cSQLConnectionHandler.pkg
 Use seq_chnl.pkg
 
 Object oSQLConnectionIniFile_Tests is a cTestFixture
@@ -324,6 +325,258 @@ Object oSQLConnectionIniFile_MoreTests4 is a cTestFixture
         Send AssertSAreEqual "Shop.ini" (psFileName(ho)) "No folder yet: the name alone."
         Set psIniFilePath of ho to "C:\WS\Programs"
         Send AssertSAreEqual "C:\WS\Programs\Shop.ini" (psFileName(ho)) "In the folder."
+    End_Procedure
+
+End_Object
+
+// The real connection handler, but it reads no settings when it is made: no ini file, and no login.
+Class cDUFIniFileConnectionHandler is a cSQLConnectionHandler
+    Function SetupSQLConnection Boolean bReadDFConnSettings Boolean bReadSQLConnections Returns tSQLConnection
+        tSQLConnection SQLConnection
+        Function_Return SQLConnection
+    End_Function
+End_Class
+
+Object oSQLConnectionIniFile_ReadTests is a cTestFixture
+    Set psTestFixtureName to "cSQLConnectionIniFile - the connections read from the lines of a file"
+
+    Property String psFolder ""
+    Property Handle phoSubject 0
+    Property Handle phoHandler 0
+
+    // Stands in for the program's error object: it keeps the errors, "number|text" each.
+    Object oErrors is a cObject
+        Property String psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set psErrors to (psErrors(Self) + String(iErr) + "|" + sMsg)
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    Procedure Setup
+        Handle ho hoOldHandler
+        String sTemp sFolder
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFReadIniTest" + String(Random(899999) + 100000)) to sFolder
+        Make_Directory sFolder
+        Set psFolder to sFolder
+        // The ini file object of a connection handler, as every program reads it: it asks the handler for the database
+        // type of a driver. The handler makes itself the program's: that one is put back at once.
+        Move ghoSQLConnectionHandler to hoOldHandler
+        Get Create (RefClass(cDUFIniFileConnectionHandler)) to ho
+        Move hoOldHandler to ghoSQLConnectionHandler
+        Set phoHandler to ho
+        Get phoSQLConnectionIniFile of ho to ho
+        Set psIniFilePath of ho to sFolder
+        Set psHashString  of ho to "KeyOfTheReadTest-0123456789-abcdefghij"
+        Set phoSubject to ho
+        Move False to Err
+    End_Procedure
+
+    Procedure TearDown
+        String sFolder
+        Integer iVoid
+
+        If (phoHandler(Self) <> 0) Begin
+            Send Destroy of (phoHandler(Self))
+        End
+        Set phoHandler to 0
+        Set phoSubject to 0
+        Get psFolder to sFolder
+        If (sFolder <> "" and (Uppercase(sFolder) contains "DUFREADINITEST")) Begin
+            Move (vDeleteFile(sFolder + "\" + CS_SQLIniFileName)) to iVoid
+            If (vFilePathExists(sFolder + "\" + CS_SQLDFConnIdFileName)) Begin
+                Move (vDeleteFile(sFolder + "\" + CS_SQLDFConnIdFileName)) to iVoid
+            End
+            Move (vRemoveDirectory(sFolder)) to iVoid
+        End
+        Set psFolder to ""
+        Move False to Err
+    End_Procedure
+
+    // Writes the ini file, sLines with a "|" between the lines, and answers the connections read from it.
+    Function _Read String sLines Returns tSQLConnection[]
+        tSQLConnection[] aConnections
+        String[] asLines
+        Integer iCh iLine
+        String sFile
+
+        Get psIniFileName of (phoSubject(Self)) to sFile
+        Move (StrSplitToArray(sLines, "|")) to asLines
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh (psFolder(Self) + "\" + sFile)
+        For iLine from 0 to (SizeOfArray(asLines) - 1)
+            Writeln channel iCh asLines[iLine]
+        Loop
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+        Get ReadIniFileConnections of (phoSubject(Self)) to aConnections
+        Function_Return aConnections
+    End_Function
+
+    // The first connection of the file; an empty one, and a failed assert, when there is not exactly one.
+    Function _ReadOne String sLines Returns tSQLConnection
+        tSQLConnection[] aConnections
+        tSQLConnection SQLConnection
+        Get _Read sLines to aConnections
+        Send AssertIAreEqual 1 (SizeOfArray(aConnections)) "One connection is read."
+        If (SizeOfArray(aConnections) > 0) Begin
+            Move aConnections[0] to SQLConnection
+        End
+        Function_Return SQLConnection
+    End_Function
+
+    // Every setting of the file is in the connection.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_Reads_Every_Setting
+        tSQLConnection C
+        Get _ReadOne "[Connection1]|Id=Shop|Driver=DB2_DRV|Connection=DSN=SHOPDSN|UID=Anna|DbType=7|Schema=SCH|Base Table Space=TSB|Long Table Space=TSL|Index Table Space=TSI|Silent Login=Yes" to C
+        Send AssertSAreEqual "Shop" C.sConnectionID "The ID."
+        Send AssertSAreEqual DB2_DRV_ID C.sDriverID "The driver."
+        Send AssertSAreEqual "SHOPDSN" C.sServer "The data source."
+        Send AssertSAreEqual "Anna" C.sUserID "The user."
+        Send AssertIAreEqual 7 C.iDbType "The database type of the file, not that of the driver."
+        Send AssertSAreEqual "SCH" C.sSchema "The schema."
+        Send AssertSAreEqual "TSB" C.sBaseTableSpace "The base table space."
+        Send AssertSAreEqual "TSL" C.sLongTableSpace "The long table space."
+        Send AssertSAreEqual "TSI" C.sIndexTableSpace "The index table space."
+        Send Assert C.bSilentLogin "A silent login."
+        Send AssertFalse C.bTrusted "No Windows login."
+        Send AssertFalse C.bDAWConnection "It is DUF's own file."
+        Send Assert (C.sConnectionString contains "SHOPDSN") ("The connection string is made:" * C.sConnectionString)
+        Send Assert (C.sConnectionString contains "Anna") ("With the user:" * C.sConnectionString)
+    End_Procedure
+
+    // A file with nothing but the ID and the driver: the defaults. It is enabled, and the type comes from the driver.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_What_Is_Left_Out_Has_Its_Default
+        tSQLConnection C
+        Get _ReadOne "[Connection1]|Id=Shop|Driver=DB2_DRV" to C
+        Send Assert C.bEnabled "Enabled."
+        Send AssertIAreEqual EN_DbTypeDB2 C.iDbType "The database type of the driver."
+        Send AssertSAreEqual "" C.sServer "No server."
+        Send AssertSAreEqual "" C.sPassword "No password."
+        Send AssertFalse C.bSilentLogin "No silent login."
+        Send AssertFalse C.bTrusted "No Windows login."
+    End_Procedure
+
+    // Disabled=yes in any letters is off; No is on.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_Disabled_Yes_And_No
+        tSQLConnection[] aConnections
+        Get _Read "[Connection1]|Id=A|Driver=DB2_DRV|Disabled=yes|[Connection2]|Id=B|Driver=DB2_DRV|Disabled=No" to aConnections
+        Send AssertIAreEqual 2 (SizeOfArray(aConnections)) "Two connections."
+        If (SizeOfArray(aConnections) <> 2) Begin
+            Procedure_Return
+        End
+        Send AssertFalse aConnections[0].bEnabled "yes: off."
+        Send Assert aConnections[1].bEnabled "No: on."
+    End_Procedure
+
+    // The first section must be [Connection1]: a file that starts with 2 has none.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_Without_Connection1_Is_None
+        tSQLConnection[] aConnections
+        Get _Read "[Connection2]|Id=B|Driver=DB2_DRV" to aConnections
+        Send AssertIAreEqual 0 (SizeOfArray(aConnections)) "None."
+    End_Procedure
+
+    // The numbers stop at the first gap: [Connection4] after 2 is not read.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_Stops_At_A_Gap_In_The_Numbers
+        tSQLConnection[] aConnections
+        Get _Read "[Connection1]|Id=A|Driver=DB2_DRV|[Connection2]|Id=B|Driver=DB2_DRV|[Connection4]|Id=D|Driver=DB2_DRV" to aConnections
+        Send AssertIAreEqual 2 (SizeOfArray(aConnections)) "1 and 2."
+        If (SizeOfArray(aConnections) = 2) Begin
+            Send AssertSAreEqual "A" aConnections[0].sConnectionID "The first."
+            Send AssertSAreEqual "B" aConnections[1].sConnectionID "The second."
+        End
+    End_Procedure
+
+    // A section of the old format beside the new ones: an error that says so.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_The_Old_Format_Is_An_Error
+        tSQLConnection[] aConnections
+        Handle hoOldErrorObject
+        Set psErrors of oErrors to ""
+        Move Error_Object_Id to hoOldErrorObject
+        Move (oErrors(Self)) to Error_Object_Id
+        Get _Read "[Connection1]|Id=A|Driver=DB2_DRV|[SQL Connections]|Id=Old" to aConnections
+        Move hoOldErrorObject to Error_Object_Id
+        Move False to Err
+        Send Assert (psErrors(oErrors(Self)) contains "old format") ("The error says so:" * psErrors(oErrors(Self)))
+        Send AssertSAreEqual (String(DFERR_PROGRAM) + "|") (Left(psErrors(oErrors(Self)), Length(DFERR_PROGRAM) + 1)) "An error of the program."
+    End_Procedure
+
+    // A file data source: its name is the server.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_A_File_Data_Source_Is_The_Server
+        tSQLConnection C
+        Get _ReadOne "[Connection1]|Id=Shop|Driver=ODBC_DRV|Connection=FILEDSN=Shop.dsn" to C
+        Send AssertSAreEqual "Shop.dsn" C.sServer "The name of the file."
+    End_Procedure
+
+    // SERVER= comes before a data source, and the database is read.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_The_Server_Comes_Before_A_Data_Source
+        tSQLConnection C
+        Get _ReadOne "[Connection1]|Id=Shop|Driver=MSSQLDRV|Connection=DSN=OTHER;SERVER=.\SQL;DATABASE=Shop Data" to C
+        Send AssertSAreEqual ".\SQL" C.sServer "The server."
+        Send AssertSAreEqual "Shop Data" C.sDatabase "The database."
+        Send AssertIAreEqual EN_DbTypeMSSQL C.iDbType "The database type of the driver."
+    End_Procedure
+
+    // Trusted_Connection=yes is a Windows login.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_A_Windows_Login
+        tSQLConnection C
+        Get _ReadOne "[Connection1]|Id=Shop|Driver=MSSQLDRV|Connection=SERVER=.\SQL;DATABASE=Shop|Trusted_Connection=yes" to C
+        Send Assert C.bTrusted "A Windows login."
+        Send Assert (Lowercase(C.sConnectionString) contains "trusted_connection=yes") ("In the connection string:" * C.sConnectionString)
+    End_Procedure
+
+    // A DFConnId.ini file: the connection is DataFlex's own, and its password is taken as it is in the file.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_A_DFConnId_File_Keeps_Its_Password
+        tSQLConnection C
+        Set pbDFConnId    of (phoSubject(Self)) to True
+        Set psIniFileName of (phoSubject(Self)) to CS_SQLDFConnIdFileName
+        Get _ReadOne "[Connection1]|Id=Shop|Driver=DB2_DRV|Connection=DSN=SHOPDSN|UID=Anna|DFPWD=AsItIs" to C
+        Send Assert C.bDAWConnection "DataFlex's own connection."
+        Send AssertSAreEqual "AsItIs" C.sPassword "Not decrypted."
+    End_Procedure
+
+    // MS SQL: the encryption and the trust in the server's certificate, each on a line of its own.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_The_Encryption_On_Its_Own_Lines
+        tSQLConnection C
+        Get _ReadOne "[Connection1]|Id=Shop|Driver=MSSQLDRV|Connection=SERVER=.\SQL;Encrypt=Optional;TrustServerCertificate=no|Encrypt=Strict|TrustServerCertificate=yes" to C
+        Send AssertIAreEqual eStrict C.eEncryptOption "The line comes before the connection string."
+        Send Assert C.bTrustedCertificate "The certificate too."
+    End_Procedure
+
+    // No lines of their own: they are read from the connection string.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_The_Encryption_In_The_Connection_String
+        tSQLConnection C
+        Get _ReadOne "[Connection1]|Id=Shop|Driver=MSSQLDRV|Connection=SERVER=.\SQL;Encrypt=Mandatory;TrustServerCertificate=yes;DATABASE=Shop" to C
+        Send AssertIAreEqual eMandatory C.eEncryptOption "The encryption."
+        Send Assert C.bTrustedCertificate "The certificate is trusted."
+    End_Procedure
+
+    // In neither place: the encryption is not known, and the certificate is not trusted.
+    { Published = True }
+    Procedure Test_ReadIniFileConnections_Without_The_Encryption_It_Is_Not_Known
+        tSQLConnection C
+        Get _ReadOne "[Connection1]|Id=Shop|Driver=MSSQLDRV|Connection=SERVER=.\SQL;DATABASE=Shop" to C
+        Send AssertIAreEqual -1 C.eEncryptOption "Not known: left to the driver."
+        Send AssertFalse C.bTrustedCertificate "Not trusted."
+        Send AssertFalse (C.sConnectionString contains "Encrypt=") ("Not in the connection string:" * C.sConnectionString)
     End_Procedure
 
 End_Object
@@ -870,6 +1123,128 @@ Object oSQLConnectionIniFile_MoreTests is a cTestFixture
         Get SearchLocallyThenGloballyForFile of ho ("DUFNowhere" + String(Random(899999) + 100000) + ".ini") to sResult
         Send Destroy of ho
         Send AssertSAreEqual "" sResult "No folder."
+    End_Procedure
+
+    // ----- WorkspaceIniFiles: its other ways -----
+
+    // The files of WorkspaceIniFiles for the test workspace.
+    Function _WorkspaceIniFiles Returns String[]
+        Handle ho
+        String[] asResult
+        Get Create (RefClass(cSQLConnectionIniFile)) to ho
+        Get WorkspaceIniFiles of ho (_Programs(Self)) to asResult
+        Send Destroy of ho
+        Function_Return asResult
+    End_Function
+
+    // No .sws file at all - a deployed program: every .ws file of the Programs folder, each with its whole path, and
+    // no other file.
+    { Published = True }
+    Procedure Test_WorkspaceIniFiles_Without_A_Sws_File_Gives_The_Ws_Files_Of_Programs
+        String[] asResult
+        String sPrograms
+
+        Send _MakeWs "Config.ws" (psHome(Self) + "Data")
+        Send _MakeWs "Second.ws" (psHome(Self) + "Data2")
+        Send _MakeSearchedFile "Programs\Other.ini"
+        Get _WorkspaceIniFiles to asResult
+        Move (Lowercase(_Programs(Self) + "\")) to sPrograms
+        Send AssertIAreEqual 2 (SizeOfArray(asResult)) ("Both .ws files:" * _Joined(Self, asResult))
+        Send Assert (Lowercase(_Joined(Self, asResult)) contains (sPrograms + "config.ws|")) ("Config.ws with its path:" * _Joined(Self, asResult))
+        Send Assert (Lowercase(_Joined(Self, asResult)) contains (sPrograms + "second.ws|")) ("Second.ws with its path:" * _Joined(Self, asResult))
+    End_Procedure
+
+    // The same with a backslash at the end of the path: one backslash before the name.
+    { Published = True }
+    Procedure Test_WorkspaceIniFiles_Without_A_Sws_File_And_With_A_Backslash
+        Handle ho
+        String[] asResult
+
+        Send _MakeWs "Config.ws" (psHome(Self) + "Data")
+        Get Create (RefClass(cSQLConnectionIniFile)) to ho
+        Get WorkspaceIniFiles of ho (_Programs(Self) + "\") to asResult
+        Send Destroy of ho
+        Send AssertSAreEqual (Lowercase(_Programs(Self) + "\Config.ws|")) (Lowercase(_Joined(Self, asResult))) "The .ws file with its path."
+    End_Procedure
+
+    // Two .sws files, of two DataFlex versions: the last one, the newest version, names the .ws file.
+    { Published = True }
+    Procedure Test_WorkspaceIniFiles_The_Last_Of_Two_Sws_Files_Names_The_Ws_File
+        String[] asResult
+
+        Send _MakeIniSws "Test24.sws" ".\Programs\Old.ws"
+        Send _MakeIniSws "Test25.sws" ".\Programs\New.ws"
+        Send _MakeWs "New.ws" (psHome(Self) + "Data")
+        Send _MakeWs "Old.ws" (psHome(Self) + "Data2")
+        Get _WorkspaceIniFiles to asResult
+        Send AssertSAreEqual (Lowercase(_Programs(Self) + "\New.ws|")) (Lowercase(_Joined(Self, asResult))) "The one of Test25.sws."
+    End_Procedure
+
+    // The last .sws file is JSON and names no .ws file: the one before it is not asked, all .ws files are the answer.
+    { Published = True }
+    Procedure Test_WorkspaceIniFiles_A_Json_Sws_After_An_Ini_One_Gives_All_Ws_Files
+        String[] asResult asLines
+
+        Send _MakeIniSws "Test25.sws" ".\Programs\Old.ws"
+        Move "{" to asLines[0]
+        Move '    "df": 26.0' to asLines[1]
+        Move "}" to asLines[2]
+        Send _MakeFile "Test26.sws" asLines
+        Send _MakeWs "New.ws" (psHome(Self) + "Data")
+        Send _MakeWs "Old.ws" (psHome(Self) + "Data2")
+        Get _WorkspaceIniFiles to asResult
+        Send AssertIAreEqual 2 (SizeOfArray(asResult)) ("Both .ws files:" * _Joined(Self, asResult))
+    End_Procedure
+
+    // A .sws file with an empty ConfigFile, and one without its section, name none: the .ws files of Programs.
+    { Published = True }
+    Procedure Test_WorkspaceIniFiles_A_Sws_Without_A_Config_File_Gives_The_Ws_Files_Of_Programs
+        String[] asEmptyLine asNoSection asLines
+
+        Send _MakeWs "Config.ws" (psHome(Self) + "Data")
+        Send _MakeIniSws "Test.sws" ""
+        Get _WorkspaceIniFiles to asEmptyLine
+        Move "[Properties]" to asLines[0]
+        Move "ConfigFile=.\Programs\Gone.ws" to asLines[1]
+        Send _MakeFile "Test.sws" asLines
+        Get _WorkspaceIniFiles to asNoSection
+        Send AssertSAreEqual (Lowercase(_Programs(Self) + "\Config.ws|")) (Lowercase(_Joined(Self, asEmptyLine))) "An empty ConfigFile."
+        Send AssertSAreEqual (Lowercase(_Programs(Self) + "\Config.ws|")) (Lowercase(_Joined(Self, asNoSection))) "ConfigFile in another section."
+    End_Procedure
+
+    // The .sws names a .ws file that is not there, and Programs has none either: no file.
+    { Published = True }
+    Procedure Test_WorkspaceIniFiles_A_Missing_Ws_File_And_None_In_Programs_Answers_None
+        String[] asResult
+
+        Send _MakeIniSws "Test.sws" ".\Programs\Gone.ws"
+        Get _WorkspaceIniFiles to asResult
+        Send AssertIAreEqual 0 (SizeOfArray(asResult)) ("No file:" * _Joined(Self, asResult))
+    End_Procedure
+
+    // The .ws file may be in another folder than Programs: the .sws says where.
+    { Published = True }
+    Procedure Test_WorkspaceIniFiles_A_Ws_File_In_Another_Folder
+        String[] asResult asLines
+
+        Send _MakeIniSws "Test.sws" ".\Data\Config.ws"
+        Move "[Workspace]" to asLines[0]
+        Send _MakeFile "Data\Config.ws" asLines
+        Send _MakeWs "Other.ws" (psHome(Self) + "Data")
+        Get _WorkspaceIniFiles to asResult
+        Send AssertSAreEqual (Lowercase(psHome(Self) + "Data\Config.ws|")) (Lowercase(_Joined(Self, asResult))) "The one the .sws names."
+    End_Procedure
+
+    // A path without the .\ in front is a path from the home folder too.
+    { Published = True }
+    Procedure Test_WorkspaceIniFiles_A_Config_File_Without_Dot_Backslash
+        String[] asResult
+
+        Send _MakeIniSws "Test.sws" "Programs\Config.ws"
+        Send _MakeWs "Config.ws" (psHome(Self) + "Data")
+        Send _MakeWs "Other.ws" (psHome(Self) + "Data2")
+        Get _WorkspaceIniFiles to asResult
+        Send AssertSAreEqual (Lowercase(_Programs(Self) + "\Config.ws|")) (Lowercase(_Joined(Self, asResult))) "The one the .sws names, and no other."
     End_Procedure
 
 End_Object

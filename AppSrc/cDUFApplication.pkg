@@ -145,6 +145,7 @@ Class cDUFApplication is a cRDCApplication
         
         // If none of the tables in the Filelist.cfg are SQL, we're done. Let's get out of here!
         If (bIsSQLDriver = False) Begin
+            Move bErr to Err
             Function_Return True
         End
 

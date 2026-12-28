@@ -405,7 +405,8 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 // Parameter replacements in the script: sDatabase, sCollation.
                 For iCount from 0 to iSize
                     If (SQLScriptArray.sSQLScriptArray[iCount] contains "DATABASE_NAME_XXX") Begin
-                        Move (Replaces("DATABASE_NAME_XXX",  SQLScriptArray.sSQLScriptArray[iCount], String(sDatabase))) to SQLScriptArray.sSQLScriptArray[iCount]
+                        // The name is a value in quotes in the script: a quote in it is doubled.
+                        Move (Replaces("DATABASE_NAME_XXX",  SQLScriptArray.sSQLScriptArray[iCount], Replaces("'", sDatabase, "''"))) to SQLScriptArray.sSQLScriptArray[iCount]
                     End
                     If (SQLScriptArray.sSQLScriptArray[iCount] contains "COLLATION_NAME_XXX") Begin
                         Move (Replaces("COLLATION_NAME_XXX", SQLScriptArray.sSQLScriptArray[iCount], String(sCollation))) to SQLScriptArray.sSQLScriptArray[iCount]
@@ -1211,7 +1212,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 Case Break
             // Alter table "SYS"."Customer" rename column "Comments" to "NewColumnName"
             Case (iDbType = EN_dbTypeOracle)
-                Move (sAlterTable * '"' + sTableName + '"' * sRenameColumn * '"' + sColumnName + '"' * "TO" * '"' + sNewColumnName + '"') to sStmt
+                Move (sAlterTable * sTableName * sRenameColumn * '"' + sColumnName + '"' * "TO" * '"' + sNewColumnName + '"') to sStmt
                 Case Break
             // ALTER TABLE Schema.TableName RENAME COLUMN "deptnumb" TO "deptnum"
             Case (iDbType = EN_dbTypeDB2)
@@ -1238,7 +1239,16 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                     Open hTable
                 End
                 Get SQLColumnType sDriverID hTable sTableName sColumnName to iDataType
-                Get UtilColumnTypeToString sDriverID iDbType iDataType    to sDataType
+                // MySQL's name of the type. Only the types that are whole without a length or decimals: the others
+                // stay "Undefined", which the server refuses - "decimal" alone would cut the values of the column.
+                Move "Undefined" to sDataType
+                If (iDataType = SQL_TINYINT)   Move "tinyint"  to sDataType
+                If (iDataType = SQL_SMALLINT)  Move "smallint" to sDataType
+                If (iDataType = SQL_INTEGER)   Move "int"      to sDataType
+                If (iDataType = SQL_BIGINT)    Move "bigint"   to sDataType
+                If (iDataType = SQL_REAL)      Move "float"    to sDataType
+                If (iDataType = SQL_DOUBLE)    Move "double"   to sDataType
+                If (iDataType = SQL_TYPE_DATE) Move "date"     to sDataType
                 Move (sAlterTable * sDatabase + "." + sTableName * sRenameColumn * sColumnName * sNewColumnName * sDataType) to sStmt
                 Case Break
             Case Else
@@ -1390,9 +1400,8 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             Set ptsQueryExec to tsQuery
             Set ptsFetchResults to tsFetch
             Send SqlClose of hoStmt
+            Send SqlDisconnect of hoSQLConnect
         End
-
-        Send SqlDisconnect of hoSQLConnect
     End_Procedure
 
     // *** Main message for executing an SQL script that has been compiled into the program as a resource ***
@@ -1696,6 +1705,8 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                         If (iNativeType = SQL_TYPE_TIMESTAMP) Begin
                             // Convert datetime to datetime2
                             Set_Attribute DF_FIELD_NATIVE_TYPE of hTable iColumn to SQL_TYPE_TIMESTAMP2
+                            // 3 decimals: the milliseconds a DataFlex DateTime holds. Without them the driver makes a datetime2(0).
+                            Set_Attribute DF_FIELD_PRECISION of hTable iColumn to 3
                         End
                         Case Break
                     Case (iDFType = DF_ASCII)
@@ -3328,8 +3339,9 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     End_Function
 
     Function ApiTableRename Handle hTable String sRootName String sDisplayName String sLogicalName Returns Boolean
-        String sPhysicalName sRootNameTo sLogicalNameTo sDataPath sDriverID sSchema sPhysicalNameTo sFolder
-        Boolean bOK bExists bOpened
+        String sPhysicalName sRootNameTo sLogicalNameTo sDataPath sDriverID sSchema sPhysicalNameTo sFolder sDatabaseName
+        String[] asIntFile
+        Boolean bOK bExists bOpened bRestored
         Integer iSizeFrom iSizeTo iRetval
         tAPITableNameInfo APITableNameInfo
 
@@ -3364,6 +3376,11 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         If (sDriverID = DATAFLEX_ID) Begin
             // The folder that holds the table's files: the first folder of the data path, or a later one.
             Get _UtilEmbeddedTableFolder sRootNameTo to sFolder
+            // Found through the open path only: its files are not copied, so the table keeps the name it has.
+            If (sFolder = "" and Uppercase(sRootName) <> Uppercase(sRootNameTo)) Begin
+                Error DFERR_PROGRAM ("Table" * sLogicalNameTo * "could not be renamed to" * sRootName + ". Its data file is not in a folder of the data path.")
+                Function_Return False
+            End
             If (sFolder <> "" and Uppercase(sRootName) <> Uppercase(sRootNameTo)) Begin
                 Get vWin32_APIFileSize (sFolder + sRootNameTo + ".dat") to iSizeFrom
                 Copy_db (sFolder + sRootNameTo) to (sFolder + sRootName)
@@ -3388,6 +3405,10 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 Move (sPhysicalName + String(".int")) to sPhysicalName
             End
 
+            // The name the .int file has now, to put back when the server refuses the new one.
+            Get _UtilIntFileLines (sDataPath + sPhysicalName) to asIntFile
+            Get _UtilIntFileValue asIntFile CS_DATABASE_NAME to sDatabaseName
+
             // Change the table name in the .int file to the new table new:
             Get _UtilChangeSourceCodeLine (sDataPath + sPhysicalName) (CS_DATABASE_NAME * String(sLogicalNameTo)) (CS_DATABASE_NAME * String(sLogicalName)) False to bOK
             If (bOK = False) Begin
@@ -3398,6 +3419,7 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             Get psSchema to sSchema
             Get SqlTableRename hTable sLogicalNameTo sLogicalName to bOK
             If (bOK = False) Begin
+                Get _UtilChangeSourceCodeLine (sDataPath + sPhysicalName) (CS_DATABASE_NAME * String(sLogicalName)) (CS_DATABASE_NAME * sDatabaseName) False to bRestored
                 Function_Return False
             End
 
@@ -6639,8 +6661,11 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                 Move CS_DUFLowestAllowedDateValue to dDateMin
             End
             Else Begin
-                If (IsDate(sDateMin)) Begin
+                If (IsDate(Self, sDateMin)) Begin
+                    // The driver writes it as yyyy-mm-dd.
+                    Set_Attribute DF_DATE_FORMAT to DF_DATE_MILITARY
                     Move sDateMin to dDateMin
+                    Set_Attribute DF_DATE_FORMAT to DF_DATE_USA
                 End
                 Else Begin
                     Move CS_DUFLowestAllowedDateValue to dDateMin

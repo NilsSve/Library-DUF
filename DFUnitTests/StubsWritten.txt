@@ -435,3 +435,4 @@ sqlutilenumeratetables
 apitablechangerelation
 utilcolumntypeprecision
 psworkspacehomepath
+readsqlconnectionsinisettings

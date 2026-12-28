@@ -2320,4 +2320,513 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
             Send AssertFalse (Uppercase(ColumnNames(Self)) contains "TEMP") ("The columns:" * ColumnNames(Self))
         End
     End_Procedure
+
+    // ----- _StructureWorkFolder: where it looks for the data file -----
+
+    // The work folder of a table with this root name, in a free slot of the copied Filelist; the slot is free again
+    // after it. Capitals, and "|" for the folder of the test.
+    Function _WorkFolderOf String sRootName Returns String
+        Handle h
+        String sRoot sFolder
+
+        Move 500 to h
+        Repeat
+            Increment h
+            Get_Attribute DF_FILE_ROOT_NAME of h to sRoot
+        Until (sRoot = "" or h > 4000)
+        Set_Attribute DF_FILE_ROOT_NAME of h to sRootName
+        Get _StructureWorkFolder of ghoDbUpdateFunctionLibrary h to sFolder
+        Set_Attribute DF_FILE_ROOT_NAME of h to ""
+        Function_Return (Replace(Uppercase(psFolder(Self)), Uppercase(sFolder), "|"))
+    End_Function
+
+    // An empty data file: it is only looked for, never opened.
+    Procedure _MakeDataFile String sFile
+        Integer iCh
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh sFile
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+    End_Procedure
+
+    // No data to copy: the current folder, as it always was - a new table, a slot without one, a table of a driver.
+    { Published=True }
+    Procedure Test_StructureWorkFolder_Without_A_Data_File_Of_Its_Own_Is_The_Current_Folder
+        String sFolder
+
+        Get _StructureWorkFolder of ghoDbUpdateFunctionLibrary 0 to sFolder
+        Send AssertSAreEqual "." sFolder "A new table: number 0."
+        Send AssertSAreEqual "." (_WorkFolderOf(Self, "")) "A slot without a table."
+        Send AssertSAreEqual "." (_WorkFolderOf(Self, "MSSQLDRV:DUFWF1")) "A table of a driver, by its prefix."
+        Send AssertSAreEqual "." (_WorkFolderOf(Self, "DUFWF1.int")) "A table of a driver, by its .int file."
+    End_Procedure
+
+    // A root name with a folder: that folder, whether the file is there or not. The backslash goes, but not that of
+    // the root of a drive.
+    { Published=True }
+    Procedure Test_StructureWorkFolder_A_Root_Name_With_A_Folder_Is_In_That_Folder
+        Send AssertSAreEqual "C:\WS\ARCHIVE" (_WorkFolderOf(Self, "C:\WS\Archive\DUFWF1")) "The folder of the root name."
+        Send AssertSAreEqual "..\OTHER" (_WorkFolderOf(Self, "..\Other\DUFWF1")) "A relative folder."
+        Send AssertSAreEqual "C:\" (_WorkFolderOf(Self, "C:\DUFWF1")) "The root of a drive keeps its backslash."
+    End_Procedure
+
+    // The prefix of DataFlex's own driver is no driver's table: it is taken off, in any case.
+    { Published=True }
+    Procedure Test_StructureWorkFolder_The_DataFlex_Prefix_Is_Taken_Off
+        Send AssertSAreEqual "|" (_WorkFolderOf(Self, "DATAFLEX:DUFWF1")) "The data folder."
+        Send AssertSAreEqual "C:\WS\ARCHIVE" (_WorkFolderOf(Self, "dataflex:C:\WS\Archive\DUFWF1")) "With a folder, in small letters."
+    End_Procedure
+
+    // The data file is in the second folder of the data path; the first folder is for a file that is nowhere.
+    { Published=True }
+    Procedure Test_StructureWorkFolder_Looks_In_Every_Folder_Of_The_Data_Path
+        String sFolder sFound sNowhere
+        Integer iVoid
+
+        Get psFolder to sFolder
+        Make_Directory (sFolder + "\Two")
+        Send _MakeDataFile (sFolder + "\Two\DUFWF1.dat")
+        Set psDataPath of (phoWorkspace(ghoApplication)) to (sFolder + ";" + sFolder + "\Two")
+        Get _WorkFolderOf "DUFWF1" to sFound
+        Get _WorkFolderOf "DUFWF2" to sNowhere
+        EraseFile (sFolder + "\Two\DUFWF1.dat")
+        Move (vRemoveDirectory(sFolder + "\Two")) to iVoid
+        Send AssertSAreEqual "|\TWO" sFound "The folder the file is in."
+        Send AssertSAreEqual "|" sNowhere "A file that is nowhere: the first data folder."
+    End_Procedure
+
+    // Not in the data path: the folders of the open path are looked at, the first one with the file counts, and an
+    // empty part of the path is passed by. A file in the data path goes before one in the open path.
+    { Published=True }
+    Procedure Test_StructureWorkFolder_Looks_In_The_Open_Path_After_The_Data_Path
+        String sFolder sOpenPath sFound sBoth
+        Integer iVoid
+
+        Get psFolder to sFolder
+        Make_Directory (sFolder + "\Two")
+        Make_Directory (sFolder + "\Three")
+        Send _MakeDataFile (sFolder + "\Two\DUFWF1.dat")
+        Send _MakeDataFile (sFolder + "\Three\DUFWF1.dat")
+        Send _MakeDataFile (sFolder + "\DUFWF2.dat")
+        Send _MakeDataFile (sFolder + "\Two\DUFWF2.dat")
+        Get_Attribute DF_OPEN_PATH to sOpenPath
+        Set_Attribute DF_OPEN_PATH to (sFolder + "\None; ;" + sFolder + "\Two;" + sFolder + "\Three")
+        Get _WorkFolderOf "DUFWF1" to sFound
+        Get _WorkFolderOf "DUFWF2" to sBoth
+        Set_Attribute DF_OPEN_PATH to sOpenPath
+        EraseFile (sFolder + "\Two\DUFWF1.dat")
+        EraseFile (sFolder + "\Three\DUFWF1.dat")
+        EraseFile (sFolder + "\DUFWF2.dat")
+        EraseFile (sFolder + "\Two\DUFWF2.dat")
+        Move (vRemoveDirectory(sFolder + "\Two")) to iVoid
+        Move (vRemoveDirectory(sFolder + "\Three")) to iVoid
+        Send AssertSAreEqual "|\TWO" sFound "The first folder of the open path that has it."
+        Send AssertSAreEqual "|" sBoth "The data path goes first."
+    End_Procedure
+
+    // ----- SqlUtilChangeIntFilesToConnectionIDs: its other ways -----
+
+    // Stands in for the status panel: it is up or not, and is cancelled when it was asked piCancelAt times (0: never).
+    Object oIntFilesPanel is a cObject
+        Property Boolean pbUp True
+        Property Integer piCancelAt 0
+        Property Integer piAsked 0
+        Property String  psCalls ""
+        Property String  Message_Text ""
+        Property String  Action_Text ""
+        Function Active_State Returns Integer
+            Function_Return (If(pbUp(Self), 1, 0))
+        End_Function
+        Function Check_StatusPanel Returns Boolean
+            Set piAsked to (piAsked(Self) + 1)
+            Function_Return (piAsked(Self) = piCancelAt(Self))
+        End_Function
+        Procedure Stop_StatusPanel
+            Set psCalls to (psCalls(Self) + "stop|")
+        End_Procedure
+        Procedure Deactivate
+            Set psCalls to (psCalls(Self) + "deactivate|")
+        End_Procedure
+        Procedure Update_StatusPanel String sText
+            Set psCalls to (psCalls(Self) + "update|")
+        End_Procedure
+    End_Object
+
+    // The .int files DUFTIA, DUFTIB and DUFTIC of a server, in the test folder.
+    Procedure MakeThreeIntFiles
+        String[] asLines
+        Move "DRIVER_NAME MSSQLDRV"          to asLines[0]
+        Move "SERVER_NAME SERVER=OLDSERVER"  to asLines[1]
+        Move "DATABASE_NAME DUFTI"           to asLines[2]
+        Send WriteTestFile "DUFTIA.int" asLines
+        Send WriteTestFile "DUFTIB.int" asLines
+        Send WriteTestFile "DUFTIC.int" asLines
+    End_Procedure
+
+    Procedure EraseThreeIntFiles
+        EraseFile (psFolder(Self) + "\DUFTIA.int")
+        EraseFile (psFolder(Self) + "\DUFTIB.int")
+        EraseFile (psFolder(Self) + "\DUFTIC.int")
+    End_Procedure
+
+    // The lines of a file in the test folder, a "|" after each.
+    Function IntFileLines String sFile Returns String
+        Integer iCh
+        String sLine sText
+        Boolean bSeqEof
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh (psFolder(Self) + "\" + sFile)
+        Repeat
+            Readln channel iCh sLine
+            Move (SeqEof) to bSeqEof
+            If (bSeqEof = False or sLine <> "") Begin
+                Move (sText + sLine + "|") to sText
+            End
+        Until (bSeqEof)
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Function_Return sText
+    End_Function
+
+    // The files changed, in capitals, a "|" after each, with the stand-in as the status panel.
+    Function ChangeToConnectionID String sFolder String sConnectionID Boolean bShow Boolean bPanelUp Integer iCancelAt Returns String
+        Handle hoPanel
+        String[] asChanged
+        String sResult
+        Integer iFile
+        Set pbUp       of oIntFilesPanel to bPanelUp
+        Set piCancelAt of oIntFilesPanel to iCancelAt
+        Set piAsked    of oIntFilesPanel to 0
+        Set psCalls    of oIntFilesPanel to ""
+        Move ghoStatusPanel to hoPanel
+        Move (oIntFilesPanel(Self)) to ghoStatusPanel
+        Get SqlUtilChangeIntFilesToConnectionIDs of ghoDbUpdateFunctionLibrary sFolder sConnectionID bShow to asChanged
+        Move hoPanel to ghoStatusPanel
+        For iFile from 0 to (SizeOfArray(asChanged) - 1)
+            Move (sResult + Uppercase(asChanged[iFile]) + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // No .int file in the folder: none changed, and a status panel that is up is taken down.
+    { Published=True }
+    Procedure Test_Connection_IDs_No_Int_File_Stops_The_Status_Panel
+        Send AssertSAreEqual "" (ChangeToConnectionID(Self, psFolder(Self), "DUFCONN", False, True, 0)) "No file."
+        Send AssertSAreEqual "stop|" (psCalls(oIntFilesPanel(Self))) "The panel is taken down."
+    End_Procedure
+
+    // A folder that is not there: none changed; a status panel that is not up is left alone.
+    { Published=True }
+    Procedure Test_Connection_IDs_A_Folder_That_Is_Not_There_Changes_Nothing
+        Send AssertSAreEqual "" (ChangeToConnectionID(Self, psFolder(Self) + "\NoSuchFolder", "DUFCONN", False, False, 0)) "No file."
+        Send AssertSAreEqual "" (psCalls(oIntFilesPanel(Self))) "The panel was not up."
+    End_Procedure
+
+    // The blanks around the connection ID go; only the server line is changed; the folder may end in a backslash.
+    { Published=True }
+    Procedure Test_Connection_IDs_The_ID_Is_Trimmed_And_Only_The_Server_Line_Changes
+        String sChanged sText
+        Send MakeThreeIntFiles
+        Get ChangeToConnectionID (psFolder(Self) + "\") "  DUFCONN  " False False 0 to sChanged
+        Get IntFileLines "DUFTIB.int" to sText
+        Send EraseThreeIntFiles
+        Send AssertSAreEqual "DUFTIA.INT|DUFTIB.INT|DUFTIC.INT|" sChanged "All three."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|SERVER_NAME DFCONNID=DUFCONN|DATABASE_NAME DUFTI|" sText "The lines of the second."
+        Send AssertIAreEqual 0 (piAsked(oIntFilesPanel(Self))) "A panel that is not up is not asked for a cancel."
+    End_Procedure
+
+    // A file without a server line, and a driver's own .int file, are not changed and not listed.
+    { Published=True }
+    Procedure Test_Connection_IDs_Leaves_Files_Without_A_Server_Line_And_The_Drivers
+        String[] asLines
+        String sChanged sPlain sDriver
+        Send MakeThreeIntFiles
+        Move "DRIVER_NAME MSSQLDRV" to asLines[0]
+        Send WriteTestFile "DUFTIB.int" asLines
+        Move "SERVER_NAME SERVER=OLDSERVER" to asLines[1]
+        Send WriteTestFile "MSSQLDRV.int" asLines
+        Get ChangeToConnectionID (psFolder(Self)) "DUFCONN" False False 0 to sChanged
+        Get IntFileLines "DUFTIB.int" to sPlain
+        Get IntFileLines "MSSQLDRV.int" to sDriver
+        Send EraseThreeIntFiles
+        EraseFile (psFolder(Self) + "\MSSQLDRV.int")
+        Send AssertSAreEqual "DUFTIA.INT|DUFTIC.INT|" sChanged "The two with a server line."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|" sPlain "Nothing is added to the other."
+        Send AssertSAreEqual "DRIVER_NAME MSSQLDRV|SERVER_NAME SERVER=OLDSERVER|" sDriver "The driver's file is as it was."
+    End_Procedure
+
+    // Cancelled after the second file: the first two are listed, the third is as it was, and the panel goes away.
+    { Published=True }
+    Procedure Test_Connection_IDs_Cancelled_Lists_What_Was_Changed
+        String sChanged sThird
+        Send MakeThreeIntFiles
+        Get ChangeToConnectionID (psFolder(Self)) "DUFCONN" False True 2 to sChanged
+        Get IntFileLines "DUFTIC.int" to sThird
+        Send EraseThreeIntFiles
+        Send AssertSAreEqual "DUFTIA.INT|DUFTIB.INT|" sChanged "The two that were done."
+        Send Assert (sThird contains "SERVER=OLDSERVER") ("The third is as it was:" * sThird)
+        Send AssertSAreEqual "deactivate|" (psCalls(oIntFilesPanel(Self))) "The panel is taken down."
+    End_Procedure
+
+    // The result asked for with the panel up: it is told of each file. Not cancelled: all are changed, the panel stays.
+    { Published=True }
+    Procedure Test_Connection_IDs_Shows_Each_File_On_The_Panel
+        String sChanged
+        Send MakeThreeIntFiles
+        Get ChangeToConnectionID (psFolder(Self)) "DUFCONN" True True 0 to sChanged
+        Send EraseThreeIntFiles
+        Send AssertSAreEqual "DUFTIA.INT|DUFTIB.INT|DUFTIC.INT|" sChanged "All three."
+        Send Assert (psCalls(oIntFilesPanel(Self)) contains "update|update|update|") ("Told of each:" * psCalls(oIntFilesPanel(Self)))
+        Send AssertFalse (psCalls(oIntFilesPanel(Self)) contains "deactivate") "The caller's panel stays up."
+        Send Assert (Uppercase(Message_Text(oIntFilesPanel(Self))) contains "DUFTIC.INT") "The last file is named."
+        Send AssertIAreEqual 3 (piAsked(oIntFilesPanel(Self))) "Asked for a cancel after each."
+    End_Procedure
+
+    // ----- ApiColumnInsert: its other ways -----
+
+    // A new column in second place: the others move up with their values, and the indexes follow their columns.
+    { Published=True }
+    Procedure Test_ApiColumnInsert_The_Others_Move_Up_With_Their_Values
+        Boolean bOK
+        Integer iErrors
+        Send MakeBaseTable "DUFCI1" 5 True
+        Send BeginCatch
+        Get ApiColumnInsert of ghoDbUpdateFunctionLibrary DATAFLEX_ID (phTable(Self)) 2 "City" DF_ASCII 15 0 False to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK "Inserted: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Id,City,Code,Name,Created,Amount" (ColumnNames(Self)) "The new one is the second."
+        Send AssertSAreEqual ("City|" + String(DF_ASCII) + "|15|0") (ColumnForm(Self, 2)) "Its form."
+        Send AssertSAreEqual (String(DF_ASCII) + "|") (ColumnTypeAndFirstValue(Self, "City")) "It is empty."
+        Send AssertSAreEqual (String(DF_ASCII) + "|C1") (ColumnTypeAndFirstValue(Self, "Code")) "Code keeps its value."
+        Send AssertSAreEqual (String(DF_ASCII) + "|Anna") (ColumnTypeAndFirstValue(Self, "Name")) "Name too."
+        Send AssertSAreEqual "Name,Id" (IndexColumns(Self, 2)) "Index 2 is on the same columns."
+    End_Procedure
+
+    // The number of the last column: the new one comes in front of it, not after it.
+    { Published=True }
+    Procedure Test_ApiColumnInsert_At_The_Last_Column_Comes_Before_It
+        Boolean bOK
+        Integer iErrors
+        Send MakeBaseTable "DUFCI2" 5 False
+        Send BeginCatch
+        Get ApiColumnInsert of ghoDbUpdateFunctionLibrary DATAFLEX_ID (phTable(Self)) 5 "City" DF_ASCII 15 0 False to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK ("Inserted: True." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Id,Code,Name,Created,City,Amount" (ColumnNames(Self)) "Before Amount."
+    End_Procedure
+
+    // One past the last column: the new one is added at the end.
+    { Published=True }
+    Procedure Test_ApiColumnInsert_Past_The_Last_Column_Is_Added_At_The_End
+        Boolean bOK
+        Integer iErrors
+        Send MakeBaseTable "DUFCI3" 5 False
+        Send BeginCatch
+        Get ApiColumnInsert of ghoDbUpdateFunctionLibrary DATAFLEX_ID (phTable(Self)) 6 "City" DF_ASCII 15 0 False to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK ("Inserted: True." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Id,Code,Name,Created,Amount,City" (ColumnNames(Self)) "At the end."
+        Send AssertSAreEqual ("City|" + String(DF_ASCII) + "|15|0") (ColumnForm(Self, 6)) "Its form."
+    End_Procedure
+
+    // The decimals come on top of the length, as in ApiColumnAdd; left out, there are none.
+    { Published=True }
+    Procedure Test_ApiColumnInsert_The_Decimals_May_Be_Left_Out
+        Boolean bGiven bLeftOut
+        Integer iErrors
+        Send MakeBaseTable "DUFCI4" 5 False
+        Send BeginCatch
+        Get ApiColumnInsert of ghoDbUpdateFunctionLibrary DATAFLEX_ID (phTable(Self)) 2 "Price" DF_BCD 6 2 False to bGiven
+        Get ApiColumnInsert of ghoDbUpdateFunctionLibrary DATAFLEX_ID (phTable(Self)) 3 "Quantity" DF_BCD 6 to bLeftOut
+        Get EndCatch to iErrors
+        Send Assert (bGiven and bLeftOut) ("Both inserted: True." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("Price|" + String(DF_BCD) + "|8|2") (ColumnForm(Self, 2)) "Six digits and two decimals."
+        Send AssertSAreEqual ("Quantity|" + String(DF_BCD) + "|6|0") (ColumnForm(Self, 3)) "Six digits."
+    End_Procedure
+
+    // DUF's own number for a DataFlex type (the type less 1500) is that type.
+    { Published=True }
+    Procedure Test_ApiColumnInsert_A_Type_Less_1500_Is_The_DataFlex_Type
+        Boolean bOK
+        Integer iErrors
+        Send MakeBaseTable "DUFCI5" 5 False
+        Send BeginCatch
+        Get ApiColumnInsert of ghoDbUpdateFunctionLibrary DATAFLEX_ID (phTable(Self)) 2 "Quantity" DF_BCD_DUF 6 0 False to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK ("Inserted: True." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("Quantity|" + String(DF_BCD) + "|6|0") (ColumnForm(Self, 2)) "A number column."
+    End_Procedure
+
+    // A date column has the length of its type, whatever length is handed in; an embedded table has no DateTime, so
+    // that becomes a date too.
+    { Published=True }
+    Procedure Test_ApiColumnInsert_Date_And_DateTime_Are_Date_In_An_Embedded_Table
+        Boolean bDate bDateTime
+        Integer iErrors
+        String sCreated
+        Send MakeBaseTable "DUFCI6" 5 False
+        Send BeginCatch
+        Get ApiColumnInsert of ghoDbUpdateFunctionLibrary DATAFLEX_ID (phTable(Self)) 2 "Born" DF_DATE 30 0 False to bDate
+        Get ApiColumnInsert of ghoDbUpdateFunctionLibrary DATAFLEX_ID (phTable(Self)) 3 "Seen" DF_DATETIME 30 0 False to bDateTime
+        Get EndCatch to iErrors
+        Send Assert (bDate and bDateTime) ("Both inserted: True." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Id,Born,Seen,Code,Name,Created,Amount" (ColumnNames(Self)) "The columns."
+        // Created is the date column the table had: the new ones have its form.
+        Get ColumnForm 6 to sCreated
+        Send AssertSAreEqual (Replace("Created", sCreated, "Born")) (ColumnForm(Self, 2)) "The date."
+        Send AssertSAreEqual (Replace("Created", sCreated, "Seen")) (ColumnForm(Self, 3)) "The date and time."
+    End_Procedure
+
+    // A column of an SQL table put into an embedded one gets the DataFlex type its SQL type stands for: 12, varchar.
+    { Published=True }
+    Procedure Test_ApiColumnInsert_An_SQL_Type_Becomes_Its_DataFlex_Type
+        Boolean bOK
+        Integer iErrors
+        tSQLConnection OldConnection SQLConnection
+        Send MakeBaseTable "DUFCI7" 5 False
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to OldConnection
+        Move OldConnection  to SQLConnection
+        Move DATAFLEX_ID    to SQLConnection.sDriverID
+        Move EN_DbTypeMSSQL to SQLConnection.iDbType
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Send BeginCatch
+        Get ApiColumnInsert of ghoDbUpdateFunctionLibrary MSSQLDRV_ID (phTable(Self)) 2 "City" 12 9 0 True to bOK
+        Get EndCatch to iErrors
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to OldConnection
+        Send Assert bOK ("Inserted: True." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual ("City|" + String(DF_ASCII) + "|9|0") (ColumnForm(Self, 2)) "An ASCII column."
+    End_Procedure
+
+    // An entry without a table: False, and nothing is restructured.
+    { Published=True }
+    Procedure Test_ApiColumnInsert_A_Table_That_Does_Not_Open_Is_False
+        Handle h
+        Boolean bOK
+        Integer iErrors
+        Get AddFilelistEntry "DUFCINONE" "DUFCINONE" to h
+        Set Private.piCurrentField of ghoDbUpdateFunctionLibrary to 77
+        Move True to bOK
+        Send BeginCatch
+        Get ApiColumnInsert of ghoDbUpdateFunctionLibrary DATAFLEX_ID h 2 "City" DF_ASCII 15 0 False to bOK
+        Get EndCatch to iErrors
+        Send AssertFalse bOK "No table: False."
+        Send AssertIAreEqual 77 (ColumnRestructured(Self)) "Nothing restructured."
+        Send AssertIAreEqual 0 iErrors ("No error: the open is quiet." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // ----- ApiTableRename: its other ways -----
+
+    // Renames the base table's entry to three names of their own; the errors are counted in iErrors.
+    Function RenameTo String sRoot String sDisplay String sLogical Integer ByRef iErrors Returns Boolean
+        Boolean bOK
+        Set psOtherTable to sRoot
+        Send BeginCatch
+        Get ApiTableRename of ghoDbUpdateFunctionLibrary (phTable(Self)) sRoot sDisplay sLogical to bOK
+        Close DF_ALL
+        Get EndCatch to iErrors
+        Function_Return bOK
+    End_Function
+
+    // The entry of the base table as "root|logical|display".
+    Function NamesOfTable Returns String
+        String sRoot sLogical sDisplay
+        Get_Attribute DF_FILE_ROOT_NAME    of (phTable(Self)) to sRoot
+        Get_Attribute DF_FILE_LOGICAL_NAME of (phTable(Self)) to sLogical
+        Get_Attribute DF_FILE_DISPLAY_NAME of (phTable(Self)) to sDisplay
+        Function_Return (Trim(sRoot) + "|" + Trim(sLogical) + "|" + Trim(sDisplay))
+    End_Function
+
+    // An entry without a table: False, one error that names the table number, and the entry is as it was.
+    { Published=True }
+    Procedure Test_ApiTableRename_A_Table_That_Does_Not_Open_Is_An_Error
+        Handle h
+        Boolean bOK
+        Integer iErrors
+        String sRoot
+        Get AddFilelistEntry "DUFRNNONE" "DUFRNNONE" to h
+        Move True to bOK
+        Send BeginCatch
+        Get ApiTableRename of ghoDbUpdateFunctionLibrary h "DUFRNNEW" "DUFRNNEW" "DUFRNNEW" to bOK
+        Get EndCatch to iErrors
+        Get_Attribute DF_FILE_ROOT_NAME of h to sRoot
+        Send AssertFalse bOK "No table: False."
+        Send AssertIAreEqual 1 iErrors ("One error." + psErrors(oErrors(Self)))
+        Send Assert (psErrors(oErrors(Self)) contains ("Could not open table number:" * String(h))) ("It names the table:" + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "DUFRNNONE" sRoot "The entry keeps its root name."
+    End_Procedure
+
+    // The names the table has already, in other letters too: True, and nothing is done.
+    { Published=True }
+    Procedure Test_ApiTableRename_To_The_Names_It_Has_Does_Nothing
+        Boolean bSame bOtherCase
+        Integer iErrors iErrorsCase
+        Send MakeBaseTable "DUFRN1" 5 False
+        Get RenameTo "DUFRN1" "DUFRN1" "DUFRN1" (&iErrors) to bSame
+        Get RenameTo "dufrn1" "dufrn1" "dufrn1" (&iErrorsCase) to bOtherCase
+        Send Assert bSame "The same names: True."
+        Send Assert bOtherCase "In other letters: True."
+        Send AssertIAreEqual 0 (iErrors + iErrorsCase) ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "DUFRN1|DUFRN1|DUFRN1" (NamesOfTable(Self)) "The entry is as it was."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "So are the records."
+    End_Procedure
+
+    // Another logical and display name only: the entry has them, each in its place, and the files stay.
+    { Published=True }
+    Procedure Test_ApiTableRename_The_Same_Root_Name_Leaves_The_Files
+        Boolean bOK
+        Integer iErrors
+        Send MakeBaseTable "DUFRN2" 5 False
+        Get RenameTo "DUFRN2" "The orders" "Orders" (&iErrors) to bOK
+        Send Assert bOK "Renamed: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "DUFRN2|Orders|The orders" (NamesOfTable(Self)) "The new names."
+        Send Assert (FileThere(Self, "DUFRN2.dat")) "The data file is there."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "With its records."
+    End_Procedure
+
+    // The root name in other letters is the same file: it is not copied onto itself, nor removed.
+    { Published=True }
+    Procedure Test_ApiTableRename_The_Root_Name_In_Other_Letters_Leaves_The_Files
+        Boolean bOK
+        Integer iErrors
+        Send MakeBaseTable "DUFRN3" 5 False
+        Get RenameTo "dufrn3" "The orders" "Orders" (&iErrors) to bOK
+        Send Assert bOK "Renamed: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "dufrn3|Orders|The orders" (NamesOfTable(Self)) "The new names."
+        Send Assert (FileThere(Self, "DUFRN3.dat")) "The data file is there."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "With its records."
+    End_Procedure
+
+    // A table the program has open is renamed too, each name in its own place.
+    { Published=True }
+    Procedure Test_ApiTableRename_A_Table_That_Is_Open
+        Boolean bOK
+        Integer iErrors
+        Send MakeBaseTable "DUFRN4" 5 False
+        Open (phTable(Self))
+        Get RenameTo "DUFRN4R" "The orders" "Orders" (&iErrors) to bOK
+        Send Assert bOK "Renamed: True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "DUFRN4R|Orders|The orders" (NamesOfTable(Self)) "The new names."
+        Send AssertFalse (FileThere(Self, "DUFRN4.dat")) "The data file of the old name is gone."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "The records are under the new name."
+    End_Procedure
+
+    // A table that is found through the open path, and is in no folder of the data path: its files go along, or the
+    // entry keeps the name it has.
+    { Published=True }
+    Procedure Test_ApiTableRename_A_Table_Outside_The_Data_Path_Is_Not_Lost
+        Boolean bOK bLost
+        Integer iErrors
+        String sNames
+        Send MakeBaseTable "DUFRN5" 5 False
+        Set psDataPath of (phoWorkspace(ghoApplication)) to (psFolder(Self) + "\Second")
+        Get RenameTo "DUFRN5R" "DUFRN5R" "DUFRN5R" (&iErrors) to bOK
+        Get NamesOfTable to sNames
+        Move (Uppercase(sNames) contains "DUFRN5R" and not(FileThere(Self, "DUFRN5R.dat"))) to bLost
+        Send AssertFalse bLost ("The entry is" * sNames + ", and there is a data file DUFRN5.dat only. The answer was" * If(bOK, "True.", "False."))
+    End_Procedure
+
 End_Object

@@ -20,6 +20,44 @@ External_Function DUFTest_RegOverridePredefKey "RegOverridePredefKey" AdvApi32.d
     Handle hNewKey ;
     Returns DWord
 
+// The real library, but the server's part is the test's: the names of the indexes, whether the driver is there, and -
+// with pbOwnTables - the list of the server's tables.
+Class cDUFServerListsLibrary is a cBaseDbUpdateFuncLib
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String[] pasIndexes
+        Property String   psIndexesAsked ""
+        Property Boolean  pbDriverOK True
+        Property Boolean  pbOwnTables True
+        Property Integer  piTablesAsked 0
+    End_Procedure
+
+    Function _SqlUtilEnumerateIndexes String sTableName String sDriverID Returns String[]
+        String[] asIndexes
+        Set psIndexesAsked to (sDriverID + "|" + sTableName)
+        Get pasIndexes to asIndexes
+        Function_Return asIndexes
+    End_Function
+
+    // The real one loads the driver, which needs its client on the computer.
+    Function _SqlCheckCurrentDriver String sDriverID Returns Boolean
+        Function_Return (pbDriverOK(Self))
+    End_Function
+
+    Function _SqlTableArrayDAW Returns String[]
+        String[] asTables
+        Set piTablesAsked to (piTablesAsked(Self) + 1)
+        If (pbOwnTables(Self)) Begin
+            Move "Customer" to asTables[0]
+            Move "OrderHea" to asTables[1]
+        End
+        Else Begin
+            Forward Get _SqlTableArrayDAW to asTables
+        End
+        Function_Return asTables
+    End_Function
+End_Class
+
 Object oBaseDbUpdateFuncLib_Tests is a cTestFixture
     Set psTestFixtureName to "cBaseDbUpdateFuncLib - SQL helpers without a server"
 
@@ -682,6 +720,293 @@ Object oBaseDbUpdateFuncLib_Tests is a cTestFixture
     Procedure Test__SqlProperTableName_Puts_The_User_In_Front_For_Oracle
         Send SetDbType EN_DbTypeOracle
         Send AssertSAreEqual '"DUFUSER"."Customer"' (_SqlProperTableName(ghoDbUpdateFunctionLibrary, "Customer")) "The user in capitals, both quoted."
+    End_Procedure
+
+    // *** _SqlUtilCreateIntFile: a table that is no system table, and its other ways ***
+
+    // A cDUFServerListsLibrary; the program's library stays the one there was.
+    Function MakeListsLibrary Returns Handle
+        Handle ho hoLibrary
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFServerListsLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Function_Return ho
+    End_Function
+
+    // The .int file of an ordinary table: no system-table lines, but its indexes in the order of their names, numbered
+    // from 0. There is no such table to open, so the restructure is left out and the answer is False.
+    { Published = True }
+    Procedure Test__SqlUtilCreateIntFile_Lists_The_Indexes_Of_A_Table
+        Handle h ho
+        Boolean bResult
+        Integer iErrors
+        String[] asIndexes
+        String sText sAsked sExpected
+
+        Move "DUFBT1002" to asIndexes[0]
+        Move "DUFBT1000" to asIndexes[1]
+        Move "DUFBT1001" to asIndexes[2]
+        Get MakeListsLibrary to ho
+        Set pasIndexes of ho to asIndexes
+        Get AddFilelistEntry "DUFBT1" "DUFBT1" to h
+        Move True to bResult
+        Send BeginCatch
+        Get _SqlUtilCreateIntFile of ho h MSSQLDRV_ID "DUFTestID" True False False to bResult
+        Get EndCatch to iErrors
+        Get psIndexesAsked of ho to sAsked
+        Send Destroy of ho
+        Get TestFileText "DUFBT1.int" to sText
+        Move (CS_USE_DUMMY_ZERO_DATE + " YES|" + CS_PRIMARY_INDEX + " 0||") to sExpected
+        Move (sExpected + CS_INDEX_NUMBER + " 0|" + CS_INDEX_NAME + " DUFBT1000||") to sExpected
+        Move (sExpected + CS_INDEX_NUMBER + " 1|" + CS_INDEX_NAME + " DUFBT1001||") to sExpected
+        Move (sExpected + CS_INDEX_NUMBER + " 2|" + CS_INDEX_NAME + " DUFBT1002||") to sExpected
+        Send AssertSAreEqual sExpected (Right(sText, Length(sExpected))) ("The indexes end the file:" * sText)
+        Send AssertSAreEqual (MSSQLDRV_ID + "|DUFBT1") sAsked "The indexes of this table are asked for."
+        Send AssertFalse (sText contains CS_SYSTEM_FILE) ("No system table:" * sText)
+        Send AssertFalse (sText contains CS_RECNUM_TABLE) ("Nothing about a record number:" * sText)
+        Send AssertFalse bResult "The table cannot be opened: False."
+        Send Assert (iErrors > 0) "The open is an error."
+    End_Procedure
+
+    // A table without indexes: no primary index and no index lines.
+    { Published = True }
+    Procedure Test__SqlUtilCreateIntFile_Without_Indexes_Has_No_Index_Lines
+        Handle h ho
+        Boolean bResult
+        Integer iErrors
+        String sText
+
+        Get MakeListsLibrary to ho
+        Get AddFilelistEntry "DUFBT1" "DUFBT1" to h
+        Send BeginCatch
+        Get _SqlUtilCreateIntFile of ho h MSSQLDRV_ID "DUFTestID" True False False to bResult
+        Get EndCatch to iErrors
+        Send Destroy of ho
+        Get TestFileText "DUFBT1.int" to sText
+        Send Assert (sText contains CS_DRIVER_NAME) ("The file is written:" * sText)
+        Send AssertFalse (sText contains CS_PRIMARY_INDEX) ("No primary index:" * sText)
+        Send AssertFalse (sText contains CS_INDEX_NUMBER) ("No index:" * sText)
+    End_Procedure
+
+    // The file has the logical name; the table on the server is the root name, in capitals and without the driver.
+    { Published = True }
+    Procedure Test__SqlUtilCreateIntFile_The_File_Has_The_Logical_Name
+        Handle h
+        Boolean bResult
+        Integer iErrors
+        String sText
+
+        Get AddFilelistEntry (MSSQLDRV_ID + ":dufroot") "DUFBT1" to h
+        Send BeginCatch
+        Get _SqlUtilCreateIntFile of ghoDbUpdateFunctionLibrary h DATAFLEX_ID "DUFTestID" True True False to bResult
+        Get EndCatch to iErrors
+        Send Assert bResult ("The file is written: True." + CaughtText(Self))
+        Send AssertFalse (TestFileThere(Self, "dufroot.int")) "No file with the root name."
+        Get TestFileText "DUFBT1.int" to sText
+        Send Assert (sText contains ("|" + CS_DATABASE_NAME + " DUFROOT|")) ("The table's name:" * sText)
+    End_Procedure
+
+    // Blanks are no connection ID.
+    { Published = True }
+    Procedure Test__SqlUtilCreateIntFile_A_Blank_Connection_ID_Is_None
+        Handle h
+        Boolean bResult
+        Integer iErrors
+        String sText
+
+        Send SetConnection "" "SERVER=DUFNoSuchServer" ""
+        Get AddFilelistEntry "DUFBT1" "DUFBT1" to h
+        Send BeginCatch
+        Get _SqlUtilCreateIntFile of ghoDbUpdateFunctionLibrary h DATAFLEX_ID "   " True True False to bResult
+        Get EndCatch to iErrors
+        Get TestFileText "DUFBT1.int" to sText
+        Send Assert (sText contains ("|" + CS_SERVER_NAME + " " + CS_SERVER + "=SERVER=DUFNoSuchServer|")) ("The connection string:" * sText)
+        Send AssertFalse (sText contains CS_DFCONNID) ("No connection ID:" * sText)
+    End_Procedure
+
+    Procedure SetSchema String sSchema
+        tSQLConnection SQLConnection
+        Get Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Move sSchema to SQLConnection.sSchema
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+    End_Procedure
+
+    // The connection's own schema is written, in small letters.
+    { Published = True }
+    Procedure Test__SqlUtilCreateIntFile_Writes_The_Schema_In_Small_Letters
+        Handle h
+        Boolean bResult
+        Integer iErrors
+        String sText
+
+        Send SetSchema "Sales"
+        Get AddFilelistEntry "DUFBT1" "DUFBT1" to h
+        Send BeginCatch
+        Get _SqlUtilCreateIntFile of ghoDbUpdateFunctionLibrary h DATAFLEX_ID "DUFTestID" True True False to bResult
+        Get EndCatch to iErrors
+        Get TestFileText "DUFBT1.int" to sText
+        Send Assert (sText contains ("|" + CS_SCHEMA_NAME + " ")) ("There is a schema line:" * sText)
+        Send Assert (sText contains ("|" + CS_SCHEMA_NAME + " sales|")) ("The schema:" * sText)
+    End_Procedure
+
+    // A connection without a schema: dbo.
+    { Published = True }
+    Procedure Test__SqlUtilCreateIntFile_Without_A_Schema_It_Is_Dbo
+        Handle h
+        Boolean bResult
+        Integer iErrors
+        String sText
+
+        Send SetSchema ""
+        Get AddFilelistEntry "DUFBT1" "DUFBT1" to h
+        Send BeginCatch
+        Get _SqlUtilCreateIntFile of ghoDbUpdateFunctionLibrary h DATAFLEX_ID "DUFTestID" True True False to bResult
+        Get EndCatch to iErrors
+        Get TestFileText "DUFBT1.int" to sText
+        Send Assert (sText contains ("|" + CS_SCHEMA_NAME + " dbo|")) ("The schema:" * sText)
+    End_Procedure
+
+    // A backup asked for, but there is no old file: the new one is written, and there is no .bak file.
+    { Published = True }
+    Procedure Test__SqlUtilCreateIntFile_Nothing_To_Back_Up_Makes_No_Bak
+        Handle h
+        Boolean bResult
+        Integer iErrors
+
+        Get AddFilelistEntry "DUFBT1" "DUFBT1" to h
+        Send BeginCatch
+        Get _SqlUtilCreateIntFile of ghoDbUpdateFunctionLibrary h DATAFLEX_ID "DUFTestID" True True True to bResult
+        Get EndCatch to iErrors
+        Send Assert bResult ("The file is written: True." + CaughtText(Self))
+        Send Assert (TestFileThere(Self, "DUFBT1.int")) "The .int file."
+        Send AssertFalse (TestFileThere(Self, "DUFBT1.int.bak")) "No .bak file."
+    End_Procedure
+
+    // The driver's cache file of the table is of the old .int file: it is erased.
+    { Published = True }
+    Procedure Test__SqlUtilCreateIntFile_Erases_The_Cache_File
+        Handle h
+        Boolean bResult bBefore
+        Integer iErrors
+        String[] asLines
+
+        Move "old cache" to asLines[0]
+        Send WriteTestFile "DUFBT1.cch" asLines
+        Get TestFileThere "DUFBT1.cch" to bBefore
+        Get AddFilelistEntry "DUFBT1" "DUFBT1" to h
+        Send BeginCatch
+        Get _SqlUtilCreateIntFile of ghoDbUpdateFunctionLibrary h DATAFLEX_ID "DUFTestID" True True False to bResult
+        Get EndCatch to iErrors
+        Send Assert bBefore "The cache file was there."
+        Send AssertFalse (TestFileThere(Self, "DUFBT1.cch")) "It is gone."
+    End_Procedure
+
+    // *** _SqlUtilEnumerateTables: its other ways ***
+
+    // The tables listed by ho for a driver, a "|" after each.
+    Function TablesOf Handle ho String sDriverID Returns String
+        String[] asTables
+        String sResult
+        Integer iTable iErrors
+        Send BeginCatch
+        Get _SqlUtilEnumerateTables of ho sDriverID "DUFTestDb" "" to asTables
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + CaughtText(Self))
+        For iTable from 0 to (SizeOfArray(asTables) - 1)
+            Move (sResult + asTables[iTable] + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // MS SQL: the server's list.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateTables_MSSQL_Asks_The_Server
+        Handle ho
+        String sTables
+        Get MakeListsLibrary to ho
+        Get TablesOf ho MSSQLDRV_ID to sTables
+        Send Destroy of ho
+        Send AssertSAreEqual "Customer|OrderHea|" sTables "The two tables."
+    End_Procedure
+
+    // DB2: the server's list.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateTables_DB2_Asks_The_Server
+        Handle ho
+        String sTables
+        Get MakeListsLibrary to ho
+        Send SetDbType EN_DbTypeDB2
+        Get TablesOf ho DB2_DRV_ID to sTables
+        Send Destroy of ho
+        Send AssertSAreEqual "Customer|OrderHea|" sTables "The two tables."
+    End_Procedure
+
+    // ODBC: the server's list, whatever kind of database is behind it. None of them is an unsupported driver.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateTables_ODBC_Asks_The_Server_For_Every_Database
+        Handle ho
+        String sMSSQL sDB2 sPostgre sMySQL
+        Get MakeListsLibrary to ho
+        Send SetDbType EN_DbTypeMSSQL
+        Get TablesOf ho ODBC_DRV_ID to sMSSQL
+        Send SetDbType EN_DbTypeDB2
+        Get TablesOf ho ODBC_DRV_ID to sDB2
+        Send SetDbType EN_DbTypePostgre
+        Get TablesOf ho ODBC_DRV_ID to sPostgre
+        Send SetDbType EN_DbTypeMySQL
+        Get TablesOf ho ODBC_DRV_ID to sMySQL
+        Send Destroy of ho
+        Send AssertSAreEqual "Customer|OrderHea|" sMSSQL "MS SQL."
+        Send AssertSAreEqual "Customer|OrderHea|" sDB2 "DB2."
+        Send AssertSAreEqual "Customer|OrderHea|" sPostgre "PostgreSQL."
+        Send AssertSAreEqual "Customer|OrderHea|" sMySQL "MySQL."
+    End_Procedure
+
+    // The driver cannot be used: none, and the server is not asked.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateTables_Without_Its_Driver_Asks_Nothing
+        Handle ho
+        String sTables
+        Integer iAsked
+        Get MakeListsLibrary to ho
+        Set pbDriverOK of ho to False
+        Get TablesOf ho MSSQLDRV_ID to sTables
+        Get piTablesAsked of ho to iAsked
+        Send Destroy of ho
+        Send AssertSAreEqual "" sTables "None."
+        Send AssertIAreEqual 0 iAsked "The server is not asked."
+    End_Procedure
+
+    // No connection string yet: none, no login is tried - and the kept list of an earlier connection is not used.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateTables_Without_A_Connection_Is_None
+        Handle ho
+        String sTables
+        String[] asKept
+        Move "OldTable" to asKept[0]
+        Get MakeListsLibrary to ho
+        Set pbOwnTables of ho to False
+        Set pasSQLDataTables of ho to asKept
+        Get TablesOf ho MSSQLDRV_ID to sTables
+        Send Destroy of ho
+        Send AssertSAreEqual "" sTables "None."
+    End_Procedure
+
+    // The list made before is answered, without the server: this one does not exist.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateTables_Answers_The_Kept_List
+        Handle ho
+        String sTables
+        String[] asKept
+        Move "Kept1" to asKept[0]
+        Move "Kept2" to asKept[1]
+        Send SetConnection "" "SERVER=DUFNoSuchServer;DATABASE=DUFTestDb" "DUFNoSuchServer"
+        Get MakeListsLibrary to ho
+        Set pbOwnTables of ho to False
+        Set pasSQLDataTables of ho to asKept
+        Get TablesOf ho MSSQLDRV_ID to sTables
+        Send Destroy of ho
+        Send AssertSAreEqual "Kept1|Kept2|" sTables "The kept list."
     End_Procedure
 
 End_Object

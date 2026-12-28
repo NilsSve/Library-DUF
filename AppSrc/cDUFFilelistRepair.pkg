@@ -170,7 +170,7 @@ Class cDUFFilelistRepair is a cObject
                         Get_Attribute DF_FILE_ROOT_NAME of hMasterTable to sMasterRootName
                         Move "" to sMasterDriver
                         Get _RemoveDriverFromRootName of ghoDUF sMasterRootName (&sMasterDriver) to sMasterRootName
-                        If (sMasterDriver = "") Begin
+                        If (sMasterDriver = "" or sMasterDriver = DATAFLEX_ID) Begin
                             Get psDriverID of ghoDUF to sMasterDriver
                         End
                         If (iIntError = 1) Begin
@@ -286,14 +286,14 @@ Class cDUFFilelistRepair is a cObject
                     If (bExists = True) Begin
                         // The driver the root name had, else the driver of the library's connection - the one the
                         // list of SQL tables came from. (This used to be MSSQLDRV always.)
-                        If (sDriver = "") Begin
+                        If (sDriver = "" or sDriver = DATAFLEX_ID) Begin
                             Get psDriverID of ghoDUF to sDriver
                         End
                         Move (sDriver + ":" + sNoDriverRootname) to sRootNameNew
                     End
                     Else Begin
                         // If the .int file wasn't found, we will not make a filelist change.
-                        Move sNoDriverRootname to sRootNameNew
+                        Move sRootName to sRootNameNew
                     End
                 End
                 If (sRootName <> sRootNameNew) Begin
@@ -370,7 +370,8 @@ Class cDUFFilelistRepair is a cObject
                             Move sIntDriver to sDriver
                         End
                     End
-                    If (sRootName <> (sDriver + ":" + sNoDriverRootname) or (sRootName contains ":" and Lowercase(sRootName) contains ".int")) Begin
+                    // No .int file says which driver it has: the entry is left as it is.
+                    If (sDriver <> DATAFLEX_ID and (sRootName <> (sDriver + ":" + sNoDriverRootname) or (sRootName contains ":" and Lowercase(sRootName) contains ".int"))) Begin
                         Set_Attribute DF_FILE_ROOT_NAME of hTable to (sDriver + ":" + sNoDriverRootname)
                         Writeln channel iCh "File Number     = " hTable
                         Writeln channel iCh "RootName        = " FileListArray[iCount].sRootName
@@ -1876,7 +1877,7 @@ Class cDUFFilelistRepair is a cObject
         Integer iSize iCount iExt iExts
         String sRootName sName sDriverID sDirection
         String[] asExtensions
-        Boolean bOK bFlexErrs bCancel bUseConnectionID bToAnsi bRecnum bCopyData
+        Boolean bOK bFlexErrs bCancel bNoBackup bUseConnectionID bToAnsi bRecnum bCopyData
 
         Get psDriverID        of ghoDUF to sDriverID
         Get pbUseConnectionID of ghoDUF to bUseConnectionID
@@ -1917,8 +1918,9 @@ Class cDUFFilelistRepair is a cObject
                         End
                     Loop
                 End
-                // No copy, no change: the run stops here.
-                If (bOK = False) ;
+                // No copy, no change: the run stops here. (The Break leaves the Else block only, the one below it the loop.)
+                Move (bOK = False) to bNoBackup
+                If (bNoBackup = True) ;
                     Break
 
                 Move False to Err
@@ -1937,6 +1939,8 @@ Class cDUFFilelistRepair is a cObject
                     Send WriteError ("Table" * sName * "(" + String(hTable) + ") could not be converted" * sDirection + ".")
                 End
             End
+            If (bNoBackup = True) ;
+                Break
 
             Send DoAdvance of ghoStatusPanel
             Get Check_StatusPanel of ghoStatusPanel to bCancel

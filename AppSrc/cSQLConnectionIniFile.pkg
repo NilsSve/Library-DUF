@@ -712,7 +712,12 @@ Class cSQLConnectionIniFile is a cIniFile
                 Set psFileName of hoIniFile to (sHomePath + sFile)
                 Get ReadString of hoIniFile "WorkspacePaths" "ConfigFile" "" to sFile
                 If (sFile <> "") Begin
-                    Move (Replace(".", sFile, sHomePath)) to sFile
+                    If (Left(sFile, 1) = ".") Begin
+                        Move (Replace(".", sFile, sHomePath)) to sFile
+                    End
+                    Else Begin
+                        Move (sHomePath + sFile) to sFile
+                    End
                     Move (Replace((sDirSep + String(sDirSep)), sFile, sDirSep)) to sFile
                     File_Exist sFile bExists
                     If (bExists = True) Begin

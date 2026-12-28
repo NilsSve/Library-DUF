@@ -50,6 +50,8 @@ Object oSqlServer_Tests is a cTestFixture
     Property String psOldFileList ""
     Property String psOldDdSrcPath ""
     Property Handle phTable 0
+    // The other tables of a test: their files in the test folder are erased in TearDown
+    Property String[] pasTables
 
     // Takes the errors of the library while the fixture works on the server. The errors the library ignores
     // (Ignore_Error), and those of its no-report mode, are dropped, as the program's error object does.
@@ -347,8 +349,9 @@ Object oSqlServer_Tests is a cTestFixture
 
     Procedure TearDown
         Handle hoWorkspace
-        String sFolder
-        Integer iVoid
+        String sFolder sFile
+        String[] asTables asNone
+        Integer iVoid iTable
 
         Get psFolder to sFolder
         If (sFolder = "") Begin
@@ -366,8 +369,22 @@ Object oSqlServer_Tests is a cTestFixture
             EraseFile (sFolder + "\DUFSQLTEST.int")
             EraseFile (sFolder + "\Filelist.cfg")
             EraseFile (sFolder + "\DUFSQLTEST.fd")
+            Get pasTables to asTables
+            For iTable from 0 to (SizeOfArray(asTables) - 1)
+                Move (sFolder + "\" + asTables[iTable]) to sFile
+                EraseFile (sFile + ".int")
+                EraseFile (sFile + ".cch")
+                EraseFile (sFile + ".x64.cch")
+                EraseFile (sFile + ".fd")
+                EraseFile (sFile + ".dat")
+                EraseFile (sFile + ".hdr")
+                EraseFile (sFile + ".tag")
+                EraseFile (sFile + ".vld")
+                EraseFile (sFile + ".k1")
+            Loop
             Move (vRemoveDirectory(sFolder)) to iVoid
         End
+        Set pasTables to asNone
         Set psFolder to ""
         Move False to Err
     End_Procedure
@@ -510,6 +527,1085 @@ Object oSqlServer_Tests is a cTestFixture
         Get CollectedErrors to sErrors
         Send Assert bExists ("The table is in the test database." + sErrors)
         Send Assert (vFilePathExists(psFolder(Self) + "\DUFSQLTEST.int") <> 0) "Its .int file is written in the data folder."
+    End_Procedure
+
+    // *** Helpers of the tests below ***
+
+    // A table of the test: TearDown erases its files in the test folder.
+    Procedure Remember String sName
+        String[] asTables
+        Get pasTables to asTables
+        Move sName to asTables[SizeOfArray(asTables)]
+        Set pasTables to asTables
+    End_Procedure
+
+    // Runs a statement in the test database, as preparation: an error of it fails the test.
+    Procedure RunSql String sStmt
+        String sErrors
+        Integer iFailed
+        tSqlErrorArray SqlErrors
+        Send CollectErrors
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary sStmt MSSQLDRV_ID False
+        Get CollectedErrors to sErrors
+        Get paSqlErrorArray of ghoDbUpdateFunctionLibrary to SqlErrors
+        Move (SizeOfArray(SqlErrors.sSqlErrorArray)) to iFailed
+        Send AssertSAreEqual "" sErrors ("Prepared without an error:" * sStmt)
+        Send AssertIAreEqual 0 iFailed ("The server took it:" * sStmt)
+    End_Procedure
+
+    // The first column of each row of a query, a "|" after each.
+    Function RowsOf String sStmt Returns String
+        String[] asRows
+        String sResult
+        Integer iRow
+        Send RunSql sStmt
+        Get paSQLFetchResults of ghoDbUpdateFunctionLibrary to asRows
+        Move "" to sResult
+        For iRow from 0 to (SizeOfArray(asRows) - 1)
+            Move (sResult + Trim(asRows[iRow]) + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // Stands in for the status panel: it is up, and keeps what it is given.
+    Object oShownPanel is a cObject
+        Property String psShown ""
+        Property String Action_Text ""
+        Property String Message_Text ""
+        Property String TableName_Text ""
+        Function Active_State Returns Integer
+            Function_Return 1
+        End_Function
+        Procedure Update_StatusPanel String sText
+            Set psShown to (psShown(Self) + sText + "|")
+        End_Procedure
+    End_Object
+
+    // Stands in for the update handler: it takes the errors of a statement and the messages of the server.
+    Object oTestHandler is a cObject
+        Property String psErrors ""
+        Property String[] paSQLQueryMessages
+        Property Boolean pbExitIfDebuggerActive False
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set psErrors to (psErrors(Self) + sMsg + "|")
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // *** SqlUtilExecuteQuery ***
+
+    // A query: the first column of every row, no messages - and those of the query before it are gone.
+    { Published = True }
+    Procedure Test_SqlUtilExecuteQuery_A_Query_Gives_The_First_Column_Of_Its_Rows
+        String[] asMessages
+        String sRows
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Move "of the query before" to asMessages[0]
+        Set paQueryMessages of ghoDbUpdateFunctionLibrary to asMessages
+        Get RowsOf "SELECT v, 'x' FROM (VALUES ('One'), ('Two'), ('Three')) AS t(v)" to sRows
+        Get paQueryMessages of ghoDbUpdateFunctionLibrary to asMessages
+        Send AssertSAreEqual "One|Two|Three|" sRows "Three rows, their first column."
+        Send AssertIAreEqual 0 (SizeOfArray(asMessages)) "No messages."
+
+        Get RowsOf "SELECT 1 WHERE 1 = 0" to sRows
+        Send AssertSAreEqual "" sRows "No rows: the rows of the query before are gone."
+    End_Procedure
+
+    // A statement that changes rows: it is done, and piRows says how many.
+    { Published = True }
+    Procedure Test_SqlUtilExecuteQuery_Counts_The_Rows_It_Changed
+        Integer iRows
+        String sRows
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send RunSql "CREATE TABLE dbo.DUFQ1 (Id int NOT NULL)"
+        Send RunSql "INSERT INTO dbo.DUFQ1 (Id) VALUES (1), (2), (3)"
+        Get piRows of ghoDbUpdateFunctionLibrary to iRows
+        Send AssertIAreEqual 3 iRows "Three rows were added."
+        Send RunSql "DELETE FROM dbo.DUFQ1 WHERE Id > 1"
+        Get piRows of ghoDbUpdateFunctionLibrary to iRows
+        Get RowsOf "SELECT Id FROM dbo.DUFQ1" to sRows
+        Send AssertIAreEqual 2 iRows "Two rows were deleted."
+        Send AssertSAreEqual "1|" sRows "One is left."
+    End_Procedure
+
+    // The messages of the server are kept; asked for, they are shown in the status panel.
+    { Published = True }
+    Procedure Test_SqlUtilExecuteQuery_Keeps_The_Messages_And_Shows_Them_When_Asked
+        String[] asMessages asShownMessages
+        String sErrors sQuiet sShown
+        Handle hoPanel
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Set psShown of oShownPanel to ""
+        Move ghoStatusPanel to hoPanel
+        Move (oShownPanel(Self)) to ghoStatusPanel
+        Send CollectErrors
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary "PRINT 'DUF says hello'" MSSQLDRV_ID False
+        Get paQueryMessages of ghoDbUpdateFunctionLibrary to asMessages
+        Get psShown of oShownPanel to sQuiet
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary "PRINT 'DUF says goodbye'" MSSQLDRV_ID True
+        Get paQueryMessages of ghoDbUpdateFunctionLibrary to asShownMessages
+        Get psShown of oShownPanel to sShown
+        Get CollectedErrors to sErrors
+        Move hoPanel to ghoStatusPanel
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertIAreEqual 1 (SizeOfArray(asMessages)) "One message."
+        If (SizeOfArray(asMessages) = 1) Begin
+            Send Assert (asMessages[0] contains "DUF says hello") ("The message:" * asMessages[0])
+        End
+        Send AssertSAreEqual "" sQuiet "Not asked: nothing is shown."
+        Send AssertIAreEqual 1 (SizeOfArray(asShownMessages)) "The message of the first statement is gone."
+        Send Assert (sShown contains "DUF says goodbye") ("Asked: it is shown:" * sShown)
+    End_Procedure
+
+    // Asked to show its progress, a statement without a message and without an error shows nothing. The last argument
+    // may be left out.
+    { Published = True }
+    Procedure Test_SqlUtilExecuteQuery_Shows_Nothing_When_There_Is_No_Message
+        String[] asRows
+        String sErrors sShown
+        Handle hoPanel
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Set psShown of oShownPanel to ""
+        Move ghoStatusPanel to hoPanel
+        Move (oShownPanel(Self)) to ghoStatusPanel
+        Send CollectErrors
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary "SELECT 'a'" MSSQLDRV_ID True
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary "SELECT 'b'" MSSQLDRV_ID
+        Get paSQLFetchResults of ghoDbUpdateFunctionLibrary to asRows
+        Get psShown of oShownPanel to sShown
+        Get CollectedErrors to sErrors
+        Move hoPanel to ghoStatusPanel
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "" sShown "Nothing is shown."
+        Send AssertIAreEqual 1 (SizeOfArray(asRows)) "The second statement ran, with its last argument left out."
+    End_Procedure
+
+    // pbHandleQueryErrors, as it is by itself: the library keeps the error and the statement, the program's error
+    // object hears nothing, and it is the error object again. The next statement starts without errors.
+    { Published = True }
+    Procedure Test_SqlUtilExecuteQuery_The_Library_Keeps_The_Error_Of_A_Statement
+        tSqlErrorArray SqlErrors AfterErrors
+        String sErrors
+        Boolean bErr bSqlError bAfter
+        Handle hoErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send CollectErrors
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary "SELECT x FROM dbo.DUFNoSuchTable" MSSQLDRV_ID False
+        Move Err to bErr
+        Move Error_Object_Id to hoErrors
+        Get pbSqlError of ghoDbUpdateFunctionLibrary to bSqlError
+        Get paSqlErrorArray of ghoDbUpdateFunctionLibrary to SqlErrors
+        Move False to Err
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary "SELECT 1" MSSQLDRV_ID False
+        Get pbSqlError of ghoDbUpdateFunctionLibrary to bAfter
+        Get paSqlErrorArray of ghoDbUpdateFunctionLibrary to AfterErrors
+        Get CollectedErrors to sErrors
+        Send Assert bErr "Err is set for the caller."
+        Send Assert bSqlError "pbSqlError is set."
+        Send Assert (SizeOfArray(SqlErrors.sSqlErrorArray) > 0) "The error is kept."
+        If (SizeOfArray(SqlErrors.sSqlErrorArray) > 0) Begin
+            Send Assert (SqlErrors.sSqlErrorArray[0] contains "DUFNoSuchTable") ("Its text:" * SqlErrors.sSqlErrorArray[0])
+            Send AssertSAreEqual "SELECT x FROM dbo.DUFNoSuchTable" SqlErrors.sSqlStatementArray[0] "Its statement."
+        End
+        Send AssertSAreEqual "" sErrors "The program's error object heard nothing."
+        Send AssertIAreEqual (oErrors(Self)) hoErrors "It is the error object again."
+        Send AssertFalse bAfter "The next statement has no error."
+        Send AssertIAreEqual 0 (SizeOfArray(AfterErrors.sSqlErrorArray)) "The errors kept are gone."
+    End_Procedure
+
+    // pbHandleQueryErrors off: the error goes to the program's error object.
+    { Published = True }
+    Procedure Test_SqlUtilExecuteQuery_Errors_Not_Handled_Go_To_The_Program
+        String sErrors
+        Boolean bErr bOldHandle
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get pbHandleQueryErrors of ghoDbUpdateFunctionLibrary to bOldHandle
+        Set pbHandleQueryErrors of ghoDbUpdateFunctionLibrary to False
+        Send CollectErrors
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary "SELECT x FROM dbo.DUFNoSuchTable" MSSQLDRV_ID False
+        Move Err to bErr
+        Get CollectedErrors to sErrors
+        Set pbHandleQueryErrors of ghoDbUpdateFunctionLibrary to bOldHandle
+        Send Assert bErr "Err is set for the caller."
+        Send Assert (sErrors contains "DUFNoSuchTable") ("The error of the server:" * sErrors)
+    End_Procedure
+
+    // During an update the handler is the error object while the statement runs, and it gets the messages too.
+    { Published = True }
+    Procedure Test_SqlUtilExecuteQuery_The_Handler_Of_An_Update_Gets_Errors_And_Messages
+        String[] asMessages asNone
+        String sErrors sHandlerErrors
+        Handle hoErrors hoHandler
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Set psErrors of oTestHandler to ""
+        Set paSQLQueryMessages of oTestHandler to asNone
+        Move ghoDbUpdateHandler to hoHandler
+        Send CollectErrors
+        Move (oTestHandler(Self)) to ghoDbUpdateHandler
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary "PRINT 'DUF says hello'" MSSQLDRV_ID False
+        Get paSQLQueryMessages of oTestHandler to asMessages
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary "SELECT x FROM dbo.DUFNoSuchTable" MSSQLDRV_ID False
+        Move Error_Object_Id to hoErrors
+        Move hoHandler to ghoDbUpdateHandler
+        Get psErrors of oTestHandler to sHandlerErrors
+        Get CollectedErrors to sErrors
+        Send AssertIAreEqual 1 (SizeOfArray(asMessages)) "The message."
+        Send Assert (sHandlerErrors contains "DUFNoSuchTable") ("The error:" * sHandlerErrors)
+        Send AssertSAreEqual "" sErrors "The program's error object heard nothing."
+        Send AssertIAreEqual (oErrors(Self)) hoErrors "It is the error object again."
+    End_Procedure
+
+    // No login: the error of the login, and no more - there is no connection to close then.
+    { Published = True }
+    Procedure Test_SqlUtilExecuteQuery_Without_A_Login_Tells_The_Login_Error_Only
+        tSQLConnection SQLConnection OldConnection
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get pTestConnection to OldConnection
+        Move OldConnection to SQLConnection
+        // The server is there: it refuses the login at once.
+        Move "DUFNoSuchDatabase" to SQLConnection.sDatabase
+        Get ConstructConnectionString of (phoSQLConnectionIniFile(ghoSQLConnectionHandler)) SQLConnection to SQLConnection.sConnectionString
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Send CollectErrors
+        Send SqlUtilExecuteQuery of ghoDbUpdateFunctionLibrary "SELECT 1" MSSQLDRV_ID False
+        Get CollectedErrors to sErrors
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to OldConnection
+        Send Assert (sErrors <> "") "The login is refused: an error."
+        Send AssertFalse (sErrors contains "[98:") ("No message is sent to object 0:" * sErrors)
+    End_Procedure
+
+    // *** ApiTableCopyData ***
+
+    // An embedded table Id, Name with a unique index on Id, and iRecords records: Id 1.., Name "Name1"...
+    Function MakeEmbeddedTable String sName Integer iRecords Returns Handle
+        tSQLConnection SQLConnection OldConnection
+        tAPIColumn[] aColumns
+        tAPIIndex[] aIndexes
+        tAPIRelation[] aNoRelations
+        tAPITableNameInfo Info
+        Handle hTable
+        Integer iRecord
+        Boolean bOK
+        String sErrors
+
+        Send Remember sName
+        Get FreeTableSlot to hTable
+        Get Col 1 "Id"   DF_BCD   6 0 to aColumns[0]
+        Get Col 2 "Name" DF_ASCII 30 0 to aColumns[1]
+        Move 1            to aIndexes[0].iIndexNumber
+        Move 1            to aIndexes[0].IndexSegmentArray[0].iFieldNumber
+        Move "Id"         to aIndexes[0].IndexSegmentArray[0].sFieldName
+        Move DF_ASCENDING to aIndexes[0].IndexSegmentArray[0].bAscending
+        Move hTable      to Info.iTableNumber
+        Move sName       to Info.sRootName
+        Move sName       to Info.sLogicalName
+        Move sName       to Info.sDisplayName
+        Move DATAFLEX_ID to Info.sDriverID
+
+        // The library makes tables of its connection's driver: DataFlex's own for this one.
+        Get pTestConnection to OldConnection
+        Move OldConnection     to SQLConnection
+        Move DATAFLEX_ID       to SQLConnection.sDriverID
+        Move EN_DbTypeDataFlex to SQLConnection.iDbType
+        Move ""                to SQLConnection.sConnectionID
+        Move ""                to SQLConnection.sConnectionString
+        Move ""                to SQLConnection.sDatabase
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to SQLConnection
+        Send CollectErrors
+        Get ApiTableUpdate of ghoDbUpdateFunctionLibrary Info aColumns aIndexes aNoRelations to bOK
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Set Private.pSQLConnection of ghoSQLConnectionHandler to OldConnection
+        Send Assert bOK ("The embedded table is made:" * sErrors)
+
+        Open hTable
+        Lock
+            For iRecord from 1 to iRecords
+                Clear hTable
+                Set_Field_Value hTable 1 to iRecord
+                Set_Field_Value hTable 2 to ("Name" + String(iRecord))
+                SaveRecord hTable
+            Loop
+        Unlock
+        Close hTable
+        Function_Return hTable
+    End_Function
+
+    // The same table on the server, empty, with its unique index.
+    Function MakeServerTable String sName Returns Handle
+        tAPIColumn[] aColumns
+        Handle hTable
+        Boolean bOK bIndex
+        String sErrors
+
+        Send Remember sName
+        Get FreeTableSlot to hTable
+        Get Col 1 "Id"   DF_BCD   6 0 to aColumns[0]
+        Get Col 2 "Name" DF_ASCII 30 0 to aColumns[1]
+        Send CollectErrors
+        Get ApiTableCreate of ghoDbUpdateFunctionLibrary hTable sName sName sName False True True aColumns to bOK
+        Close DF_ALL
+        Get ApiIndexCreate of ghoDbUpdateFunctionLibrary hTable 1 1 1 to bIndex
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send Assert (bOK and bIndex) ("The table on the server is made:" * sErrors)
+        Function_Return hTable
+    End_Function
+
+    Function IndexesOnServer String sName Returns String
+        Function_Return (RowsOf(Self, "SELECT name FROM sys.indexes WHERE name LIKE '" + sName + "%' AND object_id = OBJECT_ID('dbo." + sName + "') ORDER BY name"))
+    End_Function
+
+    // The records of an embedded table are copied into the table on the server; its indexes are there again after it,
+    // and the runtime's progress frequency is the program's.
+    { Published = True }
+    Procedure Test_ApiTableCopyData_Copies_The_Records_To_The_Server
+        Handle hFrom hTo
+        Boolean bResult
+        String sErrors sBefore sAfter sRows
+        Integer iOldFreq iAfterFreq
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeEmbeddedTable "DUFCOPYA" 3 to hFrom
+        Get MakeServerTable "DUFCOPYB" to hTo
+        Get IndexesOnServer "DUFCOPYB" to sBefore
+        Get_Attribute DF_RUNTIME_PROGRESS_FREQUENCY to iOldFreq
+        Set_Attribute DF_RUNTIME_PROGRESS_FREQUENCY to 77
+        Open hFrom
+        Send CollectErrors
+        Get ApiTableCopyData of ghoDbUpdateFunctionLibrary hFrom "DUFCOPYB.int" "DUFCOPYB" MSSQLDRV_ID to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get_Attribute DF_RUNTIME_PROGRESS_FREQUENCY to iAfterFreq
+        Set_Attribute DF_RUNTIME_PROGRESS_FREQUENCY to iOldFreq
+        Get IndexesOnServer "DUFCOPYB" to sAfter
+        Get RowsOf "SELECT CAST(CAST(Id AS int) AS varchar(10)) + ':' + RTRIM(Name) FROM dbo.DUFCOPYB ORDER BY Id" to sRows
+        Send Assert bResult "The copy: True."
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "1:Name1|2:Name2|3:Name3|" sRows "The records are on the server."
+        Send Assert (sBefore <> "") "There were indexes before."
+        Send AssertSAreEqual sBefore sAfter "The same indexes after."
+        Send AssertIAreEqual 77 iAfterFreq "The progress frequency is put back."
+    End_Procedure
+
+    // A record that is on the server already: the unique index cannot be made again. An error says so, and the answer
+    // is False.
+    { Published = True }
+    Procedure Test_ApiTableCopyData_Double_Records_On_The_Server_Are_An_Error
+        Handle hFrom hTo
+        Boolean bResult
+        String sErrors
+        Integer iOldFreq iAfterFreq
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeEmbeddedTable "DUFCOPYC" 2 to hFrom
+        Get MakeServerTable "DUFCOPYD" to hTo
+        Send RunSql "INSERT INTO dbo.DUFCOPYD (Id, Name) VALUES (1, 'There')"
+        Get_Attribute DF_RUNTIME_PROGRESS_FREQUENCY to iOldFreq
+        Set_Attribute DF_RUNTIME_PROGRESS_FREQUENCY to 77
+        Open hFrom
+        Send CollectErrors
+        Get ApiTableCopyData of ghoDbUpdateFunctionLibrary hFrom "DUFCOPYD.int" "DUFCOPYD" MSSQLDRV_ID to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get_Attribute DF_RUNTIME_PROGRESS_FREQUENCY to iAfterFreq
+        Set_Attribute DF_RUNTIME_PROGRESS_FREQUENCY to iOldFreq
+        Send AssertFalse bResult "Double records: False."
+        Send Assert (sErrors contains "Failed creating indices") ("The error says what failed:" * sErrors)
+        Send AssertIAreEqual 77 iAfterFreq "The progress frequency is put back."
+    End_Procedure
+
+    // *** SqlUtilConvertColumnTypesToSQL2008 ***
+
+    // The type of each column on the server, as "name:type(length)|"; -1 is max. A datetime2 without its length.
+    Function TypesOnServer String sName Returns String
+        Function_Return (RowsOf(Self, "SELECT c.name + ':' + t.name + CASE t.name WHEN 'datetime2' THEN '' ELSE '(' + CAST(c.max_length AS varchar(10)) + ')' END FROM sys.columns c JOIN sys.types t ON t.user_type_id = c.user_type_id WHERE c.object_id = OBJECT_ID('dbo." + sName + "') AND c.name <> 'RECNUM' ORDER BY c.column_id"))
+    End_Function
+
+    // An entry of the Filelist for a table made on the server by a statement, with an .int file for it.
+    Function AttachServerTable String sName String[] asFieldLines Returns Handle
+        Handle hTable
+        Integer iCh iLine
+        tSQLConnection SQLConnection
+
+        Send Remember sName
+        Get FreeTableSlot to hTable
+        Set_Attribute DF_FILE_ROOT_NAME    of hTable to (sName + ".int")
+        Set_Attribute DF_FILE_LOGICAL_NAME of hTable to sName
+        Set_Attribute DF_FILE_DISPLAY_NAME of hTable to sName
+        Get pTestConnection to SQLConnection
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh (psFolder(Self) + "\" + sName + ".int")
+            Writeln channel iCh "DRIVER_NAME MSSQLDRV"
+            Writeln channel iCh "SERVER_NAME " SQLConnection.sConnectionString
+            Writeln channel iCh "DATABASE_NAME " sName
+            Writeln channel iCh "SCHEMA_NAME dbo"
+            Writeln channel iCh ""
+            Writeln channel iCh "RECNUM_TABLE YES"
+            Writeln channel iCh "PRIMARY_INDEX 0"
+            Writeln channel iCh "TABLE_CHARACTER_FORMAT ANSI"
+            Writeln channel iCh ""
+            For iLine from 0 to (SizeOfArray(asFieldLines) - 1)
+                Writeln channel iCh asFieldLines[iLine]
+            Loop
+            Writeln channel iCh "INDEX_NUMBER 0"
+            Writeln channel iCh "INDEX_NAME " sName "000"
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+        // The library keeps its list of the server's tables: this one was made without it.
+        Send ResetFillSQLTables of ghoDbUpdateFunctionLibrary
+        Function_Return hTable
+    End_Function
+
+    // The old types become the new ones, and the record keeps its values. Id is of a type that is not converted.
+    { Published = True }
+    Procedure Test_SqlUtilConvertColumnTypesToSQL2008_Changes_The_Old_Types
+        Handle hTable
+        Boolean bResult
+        String[] asFieldLines
+        String sErrors sBefore sAfter sRows
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send RunSql "CREATE TABLE dbo.DUFCONV1 (RECNUM int IDENTITY(1,1) NOT NULL, Id decimal(6,0) NOT NULL, D datetime NOT NULL, DT datetime NOT NULL, C char(10) NOT NULL, T text NOT NULL, B image NOT NULL)"
+        Send RunSql "CREATE UNIQUE INDEX DUFCONV1000 ON dbo.DUFCONV1 (RECNUM)"
+        Send RunSql "INSERT INTO dbo.DUFCONV1 (Id, D, DT, C, T, B) VALUES (1, '20200504', '20210607 08:09:10', 'abc', 'a long text', 0x414243)"
+        Move "FIELD_NUMBER 3"      to asFieldLines[0]
+        Move "FIELD_TYPE DATETIME" to asFieldLines[1]
+        Move ""                    to asFieldLines[2]
+        Get AttachServerTable "DUFCONV1" asFieldLines to hTable
+        Get TypesOnServer "DUFCONV1" to sBefore
+        Send CollectErrors
+        Get SqlUtilConvertColumnTypesToSQL2008 of ghoDbUpdateFunctionLibrary hTable to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get TypesOnServer "DUFCONV1" to sAfter
+        Get RowsOf "SELECT CONVERT(varchar(10), D, 120) + ' ' + CONVERT(varchar(19), DT, 120) + ' ' + RTRIM(C) + ' ' + CAST(T AS varchar(30)) + ' ' + CAST(DATALENGTH(B) AS varchar(10)) FROM dbo.DUFCONV1" to sRows
+        Send Assert bResult ("Done: True." * sErrors)
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "Id:decimal(5)|D:datetime(8)|DT:datetime(8)|C:char(10)|T:text(16)|B:image(16)|" sBefore "The old types."
+        Send AssertSAreEqual "Id:decimal(5)|D:date(3)|DT:datetime2|C:varchar(10)|T:varchar(-1)|B:varbinary(-1)|" sAfter "The new types."
+        Send AssertSAreEqual "2020-05-04 2021-06-07 08:09:10 abc a long text 3|" sRows "The record keeps its values."
+    End_Procedure
+
+    // A table that has the new types already is left as it is.
+    { Published = True }
+    Procedure Test_SqlUtilConvertColumnTypesToSQL2008_Leaves_The_New_Types
+        Handle hTable
+        Boolean bResult
+        String[] asFieldLines
+        String sErrors sBefore sAfter
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send RunSql "CREATE TABLE dbo.DUFCONV2 (RECNUM int IDENTITY(1,1) NOT NULL, Id decimal(6,0) NOT NULL, D date NOT NULL, DT datetime2 NOT NULL, C varchar(10) NOT NULL, T varchar(max) NOT NULL, B varbinary(max) NOT NULL)"
+        Send RunSql "CREATE UNIQUE INDEX DUFCONV2000 ON dbo.DUFCONV2 (RECNUM)"
+        Get AttachServerTable "DUFCONV2" asFieldLines to hTable
+        Get TypesOnServer "DUFCONV2" to sBefore
+        Send CollectErrors
+        Get SqlUtilConvertColumnTypesToSQL2008 of ghoDbUpdateFunctionLibrary hTable to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get TypesOnServer "DUFCONV2" to sAfter
+        Send Assert bResult ("Done: True." * sErrors)
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "Id:decimal(5)|D:date(3)|DT:datetime2|C:varchar(10)|T:varchar(-1)|B:varbinary(-1)|" sBefore "The new types."
+        Send AssertSAreEqual sBefore sAfter "No column is changed."
+    End_Procedure
+
+    // A datetime holds fractions of a second: they are kept in the datetime2.
+    { Published = True }
+    Procedure Test_SqlUtilConvertColumnTypesToSQL2008_Keeps_The_Fraction_Of_A_Second
+        Handle hTable
+        Boolean bResult
+        String[] asFieldLines
+        String sErrors sBefore sAfter
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send RunSql "CREATE TABLE dbo.DUFCONV3 (RECNUM int IDENTITY(1,1) NOT NULL, Id decimal(6,0) NOT NULL, DT datetime NOT NULL)"
+        Send RunSql "CREATE UNIQUE INDEX DUFCONV3000 ON dbo.DUFCONV3 (RECNUM)"
+        Send RunSql "INSERT INTO dbo.DUFCONV3 (Id, DT) VALUES (1, '20210607 08:09:10.250')"
+        Move "FIELD_NUMBER 2"      to asFieldLines[0]
+        Move "FIELD_TYPE DATETIME" to asFieldLines[1]
+        Move ""                    to asFieldLines[2]
+        Get AttachServerTable "DUFCONV3" asFieldLines to hTable
+        Get RowsOf "SELECT LEFT(CONVERT(varchar(30), DT, 121), 23) FROM dbo.DUFCONV3" to sBefore
+        Send CollectErrors
+        Get SqlUtilConvertColumnTypesToSQL2008 of ghoDbUpdateFunctionLibrary hTable to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get RowsOf "SELECT LEFT(CONVERT(varchar(30), CAST(DT AS datetime2(3)), 121), 23) FROM dbo.DUFCONV3" to sAfter
+        Send Assert bResult ("Done: True." * sErrors)
+        Send AssertSAreEqual "2021-06-07 08:09:10.250|" sBefore "The value before."
+        Send AssertSAreEqual "2021-06-07 08:09:10.250|" sAfter "The same value after."
+    End_Procedure
+
+    // *** UtilTableCorrectBogusDateValues ***
+
+    // A table with a date column on the server, and one record for each date of sValues.
+    Function MakeDateTable String sName String sValues Returns Handle
+        String[] asNoLines
+        Handle hTable
+        Send RunSql ("CREATE TABLE dbo." + sName + " (RECNUM int IDENTITY(1,1) NOT NULL, Id decimal(6,0) NOT NULL, D date NOT NULL)")
+        Send RunSql ("CREATE UNIQUE INDEX " + sName + "000 ON dbo." + sName + " (RECNUM)")
+        Send RunSql ("INSERT INTO dbo." + sName + " (Id, D) VALUES " + sValues)
+        Get AttachServerTable sName asNoLines to hTable
+        Function_Return hTable
+    End_Function
+
+    // The dates of a server table corrected with sValue as the driver's dummy zero date; the driver's own value is put
+    // back. sErrors: the errors of the run, sSet: the value the driver took.
+    Function CorrectedDates String sTable String sValue String ByRef sErrors String ByRef sSet Returns String
+        Handle hTable
+        Integer[] aiFields
+        Integer iDriver
+        Boolean bResult
+        String sOldValue
+
+        Get MakeDateTable sTable "(1, '16000101'), (2, '18000101'), (3, '20200504')" to hTable
+        Move 2 to aiFields[0]
+        Get DriverIndex of ghoDbUpdateFunctionLibrary MSSQLDRV_ID to iDriver
+        Get_Attribute DF_DRIVER_DUMMY_ZERO_DATE_VALUE of iDriver to sOldValue
+        Set_Attribute DF_DRIVER_DUMMY_ZERO_DATE_VALUE of iDriver to sValue
+        Get_Attribute DF_DRIVER_DUMMY_ZERO_DATE_VALUE of iDriver to sSet
+        Send CollectErrors
+        Get UtilTableCorrectBogusDateValues of ghoDbUpdateFunctionLibrary hTable aiFields False False to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Set_Attribute DF_DRIVER_DUMMY_ZERO_DATE_VALUE of iDriver to sOldValue
+        Send Assert bResult "Done: True."
+        Function_Return (RowsOf(Self, "SELECT CONVERT(varchar(10), D, 120) FROM dbo." + sTable + " ORDER BY Id"))
+    End_Function
+
+    // The lowest date is the driver's dummy zero date.
+    { Published = True }
+    Procedure Test_UtilTableCorrectBogusDateValues_Takes_The_Lowest_Date_Of_The_Driver
+        String sErrors sSet sRows
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get CorrectedDates "DUFDATE1" "1900-01-01" (&sErrors) (&sSet) to sRows
+        Send AssertSAreEqual "1900-01-01" sSet "The driver took the value."
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "1900-01-01|1900-01-01|2020-05-04|" sRows "Dates before 1900 become its first day."
+    End_Procedure
+
+    // A driver without a dummy zero date: DUF's own lowest date, 1753-01-01.
+    { Published = True }
+    Procedure Test_UtilTableCorrectBogusDateValues_Without_A_Date_Of_The_Driver_Takes_1753
+        String sErrors sSet sRows
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get CorrectedDates "DUFDATE2" "" (&sErrors) (&sSet) to sRows
+        Send AssertSAreEqual "" sSet "The driver has no value."
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "1753-01-01|1800-01-01|2020-05-04|" sRows "No value."
+    End_Procedure
+
+    // A dummy zero date that is no date: DUF's own lowest date too, and no error.
+    { Published = True }
+    Procedure Test_UtilTableCorrectBogusDateValues_A_Driver_Value_That_Is_No_Date_Takes_1753
+        String sErrors sSet sRows
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get CorrectedDates "DUFDATE3" "no date" (&sErrors) (&sSet) to sRows
+        Send AssertSAreEqual "no date" sSet "The driver has another value."
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "1753-01-01|1800-01-01|2020-05-04|" sRows "A value that is no date."
+    End_Procedure
+
+    // *** SqlColumnAddByTableName ***
+
+    // A table on the server with the column Id and two records. It is not in the Filelist.
+    Procedure MakeTwoRowTable String sName
+        Send RunSql ("CREATE TABLE dbo." + sName + " (Id int NOT NULL)")
+        Send RunSql ("INSERT INTO dbo." + sName + " (Id) VALUES (1), (2)")
+    End_Procedure
+
+    // The columns of a table on the server but Id: "name:length", or "name:precision,scale" of a number, a "|" after each.
+    Function AddedColumns String sName Returns String
+        Function_Return (RowsOf(Self, "SELECT CONCAT(COLUMN_NAME, ':', CASE WHEN CHARACTER_MAXIMUM_LENGTH IS NOT NULL THEN CAST(CHARACTER_MAXIMUM_LENGTH AS varchar(10)) WHEN DATA_TYPE LIKE 'date%' THEN 'date' ELSE CONCAT(NUMERIC_PRECISION, ',', NUMERIC_SCALE) END) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '" + sName + "' AND COLUMN_NAME <> 'Id' ORDER BY ORDINAL_POSITION"))
+    End_Function
+
+    // The errors of the statements the library ran last, which it keeps itself.
+    Function KeptErrors Returns String
+        tSqlErrorArray SqlErrors
+        String sErrors
+        Integer iError
+        Get paSqlErrorArray of ghoDbUpdateFunctionLibrary to SqlErrors
+        For iError from 0 to (SizeOfArray(SqlErrors.sSqlErrorArray) - 1)
+            Move (sErrors + SqlErrors.sSqlErrorArray[iError] + "|") to sErrors
+        Loop
+        Function_Return sErrors
+    End_Function
+
+    // A text column with a first value: every record has the value - a quote in it too - and a table that is not in the
+    // Filelist will do.
+    { Published = True }
+    Procedure Test_SqlColumnAddByTableName_Every_Record_Gets_The_First_Value
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send MakeTwoRowTable "DUFADD1"
+        Send CollectErrors
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADD1" "Note" DF_ASCII_DUF 12 0 True "O'Brien" to bResult
+        Get CollectedErrors to sErrors
+        Send Assert bResult ("Added: True." * sErrors * KeptErrors(Self))
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "Note:12|" (AddedColumns(Self, "DUFADD1")) "The new column and its length."
+        Send AssertSAreEqual "1=O'Brien|2=O'Brien|" (RowsOf(Self, "SELECT CONCAT(Id, '=', RTRIM(Note)) FROM dbo.DUFADD1 ORDER BY Id")) "The value in both records."
+    End_Procedure
+
+    // No first value asked for: the value handed in is not written, and the column gets its default, not NULL.
+    { Published = True }
+    Procedure Test_SqlColumnAddByTableName_Without_The_First_Value_The_Default_Is_There
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send MakeTwoRowTable "DUFADD2"
+        Send CollectErrors
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADD2" "Note" DF_ASCII_DUF 12 0 False "not this" to bResult
+        Get CollectedErrors to sErrors
+        Send Assert bResult ("Added: True." * sErrors * KeptErrors(Self))
+        Send AssertSAreEqual "Note:12|" (AddedColumns(Self, "DUFADD2")) "The new column."
+        Send AssertSAreEqual "0|" (RowsOf(Self, "SELECT COUNT(*) FROM dbo.DUFADD2 WHERE Note IS NULL OR Note = 'not this'")) "No NULL, and not the value handed in."
+    End_Procedure
+
+    // A number column has its length and its decimals; a first value is written into it too.
+    { Published = True }
+    Procedure Test_SqlColumnAddByTableName_A_Number_Has_Its_Decimals
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send MakeTwoRowTable "DUFADD3"
+        Send CollectErrors
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADD3" "Price" DF_BCD_DUF 8 2 True "12.50" to bResult
+        Get CollectedErrors to sErrors
+        Send Assert bResult ("Added: True." * sErrors * KeptErrors(Self))
+        Send AssertSAreEqual "Price:8,2|" (AddedColumns(Self, "DUFADD3")) "Eight digits, two of them decimals."
+        Send AssertSAreEqual "2|" (RowsOf(Self, "SELECT COUNT(*) FROM dbo.DUFADD3 WHERE Price = 12.5")) "The value in both records."
+    End_Procedure
+
+    // The decimals and all after them left out: none, and no first value.
+    { Published = True }
+    Procedure Test_SqlColumnAddByTableName_The_Last_Parameters_May_Be_Left_Out
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send MakeTwoRowTable "DUFADD4"
+        Send CollectErrors
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADD4" "Quantity" DF_BCD_DUF 6 to bResult
+        Get CollectedErrors to sErrors
+        Send Assert bResult ("Added: True." * sErrors * KeptErrors(Self))
+        Send AssertSAreEqual "Quantity:6,0|" (AddedColumns(Self, "DUFADD4")) "Six digits, no decimals."
+        Send AssertSAreEqual "2|" (RowsOf(Self, "SELECT COUNT(*) FROM dbo.DUFADD4 WHERE Quantity = 0")) "Both records have the default, 0."
+    End_Procedure
+
+    // A date type has a length of its own: the one handed in stays out of the statement.
+    { Published = True }
+    Procedure Test_SqlColumnAddByTableName_A_Date_Takes_No_Length
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send MakeTwoRowTable "DUFADD5"
+        Send CollectErrors
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADD5" "Created" DF_DATE_DUF 10 0 True "2020-05-04" to bResult
+        Get CollectedErrors to sErrors
+        Send Assert bResult ("Added: True." * sErrors * KeptErrors(Self))
+        Send AssertSAreEqual "Created:date|" (AddedColumns(Self, "DUFADD5")) "A date column."
+        Send AssertSAreEqual "2|" (RowsOf(Self, "SELECT COUNT(*) FROM dbo.DUFADD5 WHERE CONVERT(varchar(10), Created, 120) = '2020-05-04'")) "The date in both records."
+    End_Procedure
+
+    // A column of that name - in any letters - is there already: True, and it keeps its form and its values.
+    { Published = True }
+    Procedure Test_SqlColumnAddByTableName_A_Column_That_Is_There_Is_Left
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send MakeTwoRowTable "DUFADD6"
+        Send RunSql "ALTER TABLE dbo.DUFADD6 ADD Note varchar(5) NOT NULL DEFAULT 'old'"
+        Send CollectErrors
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADD6" "NOTE" DF_ASCII_DUF 12 0 True "new" to bResult
+        Get CollectedErrors to sErrors
+        Send Assert bResult "Nothing to do: True."
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "Note:5|" (AddedColumns(Self, "DUFADD6")) "One column, as it was."
+        Send AssertSAreEqual "2|" (RowsOf(Self, "SELECT COUNT(*) FROM dbo.DUFADD6 WHERE Note = 'old'")) "Its values too."
+    End_Procedure
+
+    // A name that is a reserved word with a blank in it is a name.
+    { Published = True }
+    Procedure Test_SqlColumnAddByTableName_A_Name_With_A_Blank
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send MakeTwoRowTable "DUFADD7"
+        Send CollectErrors
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADD7" "Order By" DF_ASCII_DUF 4 0 True "x" to bResult
+        Get CollectedErrors to sErrors
+        Send Assert bResult ("Added: True." * sErrors * KeptErrors(Self))
+        Send AssertSAreEqual "Order By:4|" (AddedColumns(Self, "DUFADD7")) "The column."
+        Send AssertSAreEqual "2|" (RowsOf(Self, "SELECT COUNT(*) FROM dbo.DUFADD7 WHERE [Order By] = 'x'")) "Its value."
+    End_Procedure
+
+    // A table the server has not: False, and the server's error is kept. The driver's warnings are as they were.
+    { Published = True }
+    Procedure Test_SqlColumnAddByTableName_A_Table_That_Is_Not_There_Is_False
+        Boolean bResult bOldIgnore bAfterOn bAfterOff
+        String sErrors sKept
+        Integer iDriver
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get DriverIndex of ghoDbUpdateFunctionLibrary MSSQLDRV_ID to iDriver
+        Get_Attribute DF_DRIVER_IGNORE_WARNINGS of iDriver to bOldIgnore
+        Send CollectErrors
+        Move True to bResult
+        Set_Attribute DF_DRIVER_IGNORE_WARNINGS of iDriver to False
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADDNONE" "Note" DF_ASCII_DUF 12 0 True "x" to bResult
+        Get KeptErrors to sKept
+        Get_Attribute DF_DRIVER_IGNORE_WARNINGS of iDriver to bAfterOff
+        Set_Attribute DF_DRIVER_IGNORE_WARNINGS of iDriver to True
+        Move False to Err
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADDNONE" "Note" DF_ASCII_DUF 12 0 False "" to bResult
+        Get_Attribute DF_DRIVER_IGNORE_WARNINGS of iDriver to bAfterOn
+        Set_Attribute DF_DRIVER_IGNORE_WARNINGS of iDriver to bOldIgnore
+        Get CollectedErrors to sErrors
+        Send AssertFalse bResult "No such table: False."
+        Send Assert ((sKept + sErrors) contains "DUFADDNONE") ("The server's error names the table:" * sKept * sErrors)
+        Send AssertFalse bAfterOff "Warnings were not ignored: they are not after it."
+        Send Assert bAfterOn "Warnings were ignored: they are after it."
+    End_Procedure
+
+    // A first value the column cannot hold: the column is there, its value is not - no success, so False.
+    { Published = True }
+    Procedure Test_SqlColumnAddByTableName_A_First_Value_That_Does_Not_Fit_Is_False
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send MakeTwoRowTable "DUFADD8"
+        Send CollectErrors
+        Move True to bResult
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADD8" "Price" DF_BCD_DUF 8 2 True "no number" to bResult
+        Get CollectedErrors to sErrors
+        Send AssertFalse bResult "The value was not written: False."
+        Send AssertSAreEqual "Price:8,2|" (AddedColumns(Self, "DUFADD8")) "The column was added."
+        Send AssertSAreEqual "2|" (RowsOf(Self, "SELECT COUNT(*) FROM dbo.DUFADD8 WHERE Price = 0")) "Both records have the default."
+    End_Procedure
+
+    // A table of the Filelist: the column is on the server and the table opens with it afterwards. Its cache file is gone.
+    { Published = True }
+    Procedure Test_SqlColumnAddByTableName_A_Table_Of_The_Filelist_Opens_With_The_New_Column
+        Handle hTable
+        Boolean bResult bExists
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeServerTable "DUFADD9" to hTable
+        Send CollectErrors
+        Get SqlColumnAddByTableName of ghoDbUpdateFunctionLibrary "DUFADD9" "Note" DF_ASCII_DUF 12 0 False "" to bResult
+        Close DF_ALL
+        Get UtilColumnExists of ghoDbUpdateFunctionLibrary hTable "Note" to bExists
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send Assert bResult ("Added: True." * sErrors * KeptErrors(Self))
+        Send Assert bExists ("The opened table has the column." * sErrors)
+        Send Assert (AddedColumns(Self, "DUFADD9") contains "Note:12|") ("The server has it:" * AddedColumns(Self, "DUFADD9"))
+    End_Procedure
+
+    // *** ApiColumnInsert on a table of the server ***
+
+    // Inserts the column New in second place of a table of the server; answers its type there. iSqlType: 1 or 0 is the
+    // last parameter, -1 leaves it out.
+    Function InsertedType String sTable Integer iType Integer iLength Integer iSqlType Returns String
+        Handle hTable
+        Boolean bResult
+        String sErrors
+        Get MakeServerTable sTable to hTable
+        Send CollectErrors
+        If (iSqlType = -1) Begin
+            Get ApiColumnInsert of ghoDbUpdateFunctionLibrary MSSQLDRV_ID hTable 2 "New" iType iLength 0 to bResult
+        End
+        Else Begin
+            Get ApiColumnInsert of ghoDbUpdateFunctionLibrary MSSQLDRV_ID hTable 2 "New" iType iLength 0 (iSqlType = 1) to bResult
+        End
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send Assert bResult ("Inserted: True." * sErrors * KeptErrors(Self))
+        Send AssertSAreEqual "" sErrors "No error."
+        Function_Return (RowsOf(Self, "SELECT CONCAT(DATA_TYPE, '(', CHARACTER_MAXIMUM_LENGTH, ')') FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '" + sTable + "' AND COLUMN_NAME = 'New'"))
+    End_Function
+
+    // The caller says the type is an SQL type: 12 is varchar, and stays varchar.
+    { Published = True }
+    Procedure Test_ApiColumnInsert_An_SQL_Type_Is_The_Type_On_The_Server
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send AssertSAreEqual "varchar(9)|" (InsertedType(Self, "DUFINS1", 12, 9, 1)) "varchar(9)."
+    End_Procedure
+
+    // A caller that does not say it - an older one - hands in an SQL type.
+    { Published = True }
+    Procedure Test_ApiColumnInsert_Without_The_Last_Parameter_The_Type_Is_An_SQL_Type
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send AssertSAreEqual "varchar(9)|" (InsertedType(Self, "DUFINS2", 12, 9, -1)) "varchar(9)."
+    End_Procedure
+
+    // The caller says it is no SQL type: a DataFlex date becomes the driver's date type.
+    { Published = True }
+    Procedure Test_ApiColumnInsert_A_DataFlex_Type_Gets_The_Type_Of_The_Driver
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send AssertSAreEqual "date" (Left(InsertedType(Self, "DUFINS3", DF_DATE, 6, 0), 4)) "A date type of the server."
+    End_Procedure
+
+    // *** _SqlUtilCreateIntFile on a table of the server ***
+
+    // The .int file of a table made anew: its index from the server, the old file kept as .bak, and the table opens with
+    // its columns.
+    { Published = True }
+    Procedure Test__SqlUtilCreateIntFile_The_Table_Opens_With_Its_New_File
+        Handle hTable
+        Boolean bResult bOpen bBak
+        Integer iFields iIndexes iCh
+        String sErrors sLine sText sConnectionID sIntFile
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeServerTable "DUFINTF1" to hTable
+        Move (psFolder(Self) + "\DUFINTF1.int") to sIntFile
+        Get psConnectionID of ghoDbUpdateFunctionLibrary to sConnectionID
+        Send CollectErrors
+        Get _SqlUtilCreateIntFile of ghoDbUpdateFunctionLibrary hTable MSSQLDRV_ID sConnectionID True False True to bResult
+        Close DF_ALL
+        Open hTable
+        Get_Attribute DF_FILE_OPENED of hTable to bOpen
+        If (bOpen) Begin
+            Get_Attribute DF_FILE_NUMBER_FIELDS of hTable to iFields
+            Get_Attribute DF_FILE_LAST_INDEX_NUMBER of hTable to iIndexes
+        End
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get vFilePathExists (sIntFile + ".bak") to bBak
+        EraseFile (sIntFile + ".bak")
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh sIntFile
+        While (not(SeqEof))
+            Readln channel iCh sLine
+            Move (sText + sLine + "|") to sText
+        Loop
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Send Assert bResult ("Made: True." * sErrors)
+        Send AssertSAreEqual "" sErrors "No error."
+        Send Assert bBak "The old file was kept."
+        Send Assert (Uppercase(sText) contains "INDEX_NAME DUFINTF1") ("The index of the server:" * sText)
+        Send Assert bOpen "The table opens."
+        Send AssertIAreEqual 2 iFields "Id and Name."
+        Send Assert (iIndexes >= 1) "It has its index."
+    End_Procedure
+
+    // *** _SqlUtilEnumerateTables on the server ***
+
+    // The tables of the database, not its views. The list is kept: a table made later comes when it is emptied.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateTables_Lists_The_Tables_And_Keeps_The_List
+        String[] asOld asNone asFirst asSecond asThird
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send MakeTwoRowTable "DUFLIST1"
+        Send RunSql "CREATE VIEW dbo.DUFLISTVIEW AS SELECT Id FROM dbo.DUFLIST1"
+        Get pasSQLDataTables of ghoDbUpdateFunctionLibrary to asOld
+        Set pasSQLDataTables of ghoDbUpdateFunctionLibrary to asNone
+        Send CollectErrors
+        Get _SqlUtilEnumerateTables of ghoDbUpdateFunctionLibrary MSSQLDRV_ID "" "" to asFirst
+        Get CollectedErrors to sErrors
+        Send MakeTwoRowTable "DUFLIST2"
+        Get _SqlUtilEnumerateTables of ghoDbUpdateFunctionLibrary MSSQLDRV_ID "" "" to asSecond
+        Set pasSQLDataTables of ghoDbUpdateFunctionLibrary to asNone
+        Get _SqlUtilEnumerateTables of ghoDbUpdateFunctionLibrary MSSQLDRV_ID "" "" to asThird
+        Set pasSQLDataTables of ghoDbUpdateFunctionLibrary to asOld
+        Send AssertSAreEqual "" sErrors "No error."
+        Send Assert (SearchArray("DUFLIST1", asFirst) >= 0) "The table is listed."
+        Send AssertIAreEqual -1 (SearchArray("DUFLISTVIEW", asFirst)) "The view is not."
+        Send AssertIAreEqual -1 (SearchArray("DUFLIST2", asSecond)) "The list is the kept one."
+        Send Assert (SearchArray("DUFLIST2", asThird) >= 0) "Emptied, it is made anew."
+    End_Procedure
+
+    // *** ApiTableRename on a table of the server ***
+
+    // The file of the test folder is there.
+    Function FileInFolder String sName Returns Boolean
+        Boolean bThere
+        Get vFilePathExists (psFolder(Self) + "\" + sName) to bThere
+        Function_Return bThere
+    End_Function
+
+    // The DATABASE_NAME line of an .int file of the test folder.
+    Function DatabaseNameLine String sIntFile Returns String
+        String sLine sFound
+        Integer iCh
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh (psFolder(Self) + "\" + sIntFile)
+        While (not(SeqEof))
+            Readln channel iCh sLine
+            If (Uppercase(sLine) contains "DATABASE_NAME") Begin
+                Move (Trim(sLine)) to sFound
+            End
+        Loop
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Function_Return (Uppercase(sFound))
+    End_Function
+
+    // Which of the two tables are on the server: their names, a "|" after each.
+    Function TablesOnServer String sOne String sTwo Returns String
+        Function_Return (Uppercase(RowsOf(Self, "SELECT name FROM sys.tables WHERE name IN ('" + sOne + "', '" + sTwo + "') ORDER BY name")))
+    End_Function
+
+    // The table on the server, its .int file and its entry get the new name; its cache file goes, and it opens with
+    // its records.
+    { Published = True }
+    Procedure Test_ApiTableRename_Renames_The_Table_On_The_Server_And_Its_Int_File
+        Handle hTable
+        Boolean bResult bOpen bFound
+        String sErrors sRoot sLogical sDisplay
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeServerTable "DUFREN1" to hTable
+        Send Remember "DUFREN1B"
+        Send RunSql "INSERT INTO dbo.DUFREN1 (Id, Name) VALUES (1, 'There')"
+        Send CollectErrors
+        Get ApiTableRename of ghoDbUpdateFunctionLibrary hTable "DUFREN1B" "The new table" "DUFREN1B" to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get_Attribute DF_FILE_ROOT_NAME    of hTable to sRoot
+        Get_Attribute DF_FILE_LOGICAL_NAME of hTable to sLogical
+        Get_Attribute DF_FILE_DISPLAY_NAME of hTable to sDisplay
+        Send Assert bResult ("Renamed: True." * sErrors * KeptErrors(Self))
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "DUFREN1B|" (TablesOnServer(Self, "DUFREN1", "DUFREN1B")) "The server has the new name only."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFREN1B") sRoot "The root name, with its driver."
+        Send AssertSAreEqual "DUFREN1B" sLogical "The logical name."
+        Send AssertSAreEqual "The new table" sDisplay "The display name."
+        Send AssertFalse (FileInFolder(Self, "DUFREN1.int")) "The .int file of the old name is gone."
+        Send Assert (FileInFolder(Self, "DUFREN1B.int")) "It has the new name."
+        If (FileInFolder(Self, "DUFREN1B.int")) Begin
+            Send AssertSAreEqual "DATABASE_NAME DUFREN1B" (DatabaseNameLine(Self, "DUFREN1B.int")) "And names the new table."
+            Send CollectErrors
+            Open hTable
+            Get_Attribute DF_FILE_OPENED of hTable to bOpen
+            If (bOpen) Begin
+                Clear hTable
+                Vfind hTable 1 GT
+                Move (Found) to bFound
+            End
+            Close DF_ALL
+            Get CollectedErrors to sErrors
+            Send Assert bOpen ("The table opens." * sErrors)
+            Send Assert bFound "Its record is there."
+        End
+    End_Procedure
+
+    // Without its .int file the new name cannot be written there: False, and the table on the server keeps its name.
+    { Published = True }
+    Procedure Test_ApiTableRename_Without_The_Int_File_Renames_Nothing
+        Handle hTable
+        Boolean bResult
+        String sErrors sRoot sOldRoot
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeServerTable "DUFREN2" to hTable
+        Send Remember "DUFREN2B"
+        Get_Attribute DF_FILE_ROOT_NAME of hTable to sOldRoot
+        Send CollectErrors
+        Open hTable
+        EraseFile (psFolder(Self) + "\DUFREN2.int")
+        Get ApiTableRename of ghoDbUpdateFunctionLibrary hTable "DUFREN2B" "DUFREN2B" "DUFREN2B" to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get_Attribute DF_FILE_ROOT_NAME of hTable to sRoot
+        Send AssertFalse bResult "Not renamed: False."
+        Send AssertSAreEqual "DUFREN2|" (TablesOnServer(Self, "DUFREN2", "DUFREN2B")) "The server has the old name only."
+        Send AssertSAreEqual sOldRoot sRoot "The entry keeps its root name."
+    End_Procedure
+
+    // The server has a table of the new name already, and refuses: False, and the entry, the .int file and the table
+    // keep the old name.
+    { Published = True }
+    Procedure Test_ApiTableRename_To_A_Name_The_Server_Has_Changes_Nothing
+        Handle hTable
+        Boolean bResult
+        String sErrors sRoot sOldRoot
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeServerTable "DUFREN3" to hTable
+        Send Remember "DUFREN3B"
+        Send RunSql "CREATE TABLE dbo.DUFREN3B (Other int)"
+        Get_Attribute DF_FILE_ROOT_NAME of hTable to sOldRoot
+        Send CollectErrors
+        Get ApiTableRename of ghoDbUpdateFunctionLibrary hTable "DUFREN3B" "DUFREN3B" "DUFREN3B" to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get_Attribute DF_FILE_ROOT_NAME of hTable to sRoot
+        Send AssertFalse bResult "Not renamed: False."
+        Send AssertSAreEqual "DUFREN3|DUFREN3B|" (TablesOnServer(Self, "DUFREN3", "DUFREN3B")) "Both tables are there."
+        Send AssertSAreEqual sOldRoot sRoot "The entry keeps its root name."
+        Send Assert (FileInFolder(Self, "DUFREN3.int")) "The .int file keeps its name."
+        If (FileInFolder(Self, "DUFREN3.int")) Begin
+            Send AssertSAreEqual "DATABASE_NAME DUFREN3" (DatabaseNameLine(Self, "DUFREN3.int")) "It names its own table still, not the other one."
+        End
     End_Procedure
 
 End_Object

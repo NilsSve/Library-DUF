@@ -2416,6 +2416,139 @@ Object oDUFFilelistRepair_StubTests is a cTestFixture
 
 End_Object
 
+// The run over all tables without a server: what is found in each table is the test's. A table is known by its .int
+// file: psRemoved, psFailed and psNoBackup name the ones whose columns are removed, that fail, and whose backup copy
+// cannot be made; any other has no U_ columns.
+Class cDUFTestUColumnsRepair is a cDUFFilelistRepair
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String psLooked ""
+        Property String psRemoved ""
+        Property String psFailed ""
+        Property String psNoBackup ""
+    End_Procedure
+
+    Function FindSingleUColumnsFile Handle hTable String sDriver String sConnectionID Boolean bIsSystem String sIntFileName Boolean bBackup Returns Integer
+        Set psLooked to (psLooked(Self) + sDriver * sIntFileName + If(bIsSystem, " system", "") + If(bBackup, " backup", "") + "|")
+        Set psBackupFolder to "a folder of this run"
+        If (sIntFileName = psNoBackup(Self)) Begin
+            Set psBackupError to "No copy of it."
+            Function_Return -1
+        End
+        If (psFailed(Self) contains sIntFileName) Begin
+            Function_Return -1
+        End
+        Function_Return (If(psRemoved(Self) contains sIntFileName, 1, 0))
+    End_Function
+End_Class
+
+// A library that opens no table: none is safe to open.
+Class cDUFTestNoOpenLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Handle phSystemFile 0
+    End_Procedure
+
+    Function UtilTableIsSafeToOpen Handle hTable Returns Boolean
+        Function_Return False
+    End_Function
+
+    // It has no parent to ask for the driver.
+    Function psDriverID Returns String
+        Function_Return DATAFLEX_ID
+    End_Function
+
+    Function _IsSystemFile Handle hTable Returns Boolean
+        Function_Return (hTable = phSystemFile(Self))
+    End_Function
+End_Class
+
+// A library with the MSSQLDRV driver of the test's making: no login. The list of the server's tables is the test's.
+Class cDUFTestMssqlLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String[] pasServerTables
+    End_Procedure
+
+    Function psDriverID Returns String
+        Function_Return MSSQLDRV_ID
+    End_Function
+
+    Procedure UtilFillSQLTables
+        Set pasSQLDataTables to (pasServerTables(Self))
+    End_Procedure
+End_Class
+
+External_Function DUFRepairTest_CreateFileW "CreateFileW" Kernel32.dll WString lpFileName UInteger dwDesiredAccess UInteger dwShareMode Pointer lpSecurityAttributes UInteger dwCreationDisposition UInteger dwFlagsAndAttributes Handle hTemplateFile Returns Handle
+External_Function DUFRepairTest_CloseHandle "CloseHandle" Kernel32.dll Handle hObject Returns Integer
+
+// The run over the tables with an .int file error, without a server: whether an .int file can be made is the test's.
+// psFailed and psNoBackup name the ones that fail, and whose backup copy cannot be made.
+Class cDUFTestIntErrorsRepair is a cDUFFilelistRepair
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String psMade ""
+        Property String psFailed ""
+        Property String psNoBackup ""
+    End_Procedure
+
+    Function CreateSingleIntFile Handle hTable String sDriver String sConnectionID Boolean bIsSystem String sIntFileName Boolean bExtractRelations Boolean bRemoveUCol Returns Boolean
+        Set psMade to (psMade(Self) + sDriver * sIntFileName * sConnectionID + If(bIsSystem, " system", "") + If(bExtractRelations, " relations", "") + If(bRemoveUCol, " ucol", "") + "|")
+        Set psBackupFolder to "a folder of this run"
+        If (sIntFileName = psNoBackup(Self)) Begin
+            Set psBackupError to "No copy of it."
+            Function_Return False
+        End
+        Function_Return (not(psFailed(Self) contains sIntFileName))
+    End_Function
+End_Class
+
+// A library that converts no table: it keeps what it was asked, and fails for the root names in psFailed.
+Class cDUFTestConvertLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String psAsked ""
+        Property String psFailed ""
+        // The conversion settings of the login: "id", "ansi", "recnum" and "data", each when it is on.
+        Property String psSettings ""
+    End_Procedure
+
+    Function psDriverID Returns String
+        Function_Return MSSQLDRV_ID
+    End_Function
+    Function pbUseConnectionID Returns Boolean
+        Function_Return (psSettings(Self) contains "id")
+    End_Function
+    Function pbToANSI Returns Boolean
+        Function_Return (psSettings(Self) contains "ansi")
+    End_Function
+    Function pbRecnum Returns Boolean
+        Function_Return (psSettings(Self) contains "recnum")
+    End_Function
+    Function pbCopyData Returns Boolean
+        Function_Return (psSettings(Self) contains "data")
+    End_Function
+
+    Function _Answer Handle hTable String sHow Returns Boolean
+        String sRoot
+        Get_Attribute DF_FILE_ROOT_NAME of hTable to sRoot
+        Set psAsked to (psAsked(Self) + sRoot * sHow + "|")
+        Function_Return (not(psFailed(Self) contains sRoot))
+    End_Function
+
+    Function ApiTableConvertToSql_Ex Handle hTable String sDriverID Boolean bUseConnectionID Boolean bToAnsi Boolean bRecnum Boolean bCopyData Returns Boolean
+        Boolean bOK
+        Get _Answer hTable (sDriverID + If(bUseConnectionID, " id", "") + If(bToAnsi, " ansi", "") + If(bRecnum, " recnum", "") + If(bCopyData, " data", "")) to bOK
+        Function_Return bOK
+    End_Function
+
+    Function SqlTableConvertToEmbedded Handle hTable Boolean bCpyDat Returns Boolean
+        Boolean bOK
+        Get _Answer hTable (If(bCpyDat, "embedded data", "embedded")) to bOK
+        Function_Return bOK
+    End_Function
+End_Class
+
 Object oDUFFilelistRepair_MoreTests2 is a cTestFixture
     Set psTestFixtureName to "cDUFFilelistRepair - the repair runs on a copy of the Filelist"
 
@@ -2953,6 +3086,1118 @@ Object oDUFFilelistRepair_MoreTests2 is a cTestFixture
         Send AssertSAreEqual "" (_Calls(Self)) "No refresh."
     End_Procedure
 
+    // ----- FindAllUColumnsFiles: the run over the tables -----
+
+    Property Handle phoUColumns 0
+    Property Handle phoUColumnsLibrary 0
+    Property String psUColumnsErrors ""
+
+    // Stands in for the status panel: it is cancelled when it was asked piCancelAt times (0: never).
+    Object oRunPanel is a cObject
+        Property Integer piCancelAt 0
+        Property Integer piAsked 0
+        Property String Message_Text ""
+        Procedure DoAdvance
+        End_Procedure
+        Function Check_StatusPanel Returns Boolean
+            Set piAsked to (piAsked(Self) + 1)
+            Function_Return (piAsked(Self) = piCancelAt(Self))
+        End_Function
+    End_Object
+
+    // Keeps the errors of the run. The embedded driver, the tests' own, has no U_ columns to ignore: an attribute it
+    // does not know is no error of the run.
+    Object oRunErrors is a cObject
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            If (iErr <> DFERR_UNSUPPORTED_ATTRIBUTE) Begin
+                Set psUColumnsErrors to (psUColumnsErrors(Self) + "[" + String(iErr) + ": " + sMsg + "]")
+            End
+        End_Procedure
+        Procedure Ignore_Error Integer iErr
+        End_Procedure
+        Procedure Trap_Error Integer iErr
+        End_Procedure
+    End_Object
+
+    // The objects of one run; _RunUColumns takes them away again.
+    Procedure _PrepareUColumns
+        Handle hoProgram ho
+        Move ghoDbUpdateFunctionLibrary to hoProgram
+        Get Create (RefClass(cDUFTestNoOpenLibrary)) to ho
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Set phoUColumnsLibrary to ho
+        Get Create of (oView(Self)) (RefClass(cDUFTestUColumnsRepair)) to ho
+        Set phoUColumns to ho
+        Set piCancelAt of oRunPanel to 0
+        Set piAsked    of oRunPanel to 0
+        Set psBackupFolder of (oView(Self)) to "a folder of another run"
+    End_Procedure
+
+    // Runs over the Filelist of the test; the tables looked at are in sLooked.
+    Function _RunUColumns Boolean bBackup String ByRef sLooked Returns Integer
+        Handle hoPanel hoErrors hoDUF
+        Integer iResult
+
+        Move ghoStatusPanel to hoPanel
+        Move Error_Object_Id to hoErrors
+        Move ghoDUF to hoDUF
+        Set pFileListArray of (phoUColumnsLibrary(Self)) to (pFileListArray(ghoDbUpdateFunctionLibrary))
+        Set psUColumnsErrors to ""
+        Move (phoUColumnsLibrary(Self)) to ghoDUF
+        Move (oRunPanel(Self)) to ghoStatusPanel
+        Move (oRunErrors(Self)) to Error_Object_Id
+        Get FindAllUColumnsFiles of (phoUColumns(Self)) bBackup to iResult
+        Move hoErrors to Error_Object_Id
+        Move hoPanel to ghoStatusPanel
+        Move hoDUF to ghoDUF
+        Get psLooked of (phoUColumns(Self)) to sLooked
+        Send Destroy of (phoUColumns(Self))
+        Send Destroy of (phoUColumnsLibrary(Self))
+        Set phoUColumns to 0
+        Set phoUColumnsLibrary to 0
+        Function_Return iResult
+    End_Function
+
+    // No list of the tables yet: a refresh is asked for. Still none: nothing is done, the log is opened and closed.
+    { Published = True }
+    Procedure Test_FindAllUColumnsFiles_Without_A_List_Asks_Refresh_Data
+        String sLooked
+        Integer iResult
+
+        Send _PrepareUColumns
+        Get _RunUColumns False (&sLooked) to iResult
+        Send AssertIAreEqual 0 iResult "No table changed."
+        Send AssertSAreEqual "" sLooked "No table looked at."
+        Send AssertSAreEqual "RefreshData|OpenLogFile|CloseLogFile|" (_Calls(Self)) "The list is asked for, no backup is."
+        Send AssertSAreEqual "" (psUColumnsErrors(Self)) "No error."
+    End_Procedure
+
+    // Tables of an SQL driver only: not an embedded table, not an alias, not an .int root name without its driver.
+    { Published = True }
+    Procedure Test_FindAllUColumnsFiles_Looks_At_The_Tables_Of_An_SQL_Driver_Only
+        Handle h hSystem
+        String sLooked
+        Integer iResult
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC1") "DUFUC1" "DUFUC1" to h
+        Get _AddEntry "DUFUC2" "DUFUC2" "DUFUC2" to h
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC1") "DUFUC1A" "DUFUC1A" to h
+        Get _AddEntry "DUFUC3.int" "DUFUC3" "DUFUC3" to h
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC4") "DUFUC4" "DUFUC4" to hSystem
+        Send _FillFileListArray 0
+        Send _PrepareUColumns
+        Set phSystemFile of (phoUColumnsLibrary(Self)) to hSystem
+        Get _RunUColumns False (&sLooked) to iResult
+        Send AssertIAreEqual 0 iResult "No table had U_ columns."
+        Send AssertSAreEqual (MSSQLDRV_ID * "DUFUC1.int|" + MSSQLDRV_ID * "DUFUC4.int system|") sLooked "The two SQL tables, the second a system file."
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|" (_Calls(Self)) "Nothing changed: no refresh."
+        Send AssertSAreEqual "" (psLog(oView(Self))) "No error in the log."
+        Send AssertSAreEqual "" (psUColumnsErrors(Self)) "No error."
+    End_Procedure
+
+    // Only a table whose columns were removed counts; one that failed is in the log, and the run goes on after it.
+    { Published = True }
+    Procedure Test_FindAllUColumnsFiles_Counts_The_Tables_That_Were_Changed
+        Handle h
+        String sLooked
+        Integer iResult
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC1") "DUFUC1" "DUFUC1" to h
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC2") "DUFUC2" "DUFUC2" to h
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC3") "DUFUC3" "DUFUC3" to h
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC4") "DUFUC4" "DUFUC4" to h
+        Send _FillFileListArray 0
+        Send _PrepareUColumns
+        Set psRemoved of (phoUColumns(Self)) to "DUFUC1.int DUFUC4.int"
+        Set psFailed  of (phoUColumns(Self)) to "DUFUC2.int"
+        Get _RunUColumns False (&sLooked) to iResult
+        Send AssertIAreEqual 2 iResult "Two were changed."
+        Send Assert (sLooked contains "DUFUC4.int") ("The last one was looked at:" * sLooked)
+        Send AssertSAreEqual "Searching for 'U_' columns for table: DUFUC2 failed.|" (psLog(oView(Self))) "The one that failed, and no other."
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|RefreshData|" (_Calls(Self)) "The list is read again after the log is closed."
+    End_Procedure
+
+    // The backup asked for is made: the run goes on, and each .int file is to be backed up too. The backup folder of
+    // the run is forgotten before it and after it.
+    { Published = True }
+    Procedure Test_FindAllUColumnsFiles_With_The_Backup_Made_Goes_On
+        Handle h
+        String sLooked
+        Integer iResult
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC1") "DUFUC1" "DUFUC1" to h
+        Send _FillFileListArray 0
+        Set pbBackupMade of (oView(Self)) to True
+        Send _PrepareUColumns
+        Set psRemoved of (phoUColumns(Self)) to "DUFUC1.int"
+        Get _RunUColumns True (&sLooked) to iResult
+        Send AssertIAreEqual 1 iResult "One was changed."
+        Send AssertSAreEqual (MSSQLDRV_ID * "DUFUC1.int backup|") sLooked "With a backup of its .int file."
+        Send AssertSAreEqual "MakeSQLDatabaseBackup|OpenLogFile|CloseLogFile|RefreshData|" (_Calls(Self)) "The backup first."
+        Send AssertSAreEqual "" (psBackupError(oView(Self))) "No error of the backup."
+        Send AssertSAreEqual "" (psBackupFolder(oView(Self))) "The next run makes a folder of its own."
+    End_Procedure
+
+    // An .int file that cannot be backed up stops the run: the next would be changed without a copy.
+    { Published = True }
+    Procedure Test_FindAllUColumnsFiles_An_Int_File_Without_Its_Backup_Stops_The_Run
+        Handle h
+        String sLooked
+        Integer iResult
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC1") "DUFUC1" "DUFUC1" to h
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC2") "DUFUC2" "DUFUC2" to h
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC3") "DUFUC3" "DUFUC3" to h
+        Send _FillFileListArray 0
+        Set pbBackupMade of (oView(Self)) to True
+        Send _PrepareUColumns
+        Set psRemoved  of (phoUColumns(Self)) to "DUFUC1.int DUFUC3.int"
+        Set psNoBackup of (phoUColumns(Self)) to "DUFUC2.int"
+        Get _RunUColumns True (&sLooked) to iResult
+        Send AssertIAreEqual 1 iResult "The one before it was changed."
+        Send AssertFalse (sLooked contains "DUFUC3.int") ("The one after it was not looked at:" * sLooked)
+        Send AssertSAreEqual "No copy of it." (psBackupError(oView(Self))) "The reason is kept for the caller."
+        Send Assert (_Calls(Self) contains "CloseLogFile|") "The log is closed."
+    End_Procedure
+
+    // Cancelled after the second table: the third is left, the answer is what was done, and the clean-up is done.
+    { Published = True }
+    Procedure Test_FindAllUColumnsFiles_Cancelled_Answers_What_Was_Done
+        Handle h
+        String sLooked
+        Integer iResult
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC1") "DUFUC1" "DUFUC1" to h
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC2") "DUFUC2" "DUFUC2" to h
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC3") "DUFUC3" "DUFUC3" to h
+        Send _FillFileListArray 0
+        Send _PrepareUColumns
+        Set psRemoved  of (phoUColumns(Self)) to "DUFUC1.int DUFUC2.int DUFUC3.int"
+        Set piCancelAt of oRunPanel to 2
+        Get _RunUColumns False (&sLooked) to iResult
+        Send AssertIAreEqual 2 iResult "Two were changed."
+        Send AssertFalse (sLooked contains "DUFUC3.int") ("The third was not looked at:" * sLooked)
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|RefreshData|" (_Calls(Self)) "The log is closed, the list read again."
+        Send AssertSAreEqual "" (psBackupFolder(oView(Self))) "The backup folder is forgotten."
+    End_Procedure
+
+    // Err is the caller's again after the run, whichever it was.
+    { Published = True }
+    Procedure Test_FindAllUColumnsFiles_Puts_The_Callers_Err_Back
+        Handle h
+        String sLooked
+        Integer iResult
+        Boolean bErrTrue bErrFalse
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFUC1") "DUFUC1" "DUFUC1" to h
+        Send _FillFileListArray 0
+        Send _PrepareUColumns
+        Move True to Err
+        Get _RunUColumns False (&sLooked) to iResult
+        Move Err to bErrTrue
+        Move False to Err
+        Send _PrepareUColumns
+        Move False to Err
+        Get _RunUColumns False (&sLooked) to iResult
+        Move Err to bErrFalse
+        Move False to Err
+        Send Assert bErrTrue "It was set before."
+        Send AssertFalse bErrFalse "It was not set before."
+    End_Procedure
+
+    // ----- FixFileListSQLMissingTables: its other ways -----
+
+    // Runs it with a library whose connection is MSSQLDRV. asKnown is the library's list of the server's tables;
+    // asServer is what the server answers when the library has no list.
+    Function _FixMissingWithMssql String[] asKnown String[] asServer Returns Integer
+        Handle hoProgram hoDUF hoLibrary
+        Integer iResult
+
+        Move ghoDbUpdateFunctionLibrary to hoProgram
+        Move ghoDUF to hoDUF
+        Get Create (RefClass(cDUFTestMssqlLibrary)) to hoLibrary
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Set pFileListArray   of hoLibrary to (pFileListArray(hoProgram))
+        Set pasSQLDataTables of hoLibrary to asKnown
+        Set pasServerTables  of hoLibrary to asServer
+        Move hoLibrary to ghoDUF
+        Get FixFileListSQLMissingTables of (_Repair(Self)) to iResult
+        Move hoDUF to ghoDUF
+        Send Destroy of hoLibrary
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Move False to Err
+        Function_Return iResult
+    End_Function
+
+    // The text of the run's log file, a "|" after each line.
+    Function _RunLogText Returns String
+        Integer iCh
+        String sLine sText
+        Boolean bSeqEof
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh (psLogFileName(oView(Self)))
+        Repeat
+            Readln channel iCh sLine
+            Move (SeqEof) to bSeqEof
+            If (bSeqEof = False or sLine <> "") Begin
+                Move (sText + sLine + "|") to sText
+            End
+        Until (bSeqEof)
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Function_Return sText
+    End_Function
+
+    // The library has no list of the server's tables yet: it is asked to make one, and the run uses that list.
+    { Published = True }
+    Procedure Test_FixFileListSQLMissingTables_Has_The_List_Of_SQL_Tables_Made
+        Handle hThere hMissing
+        Integer iResult
+        String[] asNone asServer
+
+        Move "DUFMT1" to asServer[0]
+        Send _MakeIntFile "DUFMT1"
+        Get _AddEntry (MSSQLDRV_ID + ":DUFMT1") "DUFMT1" "DUFMT1" to hThere
+        Get _AddEntry (MSSQLDRV_ID + ":DUFMT2") "DUFMT2" "DUFMT2" to hMissing
+        Send _FillFileListArray 0
+        Get _FixMissingWithMssql asNone asServer to iResult
+        Send AssertIAreEqual 1 iResult "One root name changed."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFMT1") (_RootNameOf(Self, hThere)) "On the server: kept."
+        Send AssertSAreEqual "DUFMT2" (_RootNameOf(Self, hMissing)) "Not on the server: the prefix goes."
+    End_Procedure
+
+    // No list of the Filelist's entries: Refresh Data is asked to make it. Still none: 0, and the log is closed.
+    { Published = True }
+    Procedure Test_FixFileListSQLMissingTables_Without_A_Filelist_List_Asks_Refresh_Data
+        Handle h
+        Integer iResult
+        String[] asSQLTables
+
+        Move "DUFMT1" to asSQLTables[0]
+        Get _AddEntry (MSSQLDRV_ID + ":DUFMT2") "DUFMT2" "DUFMT2" to h
+        Get _FixMissingWithMssql asSQLTables asSQLTables to iResult
+        Send AssertIAreEqual 0 iResult "Nothing changed."
+        Send AssertSAreEqual "RefreshData|OpenLogFile|CloseLogFile|" (_Calls(Self)) "The list is asked for once, before the run."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFMT2") (_RootNameOf(Self, h)) "An entry that is not in the list is left alone."
+    End_Procedure
+
+    // Every root name is right: 0, no root name changed, and no refresh after the run.
+    { Published = True }
+    Procedure Test_FixFileListSQLMissingTables_Nothing_To_Change_Answers_0
+        Handle hSql hEmbedded
+        Integer iResult
+        String[] asSQLTables
+
+        Move "DUFMT1" to asSQLTables[0]
+        Send _MakeIntFile "DUFMT1"
+        Get _AddEntry (MSSQLDRV_ID + ":DUFMT1") "DUFMT1" "DUFMT1" to hSql
+        Get _AddEntry "DUFMT2" "DUFMT2" "DUFMT2" to hEmbedded
+        Send _FillFileListArray 0
+        Get _FixMissingWithMssql asSQLTables asSQLTables to iResult
+        Send AssertIAreEqual 0 iResult "Nothing changed."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFMT1") (_RootNameOf(Self, hSql)) "The SQL table."
+        Send AssertSAreEqual "DUFMT2" (_RootNameOf(Self, hEmbedded)) "The embedded table."
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|" (_Calls(Self)) "No refresh."
+        Send AssertFalse (_RunLogText(Self) contains "NEW RootName") ("The log names no change:" * _RunLogText(Self))
+    End_Procedure
+
+    // Table 50 is FlexErrs: its root name stays, whatever it is.
+    { Published = True }
+    Procedure Test_FixFileListSQLMissingTables_Leaves_Table_50
+        Integer iResult
+        String[] asSQLTables
+        tFilelist[] Tables
+
+        Move "DUFMT1" to asSQLTables[0]
+        Set_Attribute DF_FILE_ROOT_NAME    of 50 to (MSSQLDRV_ID + ":DUFMT50")
+        Set_Attribute DF_FILE_LOGICAL_NAME of 50 to "DUFMT50"
+        Set_Attribute DF_FILE_DISPLAY_NAME of 50 to "DUFMT50"
+        Move 50                         to Tables[0].hTable
+        Move (MSSQLDRV_ID + ":DUFMT50") to Tables[0].sRootName
+        Move "DUFMT50"                  to Tables[0].sLogicalName
+        Set pFileListArray of ghoDbUpdateFunctionLibrary to Tables
+        Get _FixMissingWithMssql asSQLTables asSQLTables to iResult
+        Send AssertIAreEqual 0 iResult "Nothing changed."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFMT50") (_RootNameOf(Self, 50)) "Table 50 keeps its root name."
+    End_Procedure
+
+    // A root name with .int of a table the database has not loses the .int too, and the log names the change.
+    { Published = True }
+    Procedure Test_FixFileListSQLMissingTables_An_Int_Root_Name_Not_In_The_Database_Loses_Its_Int
+        Handle h
+        Integer iResult
+        String[] asSQLTables
+        String sLog
+
+        Move "DUFMT1" to asSQLTables[0]
+        Send _MakeIntFile "DUFMT5"
+        Get _AddEntry "DUFMT5.int" "DUFMT5" "DUFMT5" to h
+        Send _FillFileListArray 0
+        Get _FixMissingWithMssql asSQLTables asSQLTables to iResult
+        Get _RunLogText to sLog
+        Send AssertIAreEqual 1 iResult "One root name changed."
+        Send AssertSAreEqual "DUFMT5" (_RootNameOf(Self, h)) "The name of the embedded table."
+        Send Assert (sLog contains "= DUFMT5.int|NEW RootName    = DUFMT5|") ("The log has the old and the new name:" * sLog)
+    End_Procedure
+
+    // Cancelled after the first table: the second is left, the answer is what was done, and the clean-up is done.
+    { Published = True }
+    Procedure Test_FixFileListSQLMissingTables_Cancelled_Answers_What_Was_Done
+        Handle hFirst hSecond hoPanel
+        Integer iResult
+        String[] asSQLTables
+
+        Move "DUFMT1" to asSQLTables[0]
+        Get _AddEntry (MSSQLDRV_ID + ":DUFMT2") "DUFMT2" "DUFMT2" to hFirst
+        Get _AddEntry (MSSQLDRV_ID + ":DUFMT3") "DUFMT3" "DUFMT3" to hSecond
+        Send _FillFileListArray 0
+        Set piAsked    of oRunPanel to 0
+        Set piCancelAt of oRunPanel to 1
+        Move ghoStatusPanel to hoPanel
+        Move (oRunPanel(Self)) to ghoStatusPanel
+        Get _FixMissingWithMssql asSQLTables asSQLTables to iResult
+        Move hoPanel to ghoStatusPanel
+        Send AssertIAreEqual 1 iResult "One was changed."
+        Send AssertSAreEqual "DUFMT2" (_RootNameOf(Self, hFirst)) "The first was done."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFMT3") (_RootNameOf(Self, hSecond)) "The second is as it was."
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|RefreshData|" (_Calls(Self)) "The log is closed, the list read again."
+    End_Procedure
+
+    // A table of the database without a driver in its root name gets the driver of the library's connection.
+    { Published = True }
+    Procedure Test_FixFileListSQLMissingTables_A_Name_Without_A_Driver_Gets_That_Of_The_Connection
+        Handle h
+        Integer iResult
+        String[] asSQLTables
+
+        Move "DUFMT1" to asSQLTables[0]
+        Send _MakeIntFile "DUFMT1"
+        Get _AddEntry "DUFMT1" "DUFMT1" "DUFMT1" to h
+        Send _FillFileListArray 0
+        Get _FixMissingWithMssql asSQLTables asSQLTables to iResult
+        Send AssertIAreEqual 1 iResult "One root name changed."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFMT1") (_RootNameOf(Self, h)) "The driver of the connection in front."
+    End_Procedure
+
+    // A table the database has, with its driver in front but no .int file: no change - only a table that is not in the
+    // database loses its driver.
+    { Published = True }
+    Procedure Test_FixFileListSQLMissingTables_A_Table_Of_The_Database_Without_Its_Int_File_Keeps_Its_Driver
+        Handle h
+        Integer iResult
+        String[] asSQLTables
+
+        Move "DUFMT6" to asSQLTables[0]
+        Get _AddEntry (MSSQLDRV_ID + ":DUFMT6") "DUFMT6" "DUFMT6" to h
+        Send _FillFileListArray 0
+        Get _FixMissingWithMssql asSQLTables asSQLTables to iResult
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFMT6") (_RootNameOf(Self, h)) "The root name keeps its driver."
+        Send AssertIAreEqual 0 iResult "Nothing changed."
+    End_Procedure
+
+    // ----- FixFileListOpenErrors: its other ways -----
+
+    // Runs it with the status panel of the tests: cancelled when it is asked iCancelAt times (0: never).
+    Function _FixOpenErrorsCancelledAt Integer iCancelAt Returns Integer
+        Handle hoPanel
+        Integer iResult
+        Set piCancelAt of oRunPanel to iCancelAt
+        Set piAsked    of oRunPanel to 0
+        Move ghoStatusPanel to hoPanel
+        Move (oRunPanel(Self)) to ghoStatusPanel
+        Get FixFileListOpenErrors of (_Repair(Self)) to iResult
+        Move hoPanel to ghoStatusPanel
+        Move False to Err
+        Function_Return iResult
+    End_Function
+
+    // No list of the tables yet: Refresh Data is asked for one first. Still none: 0, and the log is closed.
+    { Published = True }
+    Procedure Test_FixFileListOpenErrors_Without_A_List_Asks_Refresh_Data
+        Handle h
+        Integer iResult
+
+        Get _AddEntry "DUFOE1" "DUFOE1" "DUFOE1" to h
+        Get FixFileListOpenErrors of (_Repair(Self)) to iResult
+        Move False to Err
+        Send AssertIAreEqual 0 iResult "Nothing fixed."
+        Send AssertSAreEqual "RefreshData|OpenLogFile|CloseLogFile|" (_Calls(Self)) "The list is asked for once, before the run."
+        Send AssertSAreEqual "DUFOE1" (_RootNameOf(Self, h)) "An entry that is not in the list is left alone."
+    End_Procedure
+
+    // Every table opened: 0, no entry changed, and no refresh.
+    { Published = True }
+    Procedure Test_FixFileListOpenErrors_Every_Table_Opened_Answers_0
+        Handle hEmbedded hInt
+        Integer iResult
+
+        Get _AddEntry "DUFOE1" "DUFOE1" "DUFOE1" to hEmbedded
+        Get _AddEntry "DUFOE2.int" "DUFOE2" "DUFOE2" to hInt
+        Send _FillFileListArray 0
+        Get FixFileListOpenErrors of (_Repair(Self)) to iResult
+        Move False to Err
+        Send AssertIAreEqual 0 iResult "Nothing fixed."
+        Send AssertSAreEqual "DUFOE1" (_RootNameOf(Self, hEmbedded)) "The embedded table."
+        Send AssertSAreEqual "DUFOE2.int" (_RootNameOf(Self, hInt)) "The .int entry: it opened, so it is right."
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|" (_Calls(Self)) "No refresh."
+        Send AssertSAreEqual "" (_RunLogText(Self)) "Nothing in the log."
+    End_Procedure
+
+    // Table 50 is FlexErrs: it keeps its entry though it could not be opened.
+    { Published = True }
+    Procedure Test_FixFileListOpenErrors_Leaves_Table_50
+        Integer iResult
+        tFilelist[] Tables
+
+        Set_Attribute DF_FILE_ROOT_NAME    of 50 to "DUFOE50"
+        Set_Attribute DF_FILE_LOGICAL_NAME of 50 to "DUFOE50"
+        Set_Attribute DF_FILE_DISPLAY_NAME of 50 to "DUFOE50"
+        Move 50          to Tables[0].hTable
+        Move "DUFOE50"   to Tables[0].sRootName
+        Move "DUFOE50"   to Tables[0].sLogicalName
+        Move "DUFOE50"   to Tables[0].sNoDriverRootname
+        Move DATAFLEX_ID to Tables[0].sDriver
+        Move True        to Tables[0].bErrorOpening
+        Set pFileListArray of ghoDbUpdateFunctionLibrary to Tables
+        Get FixFileListOpenErrors of (_Repair(Self)) to iResult
+        Move False to Err
+        Send AssertIAreEqual 0 iResult "Nothing fixed."
+        Send AssertSAreEqual "DUFOE50" (_RootNameOf(Self, 50)) "Table 50 keeps its entry."
+    End_Procedure
+
+    // Two entries removed: the log has one heading, and names both. The display name goes too.
+    { Published = True }
+    Procedure Test_FixFileListOpenErrors_The_Log_Has_One_Heading_For_All_Removed_Entries
+        Handle h1 h2
+        Handle[] ahErrors
+        Integer iResult
+        String sLog sDisplayName sHeading
+
+        Get _AddEntry "DUFOE1" "DUFOE1L" "DUFOE1D" to h1
+        Get _AddEntry "DUFOE2" "DUFOE2L" "DUFOE2D" to h2
+        Send _FillFileListArray 0
+        Move h1 to ahErrors[0]
+        Move h2 to ahErrors[1]
+        Send _MarkOpenErrors ahErrors
+        Get FixFileListOpenErrors of (_Repair(Self)) to iResult
+        Move False to Err
+        Get _RunLogText to sLog
+        Get_Attribute DF_FILE_DISPLAY_NAME of h2 to sDisplayName
+        Move "Removed Filelist.cfg entries for tables that could not be opened.|" to sHeading
+        Send AssertIAreEqual 2 iResult "Two entries fixed."
+        Send AssertSAreEqual "" (_RootNameOf(Self, h1)) "The first is gone."
+        Send AssertSAreEqual "" (_RootNameOf(Self, h2)) "The second is gone."
+        Send AssertSAreEqual "" sDisplayName "Its display name too."
+        Send AssertSAreEqual sHeading (Left(sLog, Length(sHeading))) "The heading comes first."
+        Send AssertFalse (Replace(sHeading, sLog, "") contains sHeading) "It is there once."
+        Send Assert (sLog contains "= DUFOE1|" and sLog contains "= DUFOE1L|" and sLog contains "= DUFOE1D|") ("The names of the first:" * sLog)
+        Send Assert (sLog contains "= DUFOE2|" and sLog contains "= DUFOE2L|" and sLog contains "= DUFOE2D|") ("The names of the second:" * sLog)
+    End_Procedure
+
+    // A changed root name: the log has the old and the new one, and not the heading of the removed entries.
+    { Published = True }
+    Procedure Test_FixFileListOpenErrors_The_Log_Has_The_Old_And_The_New_Root_Name
+        Handle h
+        Handle[] ahErrors
+        Integer iResult
+        String sLog
+
+        Get _AddEntry (DB2_DRV_ID + ":DUFOE5.int") "DUFOE5" "DUFOE5" to h
+        Send _FillFileListArray 0
+        Move h to ahErrors[0]
+        Send _MarkOpenErrors ahErrors
+        Get FixFileListOpenErrors of (_Repair(Self)) to iResult
+        Move False to Err
+        Get _RunLogText to sLog
+        Send AssertIAreEqual 1 iResult "One entry fixed."
+        Send AssertSAreEqual (DB2_DRV_ID + ":DUFOE5") (_RootNameOf(Self, h)) "It keeps its own driver."
+        Send Assert (sLog contains ("= " + DB2_DRV_ID + ":DUFOE5.int|")) ("The old root name:" * sLog)
+        Send Assert (sLog contains ("NEW RootName    = " + DB2_DRV_ID + ":DUFOE5|")) ("The new root name:" * sLog)
+        Send AssertFalse (sLog contains "Removed") "No entry was removed."
+    End_Procedure
+
+    // An .int file that names no driver is of the driver of the library's connection.
+    { Published = True }
+    Procedure Test_FixFileListOpenErrors_An_Int_File_Without_A_Driver_Name_Has_The_Driver_Of_The_Connection
+        Handle h hoProgram hoDUF hoLibrary
+        Handle[] ahErrors
+        Integer iResult
+        String[] asLines
+
+        Move "DATABASE_NAME DUFOE8" to asLines[0]
+        Send _MakeFile "DUFOE8.int" asLines
+        Get _AddEntry "DUFOE8.int" "DUFOE8" "DUFOE8" to h
+        Send _FillFileListArray 0
+        Move h to ahErrors[0]
+        Send _MarkOpenErrors ahErrors
+
+        Move ghoDbUpdateFunctionLibrary to hoProgram
+        Move ghoDUF to hoDUF
+        Get Create (RefClass(cDUFTestMssqlLibrary)) to hoLibrary
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Set pFileListArray of hoLibrary to (pFileListArray(hoProgram))
+        Move hoLibrary to ghoDUF
+        Get FixFileListOpenErrors of (_Repair(Self)) to iResult
+        Move hoDUF to ghoDUF
+        Send Destroy of hoLibrary
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Move False to Err
+        Send AssertIAreEqual 1 iResult "One entry fixed."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFOE8") (_RootNameOf(Self, h)) "The driver of the connection in front."
+    End_Procedure
+
+    // An .int root name whose .int file is not there: nothing says which driver it has, and it is no embedded table.
+    // RecreateAllIntFiles leaves such an entry out.
+    { Published = True }
+    Procedure Test_FixFileListOpenErrors_An_Int_Root_Name_Without_Its_Int_File_Is_Not_Made_A_DataFlex_Table
+        Handle h
+        Handle[] ahErrors
+        Integer iResult
+
+        Get _AddEntry "DUFOE7.int" "DUFOE7" "DUFOE7" to h
+        Send _FillFileListArray 0
+        Move h to ahErrors[0]
+        Send _MarkOpenErrors ahErrors
+        Get FixFileListOpenErrors of (_Repair(Self)) to iResult
+        Move False to Err
+        Send AssertFalse (Uppercase(_RootNameOf(Self, h)) contains (Uppercase(DATAFLEX_ID) + ":")) ("The root name:" * _RootNameOf(Self, h))
+    End_Procedure
+
+    // Cancelled after the second entry: the third stays, the answer is what was done, and the clean-up is done.
+    { Published = True }
+    Procedure Test_FixFileListOpenErrors_Cancelled_Answers_What_Was_Done
+        Handle h1 h2 h3
+        Handle[] ahErrors
+        Integer iResult
+
+        Get _AddEntry "DUFOE1" "DUFOE1" "DUFOE1" to h1
+        Get _AddEntry "DUFOE2" "DUFOE2" "DUFOE2" to h2
+        Get _AddEntry "DUFOE3" "DUFOE3" "DUFOE3" to h3
+        Send _FillFileListArray 0
+        Move h1 to ahErrors[0]
+        Move h2 to ahErrors[1]
+        Move h3 to ahErrors[2]
+        Send _MarkOpenErrors ahErrors
+        Get _FixOpenErrorsCancelledAt 2 to iResult
+        Send AssertIAreEqual 2 iResult "Two were fixed."
+        Send AssertSAreEqual "" (_RootNameOf(Self, h2)) "The second is done."
+        Send AssertSAreEqual "DUFOE3" (_RootNameOf(Self, h3)) "The third is left."
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|RefreshData|" (_Calls(Self)) "The log is closed, the list read again."
+    End_Procedure
+
+    // ----- FixAllIntFileErrors: the run over the tables -----
+
+    // One table with an .int file error. sDriver is "" when the list has no driver for it.
+    Procedure _AddIntError Handle h String sRootName String sName String sDriver tFilelist[] ByRef Tables
+        Integer iItem
+        Move (SizeOfArray(Tables)) to iItem
+        Move h         to Tables[iItem].hTable
+        Move sRootName to Tables[iItem].sRootName
+        Move sName     to Tables[iItem].sNoDriverRootname
+        Move sDriver   to Tables[iItem].sDriver
+    End_Procedure
+
+    // Runs over the tables of Tables; the .int files it had made are in sMade. The status panel is cancelled when it
+    // is asked iCancelAt times (0: never). hSystem is the system file among them.
+    Function _RunIntErrors tFilelist[] Tables Boolean bRelations Boolean bUCol String sFailed String sNoBackup Integer iCancelAt Handle hSystem String ByRef sMade Returns Integer
+        Handle hoPanel hoErrors hoDUF hoProgram hoLibrary hoRepair
+        Integer iResult
+
+        Move ghoDbUpdateFunctionLibrary to hoProgram
+        Get Create (RefClass(cDUFTestNoOpenLibrary)) to hoLibrary
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Set phSystemFile   of hoLibrary to hSystem
+        Set pFileListArray of hoLibrary to (pFileListArray(hoProgram))
+        Set pErrorTables   of hoLibrary to Tables
+        Get Create of (oView(Self)) (RefClass(cDUFTestIntErrorsRepair)) to hoRepair
+        Set psFailed   of hoRepair to sFailed
+        Set psNoBackup of hoRepair to sNoBackup
+        Set piCancelAt of oRunPanel to iCancelAt
+        Set piAsked    of oRunPanel to 0
+        Set psConnId       of (oView(Self)) to "DUFID"
+        Set psBackupFolder of (oView(Self)) to "a folder of another run"
+        Set psBackupError  of (oView(Self)) to "An error of another run."
+        Set psUColumnsErrors to ""
+
+        Move ghoStatusPanel to hoPanel
+        Move Error_Object_Id to hoErrors
+        Move ghoDUF to hoDUF
+        Move hoLibrary to ghoDUF
+        Move (oRunPanel(Self)) to ghoStatusPanel
+        Move (oRunErrors(Self)) to Error_Object_Id
+        Get FixAllIntFileErrors of hoRepair bRelations bUCol to iResult
+        Move hoErrors to Error_Object_Id
+        Move hoPanel to ghoStatusPanel
+        Move hoDUF to ghoDUF
+        Get psMade of hoRepair to sMade
+        Send Destroy of hoRepair
+        Send Destroy of hoLibrary
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Set psConnId of (oView(Self)) to ""
+        Move False to Err
+        Function_Return iResult
+    End_Function
+
+    // Each .int file is made with the driver of its table, the connection id, and what was asked for; the root name
+    // gets the driver in front. The backup folder and error of another run are forgotten.
+    { Published = True }
+    Procedure Test_FixAllIntFileErrors_Makes_The_Int_Files_And_Puts_The_Root_Names_Right
+        Handle h1 h2
+        tFilelist[] Tables
+        String sMade
+        Integer iResult
+
+        Get _AddEntry "DUFIE1.int" "DUFIE1" "DUFIE1" to h1
+        Get _AddEntry (DB2_DRV_ID + ":DUFIE2.int") "DUFIE2" "DUFIE2" to h2
+        Send _FillFileListArray 0
+        Send _AddIntError h1 "DUFIE1.int" "DUFIE1" MSSQLDRV_ID (&Tables)
+        Send _AddIntError h2 (DB2_DRV_ID + ":DUFIE2.int") "DUFIE2" DB2_DRV_ID (&Tables)
+        Get _RunIntErrors Tables True False "" "" 0 h2 (&sMade) to iResult
+        Send AssertIAreEqual 2 iResult "Two were made."
+        Send AssertSAreEqual (MSSQLDRV_ID * "DUFIE1.int DUFID relations|" + DB2_DRV_ID * "DUFIE2.int DUFID system relations|") sMade "How they were made."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFIE1") (_RootNameOf(Self, h1)) "The driver in front."
+        Send AssertSAreEqual (DB2_DRV_ID + ":DUFIE2") (_RootNameOf(Self, h2)) "No .int behind."
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|RefreshData|" (_Calls(Self)) "The list is read again after the log is closed."
+        Send AssertSAreEqual "" (psBackupError(oView(Self))) "No error of the backup."
+        Send AssertSAreEqual "" (psBackupFolder(oView(Self))) "The next run makes a folder of its own."
+        Send AssertSAreEqual "" (psLog(oView(Self))) "No error in the log."
+        Send AssertSAreEqual "" (psUColumnsErrors(Self)) "No error."
+    End_Procedure
+
+    // The two questions are handed on, each on its own: the U_ columns removed, the relations not kept.
+    { Published = True }
+    Procedure Test_FixAllIntFileErrors_Hands_On_What_Was_Asked_For
+        Handle h
+        tFilelist[] Tables
+        String sMade
+        Integer iResult
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFIE1") "DUFIE1" "DUFIE1" to h
+        Send _FillFileListArray 0
+        Send _AddIntError h (MSSQLDRV_ID + ":DUFIE1") "DUFIE1" MSSQLDRV_ID (&Tables)
+        Get _RunIntErrors Tables False True "" "" 0 0 (&sMade) to iResult
+        Send AssertIAreEqual 1 iResult "One was made."
+        Send AssertSAreEqual (MSSQLDRV_ID * "DUFIE1.int DUFID ucol|") sMade "Without the relations, the U_ columns removed."
+    End_Procedure
+
+    // A table the list has no driver for has the driver of its root name.
+    { Published = True }
+    Procedure Test_FixAllIntFileErrors_Without_A_Driver_Takes_That_Of_The_Root_Name
+        Handle h
+        tFilelist[] Tables
+        String sMade
+        Integer iResult
+
+        Get _AddEntry (ODBC_DRV_ID + ":DUFIE1") "DUFIE1" "DUFIE1" to h
+        Send _FillFileListArray 0
+        Send _AddIntError h (ODBC_DRV_ID + ":DUFIE1") "DUFIE1" "" (&Tables)
+        Get _RunIntErrors Tables False False "" "" 0 0 (&sMade) to iResult
+        Send AssertIAreEqual 1 iResult "One was made."
+        Send AssertSAreEqual (ODBC_DRV_ID * "DUFIE1.int DUFID|") sMade "The driver of the root name."
+        Send AssertSAreEqual (ODBC_DRV_ID + ":DUFIE1") (_RootNameOf(Self, h)) "Its root name."
+    End_Procedure
+
+    // An embedded table has no .int file: it is passed over, and the one after it is made.
+    { Published = True }
+    Procedure Test_FixAllIntFileErrors_Passes_Over_An_Embedded_Table
+        Handle hEmbedded hNoDriver hSql
+        tFilelist[] Tables
+        String sMade
+        Integer iResult
+
+        Get _AddEntry "DUFIE1" "DUFIE1" "DUFIE1" to hEmbedded
+        Get _AddEntry "DUFIE2" "DUFIE2" "DUFIE2" to hNoDriver
+        Get _AddEntry (MSSQLDRV_ID + ":DUFIE3") "DUFIE3" "DUFIE3" to hSql
+        Send _FillFileListArray 0
+        Send _AddIntError hEmbedded "DUFIE1" "DUFIE1" DATAFLEX_ID (&Tables)
+        Send _AddIntError hNoDriver "DUFIE2" "DUFIE2" "" (&Tables)
+        Send _AddIntError hSql (MSSQLDRV_ID + ":DUFIE3") "DUFIE3" MSSQLDRV_ID (&Tables)
+        Get _RunIntErrors Tables False False "" "" 0 0 (&sMade) to iResult
+        Send AssertIAreEqual 1 iResult "One was made."
+        Send AssertSAreEqual (MSSQLDRV_ID * "DUFIE3.int DUFID|") sMade "The SQL table only."
+        Send AssertSAreEqual "DUFIE1" (_RootNameOf(Self, hEmbedded)) "The embedded table keeps its root name."
+        Send AssertSAreEqual "DUFIE2" (_RootNameOf(Self, hNoDriver)) "So does the one without a driver."
+    End_Procedure
+
+    // An .int file that cannot be made is in the log, its root name stays, and the run goes on after it.
+    { Published = True }
+    Procedure Test_FixAllIntFileErrors_One_That_Fails_Is_In_The_Log_And_The_Run_Goes_On
+        Handle h1 h2
+        tFilelist[] Tables
+        String sMade
+        Integer iResult
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFIE1.int") "DUFIE1" "DUFIE1" to h1
+        Get _AddEntry (MSSQLDRV_ID + ":DUFIE2.int") "DUFIE2" "DUFIE2" to h2
+        Send _FillFileListArray 0
+        Send _AddIntError h1 (MSSQLDRV_ID + ":DUFIE1.int") "DUFIE1" MSSQLDRV_ID (&Tables)
+        Send _AddIntError h2 (MSSQLDRV_ID + ":DUFIE2.int") "DUFIE2" MSSQLDRV_ID (&Tables)
+        Get _RunIntErrors Tables False False "DUFIE1.int" "" 0 0 (&sMade) to iResult
+        Send AssertIAreEqual 1 iResult "One was made."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFIE1.int") (_RootNameOf(Self, h1)) "The one that failed keeps its root name."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFIE2") (_RootNameOf(Self, h2)) "The next one is put right."
+        Send Assert (psLog(oView(Self)) contains "DUFIE1.int failed.") ("The log names the one that failed:" * psLog(oView(Self)))
+        Send AssertFalse (psLog(oView(Self)) contains "DUFIE2") "And no other."
+    End_Procedure
+
+    // Not one .int file could be made: 0, and no refresh.
+    { Published = True }
+    Procedure Test_FixAllIntFileErrors_All_Fail_Answers_0_Without_A_Refresh
+        Handle h
+        tFilelist[] Tables
+        String sMade
+        Integer iResult
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFIE1") "DUFIE1" "DUFIE1" to h
+        Send _FillFileListArray 0
+        Send _AddIntError h (MSSQLDRV_ID + ":DUFIE1") "DUFIE1" MSSQLDRV_ID (&Tables)
+        Get _RunIntErrors Tables False False "DUFIE1.int" "" 0 0 (&sMade) to iResult
+        Send AssertIAreEqual 0 iResult "None was made."
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|" (_Calls(Self)) "The log is closed; no refresh."
+    End_Procedure
+
+    // An .int file that cannot be backed up stops the run: the next would be changed without a copy.
+    { Published = True }
+    Procedure Test_FixAllIntFileErrors_An_Int_File_Without_Its_Backup_Stops_The_Run
+        Handle h1 h2 h3
+        tFilelist[] Tables
+        String sMade
+        Integer iResult
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFIE1") "DUFIE1" "DUFIE1" to h1
+        Get _AddEntry (MSSQLDRV_ID + ":DUFIE2") "DUFIE2" "DUFIE2" to h2
+        Get _AddEntry (MSSQLDRV_ID + ":DUFIE3") "DUFIE3" "DUFIE3" to h3
+        Send _FillFileListArray 0
+        Send _AddIntError h1 (MSSQLDRV_ID + ":DUFIE1") "DUFIE1" MSSQLDRV_ID (&Tables)
+        Send _AddIntError h2 (MSSQLDRV_ID + ":DUFIE2") "DUFIE2" MSSQLDRV_ID (&Tables)
+        Send _AddIntError h3 (MSSQLDRV_ID + ":DUFIE3") "DUFIE3" MSSQLDRV_ID (&Tables)
+        Get _RunIntErrors Tables False False "" "DUFIE2.int" 0 0 (&sMade) to iResult
+        Send AssertIAreEqual 1 iResult "The one before it was made."
+        Send AssertFalse (sMade contains "DUFIE3.int") ("The one after it was not touched:" * sMade)
+        Send AssertSAreEqual "No copy of it." (psBackupError(oView(Self))) "The reason is kept for the caller."
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|RefreshData|" (_Calls(Self)) "The clean-up is done."
+    End_Procedure
+
+    // Cancelled after the first table: the second is left, and the answer is what was done.
+    { Published = True }
+    Procedure Test_FixAllIntFileErrors_Cancelled_Answers_What_Was_Done
+        Handle h1 h2
+        tFilelist[] Tables
+        String sMade
+        Integer iResult
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFIE1") "DUFIE1" "DUFIE1" to h1
+        Get _AddEntry (MSSQLDRV_ID + ":DUFIE2") "DUFIE2" "DUFIE2" to h2
+        Send _FillFileListArray 0
+        Send _AddIntError h1 (MSSQLDRV_ID + ":DUFIE1") "DUFIE1" MSSQLDRV_ID (&Tables)
+        Send _AddIntError h2 (MSSQLDRV_ID + ":DUFIE2") "DUFIE2" MSSQLDRV_ID (&Tables)
+        Get _RunIntErrors Tables False False "" "" 1 0 (&sMade) to iResult
+        Send AssertIAreEqual 1 iResult "One was made."
+        Send AssertSAreEqual (MSSQLDRV_ID * "DUFIE1.int DUFID|") sMade "The second was not touched."
+        Send AssertSAreEqual "OpenLogFile|CloseLogFile|RefreshData|" (_Calls(Self)) "The clean-up is done."
+        Send AssertSAreEqual "" (psBackupFolder(oView(Self))) "The backup folder is forgotten."
+    End_Procedure
+
+    // ----- ConvertTables: the run over the tables -----
+
+    // Converts the tables with a library that keeps what it was asked (sAsked). The status panel is cancelled when it
+    // is asked iCancelAt times (0: never).
+    Function _RunConvert Handle[] ahTables Boolean bToSql String sSettings String sFailed Integer iCancelAt String ByRef sAsked Returns tDUFConvertResult
+        Handle hoPanel hoDUF hoProgram hoLibrary
+        tDUFConvertResult Result
+
+        Move ghoDbUpdateFunctionLibrary to hoProgram
+        Get Create (RefClass(cDUFTestConvertLibrary)) to hoLibrary
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Set psSettings of hoLibrary to sSettings
+        Set psFailed   of hoLibrary to sFailed
+        Set piCancelAt of oRunPanel to iCancelAt
+        Set piAsked    of oRunPanel to 0
+        Move ghoStatusPanel to hoPanel
+        Move ghoDUF to hoDUF
+        Move hoLibrary to ghoDUF
+        Move (oRunPanel(Self)) to ghoStatusPanel
+        Get ConvertTables of (_Repair(Self)) ahTables bToSql to Result
+        Move hoPanel to ghoStatusPanel
+        Move hoDUF to ghoDUF
+        Get psAsked of hoLibrary to sAsked
+        Send Destroy of hoLibrary
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Move False to Err
+        Function_Return Result
+    End_Function
+
+    // The files in the backup folder of the run, a "|" after each. All but the Filelist are erased: TearDown erases
+    // that one, and the folder.
+    Function _TakeBackupCopies Returns String
+        Integer iCh iFolder iFile
+        String sFolder sLine sFiles
+        String[] asFolders asFiles asNone
+        Boolean bSeqEof
+
+        Get psFolder to sFolder
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh ("dir: " + sFolder + "\Backup*")
+        Repeat
+            Readln channel iCh sLine
+            Move (SeqEof) to bSeqEof
+            Move (Trim(sLine)) to sLine
+            If (Left(sLine, 1) = "[") Begin
+                Move (Mid(sLine, (Length(sLine) - 2), 2)) to asFolders[SizeOfArray(asFolders)]
+            End
+        Until (bSeqEof)
+        Close_Input channel iCh
+        For iFolder from 0 to (SizeOfArray(asFolders) - 1)
+            Move asNone to asFiles
+            Direct_Input channel iCh ("dir: " + sFolder + "\" + asFolders[iFolder] + "\*")
+            Repeat
+                Readln channel iCh sLine
+                Move (SeqEof) to bSeqEof
+                Move (Trim(sLine)) to sLine
+                If (sLine <> "" and Left(sLine, 1) <> "[") Begin
+                    Move sLine to asFiles[SizeOfArray(asFiles)]
+                End
+            Until (bSeqEof)
+            Close_Input channel iCh
+            For iFile from 0 to (SizeOfArray(asFiles) - 1)
+                Move (sFiles + Uppercase(asFiles[iFile]) + "|") to sFiles
+                If (Uppercase(asFiles[iFile]) <> "FILELIST.CFG") Begin
+                    EraseFile (sFolder + "\" + asFolders[iFolder] + "\" + asFiles[iFile])
+                End
+            Loop
+        Loop
+        Send Seq_Release_Channel iCh
+        Function_Return sFiles
+    End_Function
+
+    Procedure _MakeOneLineFile String sFileName
+        String[] asLines
+        Move "x" to asLines[0]
+        Send _MakeFile sFileName asLines
+    End_Procedure
+
+    // To SQL: each table with the driver and the conversion settings of the login. Its .int file and the Filelist are
+    // copied first - not its .dat file, which stays.
+    { Published = True }
+    Procedure Test_ConvertTables_To_SQL_With_The_Settings_Of_The_Login
+        Handle h1 h2
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked sCopies
+
+        Send _MakeOneLineFile "DUFCT1.int"
+        Send _MakeOneLineFile "DUFCT1.dat"
+        Get _AddEntry "DUFCT1" "DUFCT1" "DUFCT1" to h1
+        Get _AddEntry "DUFCT2" "DUFCT2" "DUFCT2" to h2
+        Move h1 to ahTables[0]
+        Move h2 to ahTables[1]
+        Get _RunConvert ahTables True "id ansi recnum data" "" 0 (&sAsked) to Result
+        Get _TakeBackupCopies to sCopies
+        Send AssertIAreEqual 2 Result.iConverted "Two converted."
+        Send AssertIAreEqual 0 Result.iFailed "None failed."
+        Send AssertIAreEqual 0 Result.iSkipped "None skipped."
+        Send AssertFalse Result.bCancelled "Not cancelled."
+        Send AssertSAreEqual ("DUFCT1" * MSSQLDRV_ID * "id ansi recnum data|DUFCT2" * MSSQLDRV_ID * "id ansi recnum data|") sAsked "All settings on."
+        Send Assert (sCopies contains "DUFCT1.INT|") ("The .int file is copied:" * sCopies)
+        Send Assert (sCopies contains "FILELIST.CFG|") ("The Filelist too:" * sCopies)
+        Send AssertFalse (sCopies contains "DUFCT1.DAT|") ("The .dat file is not:" * sCopies)
+        Send AssertSAreEqual "RefreshData|" (_Calls(Self)) "One refresh, at the end."
+        Send AssertSAreEqual "" (psBackupError(oView(Self))) "No error of the backup."
+        Send AssertSAreEqual "" (psBackupFolder(oView(Self))) "The next run makes a folder of its own."
+    End_Procedure
+
+    // No setting is on: none is handed on.
+    { Published = True }
+    Procedure Test_ConvertTables_To_SQL_With_All_Settings_Off
+        Handle h
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked
+
+        Get _AddEntry "DUFCT1" "DUFCT1" "DUFCT1" to h
+        Move h to ahTables[0]
+        Get _RunConvert ahTables True "" "" 0 (&sAsked) to Result
+        Send AssertSAreEqual ("DUFCT1" * MSSQLDRV_ID + "|") sAsked "All off."
+    End_Procedure
+
+    // Each setting in its own place: the first and the third.
+    { Published = True }
+    Procedure Test_ConvertTables_To_SQL_Hands_On_The_Connection_Id_And_Recnum
+        Handle h
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked
+
+        Get _AddEntry "DUFCT1" "DUFCT1" "DUFCT1" to h
+        Move h to ahTables[0]
+        Get _RunConvert ahTables True "id recnum" "" 0 (&sAsked) to Result
+        Send AssertSAreEqual ("DUFCT1" * MSSQLDRV_ID * "id recnum|") sAsked "Connection id and Recnum."
+    End_Procedure
+
+    // Each setting in its own place: the second and the fourth.
+    { Published = True }
+    Procedure Test_ConvertTables_To_SQL_Hands_On_Ansi_And_The_Data
+        Handle h
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked
+
+        Get _AddEntry "DUFCT1" "DUFCT1" "DUFCT1" to h
+        Move h to ahTables[0]
+        Get _RunConvert ahTables True "ansi data" "" 0 (&sAsked) to Result
+        Send AssertSAreEqual ("DUFCT1" * MSSQLDRV_ID * "ansi data|") sAsked "ANSI and the data."
+    End_Procedure
+
+    // Back to .dat, with the data: the files of an embedded table of that name are copied first, as well as the .int
+    // file. A root name with its driver is a table name without it.
+    { Published = True }
+    Procedure Test_ConvertTables_To_Embedded_Copies_The_Data_Files_First
+        Handle h
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked sCopies
+
+        Send _MakeOneLineFile "DUFCT1.int"
+        Send _MakeOneLineFile "DUFCT1.dat"
+        Send _MakeOneLineFile "DUFCT1.k1"
+        Send _MakeOneLineFile "DUFCT1.k15"
+        Send _MakeOneLineFile "DUFCT9.dat"
+        Get _AddEntry (MSSQLDRV_ID + ":DUFCT1") "DUFCT1" "DUFCT1" to h
+        Move h to ahTables[0]
+        Get _RunConvert ahTables False "id ansi recnum" "" 0 (&sAsked) to Result
+        Get _TakeBackupCopies to sCopies
+        Send AssertIAreEqual 1 Result.iConverted "One converted."
+        Send AssertIAreEqual 0 Result.iFailed "None failed."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFCT1 embedded data|") sAsked "To an embedded table, with its data."
+        Send Assert (sCopies contains "DUFCT1.INT|") ("The .int file:" * sCopies)
+        Send Assert (sCopies contains "DUFCT1.DAT|") ("The .dat file:" * sCopies)
+        Send Assert (sCopies contains "DUFCT1.K1|") ("The first index:" * sCopies)
+        Send Assert (sCopies contains "DUFCT1.K15|") ("Index 15:" * sCopies)
+        Send AssertFalse (sCopies contains "DUFCT9") ("No file of another table:" * sCopies)
+        Send AssertSAreEqual "RefreshData|" (_Calls(Self)) "One refresh, at the end."
+    End_Procedure
+
+    // FlexErrs is left out on the way to SQL only: back to .dat it is converted as any other.
+    { Published = True }
+    Procedure Test_ConvertTables_FlexErrs_Goes_Back_To_Embedded
+        Handle h
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked
+
+        Get _AddEntry (MSSQLDRV_ID + ":FLEXERRS") "FLEXERRS" "FLEXERRS" to h
+        Move h to ahTables[0]
+        Get _RunConvert ahTables False "" "" 0 (&sAsked) to Result
+        Send AssertIAreEqual 1 Result.iConverted "Converted."
+        Send AssertIAreEqual 0 Result.iSkipped "Not left out."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":FLEXERRS embedded data|") sAsked "To an embedded table."
+    End_Procedure
+
+    // FlexErrs between two tables: it is counted as left out, and the tables around it are converted.
+    { Published = True }
+    Procedure Test_ConvertTables_The_Run_Goes_On_After_FlexErrs
+        Handle h1 h2 h3
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked
+
+        Get _AddEntry "DUFCT1" "DUFCT1" "DUFCT1" to h1
+        Get _AddEntry "FLEXERRS" "FLEXERRS" "FLEXERRS" to h2
+        Get _AddEntry "DUFCT3" "DUFCT3" "DUFCT3" to h3
+        Move h1 to ahTables[0]
+        Move h2 to ahTables[1]
+        Move h3 to ahTables[2]
+        Get _RunConvert ahTables True "" "" 0 (&sAsked) to Result
+        Send AssertIAreEqual 2 Result.iConverted "Two converted."
+        Send AssertIAreEqual 1 Result.iSkipped "One left out."
+        Send AssertSAreEqual ("DUFCT1" * MSSQLDRV_ID + "|DUFCT3" * MSSQLDRV_ID + "|") sAsked "The tables around it."
+    End_Procedure
+
+    // A table that fails is in the log, with the way it went; the run goes on with the next.
+    { Published = True }
+    Procedure Test_ConvertTables_One_That_Fails_Is_In_The_Log_And_The_Run_Goes_On
+        Handle h1 h2
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked
+
+        Get _AddEntry "DUFCT1" "DUFCT1" "DUFCT1" to h1
+        Get _AddEntry "DUFCT2" "DUFCT2" "DUFCT2" to h2
+        Move h1 to ahTables[0]
+        Move h2 to ahTables[1]
+        Get _RunConvert ahTables True "" "DUFCT1" 0 (&sAsked) to Result
+        Send AssertIAreEqual 1 Result.iConverted "One converted."
+        Send AssertIAreEqual 1 Result.iFailed "One failed."
+        Send AssertSAreEqual ("Table DUFCT1 (" + String(h1) + ") could not be converted to SQL.|") (psLog(oView(Self))) "The log names it."
+        Send Assert (sAsked contains "DUFCT2") ("The next one was converted:" * sAsked)
+    End_Procedure
+
+    // Not one could be converted back: no refresh, and the log says it was the way back to .dat.
+    { Published = True }
+    Procedure Test_ConvertTables_All_Fail_Makes_No_Refresh
+        Handle h
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFCT1") "DUFCT1" "DUFCT1" to h
+        Move h to ahTables[0]
+        Get _RunConvert ahTables False "" (MSSQLDRV_ID + ":DUFCT1") 0 (&sAsked) to Result
+        Send AssertIAreEqual 0 Result.iConverted "None converted."
+        Send AssertIAreEqual 1 Result.iFailed "One failed."
+        Send AssertSAreEqual ("Table DUFCT1 (" + String(h) + ") could not be converted to an embedded .dat table.|") (psLog(oView(Self))) "The log names it."
+        Send AssertSAreEqual "" (_Calls(Self)) "No refresh."
+    End_Procedure
+
+    // Cancelled after the first table: the second is not touched, and the result says it was cancelled.
+    { Published = True }
+    Procedure Test_ConvertTables_Cancelled_Stops_Between_Two_Tables
+        Handle h1 h2
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked
+
+        Get _AddEntry "DUFCT1" "DUFCT1" "DUFCT1" to h1
+        Get _AddEntry "DUFCT2" "DUFCT2" "DUFCT2" to h2
+        Move h1 to ahTables[0]
+        Move h2 to ahTables[1]
+        Get _RunConvert ahTables True "" "" 1 (&sAsked) to Result
+        Send Assert Result.bCancelled "Cancelled."
+        Send AssertIAreEqual 1 Result.iConverted "One converted."
+        Send AssertSAreEqual ("DUFCT1" * MSSQLDRV_ID + "|") sAsked "The second was not touched."
+        Send AssertSAreEqual "RefreshData|" (_Calls(Self)) "Refresh, as one was converted."
+        Send AssertSAreEqual "" (psBackupFolder(oView(Self))) "The backup folder is forgotten."
+    End_Procedure
+
+    // A data file that is locked cannot be copied: the run stops there. Neither its table nor the next is converted,
+    // and psBackupError says why.
+    { Published = True }
+    Procedure Test_ConvertTables_A_Copy_That_Cannot_Be_Made_Stops_The_Run
+        Handle h1 h2 hFile
+        Handle[] ahTables
+        tDUFConvertResult Result
+        String sAsked sBackupError
+        Integer iVoid
+
+        Send _MakeOneLineFile "DUFCT1.dat"
+        Get _AddEntry (MSSQLDRV_ID + ":DUFCT1") "DUFCT1" "DUFCT1" to h1
+        Get _AddEntry (MSSQLDRV_ID + ":DUFCT2") "DUFCT2" "DUFCT2" to h2
+        Move h1 to ahTables[0]
+        Move h2 to ahTables[1]
+        // Open to be read, and shared with nobody.
+        Move (DUFRepairTest_CreateFileW((psFolder(Self) + "\DUFCT1.dat"), 2147483648, 0, 0, 3, 128, 0)) to hFile
+        Send Assert (hFile <> -1 and hFile <> 0) "The .dat file is locked."
+        Get _RunConvert ahTables False "" "" 0 (&sAsked) to Result
+        Get psBackupError of (oView(Self)) to sBackupError
+        If (hFile <> -1 and hFile <> 0) Begin
+            Move (DUFRepairTest_CloseHandle(hFile)) to iVoid
+        End
+        Send AssertSAreEqual "" sAsked "No table was converted."
+        Send AssertIAreEqual 0 Result.iConverted "None converted."
+        Send Assert (sBackupError contains "DUFCT1.dat could not be copied") ("psBackupError says why:" * sBackupError)
+        Send AssertSAreEqual "" (_Calls(Self)) "No refresh."
+    End_Procedure
+
 End_Object
 
 Object oDUFFilelistRepair_MoreTests is a cTestFixture
@@ -3230,6 +4475,157 @@ Object oDUFFilelistRepair_MoreTests is a cTestFixture
         Send AssertSAreEqual "DUFAM7A (DUFAM7 ALIAS)" (DisplayNameOf(Self, hAlias)) "The alias is named an alias."
         Send AssertSAreEqual "DUFAM7" (RootNameOf(Self, hAlias)) "The alias keeps its root name."
         Send AssertSAreEqual "DUFAM8" (Trim(DisplayNameOf(Self, hNoAlias))) "The table that is no alias loses ALIAS."
+    End_Procedure
+
+    // Stands in for the status panel: it is cancelled when it was asked piCancelAt times (0: never).
+    Object oRunPanel is a cObject
+        Property Integer piCancelAt 0
+        Property Integer piAsked 0
+        Function Check_StatusPanel Returns Boolean
+            Set piAsked to (piAsked(Self) + 1)
+            Function_Return (piAsked(Self) = piCancelAt(Self))
+        End_Function
+    End_Object
+
+    // No backup copy of the Filelist: -1, the reason is kept, and nothing is changed.
+    { Published = True }
+    Procedure Test_FixFileListAliasProblems_Without_The_Backup_Changes_Nothing
+        Handle hAlias
+        Integer iResult
+        String sOldDataPath
+
+        Get AddEntry "DUFAM2" "DUFAM2A" "DUFAM2A" to hAlias
+        // The backup folder is made in the data folder: none can be made in a folder that is not there.
+        Get psDataPath of (phoWorkspace(ghoApplication)) to sOldDataPath
+        Set psDataPath of (phoWorkspace(ghoApplication)) to (psFolder(Self) + "\NoSuchFolder")
+        Get Fix to iResult
+        Set psDataPath of (phoWorkspace(ghoApplication)) to sOldDataPath
+        Send AssertIAreEqual -1 iResult "No backup: -1."
+        Send AssertSAreEqual "DUFAM2" (RootNameOf(Self, hAlias)) "The entry is not removed."
+        Send AssertSAreEqual "" (LoggedLines(Self)) "Nothing logged."
+        Send Assert (psBackupError(oView(Self)) contains "could not be made") ("psBackupError says why:" * psBackupError(oView(Self)))
+    End_Procedure
+
+    // Cancelled after the first entry: the second is left, and the answer is what was done.
+    { Published = True }
+    Procedure Test_FixFileListAliasProblems_Cancelled_Answers_What_Was_Done
+        Handle hFirst hSecond hoPanel
+        Integer iResult
+
+        Get AddEntry "DUFAM2" "DUFAM2A" "DUFAM2A" to hFirst
+        Get AddEntry "DUFAM3" "DUFAM3A" "DUFAM3A" to hSecond
+        Set piAsked    of oRunPanel to 0
+        Set piCancelAt of oRunPanel to 1
+        Move ghoStatusPanel to hoPanel
+        Move (oRunPanel(Self)) to ghoStatusPanel
+        Get Fix to iResult
+        Move hoPanel to ghoStatusPanel
+        Send AssertIAreEqual 1 iResult "One entry fixed."
+        Send AssertSAreEqual "" (RootNameOf(Self, hFirst)) "The first was removed."
+        Send AssertSAreEqual "DUFAM3" (RootNameOf(Self, hSecond)) "The second is as it was."
+    End_Procedure
+
+    // Table 50 is FlexErrs: left alone, also when it looks like an alias without a master.
+    { Published = True }
+    Procedure Test_FixFileListAliasProblems_Leaves_Table_50
+        Handle hAlias
+
+        Set_Attribute DF_FILE_ROOT_NAME    of 50 to "DUFAM50"
+        Set_Attribute DF_FILE_LOGICAL_NAME of 50 to "DUFAM50A"
+        Set_Attribute DF_FILE_DISPLAY_NAME of 50 to "DUFAM50A"
+        Get AddEntry "DUFAM2" "DUFAM2A" "DUFAM2A" to hAlias
+        Send AssertIAreEqual 1 (Fix(Self)) "Only the other one is fixed."
+        Send AssertSAreEqual "" (RootNameOf(Self, hAlias)) "The other alias without a master is removed."
+        Send AssertSAreEqual "DUFAM50" (RootNameOf(Self, 50)) "Table 50 keeps its root name."
+        Send AssertSAreEqual "DUFAM50A" (DisplayNameOf(Self, 50)) "Its display name too."
+    End_Procedure
+
+    // An .int alias of an embedded master: the name of the embedded table, without .int.
+    { Published = True }
+    Procedure Test_FixFileListAliasProblems_An_Int_Alias_Of_An_Embedded_Master_Loses_Its_Int
+        Handle hMaster hAlias
+
+        Get AddEntry "DUFAM9" "DUFAM9" "DUFAM9" to hMaster
+        Get AddEntry "DUFAM9.int" "DUFAM9A" "DUFAM9A" to hAlias
+        Send AssertIAreEqual 1 (Fix(Self)) "One entry fixed."
+        Send AssertSAreEqual "DUFAM9" (RootNameOf(Self, hAlias)) "The root name of the master."
+        Send AssertSAreEqual "DUFAM9 ALIAS" (DisplayNameOf(Self, hAlias)) "ALIAS in the display name."
+        Send AssertSAreEqual "DUFAM9" (RootNameOf(Self, hMaster)) "The master is left as it is."
+    End_Procedure
+
+    // An .int alias of an SQL master whose .int file is there is right: it is left as it is while another entry is
+    // fixed. "alias" in small letters in its display name will do.
+    { Published = True }
+    Procedure Test_FixFileListAliasProblems_An_Int_Alias_With_Its_File_Is_Left
+        Handle hMaster hAlias hBroken
+        Integer iCh iResult
+        String sIntFile
+
+        Move (psFolder(Self) + "\DUFAM10.int") to sIntFile
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh sIntFile
+        Writeln channel iCh "DRIVER_NAME MSSQLDRV"
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+        Get AddEntry (MSSQLDRV_ID + ":DUFAM10") "DUFAM10" "DUFAM10" to hMaster
+        Get AddEntry "DUFAM10.int" "DUFAM10A" "DUFAM10 (alias)" to hAlias
+        Get AddEntry "DUFAM2" "DUFAM2A" "DUFAM2A" to hBroken
+        Get Fix to iResult
+        EraseFile sIntFile
+        Send AssertIAreEqual 1 iResult "Only the broken one is fixed."
+        Send AssertSAreEqual "DUFAM10.int" (RootNameOf(Self, hAlias)) "The alias keeps its root name."
+        Send AssertSAreEqual "DUFAM10 (alias)" (DisplayNameOf(Self, hAlias)) "And its display name."
+        Send AssertFalse (LoggedLines(Self) contains "DUFAM10") ("It is not in the log:" * LoggedLines(Self))
+    End_Procedure
+
+    // The master is found whatever letters the alias spells its name in.
+    { Published = True }
+    Procedure Test_FixFileListAliasProblems_The_Master_In_Other_Letters_Is_The_Master
+        Handle hMaster hAlias hBroken
+
+        Get AddEntry "DUFAM11" "DUFAM11" "DUFAM11" to hMaster
+        Get AddEntry "dufam11" "DUFAM11A" "DUFAM11 ALIAS" to hAlias
+        Get AddEntry "DUFAM2" "DUFAM2A" "DUFAM2A" to hBroken
+        Send AssertIAreEqual 1 (Fix(Self)) "Only the broken one is fixed."
+        Send AssertSAreEqual "dufam11" (RootNameOf(Self, hAlias)) "The alias has a master: it is not removed."
+    End_Procedure
+
+    // Only display names to put right, and no alias with an error: there is no work - 0, and they stay.
+    { Published = True }
+    Procedure Test_FixFileListAliasProblems_Display_Names_Alone_Are_No_Work
+        Handle hMaster hAlias hNoAlias
+
+        Get AddEntry "DUFAM7" "DUFAM7" "DUFAM7" to hMaster
+        Get AddEntry "DUFAM7" "DUFAM7A" "DUFAM7A" to hAlias
+        Get AddEntry "DUFAM8" "DUFAM8" "DUFAM8 alias" to hNoAlias
+        Send AssertIAreEqual 0 (Fix(Self)) "No alias has an error."
+        Send AssertSAreEqual "DUFAM7A" (DisplayNameOf(Self, hAlias)) "The alias keeps its display name."
+        Send AssertSAreEqual "DUFAM8 alias" (DisplayNameOf(Self, hNoAlias)) "The other table too."
+    End_Procedure
+
+    // An alias of a master known by its .int file alone - no driver in the master's root name: the driver of the
+    // library's connection.
+    { Published = True }
+    Procedure Test_FixFileListAliasProblems_An_Int_Master_Gives_The_Driver_Of_The_Connection
+        Handle hMaster hAlias hoProgram hoDUF hoLibrary
+        Integer iResult
+
+        Get AddEntry "DUFAM12.int" "DUFAM12" "DUFAM12" to hMaster
+        Get AddEntry "DUFAM12" "DUFAM12A" "DUFAM12A" to hAlias
+        Send FillFileListArray
+        Move ghoDbUpdateFunctionLibrary to hoProgram
+        Move ghoDUF to hoDUF
+        Get Create (RefClass(cDUFTestMssqlLibrary)) to hoLibrary
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Set pFileListArray of hoLibrary to (pFileListArray(hoProgram))
+        Move hoLibrary to ghoDUF
+        Get FixFileListAliasProblems of (oRepair(oView(Self))) to iResult
+        Move hoDUF to ghoDUF
+        Send Destroy of hoLibrary
+        Move hoProgram to ghoDbUpdateFunctionLibrary
+        Move False to Err
+        Send AssertIAreEqual 1 iResult "One entry fixed."
+        Send AssertSAreEqual (MSSQLDRV_ID + ":DUFAM12") (RootNameOf(Self, hAlias)) "The driver of the connection in front."
     End_Procedure
 
 End_Object
