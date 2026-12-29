@@ -1155,6 +1155,44 @@ Object oSqlServer_Tests is a cTestFixture
         Send AssertSAreEqual sBefore (IndexesOnServer(Self, "DUFSEGB")) "The indexes on the server are as they were."
     End_Procedure
 
+    // *** ApiIndexRemoveSegment ***
+
+    // The same for a segment that is removed: the temporary index is changed in the open table, and is not lost.
+    { Published = True }
+    Procedure Test_ApiIndexRemoveSegment_A_Temporary_Index_Is_Changed_In_The_Open_Table
+        Handle hTable
+        Boolean bResult
+        String sErrors sBefore
+        Integer iIndex iType iSegments iFirst
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeTwoIndexTable "DUFSEGC" to hTable
+        Get IndexesOnServer "DUFSEGC" to sBefore
+        Send CollectErrors
+        // Open for this program alone: the method leaves the table open then.
+        Open hTable Mode DF_EXCLUSIVE
+        Move 5 to iIndex
+        Create_Index hTable at iIndex
+        Set_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex   to 2
+        Set_Attribute DF_INDEX_SEGMENT_FIELD   of hTable iIndex 1 to 2
+        Set_Attribute DF_INDEX_SEGMENT_FIELD   of hTable iIndex 2 to 1
+        Get_Attribute DF_INDEX_SQL_TYPE        of hTable iIndex   to iType
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary hTable iIndex 1 to bResult
+        Get_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex   to iSegments
+        If (iSegments = 1) Begin
+            Get_Attribute DF_INDEX_SEGMENT_FIELD of hTable iIndex 1 to iFirst
+        End
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertIAreEqual DF_INDEX_TEMPORARY iType "The test's index is a temporary one."
+        Send Assert bResult "Removed: True."
+        Send AssertIAreEqual 1 iSegments "The index is there still, with one segment."
+        Send AssertIAreEqual 1 iFirst "Id is the only segment."
+        Send AssertSAreEqual sBefore (IndexesOnServer(Self, "DUFSEGC")) "The indexes on the server are as they were."
+    End_Procedure
+
     // *** SqlUtilConvertColumnTypesToSQL2008 ***
 
     // The type of each column on the server, as "name:type(length)|"; -1 is max. A datetime2 without its length.

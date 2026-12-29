@@ -6241,10 +6241,18 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     // Delete an Index Segment
     Function ApiIndexRemoveSegment Handle hTable Integer iIndex Integer iSegment Returns Boolean
         String sWorkFolder
-        Boolean bOK bIndexTemporary bIsSQLTable
-        Integer iNumSegments iCurSegment iSegmentCase iSegmentDirection iSegmentColumn
+        Boolean bOK bIndexTemporary bIsSQLTable bOpened
+        Integer iNumSegments iCurSegment iSegmentCase iSegmentDirection iSegmentColumn iMode
 
-        Get AutoConnectionIDLogin to bOK
+        // The login closes the open tables, and a temporary index is gone when its table is closed. A table that is
+        // open exclusively already needs no login.
+        Get_Attribute DF_FILE_OPENED of hTable to bOpened
+        If (bOpened = True) Begin
+            Get_Attribute DF_FILE_OPEN_MODE of hTable to iMode
+        End
+        If (bOpened = False or iMode <> DF_EXCLUSIVE) Begin
+            Get AutoConnectionIDLogin to bOK
+        End
         Move False to Err
 
         Get OpenTableExclusive hTable to bOK
