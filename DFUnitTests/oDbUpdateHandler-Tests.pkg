@@ -347,6 +347,126 @@ Object oDbUpdateHandler_MoreTests6 is a cTestFixture
         Send AssertIAreEqual 0 (SizeOfArray(aSavedAgain)) "No table open: none is kept, nor those of before."
     End_Procedure
 
+    // ----- RestoreOpenTables -----
+
+    // Takes the errors while the handler opens the tables: their numbers, a "|" after each.
+    Object oOpenErrors is a cObject
+        Property String psErrors ""
+        Procedure Error_Report Integer iErr Integer iLine String sMsg
+            Set psErrors to (psErrors(Self) + String(iErr) + "|")
+        End_Procedure
+    End_Object
+
+    // Has the handler open the tables of aTables; the answer is the errors it gave.
+    Function _Restore tDbUpdateHandlerMasterAlias[] aTables Returns String
+        Handle hoOld
+        Set psErrors of (oOpenErrors(Self)) to ""
+        Set paDbUpdateHandlerMasterAlias of (oHandler(Self)) to aTables
+        Move Error_Object_Id to hoOld
+        Move (oOpenErrors(Self)) to Error_Object_Id
+        Send RestoreOpenTables of (oHandler(Self))
+        Move hoOld to Error_Object_Id
+        Move False to Err
+        Function_Return (psErrors(oOpenErrors(Self)))
+    End_Function
+
+    // Nothing was open before the update: nothing is opened after it.
+    { Published = True }
+    Procedure Test_RestoreOpenTables_With_No_Table_Kept_Opens_None
+        tDbUpdateHandlerMasterAlias[] aNone
+        Handle hTable
+        String sErrors
+        Boolean bOpen
+
+        Get _MakeTable to hTable
+        Get _Restore aNone to sErrors
+        Get _IsOpen hTable to bOpen
+        Close DF_ALL
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertFalse bOpen "The table of the Filelist stays closed."
+    End_Procedure
+
+    // A table that was neither a master nor an alias is opened, and is neither after it.
+    { Published = True }
+    Procedure Test_RestoreOpenTables_An_Ordinary_Table_Stays_Ordinary
+        tDbUpdateHandlerMasterAlias[] aSaved
+        Handle hTable
+        Integer iBefore iAfter
+        String sErrors
+        Boolean bOpen
+
+        Get _MakeTable to hTable
+        Open hTable
+        Get_Attribute DF_FILE_ALIAS of hTable to iBefore
+        Send SaveOpenTables of (oHandler(Self))
+        Close DF_ALL
+        Get paDbUpdateHandlerMasterAlias of (oHandler(Self)) to aSaved
+        Get _Restore aSaved to sErrors
+        Get _IsOpen hTable to bOpen
+        If (bOpen) Begin
+            Get_Attribute DF_FILE_ALIAS of hTable to iAfter
+        End
+        Close DF_ALL
+        Send AssertSAreEqual "" sErrors "No error."
+        Send Assert bOpen "It is open again."
+        Send Assert (iBefore <> DF_FILE_IS_MASTER and iBefore <> DF_FILE_IS_ALIAS) "It was neither."
+        Send AssertIAreEqual iBefore iAfter "The same mode after."
+    End_Procedure
+
+    // The update took a table out of the Filelist: it is passed over without an error, and the one after it is opened.
+    { Published = True }
+    Procedure Test_RestoreOpenTables_A_Table_No_Longer_In_The_Filelist_Is_Passed_Over
+        tDbUpdateHandlerMasterAlias[] aTables
+        Handle hTable hGone
+        String sErrors
+        Boolean bOpen bGoneOpen
+
+        Get _MakeTable to hTable
+        Get _FreeSlot to hGone
+        Move hGone             to aTables[0].hTable
+        Move DF_FILE_IS_MASTER to aTables[0].iMode
+        Move hTable            to aTables[1].hTable
+        Move DF_FILE_IS_MASTER to aTables[1].iMode
+        Get _Restore aTables to sErrors
+        Get _IsOpen hTable to bOpen
+        Get _IsOpen hGone  to bGoneOpen
+        Close DF_ALL
+        Send AssertSAreEqual "" sErrors "No error: it is not opened at all."
+        Send AssertFalse bGoneOpen "The one that is gone is not open."
+        Send Assert bOpen "The one after it is."
+    End_Procedure
+
+    // A table whose data file is gone cannot be opened: an error, and the one after it is opened all the same.
+    { Published = True }
+    Procedure Test_RestoreOpenTables_A_Table_That_Cannot_Be_Opened_Does_Not_Stop_The_Rest
+        tDbUpdateHandlerMasterAlias[] aTables
+        Handle hTable hNoFile
+        String sErrors
+        Integer iMode
+        Boolean bOpen bNoFileOpen
+
+        Get _MakeTable to hTable
+        Get _FreeSlot to hNoFile
+        Set_Attribute DF_FILE_ROOT_NAME    of hNoFile to "DUFSOT2"
+        Set_Attribute DF_FILE_LOGICAL_NAME of hNoFile to "DUFSOT2"
+        Set_Attribute DF_FILE_DISPLAY_NAME of hNoFile to "DUFSOT2"
+        Move hNoFile           to aTables[0].hTable
+        Move DF_FILE_IS_MASTER to aTables[0].iMode
+        Move hTable            to aTables[1].hTable
+        Move DF_FILE_IS_ALIAS  to aTables[1].iMode
+        Get _Restore aTables to sErrors
+        Get _IsOpen hTable  to bOpen
+        Get _IsOpen hNoFile to bNoFileOpen
+        If (bOpen) Begin
+            Get_Attribute DF_FILE_ALIAS of hTable to iMode
+        End
+        Close DF_ALL
+        Send Assert (sErrors <> "") "The open gives an error."
+        Send AssertFalse bNoFileOpen "The table without a file is not open."
+        Send Assert bOpen "The one after it is."
+        Send AssertIAreEqual DF_FILE_IS_ALIAS iMode "In its own mode."
+    End_Procedure
+
 End_Object
 
 Class cDUFHandlerRunAgain is a cObject

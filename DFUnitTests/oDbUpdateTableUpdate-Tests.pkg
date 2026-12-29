@@ -1360,6 +1360,158 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
         Send AssertSAreEqual "Name,Created,Id,Code" (IndexColumns(Self, 2)) "Past the end the segment is appended."
     End_Procedure
 
+    // The segments of an index of the table, as "Name up asc|Id case desc|": the column, whether capitals count
+    // (case) or not (up), and the direction.
+    Function _SegmentList Handle h Integer iIndex Returns String
+        Integer iSegments iSegment iField iCase iDirection
+        String sName sResult
+        Open h
+        Get_Attribute DF_INDEX_NUMBER_SEGMENTS of h iIndex to iSegments
+        For iSegment from 1 to iSegments
+            Get_Attribute DF_INDEX_SEGMENT_FIELD     of h iIndex iSegment to iField
+            Get_Attribute DF_INDEX_SEGMENT_CASE      of h iIndex iSegment to iCase
+            Get_Attribute DF_INDEX_SEGMENT_DIRECTION of h iIndex iSegment to iDirection
+            Get_Attribute DF_FIELD_NAME of h iField to sName
+            Move (sResult + Trim(sName) + If(iCase = DF_CASE_IGNORED, " up", " case") + If(iDirection = DF_DESCENDING, " desc", " asc") + "|") to sResult
+        Loop
+        Close h
+        Function_Return sResult
+    End_Function
+
+    // In front of the first segment: every segment moves one place up and takes its own case and direction with it,
+    // and the records are found in the order of the new segment.
+    { Published=True }
+    Procedure Test_ApiIndexInsertSegment_In_Front_Of_The_First_Segment
+        Handle h
+        Boolean bFirst bSecond bFound
+        Integer iErrors
+        String sName
+
+        Send MakeBaseTable "DUFTS01" 5 True
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 2 1 2 DF_CASE_IGNORED DF_DESCENDING to bFirst
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert bFirst "The first call answers True."
+        Send AssertSAreEqual "Code up desc|Name case asc|Id case asc|" (_SegmentList(Self, h, 2)) "Code is the first segment."
+
+        Send BeginCatch
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 2 1 4 DF_CASE_USED DF_DESCENDING to bSecond
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert bSecond "The second call answers True."
+        Send AssertSAreEqual "Created case desc|Code up desc|Name case asc|Id case asc|" (_SegmentList(Self, h, 2)) "Code is the second segment, with its case and direction."
+
+        Open h
+        Clear h
+        Vfind h 2 GE
+        Move (Found) to bFound
+        Get_Field_Value h 3 to sName
+        Close h
+        Send Assert bFound "A record is found by the index."
+        Send AssertSAreEqual "Bertil" (Trim(sName)) "The latest date is first."
+        Send AssertSAreEqual "Id" (IndexColumns(Self, 1)) "Index 1 is as it was."
+        Send AssertSAreEqual "Created,Id" (IndexColumns(Self, 3)) "Index 3 is as it was."
+    End_Procedure
+
+    // The place of the last segment, and the one right after it.
+    { Published=True }
+    Procedure Test_ApiIndexInsertSegment_At_The_Last_Segment_And_Right_After_It
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTS02" 5 True
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 1 1 3 DF_CASE_USED DF_ASCENDING to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert bOK "In front of the only segment: True."
+        Send AssertSAreEqual "Name,Id" (IndexColumns(Self, 1)) "The only segment is the last one now."
+        Send BeginCatch
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 1 3 4 DF_CASE_USED DF_DESCENDING to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert bOK "Right after the last segment: True."
+        Send AssertSAreEqual "Name case asc|Id case asc|Created case desc|" (_SegmentList(Self, h, 1)) "One more segment at the end."
+    End_Procedure
+
+    // Segments are numbered from 1: 0 and less are refused, and the index stays as it is.
+    { Published=True }
+    Procedure Test_ApiIndexInsertSegment_A_Segment_Below_1_Is_False
+        Handle h
+        Boolean bZero bMinus
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTS03" 5 True
+        Get phTable to h
+        Move True to bZero
+        Move True to bMinus
+        Send BeginCatch
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 2 0 4 DF_CASE_USED DF_ASCENDING to bZero
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 2 -1 4 DF_CASE_USED DF_ASCENDING to bMinus
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertFalse bZero "Segment 0: False."
+        Send AssertFalse bMinus "Segment -1: False."
+        Send AssertSAreEqual "Name,Id" (IndexColumns(Self, 2)) "The index is as it was."
+    End_Procedure
+
+    // An index that is not there gets no segment: it is not made.
+    { Published=True }
+    Procedure Test_ApiIndexInsertSegment_An_Index_That_Is_Not_There_Is_False
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTS04" 5 True
+        Get phTable to h
+        Move True to bOK
+        Send BeginCatch
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 5 1 2 DF_CASE_USED DF_ASCENDING to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertFalse bOK "No index 5: False."
+        Send AssertSAreEqual "" (IndexColumns(Self, 5)) "There is no index 5 still."
+    End_Procedure
+
+    // A table that does not open - its files are not there - is False, without an error.
+    { Published=True }
+    Procedure Test_ApiIndexInsertSegment_A_Table_That_Does_Not_Open_Is_False
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Get AddFilelistEntry "DUFTS05" "DUFTS05" to h
+        Move True to bOK
+        Send BeginCatch
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 1 1 2 DF_CASE_USED DF_ASCENDING to bOK
+        Get EndCatch to iErrors
+        Send AssertFalse bOK "The table does not open: False."
+        Send AssertIAreEqual 0 iErrors ("The answer says it, not an error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // A column the table does not have: an error and False, and the index stays as it is.
+    { Published=True }
+    Procedure Test_ApiIndexInsertSegment_A_Column_That_Is_Not_There_Is_False
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTS06" 5 True
+        Get phTable to h
+        Move True to bOK
+        Send BeginCatch
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 2 1 99 DF_CASE_USED DF_ASCENDING to bOK
+        Get EndCatch to iErrors
+        Send AssertFalse bOK "No column 99: False."
+        Send Assert (iErrors > 0) "An error is reported."
+        Send AssertSAreEqual "Name,Id" (IndexColumns(Self, 2)) "The index is as it was."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "Both records are there."
+    End_Procedure
+
     // ApiTableRemove deletes the table and empties its Filelist slot.
     { Published=True }
     Procedure Test_A_Removed_Table_Loses_Its_Files_And_Its_Entry
@@ -1482,6 +1634,92 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
         Send Assert bExists "The column is found."
         Send Assert bOpen "The table is still open."
     End_Procedure
+
+    // UtilColumnExists for a closed table: "true" or "false", and " open" when the table is open after it.
+    Function ColumnExistsText Handle h String sColumn Returns String
+        Boolean bExists bOpen
+        Get UtilColumnExists of ghoDbUpdateFunctionLibrary h sColumn to bExists
+        Get_Attribute DF_FILE_OPENED of h to bOpen
+        Function_Return (If(bExists, "true", "false") + If(bOpen, " open", ""))
+    End_Function
+
+    // A table that was closed is opened for the look, and closed again: with the column and without it.
+    { Published=True }
+    Procedure Test_UtilColumnExists_A_Closed_Table_Is_Closed_Again
+        Handle h
+        Send MakeBaseTable "DUFTC01" 5 False
+        Get phTable to h
+        Close h
+        Send AssertSAreEqual "true"  (ColumnExistsText(Self, h, "Code")) "The column is there."
+        Send AssertSAreEqual "false" (ColumnExistsText(Self, h, "NoSuch")) "The column is not there."
+    End_Procedure
+
+    // Every column is looked at, the first and the last too, and capitals do not count.
+    { Published=True }
+    Procedure Test_UtilColumnExists_The_First_And_The_Last_Column_In_Any_Case
+        Handle h
+        Send MakeBaseTable "DUFTC02" 5 False
+        Get phTable to h
+        Close h
+        Send AssertSAreEqual "true" (ColumnExistsText(Self, h, "iD")) "Id, column 1."
+        Send AssertSAreEqual "true" (ColumnExistsText(Self, h, "AMOUNT")) "Amount, column 5."
+    End_Procedure
+
+    // The whole name counts.
+    { Published=True }
+    Procedure Test_UtilColumnExists_A_Part_Of_A_Name_Is_No_Column
+        Handle h
+        Send MakeBaseTable "DUFTC03" 5 False
+        Get phTable to h
+        Close h
+        Send AssertSAreEqual "false" (ColumnExistsText(Self, h, "Nam")) "The start of Name."
+        Send AssertSAreEqual "false" (ColumnExistsText(Self, h, "Name2")) "Longer than Name."
+        Send AssertSAreEqual "false" (ColumnExistsText(Self, h, "")) "No name."
+    End_Procedure
+
+    // An open table without the column stays open too.
+    { Published=True }
+    Procedure Test_UtilColumnExists_An_Open_Table_Without_The_Column_Stays_Open
+        Handle h
+        String sResult
+        Send MakeBaseTable "DUFTC04" 5 False
+        Get phTable to h
+        Open h
+        Get ColumnExistsText h "NoSuch" to sResult
+        Close h
+        Send AssertSAreEqual "false open" sResult "Not there, and still open."
+    End_Procedure
+
+    // An entry whose table has no files does not open: False, and the program sees no error.
+    { Published=True }
+    Procedure Test_UtilColumnExists_A_Table_That_Does_Not_Open_Is_False_Without_An_Error
+        Handle h hoErrors
+        String sResult sErrors sRoot
+        Boolean bErr
+        Move 500 to h
+        Repeat
+            Increment h
+            Get_Attribute DF_FILE_ROOT_NAME of h to sRoot
+        Until (sRoot = "" or h > 4000)
+        Set_Attribute DF_FILE_ROOT_NAME    of h to "DUFTC05"
+        Set_Attribute DF_FILE_LOGICAL_NAME of h to "DUFTC05"
+        Set_Attribute DF_FILE_DISPLAY_NAME of h to "DUFTC05"
+        Move (oErrors(Self)) to hoErrors
+        Set piErrors of hoErrors to 0
+        Set psErrors of hoErrors to ""
+        Set phOldErrorObject to Error_Object_Id
+        Move hoErrors to Error_Object_Id
+        Move False to Err
+        Get ColumnExistsText h "Name" to sResult
+        Move Err to bErr
+        Move (phOldErrorObject(Self)) to Error_Object_Id
+        Move False to Err
+        Get psErrors of hoErrors to sErrors
+        Send AssertSAreEqual "false" sResult "No table, no column."
+        Send AssertSAreEqual "" sErrors "No error is reported."
+        Send AssertFalse bErr "Err is not set for the caller."
+    End_Procedure
+
     // ApiIndexDeleteSegment removes the last segment of an index too. (That branch was empty.)
     { Published=True }
     Procedure Test_ApiIndexDeleteSegment_Removes_The_Last_Segment
@@ -1516,6 +1754,109 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
         Send AssertIAreEqual 0 iIndex "No index has the name."
     End_Procedure
 
+    // The name is that of another index: its number is the answer, wherever it is in the list and whatever the
+    // capitals. The server does not tell capitals from small letters in a name.
+    { Published=True }
+    Procedure Test_UtilIndexSQLIndexNameExists_The_Number_Of_The_Other_Index
+        Handle h
+        Integer iFirst iLast iCapitals
+        tAPIIndex[] aIndexes
+
+        Send MakeBaseTable "DUFTX01" 5 True
+        Move 7          to aIndexes[0].iIndexNumber
+        Move "TX_First" to aIndexes[0].sSQLIndexName
+        Move 4          to aIndexes[1].iIndexNumber
+        Move "TX_Mid"   to aIndexes[1].sSQLIndexName
+        Move 9          to aIndexes[2].iIndexNumber
+        Move "TX_Last"  to aIndexes[2].sSQLIndexName
+        Get phTable to h
+        Open h
+        Get UtilIndexSQLIndexNameExists of ghoDbUpdateFunctionLibrary h 2 "TX_First" aIndexes to iFirst
+        Get UtilIndexSQLIndexNameExists of ghoDbUpdateFunctionLibrary h 2 "TX_Last"  aIndexes to iLast
+        Get UtilIndexSQLIndexNameExists of ghoDbUpdateFunctionLibrary h 2 "tx_MID"   aIndexes to iCapitals
+        Close h
+        Send AssertIAreEqual 7 iFirst "The first of the list is index 7."
+        Send AssertIAreEqual 9 iLast "The last of the list is index 9."
+        Send AssertIAreEqual 4 iCapitals "In other capitals: index 4."
+    End_Procedure
+
+    // The index itself may have the name: it is not in its own way.
+    { Published=True }
+    Procedure Test_UtilIndexSQLIndexNameExists_The_Same_Index_Is_No_Other
+        Handle h
+        Integer iIndex
+        tAPIIndex[] aIndexes
+
+        Send MakeBaseTable "DUFTX02" 5 True
+        Move 1         to aIndexes[0].iIndexNumber
+        Move "TX_Id"   to aIndexes[0].sSQLIndexName
+        Move 2         to aIndexes[1].iIndexNumber
+        Move "TX_Name" to aIndexes[1].sSQLIndexName
+        Get phTable to h
+        Open h
+        Get UtilIndexSQLIndexNameExists of ghoDbUpdateFunctionLibrary h 2 "TX_Name" aIndexes to iIndex
+        Close h
+        Send AssertIAreEqual 0 iIndex "Index 2 is the one asked about."
+    End_Procedure
+
+    // Both the index itself and another one have the name: the other one is the answer, before and after it.
+    { Published=True }
+    Procedure Test_UtilIndexSQLIndexNameExists_The_Other_Index_Beside_The_Same_One
+        Handle h
+        Integer iAfter iBefore
+        tAPIIndex[] aIndexes
+
+        Send MakeBaseTable "DUFTX03" 5 True
+        Move 2         to aIndexes[0].iIndexNumber
+        Move "TX_Name" to aIndexes[0].sSQLIndexName
+        Move 3         to aIndexes[1].iIndexNumber
+        Move "TX_Name" to aIndexes[1].sSQLIndexName
+        Get phTable to h
+        Open h
+        Get UtilIndexSQLIndexNameExists of ghoDbUpdateFunctionLibrary h 2 "TX_Name" aIndexes to iAfter
+        Get UtilIndexSQLIndexNameExists of ghoDbUpdateFunctionLibrary h 3 "TX_Name" aIndexes to iBefore
+        Close h
+        Send AssertIAreEqual 3 iAfter "Index 3 comes after index 2."
+        Send AssertIAreEqual 2 iBefore "Index 2 comes before index 3."
+    End_Procedure
+
+    // The start of a name, and a longer one, are other names.
+    { Published=True }
+    Procedure Test_UtilIndexSQLIndexNameExists_The_Whole_Name_Counts
+        Handle h
+        Integer iShorter iLonger
+        tAPIIndex[] aIndexes
+
+        Send MakeBaseTable "DUFTX04" 5 True
+        Move 3         to aIndexes[0].iIndexNumber
+        Move "TX_Name" to aIndexes[0].sSQLIndexName
+        Get phTable to h
+        Open h
+        Get UtilIndexSQLIndexNameExists of ghoDbUpdateFunctionLibrary h 2 "TX_Nam"   aIndexes to iShorter
+        Get UtilIndexSQLIndexNameExists of ghoDbUpdateFunctionLibrary h 2 "TX_Name2" aIndexes to iLonger
+        Close h
+        Send AssertIAreEqual 0 iShorter "TX_Nam is not TX_Name."
+        Send AssertIAreEqual 0 iLonger "TX_Name2 is not TX_Name."
+    End_Procedure
+
+    // An index the table does not have needs no name: 0, though another index has it.
+    { Published=True }
+    Procedure Test_UtilIndexSQLIndexNameExists_An_Index_The_Table_Has_Not_Is_0
+        Handle h
+        Integer iIndex
+        tAPIIndex[] aIndexes
+
+        Send MakeBaseTable "DUFTX05" 5 True
+        Move 3         to aIndexes[0].iIndexNumber
+        Move "TX_Name" to aIndexes[0].sSQLIndexName
+        Move -1 to iIndex
+        Get phTable to h
+        Open h
+        Get UtilIndexSQLIndexNameExists of ghoDbUpdateFunctionLibrary h 5 "TX_Name" aIndexes to iIndex
+        Close h
+        Send AssertIAreEqual 0 iIndex "The table has no index 5."
+    End_Procedure
+
     // SqlUtilEnumerateIntFiles lists the .int files of a folder without the three driver .int files. (A test with
     // "and" where "or" was meant left none of them out.)
     { Published=True }
@@ -1538,6 +1879,88 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
         If (SizeOfArray(asFiles) = 1) Begin
             Send AssertSAreEqual "DUFTI50.INT" (Uppercase(asFiles[0])) "The table's .int file."
         End
+    End_Procedure
+
+    // The files SqlUtilEnumerateIntFiles lists in sFolder, in capitals, as "A.INT|B.INT|" by name.
+    Function IntFilesIn String sFolder Returns String
+        String[] asFiles
+        String sResult
+        Integer iFile
+        Get SqlUtilEnumerateIntFiles of ghoDbUpdateFunctionLibrary sFolder to asFiles
+        For iFile from 0 to (SizeOfArray(asFiles) - 1)
+            Move (Uppercase(asFiles[iFile])) to asFiles[iFile]
+        Loop
+        Move (SortArray(asFiles)) to asFiles
+        For iFile from 0 to (SizeOfArray(asFiles) - 1)
+            Move (sResult + asFiles[iFile] + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // A folder that is not there, or no name: no files, and no channel is taken.
+    { Published=True }
+    Procedure Test_SqlUtilEnumerateIntFiles_No_Such_Folder_Has_None
+        Integer iBefore iAfter
+        String sNone sNoName
+        Get Seq_New_Channel to iBefore
+        Send Seq_Release_Channel iBefore
+        Get IntFilesIn (psFolder(Self) + "\NoSuchFolder") to sNone
+        Get IntFilesIn "" to sNoName
+        Get Seq_New_Channel to iAfter
+        Send Seq_Release_Channel iAfter
+        Send AssertSAreEqual "" sNone "The folder is not there."
+        Send AssertSAreEqual "" sNoName "No folder is named."
+        Send AssertIAreEqual iBefore iAfter "No channel is left in use."
+    End_Procedure
+
+    // Only files whose extension is .int, in any case; and the channel is free again.
+    { Published=True }
+    Procedure Test_SqlUtilEnumerateIntFiles_Only_The_Extension_Int_Counts
+        String[] asLines
+        String sFolder sFiles sNoInt
+        Integer iBefore iAfter
+        Get psFolder to sFolder
+        Get IntFilesIn sFolder to sNoInt
+        Move "DRIVER_NAME MSSQLDRV" to asLines[0]
+        Send WriteTestFile "DUFTE1.int" asLines
+        Send WriteTestFile "DUFTE2.INT" asLines
+        Send WriteTestFile "DUFTE3.int.old" asLines
+        Send WriteTestFile "DUFTE4.intx" asLines
+        Send WriteTestFile "DUFTE5int" asLines
+        Send WriteTestFile "DUFTE6.dat" asLines
+        Get Seq_New_Channel to iBefore
+        Send Seq_Release_Channel iBefore
+        Get IntFilesIn sFolder to sFiles
+        Get Seq_New_Channel to iAfter
+        Send Seq_Release_Channel iAfter
+        EraseFile (sFolder + "\DUFTE1.int")
+        EraseFile (sFolder + "\DUFTE2.INT")
+        EraseFile (sFolder + "\DUFTE3.int.old")
+        EraseFile (sFolder + "\DUFTE4.intx")
+        EraseFile (sFolder + "\DUFTE5int")
+        EraseFile (sFolder + "\DUFTE6.dat")
+        Send AssertSAreEqual "" sNoInt "The folder has no .int file at first, only the Filelist."
+        Send AssertSAreEqual "DUFTE1.INT|DUFTE2.INT|" sFiles "The two .int files."
+        Send AssertIAreEqual iBefore iAfter "The channel is free again."
+    End_Procedure
+
+    // A folder with a national letter in its name, and blanks around the name that is passed.
+    { Published=True }
+    Procedure Test_SqlUtilEnumerateIntFiles_A_Folder_With_A_National_Letter
+        String[] asLines
+        String sSub sFolder sFiles sBlanks
+        Integer iVoid
+        Move ("G" + Character(246) + "teborg") to sSub
+        Move (psFolder(Self) + "\" + sSub) to sFolder
+        Make_Directory sFolder
+        Move "DRIVER_NAME MSSQLDRV" to asLines[0]
+        Send WriteTestFile (sSub + "\DUFTE7.int") asLines
+        Get IntFilesIn sFolder to sFiles
+        Get IntFilesIn (" " + sFolder + " ") to sBlanks
+        EraseFile (sFolder + "\DUFTE7.int")
+        Move (vRemoveDirectory(sFolder)) to iVoid
+        Send AssertSAreEqual "DUFTE7.INT|" sFiles "Its .int file is listed."
+        Send AssertSAreEqual "DUFTE7.INT|" sBlanks "With blanks around the name too."
     End_Procedure
 
     // SqlUtilChangeIntFilesToConnectionIDs gives every .int file the connection ID: a file with a server and one
@@ -1798,6 +2221,136 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
             Send AssertFalse (aEntries[iEmb].bIsDriverTable) "A drive in the root name: an embedded table."
             Send AssertSAreEqual "" aEntries[iEmb].sIntFileName "It has no .int file."
         End
+    End_Procedure
+
+    // ----- IntFileEntries: its other ways -----
+
+    // The entries IntFileEntries lists with sDataPath as the data path: all of them, or for a table number hOnly its
+    // own only, as "folder|root|driver or embedded|.int file;" each. iCount is how many it listed in all.
+    Function IntEntriesOf String sDataPath Handle hOnly Integer ByRef iCount Returns String
+        Handle hoBackup hoWorkspace
+        tDbUpdateIntFileEntry[] aEntries
+        Integer iItem
+        String sResult
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get Create of ghoDbUpdateFunctionLibrary (RefClass(cDbUpdateIntFileBackup)) to hoBackup
+        Set psDataPath of hoWorkspace to sDataPath
+        Get IntFileEntries of hoBackup to aEntries
+        Set psDataPath of hoWorkspace to (psFolder(Self))
+        Send Destroy of hoBackup
+        Move (SizeOfArray(aEntries)) to iCount
+        For iItem from 0 to (iCount - 1)
+            If (hOnly = 0 or aEntries[iItem].hTable = hOnly) Begin
+                Move (sResult + aEntries[iItem].sDataPath + "|" + aEntries[iItem].sRootName + "|") to sResult
+                Move (sResult + If(aEntries[iItem].bIsDriverTable, "driver", "embedded") + "|" + aEntries[iItem].sIntFileName + ";") to sResult
+            End
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // The number of tables in the Filelist.
+    Function TablesInFilelist Returns Integer
+        Handle h
+        Integer iTables
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Increment iTables
+            End
+        Until (h = 0)
+        Function_Return iTables
+    End_Function
+
+    // Two data folders: the whole Filelist for the first one, then all of it again for the second.
+    { Published=True }
+    Procedure Test_IntFileEntries_Lists_Each_Table_Once_For_Every_Data_Folder
+        Handle h
+        Integer iCount iTables iVoid
+        String sFolder sSecond sEntries
+
+        Get psFolder to sFolder
+        Move (sFolder + "\Second") to sSecond
+        Make_Directory sSecond
+        Get AddFilelistEntry "MSSQLDRV:DUFTI62" "DUFTI62" to h
+        Get TablesInFilelist to iTables
+        Get IntEntriesOf (sFolder + ";" + sSecond) h (&iCount) to sEntries
+        Move (vRemoveDirectory(sSecond)) to iVoid
+        Send AssertSAreEqual (sFolder + "\|MSSQLDRV:DUFTI62|driver|DUFTI62.int;" + sSecond + "\|MSSQLDRV:DUFTI62|driver|DUFTI62.int;") sEntries "One entry for each folder, in the order of the data path."
+        Send AssertIAreEqual (iTables * 2) iCount "Every table of the Filelist, twice."
+    End_Procedure
+
+    // A folder of the data path that is not there is passed over, and the one after it is still listed.
+    { Published=True }
+    Procedure Test_IntFileEntries_Passes_Over_A_Data_Folder_That_Is_Not_There
+        Handle h
+        Integer iCount iTables
+        String sFolder sEntries
+
+        Get psFolder to sFolder
+        Get AddFilelistEntry "MSSQLDRV:DUFTI63" "DUFTI63" to h
+        Get TablesInFilelist to iTables
+        Get IntEntriesOf (sFolder + "\NotThere;" + sFolder) h (&iCount) to sEntries
+        Send AssertSAreEqual (sFolder + "\|MSSQLDRV:DUFTI63|driver|DUFTI63.int;") sEntries "The folder that is there only."
+        Send AssertIAreEqual iTables iCount "Every table of the Filelist, once."
+    End_Procedure
+
+    // No folder of the data path is there: nothing is listed, though the Filelist has tables.
+    { Published=True }
+    Procedure Test_IntFileEntries_Without_A_Data_Folder_Lists_Nothing
+        Handle h
+        Integer iCount
+        String sEntries
+
+        Get AddFilelistEntry "MSSQLDRV:DUFTI64" "DUFTI64" to h
+        Get IntEntriesOf (psFolder(Self) + "\NotThere") 0 (&iCount) to sEntries
+        Send AssertIAreEqual 0 iCount ("No entries:" * sEntries)
+    End_Procedure
+
+    // An empty Filelist: nothing is listed, though the folder is there.
+    { Published=True }
+    Procedure Test_IntFileEntries_Of_An_Empty_Filelist_Lists_Nothing
+        Handle h
+        Integer iCount
+        String sEntries
+
+        // The test's copy of the Filelist is emptied.
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+                Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+                Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+            End
+        Until (h = 0)
+        Get IntEntriesOf (psFolder(Self)) 0 (&iCount) to sEntries
+        Send AssertIAreEqual 0 iCount ("No entries:" * sEntries)
+    End_Procedure
+
+    // A root name that is an .int file is a driver table, and that file is its .int file: not DUFTI65.int.int.
+    { Published=True }
+    Procedure Test_IntFileEntries_A_Root_Name_That_Is_An_Int_File_Is_That_File
+        Handle h
+        Integer iCount
+        String sEntries
+
+        Get AddFilelistEntry "DUFTI65.int" "DUFTI65" to h
+        Get IntEntriesOf (psFolder(Self)) h (&iCount) to sEntries
+        Send AssertSAreEqual (psFolder(Self) + "\|DUFTI65.int|driver|DUFTI65.int;") sEntries "A driver table with its .int file."
+    End_Procedure
+
+    // An embedded table after a driver table in the Filelist does not keep the .int file of the one before it.
+    { Published=True }
+    Procedure Test_IntFileEntries_An_Embedded_Table_After_A_Driver_Table_Has_No_Int_File
+        Handle hSql hEmb
+        Integer iCount
+        String sEntries
+
+        Get AddFilelistEntry "MSSQLDRV:DUFTI66" "DUFTI66" to hSql
+        Get AddFilelistEntry "DUFTI67" "DUFTI67" to hEmb
+        Get IntEntriesOf (psFolder(Self)) hEmb (&iCount) to sEntries
+        Send Assert (hEmb > hSql) "The embedded table is after the driver table."
+        Send AssertSAreEqual (psFolder(Self) + "\|DUFTI67|embedded|;") sEntries "Embedded, without an .int file."
     End_Procedure
 
     // ----- ApiColumnChangeByColumnNumber: its other ways -----
@@ -2319,6 +2872,123 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
         If (FileThere(Self, "DUFTC9.dat")) Begin
             Send AssertFalse (Uppercase(ColumnNames(Self)) contains "TEMP") ("The columns:" * ColumnNames(Self))
         End
+    End_Procedure
+
+    // ----- ApiTableRemove: its other ways -----
+
+    // Number 0, and a slot of the Filelist that is empty: there is no table to remove. False, without an error.
+    { Published=True }
+    Procedure Test_ApiTableRemove_Of_No_Table_Is_False
+        Handle h
+        Boolean bZero bEmpty
+        Integer iErrors iBefore iAfter
+
+        Get FreeSlotFor "DUFRM1" to h
+        Get TablesInFilelist to iBefore
+        Send BeginCatch
+        Get ApiTableRemove of ghoDbUpdateFunctionLibrary 0 to bZero
+        Get ApiTableRemove of ghoDbUpdateFunctionLibrary h to bEmpty
+        Get EndCatch to iErrors
+        Get TablesInFilelist to iAfter
+        Send AssertFalse bZero "Table number 0."
+        Send AssertFalse bEmpty "An empty slot."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertIAreEqual iBefore iAfter "The Filelist has the tables it had."
+    End_Procedure
+
+    // The data file is gone already: the entry goes too.
+    { Published=True }
+    Procedure Test_ApiTableRemove_Without_A_Data_File_Removes_The_Entry
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Get AddFilelistEntry "DUFRM2" "DUFRM2" to h
+        Send BeginCatch
+        Get ApiTableRemove of ghoDbUpdateFunctionLibrary h to bOK
+        Get EndCatch to iErrors
+        Send AssertSAreEqual "||" (EntryOf(Self, h)) "The slot is empty."
+        Send Assert bOK "The call answers True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+    End_Procedure
+
+    // A table whose logical name is not its root name: the files have the root name.
+    { Published=True }
+    Procedure Test_ApiTableRemove_Of_A_Table_With_Another_Logical_Name_Deletes_Its_Files
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFRM3" 5 False
+        Get phTable to h
+        Set_Attribute DF_FILE_LOGICAL_NAME of h to "Removed"
+        Send BeginCatch
+        Get ApiTableRemove of ghoDbUpdateFunctionLibrary h to bOK
+        Get EndCatch to iErrors
+        Send Assert bOK ("The call answers True." + psErrors(oErrors(Self)))
+        Send AssertFalse (FileThere(Self, "DUFRM3.dat")) "The data file is gone."
+        Send AssertSAreEqual "||" (EntryOf(Self, h)) "The slot is empty."
+    End_Procedure
+
+    // With an SQL driver the .int file of the table goes too, and the list the library keeps of the server's tables is
+    // forgotten.
+    { Published=True }
+    Procedure Test_ApiTableRemove_With_An_SQL_Driver_Deletes_The_Int_File
+        Handle h hoLibrary
+        String[] asLines asTables
+        Boolean bOK
+        Integer iErrors iTables
+
+        Send MakeBaseTable "DUFRM4" 5 False
+        Get phTable to h
+        Move "DRIVER_NAME MSSQLDRV" to asLines[0]
+        Send WriteTestFile "DUFRM4.int" asLines
+        Get CreateServerLibrary to hoLibrary
+        Move "DUFRM4" to asTables[0]
+        Set pasSQLDataTables of hoLibrary to asTables
+        Send BeginCatch
+        Get ApiTableRemove of hoLibrary h to bOK
+        Get EndCatch to iErrors
+        Move (SizeOfArray(pasSQLDataTables(hoLibrary))) to iTables
+        Send Destroy of hoLibrary
+        Send Assert bOK "The call answers True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertFalse (FileThere(Self, "DUFRM4.int")) "The .int file is gone."
+        Send AssertFalse (FileThere(Self, "DUFRM4.dat")) "The data file is gone."
+        Send AssertSAreEqual "||" (EntryOf(Self, h)) "The slot is empty."
+        Send AssertIAreEqual 0 iTables "The list of the server's tables is forgotten."
+    End_Procedure
+
+    // With DataFlex's own driver an .int file of the same name is not the table's: it stays, and so does the list of
+    // the server's tables.
+    { Published=True }
+    Procedure Test_ApiTableRemove_With_The_DataFlex_Driver_Leaves_An_Int_File
+        Handle h hoLibrary
+        String[] asLines asTables
+        Boolean bOK bIntThere
+        Integer iErrors iTables
+
+        Send MakeBaseTable "DUFRM5" 5 False
+        Get phTable to h
+        Move "DRIVER_NAME MSSQLDRV" to asLines[0]
+        Send WriteTestFile "DUFRM5.int" asLines
+        Get CreateServerLibrary to hoLibrary
+        Set psTestDriver of hoLibrary to DATAFLEX_ID
+        Move "DUFRM5" to asTables[0]
+        Set pasSQLDataTables of hoLibrary to asTables
+        Send BeginCatch
+        Get ApiTableRemove of hoLibrary h to bOK
+        Get EndCatch to iErrors
+        Move (SizeOfArray(pasSQLDataTables(hoLibrary))) to iTables
+        Send Destroy of hoLibrary
+        Get FileThere "DUFRM5.int" to bIntThere
+        EraseFile (psFolder(Self) + "\DUFRM5.int")
+        Send Assert bOK "The call answers True."
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert bIntThere "The .int file stays."
+        Send AssertFalse (FileThere(Self, "DUFRM5.dat")) "The data file is gone."
+        Send AssertSAreEqual "||" (EntryOf(Self, h)) "The slot is empty."
+        Send AssertIAreEqual 1 iTables "The list of the server's tables stays."
     End_Procedure
 
     // ----- _StructureWorkFolder: where it looks for the data file -----

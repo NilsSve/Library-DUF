@@ -296,6 +296,67 @@ Object oSqlPreflight_Tests is a cTestFixture
     End_Procedure
     #ENDIF
 
+    // No text has no problem, whatever the code page.
+    { Published=True }
+    Procedure Test_SqlPreflightTextProblem_Of_No_Text_Is_Empty
+        String sProblem
+
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary "" 0 to sProblem
+        Send AssertSAreEqual "" sProblem "No code page test."
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary "" 1252 to sProblem
+        Send AssertSAreEqual "" sProblem "With a code page."
+    End_Procedure
+
+    // Every character from 1 to 31 is found, the first and the last of them too; tab, LF, CR and the blank are not.
+    { Published=True }
+    Procedure Test_SqlPreflightTextProblem_Finds_Each_Control_Character
+        String sProblem sFine
+        Integer iChar iFound
+
+        For iChar from 1 to 32
+            Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary ("a" + Character(iChar) + "b") 0 to sProblem
+            If (sProblem = "") Begin
+                Move (sFine + String(iChar) + ",") to sFine
+            End
+            Else If (sProblem = ("a control character (code" * String(iChar) + ")")) Begin
+                Increment iFound
+            End
+        Loop
+        Send AssertSAreEqual "9,10,13,32," sFine "Tab, LF, CR and the blank are fine."
+        Send AssertIAreEqual 28 iFound "The other 28 are found, each with its own code."
+    End_Procedure
+
+    // Tab, CR and LF are in every code page.
+    { Published=True }
+    Procedure Test_SqlPreflightTextProblem_Tab_CR_And_LF_Fit_A_Code_Page
+        String sProblem
+
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary ("a" + Character(9) + "b" + Character(13) + Character(10)) 1252 to sProblem
+        Send AssertSAreEqual "" sProblem "Fine in code page 1252."
+    End_Procedure
+
+    #IF (!@ > 191)
+    // Code page 65001 is UTF-8: it has every character. A control character is still found.
+    { Published=True }
+    Procedure Test_SqlPreflightTextProblem_UTF8_Has_Every_Character
+        String sProblem
+
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary ("a" + Character(9472) + "b") 65001 to sProblem
+        Send AssertSAreEqual "" sProblem "The box-drawing character."
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary ("a" + Character(31) + "b") 65001 to sProblem
+        Send AssertSAreEqual "a control character (code 31)" sProblem "A control character."
+    End_Procedure
+
+    // A text with both problems: the control character is told.
+    { Published=True }
+    Procedure Test_SqlPreflightTextProblem_A_Control_Character_Goes_Before_The_Code_Page
+        String sProblem
+
+        Get SqlPreflightTextProblem of ghoDbUpdateFunctionLibrary (Character(9472) + Character(7)) 1252 to sProblem
+        Send AssertSAreEqual "a control character (code 7)" sProblem "Not the box-drawing character before it."
+    End_Procedure
+    #ENDIF
+
     { Published=True }
     Procedure Test_The_Collation_Name_Says_Whether_Case_And_Accents_Count
         tSqlPreflightSettings Settings
@@ -352,6 +413,79 @@ Object oSqlPreflight_Tests is a cTestFixture
         Send AssertIAreEqual 3 (SizeOfArray(aiGroups[0])) "Three records share it."
         Send AssertIAreEqual 2 aiGroups[0][0] "In record number order: 2 first."
         Send AssertIAreEqual 9 aiGroups[0][2] "9 last."
+    End_Procedure
+
+    // One key more for SqlPreflightDuplicateKeys.
+    Function KeysAnd tSqlPreflightKey[] aKeys String sKey Integer iRecnum Returns tSqlPreflightKey[]
+        Integer iSize
+
+        Move (SizeOfArray(aKeys)) to iSize
+        Move sKey    to aKeys[iSize].sKey
+        Move iRecnum to aKeys[iSize].iRecnum
+        Function_Return aKeys
+    End_Function
+
+    // The groups SqlPreflightDuplicateKeys finds: the record numbers with a "," after each, and a "|" after each group.
+    Function GroupsOf tSqlPreflightKey[] aKeys Returns String
+        Integer[][] aiGroups
+        Integer iGroup iRecord
+        String sGroups
+
+        Get SqlPreflightDuplicateKeys of ghoDbUpdateFunctionLibrary aKeys to aiGroups
+        For iGroup from 0 to (SizeOfArray(aiGroups) - 1)
+            For iRecord from 0 to (SizeOfArray(aiGroups[iGroup]) - 1)
+                Move (sGroups + String(aiGroups[iGroup][iRecord]) + ",") to sGroups
+            Loop
+            Move (sGroups + "|") to sGroups
+        Loop
+        Function_Return sGroups
+    End_Function
+
+    // No keys, as of an empty table, and one key: nothing is double.
+    { Published=True }
+    Procedure Test_SqlPreflightDuplicateKeys_Of_None_Or_One_Key_Has_No_Group
+        tSqlPreflightKey[] aKeys
+
+        Send AssertSAreEqual "" (GroupsOf(Self, aKeys)) "No keys."
+        Get KeysAnd aKeys "1:A" 4 to aKeys
+        Send AssertSAreEqual "" (GroupsOf(Self, aKeys)) "One key."
+    End_Procedure
+
+    // Keys that all differ, one of them the beginning of another.
+    { Published=True }
+    Procedure Test_SqlPreflightDuplicateKeys_Of_Keys_That_Differ_Has_No_Group
+        tSqlPreflightKey[] aKeys
+
+        Get KeysAnd aKeys "2:AB" 1 to aKeys
+        Get KeysAnd aKeys "2:A"  2 to aKeys
+        Get KeysAnd aKeys "1:AB" 3 to aKeys
+        Send AssertSAreEqual "" (GroupsOf(Self, aKeys)) "No key twice."
+    End_Procedure
+
+    // Two double keys are two groups, the last key of all among them; the single keys between them are in none.
+    { Published=True }
+    Procedure Test_SqlPreflightDuplicateKeys_Each_Double_Key_Has_Its_Own_Group
+        tSqlPreflightKey[] aKeys
+
+        Get KeysAnd aKeys "1:D" 9 to aKeys
+        Get KeysAnd aKeys "1:B" 7 to aKeys
+        Get KeysAnd aKeys "1:A" 4 to aKeys
+        Get KeysAnd aKeys "1:D" 3 to aKeys
+        Get KeysAnd aKeys "1:C" 5 to aKeys
+        Get KeysAnd aKeys "1:B" 1 to aKeys
+        Send AssertSAreEqual "1,7,|3,9,|" (GroupsOf(Self, aKeys)) "B in records 1 and 7, D in records 3 and 9."
+    End_Procedure
+
+    // The same key in every record: one group of all.
+    { Published=True }
+    Procedure Test_SqlPreflightDuplicateKeys_One_Key_In_Every_Record_Is_One_Group
+        tSqlPreflightKey[] aKeys
+
+        Get KeysAnd aKeys "0:" 30 to aKeys
+        Get KeysAnd aKeys "0:" 10 to aKeys
+        Get KeysAnd aKeys "0:" 200 to aKeys
+        Get KeysAnd aKeys "0:" 20 to aKeys
+        Send AssertSAreEqual "10,20,30,200,|" (GroupsOf(Self, aKeys)) "By number, not as text."
     End_Procedure
 
     { Published=True }

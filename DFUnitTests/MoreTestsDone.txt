@@ -80,3 +80,36 @@ _alltablestoconvert
 utiltablesstructarrayfill
 moveunuseddatfiletobackupfolder
 sqlserverclientversionname    // no test added in 2 rounds of Add more tests
+intfileentries
+fieldnumbertodatatimetext
+apitableremove
+sqlpreflighttextproblem
+sqlcolumnadd
+setallindexestobatch
+isfirststringgreaterthansecond
+sqlpreflightduplicatekeys
+_utilembeddedtableisfound
+restoreopentables
+intfilerelationlines
+utilindextypenumbercompare
+utilindextemprenamesqlname
+utilenumerateoverlapfields
+utilpreparedatafolderforsqlconversion
+utildataflexdatatypetostring    // no test added in 2 rounds of Add more tests
+sqlutildbtypeintegertostringconstant    // no test added in 2 rounds of Add more tests
+sqlutildbtypetointeger    // no test added in 2 rounds of Add more tests
+utilcolumnexists
+_utilintfilelines
+sqlcolumntype
+sqlpreflighttablesoffilelist
+utilfillfileliststruct
+isduplicateattribute
+convertgridtables
+_sqlutilenumeraterelations
+utiltableconvertfrom23format
+sqlutilenumerateintfiles
+utilhiddencolumnfields
+removearraydatrelatedfiles
+apiindexinsertsegment
+utilenumerateodbcdrivers
+utilindexsqlindexnameexists

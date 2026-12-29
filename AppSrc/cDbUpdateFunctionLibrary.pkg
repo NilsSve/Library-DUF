@@ -3286,35 +3286,67 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     // Removes the passed table name completely from disk, filelist (& Sql Server if an Sql-driver)
     Function ApiTableRemove Handle hTable Returns Boolean
         Integer iRetval
-        String sTableName sDriverID sRootName
-        Boolean bOk bDriverTable bStillThere
+        String sTableName sDriverID sRootName sOldRootName sOldDisplayName sOldLogicalName
+        Boolean bOk bDriverTable bStillThere bNoDataFile bDeleteError
         String sDataPath
 
+        Move False to bNoDataFile
+        Move False to bDeleteError
         Get AutoConnectionIDLogin to bOK
         Move False to Err
         Get psDriverID to sDriverID
         Get UtilTableHandleToString hTable sDriverID to sTableName
         If (sTableName = "") Begin
-            Function_Return False
+            // A table that does not open has no name. An embedded one whose data file is gone goes by its root
+            // name: its Filelist entry is to be removed. Any other is left alone.
+            If (hTable > 0) Begin
+                Get_Attribute DF_FILE_ROOT_NAME of hTable to sRootName
+            End
+            If (sRootName <> "") Begin
+                Get _UtilRootNameIsDriverTable sRootName to bDriverTable
+                Get _UtilEmbeddedTableIsFound sRootName to bStillThere
+            End
+            If (sRootName = "" or bDriverTable = True or bStillThere = True) Begin
+                Function_Return False
+            End
+            Move sRootName to sTableName
+            Move True      to bNoDataFile
         End
 
         // An open table cannot be deleted.
         Close hTable
         Set Private.phCurrentTable to hTable
-        Send Ignore_Error of Error_Object_Id DFERR_CANT_DELETE_FILE
-        Delete_db sTableName
-        Send Trap_Error of Error_Object_Id DFERR_CANT_DELETE_FILE
+        // Read before the delete: Delete_db empties the root name of a table on a server, dropped or not.
+        Get_Attribute DF_FILE_ROOT_NAME    of hTable to sOldRootName
+        Get_Attribute DF_FILE_DISPLAY_NAME of hTable to sOldDisplayName
+        Get_Attribute DF_FILE_LOGICAL_NAME of hTable to sOldLogicalName
+        Get _UtilRootNameIsDriverTable sOldRootName to bDriverTable
+        If (bNoDataFile = False) Begin
+            Send Ignore_Error of Error_Object_Id DFERR_CANT_DELETE_FILE
+            Delete_db sTableName
+            Move Err to bDeleteError
+            Send Trap_Error of Error_Object_Id DFERR_CANT_DELETE_FILE
+        End
 
         // An embedded table whose data file is still there was not deleted: it keeps its Filelist entry. (The
         // entry was emptied and the call answered True whatever happened.)
-        Get_Attribute DF_FILE_ROOT_NAME of hTable to sRootName
-        Get _UtilRootNameIsDriverTable sRootName to bDriverTable
         If (bDriverTable = False) Begin
+            Get_Attribute DF_FILE_ROOT_NAME of hTable to sRootName
             Get _UtilEmbeddedTableIsFound sRootName to bStillThere
+        End
+        Else If (bDeleteError = True) Begin
+            // The server did not drop it: is it still there? The list of its tables is made anew.
+            Send ResetFillSQLTables
+            Get _SqlUtilTableNameIsOnServer sTableName sDriverID False True to bStillThere
             If (bStillThere = True) Begin
-                Error DFERR_PROGRAM ("Table" * sTableName * "could not be deleted; its files and its Filelist entry stay.")
-                Function_Return False
+                Set_Attribute DF_FILE_ROOT_NAME    of hTable to sOldRootName
+                Set_Attribute DF_FILE_DISPLAY_NAME of hTable to sOldDisplayName
+                Set_Attribute DF_FILE_LOGICAL_NAME of hTable to sOldLogicalName
             End
+        End
+        If (bStillThere = True) Begin
+            Error DFERR_PROGRAM ("Table" * sTableName * "could not be deleted; its files and its Filelist entry stay.")
+            Function_Return False
         End
 
         If (sDriverID <> DATAFLEX_ID) Begin
@@ -6286,10 +6318,18 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
     // SQL table was taken for a temporary one.)
     Function ApiIndexInsertSegment Handle hTable Integer iIndex Integer iSegment Integer iSegmentColumn Integer iSegmentCase Integer iSegmentDirection Returns Boolean
         String sWorkFolder
-        Boolean bOK bIsSQLTable bIndexTemporary
-        Integer iNumSegments
+        Boolean bOK bIsSQLTable bIndexTemporary bOpened
+        Integer iNumSegments iNumColumns iMode
 
-        Get AutoConnectionIDLogin to bOK
+        // The login closes the open tables, and a temporary index is gone when its table is closed. A table that is
+        // open exclusively already needs no login.
+        Get_Attribute DF_FILE_OPENED of hTable to bOpened
+        If (bOpened = True) Begin
+            Get_Attribute DF_FILE_OPEN_MODE of hTable to iMode
+        End
+        If (bOpened = False or iMode <> DF_EXCLUSIVE) Begin
+            Get AutoConnectionIDLogin to bOK
+        End
         Move False to Err
 
         Get OpenTableExclusive hTable to bOK
@@ -6305,6 +6345,14 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
         // Check to see if the index exists or not...
         Get_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex to iNumSegments
         If (iNumSegments = 0 or iSegment < 1) Begin
+            Function_Return False
+        End
+
+        // Column 0, the record number, can be a segment. An error inside the restructure does not stop it: the index
+        // was saved with its first segment twice.
+        Get_Attribute DF_FILE_NUMBER_FIELDS of hTable to iNumColumns
+        If (iSegmentColumn < 0 or iSegmentColumn > iNumColumns) Begin
+            Error DFERR_PROGRAM ("Table number" * String(hTable) * "has no column" * String(iSegmentColumn) + "; index" * String(iIndex) * "is not changed.")
             Function_Return False
         End
 

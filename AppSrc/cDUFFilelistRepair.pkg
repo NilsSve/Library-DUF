@@ -889,6 +889,9 @@ Class cDUFFilelistRepair is a cObject
         End
         Move (SizeOfArray(asIntFileData)) to iSize
         Increment iIndex
+        If (iIndex >= iSize) Begin
+            Function_Return False
+        End
         Repeat
             Move (Uppercase(Trim(asIntFileData[iIndex]))) to sLine
             If (sLine = Uppercase(Trim(sAttribute))) Begin
@@ -1385,7 +1388,8 @@ Class cDUFFilelistRepair is a cObject
         End
 
         Get UtilColumnTypeToString of ghoDUF sDriver iDbType iType to sDataType
-        If (not(Uppercase(sDataType) contains "TIME")) Begin
+        // A time column gets no line: a table with FIELD_TYPE TIME in its .int file does not open.
+        If (not(Uppercase(sDataType) contains "TIME") or Uppercase(Trim(sDataType)) = "TIME") Begin
             Move "" to sDataType
         End
         Else Begin
@@ -1629,32 +1633,37 @@ Class cDUFFilelistRepair is a cObject
         Function_Return asFiles
     End_Function
 
-    // Removes all files with the same name as param sFileName, without the extension,
-    // from the passed asFiles string array.
-    Function RemoveArrayDatRelatedFiles String[] asFiles String sFileName Returns String[]
-        String sExt sFileNameShortOrg sFileNameShortNew
-        Integer iSize iItem
-        
-        Move (SizeOfArray(asFiles)) to iSize
-        If (iSize = 0) Begin
-            Function_Return asFiles
+    // The file name up to its last dot: "Old.data" for "Old.data.dat".
+    Function FileNameWithoutExtension String sFileName Returns String
+        Integer iDot
+        Move (RightPos(".", sFileName)) to iDot
+        If (iDot = 0) Begin
+            Function_Return sFileName
         End
+        Function_Return (Left(sFileName, iDot - 1))
+    End_Function
 
-        Get ParseFileExtension sFileName to sExt
-        Move (Replace("." + sExt, sFileName, "")) to sFileNameShortOrg
+    // Removes all files with the same name as param sFileName, without the extension,
+    // from the passed asFiles string array - wherever they are in it. Nothing is removed when sFileName itself is
+    // not in the array.
+    Function RemoveArrayDatRelatedFiles String[] asFiles String sFileName Returns String[]
+        String[] asKept
+        String sNameToRemove
+        Integer iItem
+
         Move (SearchArray(sFileName, asFiles, Desktop, (RefFunc(DFSTRICMP)))) to iItem
         If (iItem = -1) Begin
             Function_Return asFiles
         End
-        Repeat
-            Move (RemoveFromArray(asFiles, iItem)) to asFiles
-            If (iItem < SizeOfArray(asFiles)) Begin
-                Get ParseFileExtension asFiles[iItem] to sExt
-                Move (Replace("." + sExt, asFiles[iItem], "")) to sFileNameShortNew 
+
+        Move (Lowercase(FileNameWithoutExtension(Self, sFileName))) to sNameToRemove
+        For iItem from 0 to (SizeOfArray(asFiles) - 1)
+            If (Lowercase(FileNameWithoutExtension(Self, asFiles[iItem])) <> sNameToRemove) Begin
+                Move asFiles[iItem] to asKept[SizeOfArray(asKept)]
             End
-        Until (Lowercase(sFileNameShortOrg) <> Lowercase(sFileNameShortNew) or iItem >= SizeOfArray(asFiles))
-        
-        Function_Return asFiles    
+        Loop
+
+        Function_Return asKept
     End_Function
 
     Function InUseDatFiles Returns String[]

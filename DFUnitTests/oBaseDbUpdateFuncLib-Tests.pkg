@@ -4754,6 +4754,39 @@ Object oBaseDbUpdateFuncLib_MoreTests4 is a cTestFixture
 
 End_Object
 
+// The library with the test's rows as the answer of the server to every query; the query is kept.
+Class cDUFRelationRowsLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String[][] pasServerRows
+        Property String     psQuery ""
+    End_Procedure
+
+    // The real one loads the driver, which needs its client on the computer.
+    Function _SqlCheckCurrentDriver String sDriverID Returns Boolean
+        Function_Return True
+    End_Function
+
+    Function _SqlEnumerateEsqlRowsDAW String sStmt Integer iColumns Returns String[][]
+        String[][] asRows
+        Set psQuery to (String(iColumns) * "columns:" * sStmt)
+        Get pasServerRows to asRows
+        Function_Return asRows
+    End_Function
+End_Class
+
+// The library with one table that is not safe to open.
+Class cDUFUnsafeTableLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Handle phUnsafe 0
+    End_Procedure
+
+    Function UtilTableIsSafeToOpen Handle hTable Returns Boolean
+        Function_Return (hTable <> phUnsafe(Self))
+    End_Function
+End_Class
+
 Object oBaseDbUpdateFuncLib_MoreTests3 is a cTestFixture
     Set psTestFixtureName to "cBaseDbUpdateFuncLib - stubs filled in"
 
@@ -5045,6 +5078,194 @@ Object oBaseDbUpdateFuncLib_MoreTests3 is a cTestFixture
         Send Assert bErrAfter "An Err the caller had set is given back."
     End_Procedure
 
+    { Published = True }
+    Procedure Test_UtilFillFileListStruct_Gives_The_Callers_LastErr_Back
+        Handle hNoFile
+        Boolean bCancel
+        Integer iErrors iLastErr
+
+        Get _AddFilelistEntry "DUFBaseNoFile3" "DUFBaseNoFile3" to hNoFile
+        Move False to bCancel
+        Send _BeginCatch
+        Move 4711 to LastErr
+        Send UtilFillFileListStruct of ghoDbUpdateFunctionLibrary (&bCancel)
+        Move LastErr to iLastErr
+        Get _EndCatch to iErrors
+        Move 0 to LastErr
+        Send AssertIAreEqual 4711 iLastErr "The open error inside is not the caller's last error."
+    End_Procedure
+
+    // The table made a system table (one record), and closed again. The structure commands change the handle they are
+    // given: the caller's stays as it is.
+    Procedure _MakeSystemTable Handle h
+        Open h Mode DF_EXCLUSIVE
+        Structure_Start h DATAFLEX_ID
+            Set_Attribute DF_FILE_IS_SYSTEM_FILE of h to True
+        Structure_End h
+        Close DF_ALL
+        Move False to Err
+    End_Procedure
+
+    // A system table is marked as one; the table after it is not.
+    { Published = True }
+    Procedure Test_UtilFillFileListStruct_Marks_A_System_Table
+        Handle hSystem hPlain
+        Boolean bCancel
+        Integer iErrors iSystem iPlain
+        tFilelist[] Tables
+
+        Get _MakeTable "DUFBaseSys" to hSystem
+        Send _MakeSystemTable hSystem
+        Get _MakeTable "DUFBasePlain" to hPlain
+
+        Move False to bCancel
+        Send _BeginCatch
+        Send UtilFillFileListStruct of ghoDbUpdateFunctionLibrary (&bCancel)
+        Get _EndCatch to iErrors
+        Get pFileListArray of ghoDbUpdateFunctionLibrary to Tables
+        Get _ItemOf Tables hSystem to iSystem
+        Get _ItemOf Tables hPlain to iPlain
+        Send Assert (iSystem >= 0 and iPlain > iSystem) "Both are in the array, in the order of their numbers."
+        If (iSystem >= 0 and iPlain >= 0) Begin
+            Send Assert Tables[iSystem].bIsSystemFile "The system table."
+            Send AssertFalse Tables[iPlain].bIsSystemFile "The table after it is none."
+        End
+    End_Procedure
+
+    // A table that is not safe to open stays closed: an open error, though its files are there.
+    { Published = True }
+    Procedure Test_UtilFillFileListStruct_An_Unsafe_Table_Is_An_Open_Error
+        Handle hoLibrary ho hUnsafe hSafe
+        Boolean bCancel
+        Integer iErrors iUnsafe iSafe
+        tFilelist[] Tables
+
+        Get _MakeTable "DUFBaseUnsafe" to hUnsafe
+        Get _MakeTable "DUFBaseSafe" to hSafe
+        // The stand-in makes itself the program's library: the one there was is put back at once.
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFUnsafeTableLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Set phUnsafe of ho to hUnsafe
+        Move False to bCancel
+        Send _BeginCatch
+        Send UtilFillFileListStruct of ho (&bCancel)
+        Get _EndCatch to iErrors
+        Get pFileListArray of ho to Tables
+        Send Destroy of ho
+        Get _ItemOf Tables hUnsafe to iUnsafe
+        Get _ItemOf Tables hSafe to iSafe
+        Send Assert (iUnsafe >= 0 and iSafe >= 0) "Both are in the array."
+        If (iUnsafe >= 0 and iSafe >= 0) Begin
+            Send Assert Tables[iUnsafe].bErrorOpening "It was not opened."
+            Send AssertFalse Tables[iSafe].bErrorOpening "The other one was."
+        End
+    End_Procedure
+
+    // A table of a driver: its driver, and its name without it. It is not safe to open, so no driver is loaded.
+    { Published = True }
+    Procedure Test_UtilFillFileListStruct_A_Table_Of_A_Driver
+        Handle hoLibrary ho hSql
+        Boolean bCancel
+        Integer iErrors iItem
+        tFilelist[] Tables
+
+        Get _AddFilelistEntry "MSSQLDRV:DUFBaseSql" "DUFBaseSql" to hSql
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFUnsafeTableLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Set phUnsafe of ho to hSql
+        Move False to bCancel
+        Send _BeginCatch
+        Send UtilFillFileListStruct of ho (&bCancel)
+        Get _EndCatch to iErrors
+        Get pFileListArray of ho to Tables
+        Send Destroy of ho
+        Get _ItemOf Tables hSql to iItem
+        Send Assert (iItem >= 0) "It is in the array."
+        If (iItem >= 0) Begin
+            Send AssertSAreEqual "MSSQLDRV" Tables[iItem].sDriver "Its driver."
+            Send AssertSAreEqual "MSSQLDRV:DUFBaseSql" Tables[iItem].sRootName "Its root name."
+            Send AssertSAreEqual "DUFBaseSql" Tables[iItem].sNoDriverRootname "Its root name without the driver."
+            Send AssertFalse Tables[iItem].bIsAlias "The driver in front makes it no alias."
+        End
+    End_Procedure
+
+    // A Filelist without tables empties the array of the one before.
+    { Published = True }
+    Procedure Test_UtilFillFileListStruct_An_Empty_Filelist_Empties_The_Array
+        Handle h
+        Boolean bCancel
+        Integer iErrors
+        tFilelist[] Tables
+
+        Move 601 to Tables[0].hTable
+        Set pFileListArray of ghoDbUpdateFunctionLibrary to Tables
+        Close DF_ALL
+        Move 0 to h
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Set_Attribute DF_FILE_ROOT_NAME    of h to ""
+                Set_Attribute DF_FILE_LOGICAL_NAME of h to ""
+                Set_Attribute DF_FILE_DISPLAY_NAME of h to ""
+            End
+        Until (h = 0)
+        Move False to bCancel
+        Send _BeginCatch
+        Send UtilFillFileListStruct of ghoDbUpdateFunctionLibrary (&bCancel)
+        Get _EndCatch to iErrors
+        Get pFileListArray of ghoDbUpdateFunctionLibrary to Tables
+        Send AssertIAreEqual 0 (SizeOfArray(Tables)) "No table is left in it."
+        Send AssertIAreEqual 0 iErrors ("No error." * _CaughtText(Self))
+        Send AssertFalse bCancel "Not cancelled."
+    End_Procedure
+
+    // Stands in for the status panel: the user cancels when it is asked for the piCancelAt-th time.
+    Object oFillPanel is a cObject
+        Property Integer piAsked 0
+        Property Integer piCancelAt 0
+        Property String  Message_Text ""
+        Function Check_StatusPanel Returns Boolean
+            Set piAsked to (piAsked(Self) + 1)
+            Function_Return (piAsked(Self) = piCancelAt(Self))
+        End_Function
+    End_Object
+
+    // Cancelled at the second table: it stops there, says so, and the array of the time before stays.
+    { Published = True }
+    Procedure Test_UtilFillFileListStruct_Cancelled_Keeps_The_Array_There_Was
+        Handle hoPanel hOne hTwo hThree
+        Boolean bCancel
+        Integer iErrors iAsked
+        tFilelist[] Tables TablesAfter
+
+        Get _AddFilelistEntry "DUFBaseCan1" "DUFBaseCan1" to hOne
+        Get _AddFilelistEntry "DUFBaseCan2" "DUFBaseCan2" to hTwo
+        Get _AddFilelistEntry "DUFBaseCan3" "DUFBaseCan3" to hThree
+        Move 601         to Tables[0].hTable
+        Move "DUFBefore" to Tables[0].sRootName
+        Set pFileListArray of ghoDbUpdateFunctionLibrary to Tables
+
+        Set piAsked    of oFillPanel to 0
+        Set piCancelAt of oFillPanel to 2
+        Move ghoStatusPanel to hoPanel
+        Move False to bCancel
+        Send _BeginCatch
+        Move (oFillPanel(Self)) to ghoStatusPanel
+        Send UtilFillFileListStruct of ghoDbUpdateFunctionLibrary (&bCancel)
+        Move hoPanel to ghoStatusPanel
+        Get _EndCatch to iErrors
+        Get piAsked of oFillPanel to iAsked
+        Get pFileListArray of ghoDbUpdateFunctionLibrary to TablesAfter
+        Send Assert bCancel "The caller is told."
+        Send AssertIAreEqual 2 iAsked "No table was read after the cancel."
+        Send AssertIAreEqual 1 (SizeOfArray(TablesAfter)) "The array there was."
+        If (SizeOfArray(TablesAfter) = 1) Begin
+            Send AssertSAreEqual "DUFBefore" TablesAfter[0].sRootName "Its table."
+        End
+    End_Procedure
+
     // *** _SqlUtilEnumerateRelations ***
     // Only the drivers it cannot ask: the relations of an MS SQL or DB2 table are read from a server.
 
@@ -5072,6 +5293,95 @@ Object oBaseDbUpdateFuncLib_MoreTests3 is a cTestFixture
         Send AssertIAreEqual 0 (SizeOfArray(auResult)) "No relations."
         Send Assert (iErrors >= 1) ("An error." * _CaughtText(Self))
         Send Assert (_CaughtText(Self) contains "NOSUCHDRV") "It names the driver."
+    End_Procedure
+
+    // The relations of sTable as "table:field|", made from asRows as the answer of the server; the query is in sQuery.
+    Function _RelationsOf String sTable String sDriverID String[][] asRows String ByRef sQuery Returns String
+        Handle hoLibrary ho
+        tSQLRelation[] auRelations
+        String sResult
+        Integer iErrors iItem
+
+        // The stand-in makes itself the program's library: the one there was is put back at once.
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFRelationRowsLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Set pasServerRows of ho to asRows
+        Send _BeginCatch
+        Get _SqlUtilEnumerateRelations of ho sTable sDriverID to auRelations
+        Get _EndCatch to iErrors
+        Get psQuery of ho to sQuery
+        Send Destroy of ho
+        For iItem from 0 to (SizeOfArray(auRelations) - 1)
+            Move (sResult + auRelations[iItem].sFileName + ":" + auRelations[iItem].sFieldName + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // The name of a foreign key is FK_, the table and the field: the field is what is left.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateRelations_MSSQLDRV_The_Table_And_The_Field
+        String[][] asRows
+        String sQuery
+        Move "OrderHea"               to asRows[0][0]
+        Move "Customer"               to asRows[0][1]
+        Move "FK_OrderHeaCustomer_Id" to asRows[0][2]
+        Move "OrderHea"               to asRows[1][0]
+        Move "SalesP"                 to asRows[1][1]
+        Move "FK_OrderHeaSalesP_Id"   to asRows[1][2]
+        Send AssertSAreEqual "Customer:Customer_Id|SalesP:SalesP_Id|" (_RelationsOf(Self, "OrderHea", MSSQLDRV_ID, asRows, &sQuery)) "Both relations."
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." * _CaughtText(Self))
+        Send Assert (sQuery contains "3 columns:") ("The table, the related table and the key:" * sQuery)
+        Send Assert (sQuery contains "sys.foreign_keys" and sQuery contains "object_id( 'OrderHea')") ("The keys of this table:" * sQuery)
+    End_Procedure
+
+    // DB2: the catalogue has its names in capitals.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateRelations_DB2_Asks_The_Catalogue_In_Capitals
+        String[][] asRows
+        String sQuery
+        Move "ORDERHEA"               to asRows[0][0]
+        Move "CUSTOMER"               to asRows[0][1]
+        Move "FK_ORDERHEACUSTOMER_ID" to asRows[0][2]
+        Send AssertSAreEqual "CUSTOMER:CUSTOMER_ID|" (_RelationsOf(Self, "OrderHea", DB2_DRV_ID, asRows, &sQuery)) "The relation."
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." * _CaughtText(Self))
+        Send Assert (sQuery contains "SYSCAT.REFERENCES") ("The catalogue of DB2:" * sQuery)
+        Send Assert (sQuery contains "TABSCHEMA = 'DBO' AND TABNAME = 'ORDERHEA'") ("The schema and the table in capitals:" * sQuery)
+    End_Procedure
+
+    // ODBC is a driver of the library, but there is no query for its relations: an error, and nothing is asked.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateRelations_ODBC_Has_No_Query
+        String[][] asRows
+        String sQuery
+        Send AssertSAreEqual "" (_RelationsOf(Self, "OrderHea", ODBC_DRV_ID, asRows, &sQuery)) "No relations."
+        Send AssertIAreEqual 1 (piErrors(oErrors(Self))) ("One error." * _CaughtText(Self))
+        Send Assert (_CaughtText(Self) contains "Unsupported driver passed to the _SqlUtilEnumerateRelations") ("It says why:" * _CaughtText(Self))
+        Send AssertSAreEqual "" sQuery "No query."
+    End_Procedure
+
+    // No rows: no relations, no error.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateRelations_A_Table_Without_Relations
+        String[][] asRows
+        String sQuery
+        Send AssertSAreEqual "" (_RelationsOf(Self, "OrderHea", MSSQLDRV_ID, asRows, &sQuery)) "No relations."
+        Send AssertIAreEqual 0 (piErrors(oErrors(Self))) ("No error." * _CaughtText(Self))
+        Send Assert (sQuery <> "") "The server was asked."
+    End_Procedure
+
+    // A row that names no related table is left out.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateRelations_A_Row_Without_A_Related_Table
+        String[][] asRows
+        String sQuery
+        Move "OrderHea"               to asRows[0][0]
+        Move "Customer"               to asRows[0][1]
+        Move "FK_OrderHeaCustomer_Id" to asRows[0][2]
+        Move "OrderHea"               to asRows[1][0]
+        Move " "                      to asRows[1][1]
+        Move "FK_OrderHeaNothing"     to asRows[1][2]
+        Send AssertSAreEqual "Customer:Customer_Id|" (_RelationsOf(Self, "OrderHea", MSSQLDRV_ID, asRows, &sQuery)) "The first row only."
     End_Procedure
 
 End_Object

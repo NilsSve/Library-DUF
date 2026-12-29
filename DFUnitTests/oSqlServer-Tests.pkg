@@ -19,6 +19,7 @@ Use vWin32fh.pkg
 Use cDbUpdateFunctionLibrary.pkg
 Use cDbUpdateHandler.h.pkg
 Use cSQLConnectionHandler.pkg
+Use cDUFFilelistRepair.pkg
 Use cli.pkg
 
 Define CS_DUFTestDatabasePrefix for "DUF_UnitTests_"
@@ -939,6 +940,221 @@ Object oSqlServer_Tests is a cTestFixture
         Send AssertIAreEqual 77 iAfterFreq "The progress frequency is put back."
     End_Procedure
 
+    // *** UtilIndexTempRenameSQLName ***
+
+    // A table on the server with an index on Id and one on Name, named <table>_ID and <table>_NAME there. The index
+    // of its record number, number 0, is <table>000.
+    Function MakeTwoIndexTable String sName Returns Handle
+        Handle hTable hStructure
+        Integer iIndex
+        Boolean bIndex
+        String sErrors sFolder
+
+        Get MakeServerTable sName to hTable
+        Get psFolder to sFolder
+        Send CollectErrors
+        Get ApiIndexCreate of ghoDbUpdateFunctionLibrary hTable 2 1 2 to bIndex
+        Close DF_ALL
+        Open hTable Mode DF_EXCLUSIVE
+        Move hTable to hStructure
+        Structure_Start hStructure MSSQLDRV_ID
+            Move 1 to iIndex
+            Set_Attribute DF_INDEX_NAME of hStructure iIndex to (sName + "_ID")
+            Move 2 to iIndex
+            Set_Attribute DF_INDEX_NAME of hStructure iIndex to (sName + "_NAME")
+        Structure_End hStructure DF_STRUCTEND_OPT_NONE sFolder
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send AssertSAreEqual "" sErrors "The two indexes are made and named."
+        Send AssertSAreEqual (sName + "_ID|" + sName + "_NAME|" + sName + "000|") (IndexesOnServer(Self, sName)) "The names before."
+        Function_Return hTable
+    End_Function
+
+    // The index with the name gets _TMP after it, on the server and in the table opened again; the other index keeps
+    // its name, and the table is left open.
+    { Published = True }
+    Procedure Test_UtilIndexTempRenameSQLName_Renames_The_Index_With_The_Name
+        Handle hTable
+        Boolean bResult bOpen
+        String sErrors sFirst sSecond
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeTwoIndexTable "DUFTMPA" to hTable
+        Open hTable
+        Send CollectErrors
+        Get UtilIndexTempRenameSQLName of ghoDbUpdateFunctionLibrary hTable "DUFTMPA_NAME" MSSQLDRV_ID to bResult
+        Get CollectedErrors to sErrors
+        Get_Attribute DF_FILE_OPENED of hTable to bOpen
+        Close DF_ALL
+        Open hTable
+        Get_Attribute DF_INDEX_NAME of hTable 1 to sFirst
+        Get_Attribute DF_INDEX_NAME of hTable 2 to sSecond
+        Close DF_ALL
+        Send AssertSAreEqual "" sErrors "No error."
+        Send Assert bResult "Renamed: True."
+        Send Assert bOpen "The table is open."
+        Send AssertSAreEqual "DUFTMPA_ID|DUFTMPA_NAME_TMP|DUFTMPA000|" (IndexesOnServer(Self, "DUFTMPA")) "On the server."
+        Send AssertSAreEqual "DUFTMPA_ID" (Trim(sFirst)) "Index 1 of the table."
+        Send AssertSAreEqual "DUFTMPA_NAME_TMP" (Trim(sSecond)) "Index 2 of the table."
+    End_Procedure
+
+    // The server does not tell capitals from small letters in a name, so neither does the search.
+    { Published = True }
+    Procedure Test_UtilIndexTempRenameSQLName_Finds_The_Name_In_Other_Capitals
+        Handle hTable
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeTwoIndexTable "DUFTMPB" to hTable
+        Open hTable
+        Send CollectErrors
+        Get UtilIndexTempRenameSQLName of ghoDbUpdateFunctionLibrary hTable "duftmpb_id" MSSQLDRV_ID to bResult
+        Get CollectedErrors to sErrors
+        Close DF_ALL
+        Send AssertSAreEqual "" sErrors "No error."
+        Send Assert bResult "Renamed: True."
+        Send AssertSAreEqual "DUFTMPB_ID_TMP|DUFTMPB_NAME|DUFTMPB000|" (IndexesOnServer(Self, "DUFTMPB")) "The name keeps its own capitals."
+    End_Procedure
+
+    // No index has the name, or only the start of one: nothing is renamed, and that is no failure.
+    { Published = True }
+    Procedure Test_UtilIndexTempRenameSQLName_A_Name_No_Index_Has_Changes_Nothing
+        Handle hTable
+        Boolean bResult bStart
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeTwoIndexTable "DUFTMPC" to hTable
+        Open hTable
+        Send CollectErrors
+        Get UtilIndexTempRenameSQLName of ghoDbUpdateFunctionLibrary hTable "DUFNOSUCHINDEX" MSSQLDRV_ID to bResult
+        Get UtilIndexTempRenameSQLName of ghoDbUpdateFunctionLibrary hTable "DUFTMPC_" MSSQLDRV_ID to bStart
+        Get CollectedErrors to sErrors
+        Close DF_ALL
+        Send AssertSAreEqual "" sErrors "No error."
+        Send Assert bResult "Nothing in the way of the name: True."
+        Send Assert bStart "The start of a name is another name: True."
+        Send AssertSAreEqual "DUFTMPC_ID|DUFTMPC_NAME|DUFTMPC000|" (IndexesOnServer(Self, "DUFTMPC")) "The names as they were."
+    End_Procedure
+
+    // The index of the record number, number 0, can have the name as well.
+    { Published = True }
+    Procedure Test_UtilIndexTempRenameSQLName_Renames_The_Index_Of_The_Record_Number
+        Handle hTable
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeTwoIndexTable "DUFTMPE" to hTable
+        Open hTable
+        Send CollectErrors
+        Get UtilIndexTempRenameSQLName of ghoDbUpdateFunctionLibrary hTable "DUFTMPE000" MSSQLDRV_ID to bResult
+        Get CollectedErrors to sErrors
+        Close DF_ALL
+        Send AssertSAreEqual "" sErrors "No error."
+        Send Assert bResult "Renamed: True."
+        Send AssertSAreEqual "DUFTMPE_ID|DUFTMPE_NAME|DUFTMPE000_TMP|" (IndexesOnServer(Self, "DUFTMPE")) "Index 0 only."
+    End_Procedure
+
+    // The names of a table that is closed cannot be read: an error and False, and nothing is renamed. The table is
+    // opened at the end.
+    { Published = True }
+    Procedure Test_UtilIndexTempRenameSQLName_A_Closed_Table_Is_False
+        Handle hTable
+        Boolean bResult bOpen
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeTwoIndexTable "DUFTMPD" to hTable
+        Move True to bResult
+        Send CollectErrors
+        Get UtilIndexTempRenameSQLName of ghoDbUpdateFunctionLibrary hTable "DUFTMPD_NAME" MSSQLDRV_ID to bResult
+        Get CollectedErrors to sErrors
+        Get_Attribute DF_FILE_OPENED of hTable to bOpen
+        Close DF_ALL
+        Send AssertFalse bResult "Not renamed: False."
+        Send Assert (sErrors contains "[72:") ("The error of a table that is not open:" * sErrors)
+        Send Assert bOpen "The table is open now."
+        Send AssertSAreEqual "DUFTMPD_ID|DUFTMPD_NAME|DUFTMPD000|" (IndexesOnServer(Self, "DUFTMPD")) "The names as they were."
+    End_Procedure
+
+    // *** ApiIndexInsertSegment ***
+
+    // The columns of an index on the server, in the order of its key, as "Name|Id DESC|".
+    Function KeyOnServer String sTable String sIndex Returns String
+        Function_Return (RowsOf(Self, "SELECT c.name + CASE WHEN k.is_descending_key = 1 THEN ' DESC' ELSE '' END" + ;
+            " FROM sys.indexes i JOIN sys.index_columns k ON k.object_id = i.object_id AND k.index_id = i.index_id" + ;
+            " JOIN sys.columns c ON c.object_id = k.object_id AND c.column_id = k.column_id" + ;
+            " WHERE i.object_id = OBJECT_ID('dbo." + sTable + "') AND i.name = '" + sIndex + "' AND k.key_ordinal > 0 ORDER BY k.key_ordinal"))
+    End_Function
+
+    // An index of the server is changed there: the new segment is in front, the old one moved up.
+    { Published = True }
+    Procedure Test_ApiIndexInsertSegment_Changes_The_Index_On_The_Server
+        Handle hTable
+        Boolean bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeTwoIndexTable "DUFSEGA" to hTable
+        Send AssertSAreEqual "Id|" (KeyOnServer(Self, "DUFSEGA", "DUFSEGA_ID")) "The key before."
+        Send CollectErrors
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary hTable 1 1 2 DF_CASE_USED DF_DESCENDING to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send AssertSAreEqual "" sErrors "No error."
+        Send Assert bResult "Inserted: True."
+        Send AssertSAreEqual "Name DESC|Id|" (KeyOnServer(Self, "DUFSEGA", "DUFSEGA_ID")) "The key on the server."
+        Send AssertSAreEqual "Name|" (KeyOnServer(Self, "DUFSEGA", "DUFSEGA_NAME")) "The other index is as it was."
+    End_Procedure
+
+    // A temporary index is there only as long as its table is open: it is changed in the open table, without a
+    // restructure, which would close the table and lose the index. The server knows nothing of it.
+    { Published = True }
+    Procedure Test_ApiIndexInsertSegment_A_Temporary_Index_Is_Changed_In_The_Open_Table
+        Handle hTable
+        Boolean bResult
+        String sErrors sBefore
+        Integer iIndex iType iSegments iFirst iSecond iDirection
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeTwoIndexTable "DUFSEGB" to hTable
+        Get IndexesOnServer "DUFSEGB" to sBefore
+        Send CollectErrors
+        // Open for this program alone: the method leaves the table open then.
+        Open hTable Mode DF_EXCLUSIVE
+        Move 5 to iIndex
+        Create_Index hTable at iIndex
+        Set_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex   to 1
+        Set_Attribute DF_INDEX_SEGMENT_FIELD   of hTable iIndex 1 to 1
+        Get_Attribute DF_INDEX_SQL_TYPE        of hTable iIndex   to iType
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary hTable iIndex 1 2 DF_CASE_USED DF_DESCENDING to bResult
+        Get_Attribute DF_INDEX_NUMBER_SEGMENTS   of hTable iIndex   to iSegments
+        If (iSegments = 2) Begin
+            Get_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex 1 to iFirst
+            Get_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex 1 to iDirection
+            Get_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex 2 to iSecond
+        End
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertIAreEqual DF_INDEX_TEMPORARY iType "The test's index is a temporary one."
+        Send Assert bResult "Inserted: True."
+        Send AssertIAreEqual 2 iSegments "The index is there still, with two segments."
+        Send AssertIAreEqual 2 iFirst "Name is the first segment."
+        Send AssertIAreEqual DF_DESCENDING iDirection "Descending."
+        Send AssertIAreEqual 1 iSecond "Id is the second one."
+        Send AssertSAreEqual sBefore (IndexesOnServer(Self, "DUFSEGB")) "The indexes on the server are as they were."
+    End_Procedure
+
     // *** SqlUtilConvertColumnTypesToSQL2008 ***
 
     // The type of each column on the server, as "name:type(length)|"; -1 is max. A datetime2 without its length.
@@ -1355,6 +1571,31 @@ Object oSqlServer_Tests is a cTestFixture
         Send Assert bResult ("Added: True." * sErrors * KeptErrors(Self))
         Send Assert bExists ("The opened table has the column." * sErrors)
         Send Assert (AddedColumns(Self, "DUFADD9") contains "Note:12|") ("The server has it:" * AddedColumns(Self, "DUFADD9"))
+    End_Procedure
+
+    // *** SqlColumnAdd ***
+
+    // A table of the server by its number in the Filelist: the column is added, and the record has the first value.
+    { Published = True }
+    Procedure Test_SqlColumnAdd_Adds_The_Column_To_The_Table_On_The_Server
+        Handle hTable
+        Boolean bResult
+        String sErrors sBefore
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeServerTable "DUFADDH" to hTable
+        Send RunSql "INSERT INTO dbo.DUFADDH (Id, Name) VALUES (1, 'One')"
+        Get AddedColumns "DUFADDH" to sBefore
+        Send CollectErrors
+        Get SqlColumnAdd of ghoDbUpdateFunctionLibrary hTable "Price" DF_BCD_DUF 8 2 True "12.50" to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send Assert bResult ("Added: True." * sErrors * KeptErrors(Self))
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertFalse (sBefore contains "Price") "The column was not there before."
+        Send Assert (AddedColumns(Self, "DUFADDH") contains "Price:8,2|") ("The server has it:" * AddedColumns(Self, "DUFADDH"))
+        Send AssertSAreEqual "1|" (RowsOf(Self, "SELECT COUNT(*) FROM dbo.DUFADDH WHERE Price = 12.5")) "The record has the first value."
     End_Procedure
 
     // *** ApiColumnInsert on a table of the server ***
@@ -1827,6 +2068,117 @@ Object oSqlServer_Tests is a cTestFixture
         Get vFilePathExists (psFolder(Self) + "\" + sName) to bThere
         Function_Return bThere
     End_Function
+
+    // *** FieldNumberToDataTimeText ***
+
+    // The FIELD_TYPE lines the repair object finds for the first iColumns columns of a table on the server, a "|" after
+    // each.
+    Function FieldTypeLines Handle hTable Integer iColumns String ByRef sErrors Returns String
+        Handle hoRepair hoOldDUF
+        Integer iColumn
+        String sLine sLines
+        Move ghoDUF to hoOldDUF
+        Move ghoDbUpdateFunctionLibrary to ghoDUF
+        Get Create (RefClass(cDUFFilelistRepair)) to hoRepair
+        Send CollectErrors
+        Open hTable
+        For iColumn from 1 to iColumns
+            Get FieldNumberToDataTimeText of hoRepair hTable ("FIELD_NUMBER" * String(iColumn)) MSSQLDRV_ID EN_DbTypeMSSQL to sLine
+            Move (sLines + sLine + "|") to sLines
+        Loop
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send Destroy of hoRepair
+        Move hoOldDUF to ghoDUF
+        Function_Return sLines
+    End_Function
+
+    // A line for each column with a date and a time, none for a number, a date or a text.
+    { Published = True }
+    Procedure Test_FieldNumberToDataTimeText_Finds_The_Datetime_Columns_On_The_Server
+        Handle hTable
+        String[] asFieldLines
+        String sErrors sLines
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send RunSql "CREATE TABLE dbo.DUFFNTS1 (RECNUM int IDENTITY(1,1) NOT NULL, Id decimal(6,0) NOT NULL, D date NOT NULL, DT datetime NOT NULL, DT2 datetime2 NOT NULL, SDT smalldatetime NOT NULL, C varchar(10) NOT NULL)"
+        Send RunSql "CREATE UNIQUE INDEX DUFFNTS1000 ON dbo.DUFFNTS1 (RECNUM)"
+        Get AttachServerTable "DUFFNTS1" asFieldLines to hTable
+        Get FieldTypeLines hTable 6 (&sErrors) to sLines
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "||FIELD_TYPE DATETIME|FIELD_TYPE DATETIME|FIELD_TYPE DATETIME||" sLines "Id, D, DT, DT2, SDT and C."
+    End_Procedure
+
+    // A time column gets no line: DATETIME is the only FIELD_TYPE the driver takes for it, and a time is no DateTime.
+    { Published = True }
+    Procedure Test_FieldNumberToDataTimeText_Of_A_Time_Column_On_The_Server_Is_Empty
+        Handle hTable
+        String[] asFieldLines
+        String sErrors sLines
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send RunSql "CREATE TABLE dbo.DUFFNTS2 (RECNUM int IDENTITY(1,1) NOT NULL, Id decimal(6,0) NOT NULL, T time NOT NULL)"
+        Send RunSql "CREATE UNIQUE INDEX DUFFNTS2000 ON dbo.DUFFNTS2 (RECNUM)"
+        Get AttachServerTable "DUFFNTS2" asFieldLines to hTable
+        Get FieldTypeLines hTable 2 (&sErrors) to sLines
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "||" sLines "Id and T: no line."
+    End_Procedure
+
+    // *** ApiTableRemove ***
+
+    // A table on the server: it is dropped, and its .int file and its entry go.
+    { Published = True }
+    Procedure Test_ApiTableRemove_Drops_The_Table_On_The_Server
+        Handle hTable
+        Boolean bResult
+        String sErrors sRoot sBefore sAfter
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeServerTable "DUFREMA" to hTable
+        Get RowsOf "SELECT name FROM sys.tables WHERE name = 'DUFREMA'" to sBefore
+        Send Assert (FileInFolder(Self, "DUFREMA.int")) "The .int file is there before."
+        Send CollectErrors
+        Get ApiTableRemove of ghoDbUpdateFunctionLibrary hTable to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get_Attribute DF_FILE_ROOT_NAME of hTable to sRoot
+        Get RowsOf "SELECT name FROM sys.tables WHERE name = 'DUFREMA'" to sAfter
+        Send Assert bResult "Removed: True."
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertSAreEqual "DUFREMA|" sBefore "The table was on the server."
+        Send AssertSAreEqual "" sAfter "It is not any more."
+        Send AssertFalse (FileInFolder(Self, "DUFREMA.int")) "Its .int file is gone."
+        Send AssertSAreEqual "" sRoot "Its slot is empty."
+    End_Procedure
+
+    // The server does not drop a table that a view is bound to: the table is still there, so the call answers False, and
+    // the .int file and the entry stay.
+    { Published = True }
+    Procedure Test_ApiTableRemove_A_Table_The_Server_Keeps_Keeps_Its_Entry
+        Handle hTable
+        Boolean bResult
+        String sErrors sRootBefore sRoot sAfter
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeServerTable "DUFREMB" to hTable
+        Send RunSql "CREATE VIEW dbo.DUFREMC WITH SCHEMABINDING AS SELECT Id FROM dbo.DUFREMB"
+        Get_Attribute DF_FILE_ROOT_NAME of hTable to sRootBefore
+        Send CollectErrors
+        Get ApiTableRemove of ghoDbUpdateFunctionLibrary hTable to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Get_Attribute DF_FILE_ROOT_NAME of hTable to sRoot
+        Get RowsOf "SELECT name FROM sys.tables WHERE name = 'DUFREMB'" to sAfter
+        Send AssertSAreEqual "DUFREMB|" sAfter ("The server keeps the table:" * sErrors)
+        Send AssertFalse bResult "Not removed: False."
+        Send Assert (FileInFolder(Self, "DUFREMB.int")) "Its .int file stays."
+        Send AssertSAreEqual sRootBefore sRoot "Its slot keeps the entry."
+    End_Procedure
 
     // *** SqlTableConvertToEmbedded on a table of the server ***
 
@@ -2428,6 +2780,61 @@ Object oSqlServer_Tests is a cTestFixture
         Send AssertIAreEqual 0 (SizeOfArray(asValues)) "No values."
         Send Assert (sErrorsValues contains "Login failed") ("The values - the login failed:" * sErrorsValues)
         Send AssertFalse (sErrorsValues contains "[98:") ("The values - no message to object 0:" * sErrorsValues)
+    End_Procedure
+
+    // *** SqlColumnType ***
+
+    // The type of each column as the server has it; 0 for a column the table has not.
+    { Published = True }
+    Procedure Test_SqlColumnType_The_Types_On_The_Server
+        Handle hTable
+        String[] asNoLines
+        String sErrors
+        Integer iId iName iNo iNone
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send RunSql "CREATE TABLE dbo.DUFTYPE1 (RECNUM int IDENTITY(1,1) NOT NULL, Id decimal(6,0) NOT NULL, Name varchar(20) NOT NULL, No int NOT NULL)"
+        Send RunSql "CREATE UNIQUE INDEX DUFTYPE1000 ON dbo.DUFTYPE1 (RECNUM)"
+        Get AttachServerTable "DUFTYPE1" asNoLines to hTable
+        Send CollectErrors
+        Open hTable
+        Get SqlColumnType of ghoDbUpdateFunctionLibrary MSSQLDRV_ID hTable "DUFTYPE1" "Id" to iId
+        Get SqlColumnType of ghoDbUpdateFunctionLibrary MSSQLDRV_ID hTable "DUFTYPE1" "NAME" to iName
+        Get SqlColumnType of ghoDbUpdateFunctionLibrary MSSQLDRV_ID hTable "DUFTYPE1" "No" to iNo
+        Get SqlColumnType of ghoDbUpdateFunctionLibrary MSSQLDRV_ID hTable "DUFTYPE1" "NoSuch" to iNone
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertIAreEqual SQL_DECIMAL iId "decimal(6,0)."
+        Send AssertIAreEqual SQL_VARCHAR iName "varchar(20), its name in capitals."
+        Send AssertIAreEqual SQL_INTEGER iNo "int, the last column."
+        Send AssertIAreEqual 0 iNone "No such column."
+    End_Procedure
+
+    // *** _SqlUtilEnumerateRelations ***
+
+    // The foreign key of a table, and no relation of the table it points to.
+    { Published = True }
+    Procedure Test__SqlUtilEnumerateRelations_The_Foreign_Keys_On_The_Server
+        tSQLRelation[] ChildRelations ParentRelations
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Send RunSql "CREATE TABLE dbo.DUFRELP (Id int NOT NULL PRIMARY KEY)"
+        Send RunSql "CREATE TABLE dbo.DUFRELC (Id int NOT NULL PRIMARY KEY, Parent_Id int NOT NULL CONSTRAINT FK_DUFRELCParent_Id REFERENCES dbo.DUFRELP (Id))"
+        Send CollectErrors
+        Get _SqlUtilEnumerateRelations of ghoDbUpdateFunctionLibrary "DUFRELC" MSSQLDRV_ID to ChildRelations
+        Get _SqlUtilEnumerateRelations of ghoDbUpdateFunctionLibrary "DUFRELP" MSSQLDRV_ID to ParentRelations
+        Get CollectedErrors to sErrors
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertIAreEqual 1 (SizeOfArray(ChildRelations)) "One relation."
+        If (SizeOfArray(ChildRelations) = 1) Begin
+            Send AssertSAreEqual "DUFRELP" ChildRelations[0].sFileName "The related table."
+            Send AssertSAreEqual "Parent_Id" ChildRelations[0].sFieldName "The field, without FK_ and the table."
+        End
+        Send AssertIAreEqual 0 (SizeOfArray(ParentRelations)) "The related table has none itself."
     End_Procedure
 
 End_Object

@@ -82,6 +82,62 @@ Object oDUFFilelistRepair_Tests is a cTestFixture
         End
     End_Procedure
 
+    // The relation lines of an .int file whose lines have a "|" between them; the answer with a "|" after each line.
+    Function _RelationLines String sIntFile Returns String
+        String[] asInt asData
+        String sResult
+        Integer iLine
+        Get StrSplitToArray sIntFile "|" to asInt
+        Get IntFileRelationLines of (oRepair(Self)) asInt to asData
+        For iLine from 0 to (SizeOfArray(asData) - 1)
+            Move (sResult + asData[iLine] + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // No lines, and a field without a relation: nothing, not even its FIELD_NUMBER line.
+    { Published=True }
+    Procedure Test_IntFileRelationLines_Without_A_Relation_Is_Empty
+        String[] asNone asData
+        Get IntFileRelationLines of (oRepair(Self)) asNone to asData
+        Send AssertIAreEqual 0 (SizeOfArray(asData)) "An empty file."
+        Send AssertSAreEqual "" (_RelationLines(Self, "FIELD_NUMBER 1|FIELD_INDEX 1||INDEX_NUMBER 1|INDEX_NAME CUST001")) "A field without a relation."
+    End_Procedure
+
+    // The first index ends the last field, also without an empty line in front of it.
+    { Published=True }
+    Procedure Test_IntFileRelationLines_An_Index_Right_After_A_Field_Ends_It
+        Send AssertSAreEqual "|FIELD_NUMBER 4|FIELD_RELATED_FILE 15|" (_RelationLines(Self, "FIELD_NUMBER 4|FIELD_RELATED_FILE 15|INDEX_NUMBER 1|FIELD_RELATED_FIELD 9")) "The line after INDEX_NUMBER is not the field's."
+    End_Procedure
+
+    // A relation line that belongs to no field: in front of the first one, and after the empty line that ends one.
+    { Published=True }
+    Procedure Test_IntFileRelationLines_A_Relation_Of_No_Field_Is_Left_Out
+        Send AssertSAreEqual "" (_RelationLines(Self, "DRIVER_NAME MSSQLDRV|FIELD_RELATED_FILE 15|FIELD_NUMBER 1")) "In front of the first field."
+        Send AssertSAreEqual "|FIELD_NUMBER 1|FIELD_RELATED_FILE 15|" (_RelationLines(Self, "FIELD_NUMBER 1|FIELD_RELATED_FILE 15||FIELD_RELATED_FIELD 2")) "After the empty line."
+    End_Procedure
+
+    // Two fields with a relation and no empty line between them: each has its own block.
+    { Published=True }
+    Procedure Test_IntFileRelationLines_Fields_Without_An_Empty_Line_Between_Them
+        Send AssertSAreEqual "|FIELD_NUMBER 1|FIELD_RELATED_FILE 5||FIELD_NUMBER 2|FIELD_RELATED_FILE 6|" (_RelationLines(Self, "FIELD_NUMBER 1|FIELD_RELATED_FILE 5|FIELD_NUMBER 2|FIELD_RELATED_FILE 6")) "Two blocks."
+    End_Procedure
+
+    // Other lines of the field between its relation lines are left out, and do not end the field.
+    { Published=True }
+    Procedure Test_IntFileRelationLines_Other_Lines_Of_A_Field_Do_Not_End_It
+        Send AssertSAreEqual "|FIELD_NUMBER 1|FIELD_RELATED_FILE 5|FIELD_RELATED_FIELD 2|" (_RelationLines(Self, "FIELD_NUMBER 1|FIELD_INDEX 3|FIELD_RELATED_FILE 5|FIELD_LENGTH 10|FIELD_RELATED_FIELD 2")) "Both relation lines, in one block."
+    End_Procedure
+
+    // Small letters count, a tab is a blank, and a line of tabs only ends the field as an empty one does.
+    { Published=True }
+    Procedure Test_IntFileRelationLines_Small_Letters_And_Tabs
+        String sTab
+        Move (Character(9)) to sTab
+        Send AssertSAreEqual "|field_number 1|field_related_file 5|" (_RelationLines(Self, sTab + "field_number" + sTab + "1|" + sTab + "field_related_file" + sTab + "5" + sTab)) "The tabs around the text go, the one inside is a blank."
+        Send AssertSAreEqual "" (_RelationLines(Self, "FIELD_NUMBER 1|" + sTab + sTab + "|FIELD_RELATED_FILE 5")) "A line of tabs ends the field."
+    End_Procedure
+
     { Published=True }
     Procedure Test_An_Attribute_Of_A_Field_Is_Found_Once
         String[] asData
@@ -95,6 +151,64 @@ Object oDUFFilelistRepair_Tests is a cTestFixture
         Send Assert (IsDuplicateAttribute(ho, asData, "FIELD_NUMBER 2", "datetime")) "Field 2 has DATETIME, in any case."
         Send AssertFalse (IsDuplicateAttribute(ho, asData, "FIELD_NUMBER 3", "DATETIME")) "Field 3 has not."
         Send AssertFalse (IsDuplicateAttribute(ho, asData, "FIELD_NUMBER 9", "DATETIME")) "Field 9 is not there."
+    End_Procedure
+
+    // IsDuplicateAttribute with the lines of an .int file as one text, a "|" between them.
+    Function _HasAttribute String sLines String sField String sAttribute Returns Boolean
+        String[] asData
+        Boolean bFound
+        Move (StrSplitToArray(sLines, "|")) to asData
+        Get IsDuplicateAttribute of (oRepair(Self)) asData sField sAttribute to bFound
+        Function_Return bFound
+    End_Function
+
+    // The attribute is looked for on every line of the field, the last line of the file too.
+    { Published=True }
+    Procedure Test_IsDuplicateAttribute_On_Any_Line_Of_The_Field
+        Send Assert (_HasAttribute(Self, "FIELD_NUMBER 2|FIELD_INDEX 1|DATETIME|", "FIELD_NUMBER 2", "DATETIME")) "The field's second line."
+        Send Assert (_HasAttribute(Self, "FIELD_NUMBER 2|FIELD_INDEX 1|DATETIME", "FIELD_NUMBER 2", "DATETIME")) "The last line of the file, with no empty line after it."
+        Send AssertFalse (_HasAttribute(Self, "FIELD_NUMBER 2|FIELD_INDEX 1", "FIELD_NUMBER 2", "DATETIME")) "The file ends, and it was not there."
+    End_Procedure
+
+    // An empty line ends the field: what comes after it is of another field.
+    { Published=True }
+    Procedure Test_IsDuplicateAttribute_Stops_At_The_End_Of_The_Field
+        Send AssertFalse (_HasAttribute(Self, "FIELD_NUMBER 2|FIELD_INDEX 1||FIELD_NUMBER 3|DATETIME", "FIELD_NUMBER 2", "DATETIME")) "Field 3 has it, field 2 has not."
+        Send AssertFalse (_HasAttribute(Self, "FIELD_NUMBER 2||DATETIME", "FIELD_NUMBER 2", "DATETIME")) "A field without a line of its own."
+    End_Procedure
+
+    // No attribute to look for is found nowhere - an empty line is no attribute.
+    { Published=True }
+    Procedure Test_IsDuplicateAttribute_No_Attribute_Is_Not_Found
+        Send AssertFalse (_HasAttribute(Self, "FIELD_NUMBER 2|DATETIME||", "FIELD_NUMBER 2", "")) "Empty."
+        Send AssertFalse (_HasAttribute(Self, "FIELD_NUMBER 2||DATETIME", "FIELD_NUMBER 2", "  ")) "Blanks only."
+    End_Procedure
+
+    // The blanks around a line and around the attribute do not count; a part of a line is not the attribute.
+    { Published=True }
+    Procedure Test_IsDuplicateAttribute_Compares_The_Whole_Trimmed_Line
+        Send Assert (_HasAttribute(Self, "field_number 2|  FIELD_TYPE DATETIME ", "FIELD_NUMBER 2", " field_type datetime ")) "Blanks around both, in any case."
+        Send AssertFalse (_HasAttribute(Self, "FIELD_NUMBER 2|FIELD_TYPE DATETIME2", "FIELD_NUMBER 2", "FIELD_TYPE DATETIME")) "DATETIME2 is another type."
+    End_Procedure
+
+    // Field 1 is not field 12.
+    { Published=True }
+    Procedure Test_IsDuplicateAttribute_The_Whole_Field_Number_Counts
+        Send AssertFalse (_HasAttribute(Self, "FIELD_NUMBER 12|DATETIME", "FIELD_NUMBER 1", "DATETIME")) "There is no field 1."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_IsDuplicateAttribute_A_File_Without_Lines
+        String[] asNone
+        Boolean bFound
+        Get IsDuplicateAttribute of (oRepair(Self)) asNone "FIELD_NUMBER 2" "DATETIME" to bFound
+        Send AssertFalse bFound "No lines."
+    End_Procedure
+
+    // The file ends with the FIELD_NUMBER line itself: the field has no attribute.
+    { Published=True }
+    Procedure Test_IsDuplicateAttribute_The_Field_Line_Is_The_Last_Line
+        Send AssertFalse (_HasAttribute(Self, "FIELD_NUMBER 1||FIELD_NUMBER 2", "FIELD_NUMBER 2", "DATETIME")) "Nothing comes after the field's line."
     End_Procedure
 
     // CombineArrays: the FIELD_NUMBER blocks of two .int file parts, one block for each field, each line once, in
@@ -164,6 +278,102 @@ Object oDUFFilelistRepair_Tests is a cTestFixture
         Send AssertSAreEqual "Orders.dat" asFiles[0] "Orders.dat."
     End_Procedure
 
+    // The names of a list, a "|" after each.
+    Function _FileList String[] asFiles Returns String
+        String sResult
+        Integer iItem
+        For iItem from 0 to (SizeOfArray(asFiles) - 1)
+            Move (sResult + asFiles[iItem] + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // An empty list stays empty.
+    { Published=True }
+    Procedure Test_RemoveArrayDatRelatedFiles_An_Empty_List
+        String[] asFiles
+        Get RemoveArrayDatRelatedFiles of (oRepair(Self)) asFiles "Customer.dat" to asFiles
+        Send AssertSAreEqual "" (_FileList(Self, asFiles)) "No files."
+    End_Procedure
+
+    // A data file that is not in the list takes nothing out of it, not even its other files.
+    { Published=True }
+    Procedure Test_RemoveArrayDatRelatedFiles_A_File_Not_In_The_List_Changes_Nothing
+        String[] asFiles
+        Move "Customer.k1" to asFiles[0]
+        Move "Orders.dat"  to asFiles[1]
+        Get RemoveArrayDatRelatedFiles of (oRepair(Self)) asFiles "Customer.dat" to asFiles
+        Send AssertSAreEqual "Customer.k1|Orders.dat|" (_FileList(Self, asFiles)) "The list as it was."
+    End_Procedure
+
+    // The files at the end of the list: the loop ends with the list.
+    { Published=True }
+    Procedure Test_RemoveArrayDatRelatedFiles_The_Last_Files_Of_The_List
+        String[] asFiles
+        Move "Customer.dat" to asFiles[0]
+        Move "Orders.dat"   to asFiles[1]
+        Move "Orders.k1"    to asFiles[2]
+        Get RemoveArrayDatRelatedFiles of (oRepair(Self)) asFiles "Orders.dat" to asFiles
+        Send AssertSAreEqual "Customer.dat|" (_FileList(Self, asFiles)) "The files in front of it stay."
+    End_Procedure
+
+    // The only file of the list: nothing is left.
+    { Published=True }
+    Procedure Test_RemoveArrayDatRelatedFiles_The_Only_File
+        String[] asFiles
+        Move "Customer.dat" to asFiles[0]
+        Get RemoveArrayDatRelatedFiles of (oRepair(Self)) asFiles "Customer.dat" to asFiles
+        Send AssertSAreEqual "" (_FileList(Self, asFiles)) "Nothing is left."
+    End_Procedure
+
+    // Windows does not tell capitals from small letters in a file name, so neither does this.
+    { Published=True }
+    Procedure Test_RemoveArrayDatRelatedFiles_Capitals_Do_Not_Count
+        String[] asFiles
+        Move "CUSTOMER.DAT" to asFiles[0]
+        Move "customer.Hdr" to asFiles[1]
+        Move "Orders.dat"   to asFiles[2]
+        Get RemoveArrayDatRelatedFiles of (oRepair(Self)) asFiles "Customer.dat" to asFiles
+        Send AssertSAreEqual "Orders.dat|" (_FileList(Self, asFiles)) "Both files of Customer are out."
+    End_Procedure
+
+    // The whole name counts: the files of a table whose name starts or ends the same stay.
+    { Published=True }
+    Procedure Test_RemoveArrayDatRelatedFiles_A_Longer_Name_Is_Another_Table
+        String[] asFiles
+        Move "MyCustomer.dat" to asFiles[0]
+        Move "Customer.dat"   to asFiles[1]
+        Move "Customer.k1"    to asFiles[2]
+        Move "Customer2.dat"  to asFiles[3]
+        Move "Customer2.k1"   to asFiles[4]
+        Get RemoveArrayDatRelatedFiles of (oRepair(Self)) asFiles "Customer.dat" to asFiles
+        Send AssertSAreEqual "MyCustomer.dat|Customer2.dat|Customer2.k1|" (_FileList(Self, asFiles)) "The files of the other two tables."
+    End_Procedure
+
+    // All files of the name are taken out, wherever they are in the list: Windows gives the files of a folder in the
+    // order of their names on some file systems only.
+    { Published=True }
+    Procedure Test_RemoveArrayDatRelatedFiles_The_Files_In_Any_Order
+        String[] asFiles
+        Move "Customer.hdr" to asFiles[0]
+        Move "Customer.dat" to asFiles[1]
+        Move "Orders.dat"   to asFiles[2]
+        Move "Customer.k1"  to asFiles[3]
+        Get RemoveArrayDatRelatedFiles of (oRepair(Self)) asFiles "Customer.dat" to asFiles
+        Send AssertSAreEqual "Orders.dat|" (_FileList(Self, asFiles)) "No file of Customer is left."
+    End_Procedure
+
+    // The extension is what follows the last dot, also when the name holds the same text.
+    { Published=True }
+    Procedure Test_RemoveArrayDatRelatedFiles_A_Name_With_The_Extension_In_It
+        String[] asFiles
+        Move "Old.data.dat" to asFiles[0]
+        Move "Old.data.hdr" to asFiles[1]
+        Move "Orders.dat"   to asFiles[2]
+        Get RemoveArrayDatRelatedFiles of (oRepair(Self)) asFiles "Old.data.dat" to asFiles
+        Send AssertSAreEqual "Orders.dat|" (_FileList(Self, asFiles)) "Both files of Old.data are out."
+    End_Procedure
+
     // The ticked rows of the Convert grids are the tables they name: in any case, never the alias of the same root
     // name, once each, and a row whose table left the Filelist names none (2026-12-04).
     { Published=True }
@@ -203,6 +413,64 @@ Object oDUFFilelistRepair_Tests is a cTestFixture
         End
         Get ConvertGridTables of ho FilelistTables asRows ".dat" to ahTables
         Send AssertIAreEqual 0 (SizeOfArray(ahTables)) "With the other extension it names none."
+    End_Procedure
+
+    // The tables ConvertGridTables names, as "1,3,". A table is "number:root name", with an A in front for an alias; the
+    // tables and the rows have a "|" between them.
+    Function _GridTables String sTables String sRows Returns String
+        tFilelist[] FilelistTables
+        String[] asTables asRows
+        Handle[] ahTables
+        String sTable sResult
+        Integer iItem
+        If (sTables <> "") Begin
+            Move (StrSplitToArray(sTables, "|")) to asTables
+        End
+        If (sRows <> "") Begin
+            Move (StrSplitToArray(sRows, "|")) to asRows
+        End
+        For iItem from 0 to (SizeOfArray(asTables) - 1)
+            Move asTables[iItem] to sTable
+            Move (Left(sTable, 1) = "A") to FilelistTables[iItem].bIsAlias
+            Move (Replace("A", Left(sTable, 1), "") + Mid(sTable, Length(sTable), 2)) to sTable
+            Move (Left(sTable, Pos(":", sTable) - 1)) to FilelistTables[iItem].hTable
+            Move (Mid(sTable, Length(sTable), Pos(":", sTable) + 1)) to FilelistTables[iItem].sRootName
+        Loop
+        Get ConvertGridTables of (oRepair(Self)) FilelistTables asRows ".dat" to ahTables
+        For iItem from 0 to (SizeOfArray(ahTables) - 1)
+            Move (sResult + String(ahTables[iItem]) + ",") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    { Published=True }
+    Procedure Test_ConvertGridTables_No_Rows_Or_No_Filelist_Name_None
+        Send AssertSAreEqual "" (_GridTables(Self, "1:Customer", "")) "Nothing is ticked."
+        Send AssertSAreEqual "" (_GridTables(Self, "", "Customer.dat")) "The Filelist has no tables."
+    End_Procedure
+
+    // The order is the order of the rows; the first and the last table of the Filelist are found.
+    { Published=True }
+    Procedure Test_ConvertGridTables_In_The_Order_Of_The_Rows
+        Send AssertSAreEqual "4,1,3," (_GridTables(Self, "1:Customer|2:Vendor|3:Orders|4:Zip", "Zip.dat|Customer.dat|Orders.dat")) "Zip, Customer, Orders."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_ConvertGridTables_An_Alias_Alone_Names_None
+        Send AssertSAreEqual "" (_GridTables(Self, "A5:Customer", "Customer.dat")) "Its master is not in the Filelist."
+    End_Procedure
+
+    // Two entries of one root name, neither an alias: the first one only, or the table is converted twice.
+    { Published=True }
+    Procedure Test_ConvertGridTables_The_First_Of_Two_Entries
+        Send AssertSAreEqual "1," (_GridTables(Self, "1:Customer|2:Customer", "Customer.dat")) "Table 1, not 2."
+    End_Procedure
+
+    // The blanks around a row do not count; an empty row, a row without its extension and a longer name name no table.
+    { Published=True }
+    Procedure Test_ConvertGridTables_The_Whole_Trimmed_Row_Is_The_Name
+        Send AssertSAreEqual "1," (_GridTables(Self, "1:Customer|2:Vendor", "  Customer.dat  ")) "Blanks around it."
+        Send AssertSAreEqual "" (_GridTables(Self, "1:Customer|2:Vendor", " |Customer|Customer2.dat|Custom.dat")) "None of these is a table's row."
     End_Procedure
 
     // The confirmation lists the first ten tables, and how many more there are.
@@ -1458,6 +1726,44 @@ Object oDUFFilelistRepair_MoreTests4 is a cTestFixture
 
 End_Object
 
+// A library with a server table of the test's making: its columns, and the SQL type of each. What is asked is kept.
+Class cDUFServerTypesLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String[]  pasServerColumns
+        Property Integer[] paiServerTypes
+        Property Boolean   pbSafeToOpen True
+        // The table and column whose type was asked for last, as "table.column".
+        Property String    psAsked ""
+    End_Procedure
+
+    Function _SqlUtilEnumerateColumns String sDriverID String sTableName Returns String[]
+        String[] asColumns
+        Get pasServerColumns to asColumns
+        Function_Return asColumns
+    End_Function
+
+    // As the real one: 0 for a column the table does not have.
+    Function SqlColumnType String sDriverID Handle hTable String sTableName String sColumnName Returns Integer
+        String[] asColumns
+        Integer[] aiTypes
+        Integer iColumn
+        Set psAsked to (sTableName + "." + sColumnName)
+        Get pasServerColumns to asColumns
+        Get paiServerTypes to aiTypes
+        For iColumn from 0 to (SizeOfArray(asColumns) - 1)
+            If (asColumns[iColumn] = sColumnName) Begin
+                Function_Return aiTypes[iColumn]
+            End
+        Loop
+        Function_Return 0
+    End_Function
+
+    Function UtilTableIsSafeToOpen Handle hTable Returns Boolean
+        Function_Return (pbSafeToOpen(Self))
+    End_Function
+End_Class
+
 Object oDUFFilelistRepair_MoreTests3 is a cTestFixture
     Set psTestFixtureName to "cDUFFilelistRepair - the login of a conversion, and the DATETIME lines"
 
@@ -1786,6 +2092,153 @@ Object oDUFFilelistRepair_MoreTests3 is a cTestFixture
         Move False to Err
         Send AssertSAreEqual "" sResult "No data file."
         Send AssertFalse (_IsOpen(Self, h)) "The table is not open."
+    End_Procedure
+
+    // A stand-in library, asked by the repair object until the end of the test (TearDown puts ghoDUF back). Its server
+    // table: RECNUM, Id, U_Id (the hidden uppercased column of Id), Born, Stamp, Name.
+    Function _ServerLibrary Returns Handle
+        Handle ho hoLibrary
+        String[] asColumns
+        Integer[] aiTypes
+
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create of Desktop (RefClass(cDUFServerTypesLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Move ho to ghoDUF
+        Move "RECNUM" to asColumns[0]
+        Move SQL_INTEGER to aiTypes[0]
+        Move "Id" to asColumns[1]
+        Move SQL_NUMERIC to aiTypes[1]
+        Move "U_Id" to asColumns[2]
+        Move SQL_VARCHAR to aiTypes[2]
+        Move "Born" to asColumns[3]
+        Move SQL_TYPE_DATE to aiTypes[3]
+        Move "Stamp" to asColumns[4]
+        Move SQL_TYPE_TIMESTAMP to aiTypes[4]
+        Move "Name" to asColumns[5]
+        Move SQL_VARCHAR to aiTypes[5]
+        Set pasServerColumns of ho to asColumns
+        Set paiServerTypes   of ho to aiTypes
+        Function_Return ho
+    End_Function
+
+    // A datetime column of an SQL table: its FIELD_TYPE line. The field number leaves out RECNUM and the hidden U_ column,
+    // the driver prefix of the root name is not part of the table's name, and the table is not opened.
+    { Published = True }
+    Procedure Test_FieldNumberToDataTimeText_Of_An_SQL_Datetime_Column_Is_Its_Field_Type_Line
+        Handle hoLibrary h
+        String sResult sAsked
+        Boolean bOpen
+
+        Get _AddEntry (MSSQLDRV_ID + ":DUFFNT3") to h
+        Get _ServerLibrary to hoLibrary
+        Get FieldNumberToDataTimeText of (oRepair(Self)) h "FIELD_NUMBER 3" MSSQLDRV_ID EN_DbTypeMSSQL to sResult
+        Get psAsked of hoLibrary to sAsked
+        Get _IsOpen h to bOpen
+        Send Destroy of hoLibrary
+        Send AssertSAreEqual "DUFFNT3.Stamp" sAsked "Field 3 is Stamp."
+        Send AssertSAreEqual "FIELD_TYPE DATETIME" sResult "The line for the .int file."
+        Send AssertFalse bOpen "The table was not opened."
+    End_Procedure
+
+    // An entry that is an .int file is an SQL table too.
+    { Published = True }
+    Procedure Test_FieldNumberToDataTimeText_Of_An_Int_File_Entry_Asks_The_Server
+        Handle hoLibrary h
+        String sResult sAsked
+
+        Get _AddEntry "DUFFNT4.int" to h
+        Get _ServerLibrary to hoLibrary
+        Get FieldNumberToDataTimeText of (oRepair(Self)) h "FIELD_NUMBER 3" MSSQLDRV_ID EN_DbTypeMSSQL to sResult
+        Get psAsked of hoLibrary to sAsked
+        Send Destroy of hoLibrary
+        Send AssertSAreEqual "DUFFNT4.Stamp" sAsked "The table's name without .int."
+        Send AssertSAreEqual "FIELD_TYPE DATETIME" sResult "The line for the .int file."
+    End_Procedure
+
+    // An SQL column without a time - a date, a number, a text: no attribute.
+    { Published = True }
+    Procedure Test_FieldNumberToDataTimeText_Of_An_SQL_Column_Without_A_Time_Is_Empty
+        Handle ho hoLibrary h
+        String sNumber sDate sText sAskedNumber sAskedDate sAskedText
+
+        Move (oRepair(Self)) to ho
+        Get _AddEntry (MSSQLDRV_ID + ":DUFFNT5") to h
+        Get _ServerLibrary to hoLibrary
+        Get FieldNumberToDataTimeText of ho h "FIELD_NUMBER 1" MSSQLDRV_ID EN_DbTypeMSSQL to sNumber
+        Get psAsked of hoLibrary to sAskedNumber
+        Get FieldNumberToDataTimeText of ho h "FIELD_NUMBER 2" MSSQLDRV_ID EN_DbTypeMSSQL to sDate
+        Get psAsked of hoLibrary to sAskedDate
+        Get FieldNumberToDataTimeText of ho h "FIELD_NUMBER 4" MSSQLDRV_ID EN_DbTypeMSSQL to sText
+        Get psAsked of hoLibrary to sAskedText
+        Send Destroy of hoLibrary
+        Send AssertSAreEqual "DUFFNT5.Id" sAskedNumber "Field 1 is Id."
+        Send AssertSAreEqual "" sNumber "A number."
+        Send AssertSAreEqual "DUFFNT5.Born" sAskedDate "Field 2 is Born."
+        Send AssertSAreEqual "" sDate "A date."
+        Send AssertSAreEqual "DUFFNT5.Name" sAskedText "Field 4, the last one, is Name."
+        Send AssertSAreEqual "" sText "A text."
+    End_Procedure
+
+    // One past the last field, and a table without columns: no column is named, and there is no attribute.
+    { Published = True }
+    Procedure Test_FieldNumberToDataTimeText_Of_An_SQL_Field_Past_The_Last_Is_Empty
+        Handle ho hoLibrary h
+        String sPast sNone sAskedPast sAskedNone
+        String[] asNone
+
+        Move (oRepair(Self)) to ho
+        Get _AddEntry (MSSQLDRV_ID + ":DUFFNT6") to h
+        Get _ServerLibrary to hoLibrary
+        Get FieldNumberToDataTimeText of ho h "FIELD_NUMBER 5" MSSQLDRV_ID EN_DbTypeMSSQL to sPast
+        Get psAsked of hoLibrary to sAskedPast
+        Set pasServerColumns of hoLibrary to asNone
+        Set psAsked of hoLibrary to ""
+        Get FieldNumberToDataTimeText of ho h "FIELD_NUMBER 1" MSSQLDRV_ID EN_DbTypeMSSQL to sNone
+        Get psAsked of hoLibrary to sAskedNone
+        Send Destroy of hoLibrary
+        Send AssertSAreEqual "DUFFNT6." sAskedPast "There is no field 5."
+        Send AssertSAreEqual "" sPast "One past the last field."
+        Send AssertSAreEqual "DUFFNT6." sAskedNone "There is no field 1."
+        Send AssertSAreEqual "" sNone "A table without columns."
+    End_Procedure
+
+    // An embedded table that is open already is read as it is, also when it would not be safe to open; it stays open.
+    { Published = True }
+    Procedure Test_FieldNumberToDataTimeText_Of_An_Open_Embedded_Table_Leaves_It_Open
+        Handle hoLibrary h
+        String sResult sAsked
+        Boolean bOpen
+
+        Get _MakeTable "DUFFNT7" to h
+        Get _ServerLibrary to hoLibrary
+        Set pbSafeToOpen of hoLibrary to False
+        Open h
+        Get FieldNumberToDataTimeText of (oRepair(Self)) h "FIELD_NUMBER 2" DATAFLEX_ID EN_DbTypeDataFlex to sResult
+        Get psAsked of hoLibrary to sAsked
+        Get _IsOpen h to bOpen
+        Close h
+        Send Destroy of hoLibrary
+        Send AssertSAreEqual "" sResult "A Date column."
+        Send AssertSAreEqual "" sAsked "The server is not asked."
+        Send Assert bOpen "The table is still open."
+    End_Procedure
+
+    // A table the library says is not safe to open: it is left closed, and there is no attribute.
+    { Published = True }
+    Procedure Test_FieldNumberToDataTimeText_Does_Not_Open_A_Table_That_Is_Not_Safe_To_Open
+        Handle hoLibrary h
+        String sResult
+        Boolean bOpen
+
+        Get _MakeTable "DUFFNT8" to h
+        Get _ServerLibrary to hoLibrary
+        Set pbSafeToOpen of hoLibrary to False
+        Get FieldNumberToDataTimeText of (oRepair(Self)) h "FIELD_NUMBER 2" DATAFLEX_ID EN_DbTypeDataFlex to sResult
+        Get _IsOpen h to bOpen
+        Send Destroy of hoLibrary
+        Send AssertSAreEqual "" sResult "No attribute."
+        Send AssertFalse bOpen "The table was not opened."
     End_Procedure
 
 End_Object

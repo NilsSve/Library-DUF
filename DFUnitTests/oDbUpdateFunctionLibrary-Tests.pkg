@@ -466,6 +466,41 @@ Object oDbUpdateFunctionLibrary_Tests is a cTestFixture
         Send Assert (IsFirstStringGreaterThanSecond("21", "20.1.0.5")) "A higher first part is enough."
     End_Procedure
 
+    // A part that is missing counts as 0, on either side.
+    { Published=True }
+    Procedure Test_IsFirstStringGreaterThanSecond_A_Missing_Part_Is_0
+        Send Assert (IsFirstStringGreaterThanSecond("20.1", "20.1.0.0")) "20.1 is 20.1.0.0."
+        Send AssertFalse (IsFirstStringGreaterThanSecond("20.1", "20.1.0.5")) "20.1 is below 20.1.0.5."
+        Send Assert (IsFirstStringGreaterThanSecond("20.1.0.0", "20.1")) "20.1.0.0 is 20.1."
+        Send Assert (IsFirstStringGreaterThanSecond("20.1.0.5", "20.1")) "20.1.0.5 is above 20.1."
+    End_Procedure
+
+    // No version at all is 0.
+    { Published=True }
+    Procedure Test_IsFirstStringGreaterThanSecond_No_Version_Is_0
+        Send Assert (IsFirstStringGreaterThanSecond("", "")) "Both empty: the same."
+        Send Assert (IsFirstStringGreaterThanSecond("", "0.0")) "Empty is 0.0."
+        Send AssertFalse (IsFirstStringGreaterThanSecond("", "1")) "Empty is below 1."
+        Send Assert (IsFirstStringGreaterThanSecond("1", "")) "1 is above empty."
+    End_Procedure
+
+    // A higher part decides, whatever comes after it; and a lower part after equal ones does.
+    { Published=True }
+    Procedure Test_IsFirstStringGreaterThanSecond_The_Parts_After_The_Different_One_Do_Not_Count
+        Send Assert (IsFirstStringGreaterThanSecond("21.0.0.1", "20.9.9.9")) "21 is above 20."
+        Send Assert (IsFirstStringGreaterThanSecond("20.2.0", "20.1.9")) "20.2 is above 20.1."
+        Send AssertFalse (IsFirstStringGreaterThanSecond("20.1.9", "20.2.0")) "20.1 is below 20.2."
+    End_Procedure
+
+    // The parts are numbers, not texts.
+    { Published=True }
+    Procedure Test_IsFirstStringGreaterThanSecond_Compares_The_Parts_As_Numbers
+        Send Assert (IsFirstStringGreaterThanSecond("20.10", "20.9")) "10 is above 9."
+        Send AssertFalse (IsFirstStringGreaterThanSecond("20.9", "20.10")) "9 is below 10."
+        Send Assert (IsFirstStringGreaterThanSecond("20.1", "20.01")) "01 is 1."
+        Send Assert (IsFirstStringGreaterThanSecond("20.01", "20.1")) "1 is 01."
+    End_Procedure
+
     // UtilTableCombineFromAndToArrays takes a highest table that is on one side only. (It read one element past the
     // array for the last one.)
     { Published=True }
@@ -806,6 +841,99 @@ Object oDbUpdateFunctionLibrary_Tests is a cTestFixture
         Send AssertIAreEqual 0 (SizeOfArray(aiFields)) "U_ columns at the end are ordinary fields."
     End_Procedure
 
+    // The fields as "1,3,"; "" for none.
+    Function _FieldList Integer[] aiFields Returns String
+        String sResult
+        Integer iItem
+        For iItem from 0 to (SizeOfArray(aiFields) - 1)
+            Move (sResult + String(aiFields[iItem]) + ",") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    // No columns at all: the loop is not entered.
+    { Published=True }
+    Procedure Test_UtilHiddenColumnFields_No_Columns_No_Fields
+        String[] asColumns
+        Integer[] aiFields
+        Get UtilHiddenColumnFields of ghoDbUpdateFunctionLibrary asColumns to aiFields
+        Send AssertSAreEqual "" (_FieldList(Self, aiFields)) "No columns: no hidden ones."
+    End_Procedure
+
+    // The last column has none after it. The one before it is not looked at in its place.
+    { Published=True }
+    Procedure Test_UtilHiddenColumnFields_The_Last_Column_Has_No_Hidden_One
+        String[] asColumns
+        Integer[] aiFields
+        Move "NAME" to asColumns[0]
+        Get UtilHiddenColumnFields of ghoDbUpdateFunctionLibrary asColumns to aiFields
+        Send AssertSAreEqual "" (_FieldList(Self, aiFields)) "The only column."
+        Move "U_NAME" to asColumns[0]
+        Move "NAME"   to asColumns[1]
+        Get UtilHiddenColumnFields of ghoDbUpdateFunctionLibrary asColumns to aiFields
+        Send AssertSAreEqual "" (_FieldList(Self, aiFields)) "U_NAME in front of NAME is an ordinary field."
+    End_Procedure
+
+    // A table with a record number of another kind has no RECNUM column: its first column is field 1.
+    { Published=True }
+    Procedure Test_UtilHiddenColumnFields_Without_Recnum_The_First_Column_Is_Field_1
+        String[] asColumns
+        Integer[] aiFields
+        Move "NAME"   to asColumns[0]
+        Move "U_NAME" to asColumns[1]
+        Move "AGE"    to asColumns[2]
+        Get UtilHiddenColumnFields of ghoDbUpdateFunctionLibrary asColumns to aiFields
+        Send AssertSAreEqual "1," (_FieldList(Self, aiFields)) "NAME is field 1."
+    End_Procedure
+
+    // RECNUM is no field, in any case and wherever it is, so U_RECNUM after it is a field of its own - and can have
+    // a hidden column itself.
+    { Published=True }
+    Procedure Test_UtilHiddenColumnFields_Recnum_Has_No_Hidden_Column
+        String[] asColumns
+        Integer[] aiFields
+        Move "ID"         to asColumns[0]
+        Move " recnum "   to asColumns[1]
+        Move "U_RECNUM"   to asColumns[2]
+        Get UtilHiddenColumnFields of ghoDbUpdateFunctionLibrary asColumns to aiFields
+        Send AssertSAreEqual "" (_FieldList(Self, aiFields)) "U_RECNUM is an ordinary field."
+        Move "U_U_RECNUM" to asColumns[3]
+        Get UtilHiddenColumnFields of ghoDbUpdateFunctionLibrary asColumns to aiFields
+        Send AssertSAreEqual "2," (_FieldList(Self, aiFields)) "ID is field 1 and U_RECNUM field 2."
+    End_Procedure
+
+    // A hidden column is passed over: it has no hidden column of its own. Ordinary fields between two hidden columns
+    // are counted.
+    { Published=True }
+    Procedure Test_UtilHiddenColumnFields_A_Hidden_Column_Is_Passed_Over
+        String[] asColumns
+        Integer[] aiFields
+        Move "RECNUM"   to asColumns[0]
+        Move "NAME"     to asColumns[1]
+        Move "U_NAME"   to asColumns[2]
+        Move "U_U_NAME" to asColumns[3]
+        Move "AGE"      to asColumns[4]
+        Move "CITY"     to asColumns[5]
+        Move "U_CITY"   to asColumns[6]
+        Get UtilHiddenColumnFields of ghoDbUpdateFunctionLibrary asColumns to aiFields
+        Send AssertSAreEqual "1,4," (_FieldList(Self, aiFields)) "NAME is 1, U_U_NAME 2, AGE 3 and CITY 4."
+    End_Procedure
+
+    // The whole name counts, whatever its capitals and the blanks around it.
+    { Published=True }
+    Procedure Test_UtilHiddenColumnFields_The_Whole_Name_Without_Blanks_Counts
+        String[] asColumns
+        Integer[] aiFields
+        Move "Name "   to asColumns[0]
+        Move "U_NAME2" to asColumns[1]
+        Move "U_NAM"   to asColumns[2]
+        Get UtilHiddenColumnFields of ghoDbUpdateFunctionLibrary asColumns to aiFields
+        Send AssertSAreEqual "" (_FieldList(Self, aiFields)) "A longer and a shorter name are other columns."
+        Move " u_nAME " to asColumns[1]
+        Get UtilHiddenColumnFields of ghoDbUpdateFunctionLibrary asColumns to aiFields
+        Send AssertSAreEqual "1," (_FieldList(Self, aiFields)) "The same name."
+    End_Procedure
+
     { Published=True }
     Procedure Test_An_Int_File_Is_Read_Line_By_Line
         String[] asLines
@@ -834,6 +962,100 @@ Object oDbUpdateFunctionLibrary_Tests is a cTestFixture
         End
         Get _UtilIntFileLines of ghoDbUpdateFunctionLibrary (sTemp + "DUFTestIntFile_NoSuchFile.int") to asLines
         Send AssertIAreEqual 0 (SizeOfArray(asLines)) "A file that is not there: no lines."
+    End_Procedure
+
+    // The lines _UtilIntFileLines reads from a file with this text, as "<number>:line|line|...".
+    Function _LinesReadOf String sText Returns String
+        String[] asLines
+        String sTemp sFile sResult
+        Integer iCh iLine
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFTestIntFile_Lines.int") to sFile
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh sFile
+        Write channel iCh sText
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+        Get _UtilIntFileLines of ghoDbUpdateFunctionLibrary sFile to asLines
+        EraseFile sFile
+        Move (String(SizeOfArray(asLines)) + ":") to sResult
+        For iLine from 0 to (SizeOfArray(asLines) - 1)
+            Move (sResult + asLines[iLine] + "|") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    { Published=True }
+    Procedure Test__UtilIntFileLines_An_Empty_File_Has_No_Lines
+        Send AssertSAreEqual "0:" (_LinesReadOf(Self, "")) "Nothing in the file: no lines."
+    End_Procedure
+
+    // The line end of the last line starts no line of its own.
+    { Published=True }
+    Procedure Test__UtilIntFileLines_A_Line_End_At_The_End_Adds_No_Line
+        String sCrLf
+        Move (Character(13) + Character(10)) to sCrLf
+        Send AssertSAreEqual "2:DRIVER_NAME MSSQLDRV|SCHEMA_NAME dbo|" (_LinesReadOf(Self, "DRIVER_NAME MSSQLDRV" + sCrLf + "SCHEMA_NAME dbo" + sCrLf)) "Two lines."
+    End_Procedure
+
+    // An empty line ends a FIELD_NUMBER block: it is kept, in the middle and in front.
+    { Published=True }
+    Procedure Test__UtilIntFileLines_Keeps_The_Empty_Lines
+        String sCrLf
+        Move (Character(13) + Character(10)) to sCrLf
+        Send AssertSAreEqual "5:|FIELD_NUMBER 1|||FIELD_NUMBER 2|" (_LinesReadOf(Self, sCrLf + "FIELD_NUMBER 1" + sCrLf + sCrLf + sCrLf + "FIELD_NUMBER 2")) "The empty lines are lines too."
+    End_Procedure
+
+    // Every channel is in use: no lines, and the channels are as they were.
+    { Published=True }
+    Procedure Test__UtilIntFileLines_Without_A_Free_Channel_Has_No_Lines
+        String[] asLines
+        Integer[] aiTaken
+        String sTemp sFile
+        Integer iCh iTaken iAfter
+
+        Get_Environment "TEMP" to sTemp
+        Get vFolderFormat sTemp to sTemp
+        Move (sTemp + "DUFTestIntFile_NoChannel.int") to sFile
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh sFile
+        Writeln channel iCh "DRIVER_NAME MSSQLDRV"
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+
+        Repeat
+            Get Seq_New_Channel to iCh
+            If (iCh <> DF_SEQ_CHANNEL_NOT_AVAILABLE) Begin
+                Move iCh to aiTaken[SizeOfArray(aiTaken)]
+            End
+        Until (iCh = DF_SEQ_CHANNEL_NOT_AVAILABLE)
+        Get _UtilIntFileLines of ghoDbUpdateFunctionLibrary sFile to asLines
+        Get Seq_New_Channel to iAfter
+        For iTaken from 0 to (SizeOfArray(aiTaken) - 1)
+            Send Seq_Release_Channel aiTaken[iTaken]
+        Loop
+        Send AssertIAreEqual 0 (SizeOfArray(asLines)) "It cannot be read: no lines."
+        Send AssertIAreEqual DF_SEQ_CHANNEL_NOT_AVAILABLE iAfter "No channel of another was released."
+
+        Get _UtilIntFileLines of ghoDbUpdateFunctionLibrary sFile to asLines
+        EraseFile sFile
+        Send AssertIAreEqual 1 (SizeOfArray(asLines)) "With a free channel the same file has its line."
+    End_Procedure
+
+    // The channel it read with is free again.
+    { Published=True }
+    Procedure Test__UtilIntFileLines_Releases_Its_Channel
+        Integer iBefore iAfter
+        String sLines
+        Get Seq_New_Channel to iBefore
+        Send Seq_Release_Channel iBefore
+        Get _LinesReadOf "FIELD_NUMBER 1" to sLines
+        Get Seq_New_Channel to iAfter
+        Send Seq_Release_Channel iAfter
+        Send AssertSAreEqual "1:FIELD_NUMBER 1|" sLines "The file was read."
+        Send AssertIAreEqual iBefore iAfter "The next free channel is the one it was before."
     End_Procedure
 
     { Published=True }
@@ -5199,6 +5421,12 @@ Class cDUFNoServerCopyLibrary is a cDbUpdateFunctionLibrary
     End_Function
 End_Class
 
+// Puts a key in the place of HKEY_LOCAL_MACHINE for this program only; 0 puts it back.
+External_Function DUFTest_ReplaceRootKey "RegOverridePredefKey" AdvApi32.dll ;
+    Handle hKey ;
+    Handle hNewKey ;
+    Returns DWord
+
 Object oDbUpdateFunctionLibrary_MoreTests9 is a cTestFixture
     Set psTestFixtureName to "cDbUpdateFunctionLibrary - type precision, a copy that fails, a dropped database, code table files"
 
@@ -5622,6 +5850,163 @@ Object oDbUpdateFunctionLibrary_MoreTests9 is a cTestFixture
         Send AssertSAreEqual "" sMissing "The drivers that are not in the answer."
         Send Destroy of hoNames
         Send Destroy of hoRegistry
+    End_Procedure
+
+    // The tests below put a key of their own in the place of HKEY_LOCAL_MACHINE, for this program only: the drivers
+    // of the computer are not read, and not touched. The key is under HKEY_CURRENT_USER, and removed again.
+    Property String psRegistryKey ""
+
+    // The test's key, with the key of the drivers in it when bDrivers is True, and a value for each driver name.
+    Procedure _MakeDriverKey Boolean bDrivers String[] asDrivers
+        Handle hoRegistry
+        String sKey
+        Integer iError iDriver
+        Move ("SOFTWARE\DUFOdbcDriverTests" + String(Random(899999) + 100000)) to sKey
+        Set psRegistryKey to sKey
+        If (bDrivers) Begin
+            Move (sKey + "\SOFTWARE\ODBC\ODBCINST.INI\ODBC Drivers") to sKey
+        End
+        Get Create (RefClass(cRegistry)) to hoRegistry
+        Set phRootKey      of hoRegistry to HKEY_CURRENT_USER
+        Set pfAccessRights of hoRegistry to Key_All_Access
+        Get CreateKey of hoRegistry sKey to iError
+        If (iError = 0) Begin
+            For iDriver from 0 to (SizeOfArray(asDrivers) - 1)
+                Send WriteString of hoRegistry asDrivers[iDriver] "Installed"
+            Loop
+            Send CloseKey of hoRegistry
+        End
+        Send Destroy of hoRegistry
+        Send AssertIAreEqual 0 iError "The test's registry key is made."
+    End_Procedure
+
+    // The test's key in the place of HKEY_LOCAL_MACHINE. True when it is; the handle is for _RealRegistry.
+    Function _TestRegistry Handle ByRef hKey Returns Boolean
+        Handle hoRegistry
+        Boolean bOpened
+        Integer iError
+        Move -1 to iError
+        Get Create (RefClass(cRegistry)) to hoRegistry
+        Set phRootKey      of hoRegistry to HKEY_CURRENT_USER
+        Set pfAccessRights of hoRegistry to Key_All_Access
+        Get OpenKey of hoRegistry (psRegistryKey(Self)) to bOpened
+        If (bOpened) Begin
+            Get phCurrentKey of hoRegistry to hKey
+            Set phCurrentKey of hoRegistry to 0
+            Move (DUFTest_ReplaceRootKey(HKEY_LOCAL_MACHINE, hKey)) to iError
+        End
+        Send Destroy of hoRegistry
+        Function_Return (iError = 0)
+    End_Function
+
+    // The computer's own key again; the test's is removed.
+    Procedure _RealRegistry Handle hKey
+        Handle hoRegistry
+        Boolean bDeleted
+        Integer iVoid
+        Move (DUFTest_ReplaceRootKey(HKEY_LOCAL_MACHINE, 0)) to iVoid
+        If (hKey <> 0) Begin
+            Move (RegCloseKey(hKey)) to iVoid
+        End
+        Get Create (RefClass(cRegistry)) to hoRegistry
+        Set phRootKey      of hoRegistry to HKEY_CURRENT_USER
+        Set pfAccessRights of hoRegistry to Key_All_Access
+        // Only the key the test made.
+        If (Left(psRegistryKey(Self), 27) = "SOFTWARE\DUFOdbcDriverTests") Begin
+            Get DeleteKey of hoRegistry (psRegistryKey(Self)) to bDeleted
+        End
+        Send Destroy of hoRegistry
+        Send Assert bDeleted "The test's registry key is removed."
+    End_Procedure
+
+    // The names of the values, not what is in them, with a "|" between them and none at the end.
+    { Published = True }
+    Procedure Test_UtilEnumerateODBCDrivers_Three_Drivers_With_A_Bar_Between_Them
+        String[] asDrivers
+        String sResult
+        Handle hKey
+        Boolean bReplaced
+        Integer iErrors
+        Move "Driver A"                      to asDrivers[0]
+        Move "ODBC Driver 99 for SQL Server" to asDrivers[1]
+        Move "C (*.txt; *.csv)"              to asDrivers[2]
+        Send _MakeDriverKey True asDrivers
+        Get _TestRegistry (&hKey) to bReplaced
+        Send _BeginCatch
+        If (bReplaced) Begin
+            Get UtilEnumerateODBCDrivers of (phoSubject(Self)) to sResult
+        End
+        Get _EndCatch to iErrors
+        Send _RealRegistry hKey
+        Send Assert bReplaced "The test's key is the computer's."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "Driver A|ODBC Driver 99 for SQL Server|C (*.txt; *.csv)" sResult "All three."
+    End_Procedure
+
+    // One driver: no bar.
+    { Published = True }
+    Procedure Test_UtilEnumerateODBCDrivers_One_Driver_Has_No_Bar
+        String[] asDrivers
+        String sResult
+        Handle hKey
+        Boolean bReplaced
+        Integer iErrors
+        Move "Driver A" to asDrivers[0]
+        Send _MakeDriverKey True asDrivers
+        Get _TestRegistry (&hKey) to bReplaced
+        Send _BeginCatch
+        If (bReplaced) Begin
+            Get UtilEnumerateODBCDrivers of (phoSubject(Self)) to sResult
+        End
+        Get _EndCatch to iErrors
+        Send _RealRegistry hKey
+        Send Assert bReplaced "The test's key is the computer's."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "Driver A" sResult "Its name alone."
+    End_Procedure
+
+    // The key of the drivers is there, with no driver in it.
+    { Published = True }
+    Procedure Test_UtilEnumerateODBCDrivers_A_Key_Without_Drivers_Is_Empty
+        String[] asDrivers
+        String sResult
+        Handle hKey
+        Boolean bReplaced
+        Integer iErrors
+        Move "not called" to sResult
+        Send _MakeDriverKey True asDrivers
+        Get _TestRegistry (&hKey) to bReplaced
+        Send _BeginCatch
+        If (bReplaced) Begin
+            Get UtilEnumerateODBCDrivers of (phoSubject(Self)) to sResult
+        End
+        Get _EndCatch to iErrors
+        Send _RealRegistry hKey
+        Send Assert bReplaced "The test's key is the computer's."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "" sResult "No drivers."
+    End_Procedure
+
+    // A computer without ODBC has no such key: no drivers, and no error.
+    { Published = True }
+    Procedure Test_UtilEnumerateODBCDrivers_Without_The_Key_Is_Empty
+        String[] asDrivers
+        String sResult
+        Handle hKey
+        Boolean bReplaced
+        Integer iErrors
+        Move "not called" to sResult
+        Send _MakeDriverKey False asDrivers
+        Get _TestRegistry (&hKey) to bReplaced
+        Send _BeginCatch
+        If (bReplaced) Begin
+            Get UtilEnumerateODBCDrivers of (phoSubject(Self)) to sResult
+        End
+        Get _EndCatch to iErrors
+        Send _RealRegistry hKey
+        Send Assert bReplaced "The test's key is the computer's."
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "" sResult "No drivers."
     End_Procedure
 
     // ----- UtilTableCreateCodeMastCodeTypeIntFiles -----
@@ -6219,8 +6604,8 @@ Object oDbUpdateFunctionLibrary_MoreTests8 is a cTestFixture
 
     // ----- UtilEnumerateOverlapFields -----
 
-    // Adds column 6, "NameCode", an overlap that starts at column iFirst and ends with column iLast of _MakeTable's.
-    Procedure _AddOverlap Handle h Integer iFirst Integer iLast
+    // Adds an overlap column that starts at column iFirst and ends with column iLast of _MakeTable's, as the last one.
+    Procedure _AddNamedOverlap Handle h String sName Integer iFirst Integer iLast
         Handle hFile
         Integer iColumn iOffset iEnd iLength iErrors
         Move h to hFile
@@ -6233,7 +6618,7 @@ Object oDbUpdateFunctionLibrary_MoreTests8 is a cTestFixture
         Structure_Start hFile DATAFLEX_ID
             Move 0 to iColumn
             Create_Field hFile at iColumn
-            Set_Attribute DF_FIELD_NAME   of hFile iColumn to "NameCode"
+            Set_Attribute DF_FIELD_NAME   of hFile iColumn to sName
             Set_Attribute DF_FIELD_TYPE   of hFile iColumn to DF_OVERLAP
             Set_Attribute DF_FIELD_OFFSET of hFile iColumn to iOffset
             Set_Attribute DF_FIELD_LENGTH of hFile iColumn to iLength
@@ -6241,6 +6626,11 @@ Object oDbUpdateFunctionLibrary_MoreTests8 is a cTestFixture
         Close DF_ALL
         Get _EndCatch to iErrors
         Send AssertIAreEqual 0 iErrors ("The overlap column is made." + _CaughtText(Self))
+    End_Procedure
+
+    // The same, as column 6, "NameCode".
+    Procedure _AddOverlap Handle h Integer iFirst Integer iLast
+        Send _AddNamedOverlap h "NameCode" iFirst iLast
     End_Procedure
 
     // The columns an overlap column covers, by their numbers.
@@ -6280,6 +6670,68 @@ Object oDbUpdateFunctionLibrary_MoreTests8 is a cTestFixture
         Open 601
         Get UtilEnumerateOverlapFields of ghoDbUpdateFunctionLibrary 601 3 to asResult
         Send Assert (_IsOpen(Self, 601)) "It was open: it is open."
+    End_Procedure
+
+    // An overlap column over one column: one number, without a comma. The table is closed again.
+    { Published = True }
+    Procedure Test_UtilEnumerateOverlapFields_An_Overlap_Of_One_Column
+        String[] asResult asExpected
+        Integer iErrors
+
+        Send _UseEmptyFilelist
+        Send _MakeTable 601 "DUFOV3"
+        Send _AddOverlap 601 1 1
+        Send _BeginCatch
+        Get UtilEnumerateOverlapFields of ghoDbUpdateFunctionLibrary 601 6 to asResult
+        Get _EndCatch to iErrors
+        Move "1" to asExpected[0]
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertStrArrAreEqual asExpected asResult "The first column only."
+        Send AssertFalse (_IsOpen(Self, 601)) "It was closed: it is closed."
+    End_Procedure
+
+    // Two overlap columns that share a column: each names the columns under it, and not the other overlap column.
+    { Published = True }
+    Procedure Test_UtilEnumerateOverlapFields_Another_Overlap_Column_Is_Not_Named
+        String[] asFirst asSecond asExpectedFirst asExpectedSecond
+        Integer iErrors
+        Boolean bStillOpen
+
+        Send _UseEmptyFilelist
+        Send _MakeTable 601 "DUFOV4"
+        Send _AddOverlap 601 1 2
+        Send _AddNamedOverlap 601 "BornCode" 2 3
+        Open 601
+        Send _BeginCatch
+        Get UtilEnumerateOverlapFields of ghoDbUpdateFunctionLibrary 601 6 to asFirst
+        Get UtilEnumerateOverlapFields of ghoDbUpdateFunctionLibrary 601 7 to asSecond
+        Get _EndCatch to iErrors
+        Get _IsOpen 601 to bStillOpen
+        Close DF_ALL
+        Move "1" to asExpectedFirst[0]
+        Move "2" to asExpectedFirst[1]
+        Move "2" to asExpectedSecond[0]
+        Move "3" to asExpectedSecond[1]
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertStrArrAreEqual asExpectedFirst asFirst "Column 6 lies over 1 and 2, not over 7."
+        Send AssertStrArrAreEqual asExpectedSecond asSecond "Column 7 lies over 2 and 3, not over 6."
+        Send Assert bStillOpen "It was open: it is open."
+    End_Procedure
+
+    // The record number, column 0, lies over no column.
+    { Published = True }
+    Procedure Test_UtilEnumerateOverlapFields_The_Record_Number_Has_None
+        String[] asResult
+        Integer iErrors
+
+        Send _UseEmptyFilelist
+        Send _MakeTable 601 "DUFOV5"
+        Send _AddOverlap 601 1 5
+        Send _BeginCatch
+        Get UtilEnumerateOverlapFields of ghoDbUpdateFunctionLibrary 601 0 to asResult
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertIAreEqual 0 (SizeOfArray(asResult)) "None."
     End_Procedure
 
     // ----- UtilRelationCompare -----
@@ -7283,6 +7735,26 @@ Object oDbUpdateFunctionLibrary_MoreTests7 is a cTestFixture
         Send Assert bOpen "The table is still open."
     End_Procedure
 
+    // A table that is closed and cannot be opened - its data file is not there: False, and it stays closed.
+    { Published = True }
+    Procedure Test_UtilIndexTempRenameSQLName_A_Table_That_Cannot_Be_Opened_Answers_False
+        Boolean bOK bOpen
+        Integer iErrors
+
+        Set_Attribute DF_FILE_ROOT_NAME    of 3901 to "DUFIX2"
+        Set_Attribute DF_FILE_LOGICAL_NAME of 3901 to "DUFIX2"
+        Set_Attribute DF_FILE_DISPLAY_NAME of 3901 to "DUFIX2"
+        Move True to bOK
+        Send _BeginCatch
+        Get UtilIndexTempRenameSQLName of ghoDbUpdateFunctionLibrary 3901 "NoSuchIndex" MSSQLDRV_ID to bOK
+        Get _EndCatch to iErrors
+        Get_Attribute DF_FILE_OPENED of 3901 to bOpen
+        Close DF_ALL
+        Send AssertFalse bOK "No table to look in: False."
+        Send AssertFalse bOpen "It is not open."
+        Send Assert (iErrors > 0) "The error is reported."
+    End_Procedure
+
 End_Object
 
 Class cDUFTableRunLibrary is a cDbUpdateFunctionLibrary
@@ -7316,6 +7788,52 @@ Class cDUFTableRunLibrary is a cDbUpdateFunctionLibrary
     // The server is not asked whether it has the table.
     Function _UtilTableIsSql Handle hTable Returns Boolean
         Function_Return (pbTableIsSql(Self))
+    End_Function
+End_Class
+
+// The five steps of UtilPrepareDataFolderForSQLConversion only say that they ran: psSteps has their names, a "|"
+// after each. The step named in psFailingStep answers False.
+Class cDUFPrepareStepsLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property String psSteps ""
+        Property String psFailingStep ""
+    End_Procedure
+
+    Function _StepRuns String sStep Returns Boolean
+        Set psSteps to (psSteps(Self) + sStep + "|")
+        Function_Return (sStep <> psFailingStep(Self))
+    End_Function
+
+    Function UtilMoveMiscFilesToBackupFolder Returns Boolean
+        Boolean bOK
+        Get _StepRuns "move" to bOK
+        Function_Return bOK
+    End_Function
+
+    Function UtilTableFixALLBogusFilelistEntries Returns Boolean
+        Boolean bOK
+        Get _StepRuns "filelist" to bOK
+        Function_Return bOK
+    End_Function
+
+    Function UtilTableConvertALLTablesFrom23Format Returns Boolean
+        Boolean bOK
+        Get _StepRuns "format" to bOK
+        Function_Return bOK
+    End_Function
+
+    Function UtilTableRepairAndReindexALL Returns Boolean
+        Boolean bOK
+        Get _StepRuns "reindex" to bOK
+        Function_Return bOK
+    End_Function
+
+    // With what it is asked: whether zero dates are fixed, and whether the indexes are reset.
+    Function UtilTablesFixAllDateBogusValues Boolean bFixZeroDates Boolean bResetIndexesToOnLine Returns Boolean
+        Boolean bOK
+        Get _StepRuns ("dates" + If(bFixZeroDates, "T", "F") + If(bResetIndexesToOnLine, "T", "F")) to bOK
+        Function_Return bOK
     End_Function
 End_Class
 
@@ -8170,6 +8688,221 @@ Object oDbUpdateFunctionLibrary_MoreTests6 is a cTestFixture
         Send Assert (_IsSameIndex(Self, IndexFrom, IndexTo)) "The same number is enough."
     End_Procedure
 
+    // Each of the other SQL drivers compares what an SQL index has, as MSSQLDRV does.
+    { Published = True }
+    Procedure Test_UtilIndexTypeNumberCompare_Every_SQL_Driver_Compares_The_SQL_Attributes
+        tAPIIndex IndexFrom IndexTo
+        String[] asDrivers
+        Integer iDriver
+
+        Move DB2_DRV_ID   to asDrivers[0]
+        Move ODBC_DRV_ID  to asDrivers[1]
+        Move DFBTRDRV_ID  to asDrivers[2]
+        Set pbTableIsSql of (phoStandIn(Self)) to True
+        Get _Index 2 to IndexFrom
+        For iDriver from 0 to 2
+            Send _SetDriver asDrivers[iDriver] EN_DbTypeDB2
+            Get _Index 2 to IndexTo
+            Send Assert (_IsSameIndex(Self, IndexFrom, IndexTo)) (asDrivers[iDriver] + ": all the same.")
+            Move False to IndexTo.bIsSQLClustered
+            Send AssertFalse (_IsSameIndex(Self, IndexFrom, IndexTo)) (asDrivers[iDriver] + ": not clustered.")
+        Loop
+    End_Procedure
+
+    // The library works with the embedded driver: the numbers alone, also for a table that is on a server.
+    { Published = True }
+    Procedure Test_UtilIndexTypeNumberCompare_A_Table_On_A_Server_With_The_Embedded_Driver
+        tAPIIndex IndexFrom IndexTo
+
+        Set pbTableIsSql of (phoStandIn(Self)) to True
+        Get _Index 2 to IndexFrom
+        Get _Index 2 to IndexTo
+        Move DF_INDEX_CLIENT to IndexTo.iSQLIndexType
+        Move 2               to IndexTo.iPrimaryIndex
+        Move False           to IndexTo.bIsSQLPrimaryKey
+        Move False           to IndexTo.bIsSQLClustered
+        Send Assert (_IsSameIndex(Self, IndexFrom, IndexTo)) "The same number is enough."
+        Move 1 to IndexTo.iIndexNumber
+        Send AssertFalse (_IsSameIndex(Self, IndexFrom, IndexTo)) "Another number."
+    End_Procedure
+
+    // ----- UtilPrepareDataFolderForSQLConversion -----
+
+    // Runs it on a stand-in whose steps only say that they ran, with sFailing as the step that fails. bResult gets
+    // the answer; the steps that ran are returned.
+    Function _PrepareSteps String sFailing Boolean bMove Boolean bFilelist Boolean bFormat Boolean bReindex Boolean bDates Boolean ByRef bResult Returns String
+        Handle ho hoLibrary
+        String sSteps
+        // The stand-in makes itself the program's library: the library stays the one there was.
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFPrepareStepsLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Set psFailingStep of ho to sFailing
+        Get UtilPrepareDataFolderForSQLConversion of ho bMove bFilelist bFormat bReindex bDates to bResult
+        Get psSteps of ho to sSteps
+        Send Destroy of ho
+        Function_Return sSteps
+    End_Function
+
+    // Each parameter is for its own step: that one runs, and no other.
+    { Published = True }
+    Procedure Test_UtilPrepareDataFolderForSQLConversion_Each_Parameter_Runs_Its_Own_Step
+        String sSteps
+        Boolean bResult
+
+        Get _PrepareSteps "" True False False False False (&bResult) to sSteps
+        Send AssertSAreEqual "move|" sSteps "The first: files moved to the backup folder."
+        Send Assert bResult "Moved: True."
+        Get _PrepareSteps "" False True False False False (&bResult) to sSteps
+        Send AssertSAreEqual "filelist|" sSteps "The second: the Filelist."
+        Send Assert bResult "The Filelist: True."
+        Get _PrepareSteps "" False False True False False (&bResult) to sSteps
+        Send AssertSAreEqual "format|" sSteps "The third: the 2.3 format."
+        Send Assert bResult "The format: True."
+        Get _PrepareSteps "" False False False True False (&bResult) to sSteps
+        Send AssertSAreEqual "reindex|" sSteps "The fourth: repair and reindex."
+        Send Assert bResult "Reindexed: True."
+        Get _PrepareSteps "" False False False False True (&bResult) to sSteps
+        Send AssertSAreEqual "datesTF|" sSteps "The fifth: the dates, zero dates too, and the indexes left as they are."
+        Send Assert bResult "The dates: True."
+    End_Procedure
+
+    // All of them: the Filelist is put right and the tables are in the new format before they are reindexed, and the
+    // dates come last.
+    { Published = True }
+    Procedure Test_UtilPrepareDataFolderForSQLConversion_All_The_Steps_In_Their_Order
+        String sSteps
+        Boolean bResult
+
+        Get _PrepareSteps "" True True True True True (&bResult) to sSteps
+        Send AssertSAreEqual "move|filelist|format|reindex|datesTF|" sSteps "The five steps."
+        Send Assert bResult "All went well: True."
+    End_Procedure
+
+    // Whichever step fails, the answer is False, and the steps after it run all the same.
+    { Published = True }
+    Procedure Test_UtilPrepareDataFolderForSQLConversion_One_Failing_Step_Is_False
+        String[] asSteps
+        String sSteps
+        Boolean bResult
+        Integer iStep
+
+        Move "move"     to asSteps[0]
+        Move "filelist" to asSteps[1]
+        Move "format"   to asSteps[2]
+        Move "reindex"  to asSteps[3]
+        Move "datesTF"  to asSteps[4]
+        For iStep from 0 to 4
+            Move True to bResult
+            Get _PrepareSteps asSteps[iStep] True True True True True (&bResult) to sSteps
+            Send AssertFalse bResult ("False when this step fails:" * asSteps[iStep])
+            Send AssertSAreEqual "move|filelist|format|reindex|datesTF|" sSteps ("Every step ran, with this one failing:" * asSteps[iStep])
+        Loop
+    End_Procedure
+
+    // ----- _UtilEmbeddedTableIsFound -----
+
+    // A data file by its name only: no table is opened, so what is in it does not matter.
+    Procedure _WriteDatFile String sFile
+        Integer iCh
+        Get Seq_New_Channel to iCh
+        Direct_Output channel iCh (sFile + ".dat")
+        Writeln channel iCh "x"
+        Close_Output channel iCh
+        Send Seq_Release_Channel iCh
+    End_Procedure
+
+    // Looks for sRootName with the data file sFile there, and erases that file again.
+    Function _IsFoundWith String sFile String sRootName Returns Boolean
+        Boolean bResult
+        Send _WriteDatFile sFile
+        Get _UtilEmbeddedTableIsFound of ghoDbUpdateFunctionLibrary sRootName to bResult
+        EraseFile (sFile + ".dat")
+        Function_Return bResult
+    End_Function
+
+    // A folder below the test's folder. The test removes it: TearDown removes only files.
+    Function _MakeSubFolder String sName Returns String
+        String sFolder
+        Move (psFolder(Self) + "\" + sName) to sFolder
+        Make_Directory sFolder
+        Function_Return sFolder
+    End_Function
+
+    // A root name with a folder of its own is looked for there, wherever the data path and the open path point.
+    { Published = True }
+    Procedure Test__UtilEmbeddedTableIsFound_A_Root_Name_With_Its_Own_Folder
+        String sSub
+        Boolean bFound bGone
+        Integer iVoid
+
+        Send _UseEmptyFilelist
+        Get _MakeSubFolder "Elsewhere" to sSub
+        Get _IsFoundWith (sSub + "\DUFEF1") (sSub + "\DUFEF1") to bFound
+        // The file is erased now.
+        Get _UtilEmbeddedTableIsFound of ghoDbUpdateFunctionLibrary (sSub + "\DUFEF1") to bGone
+        Move (vRemoveDirectory(sSub)) to iVoid
+        Send Assert bFound "Its data file is in the folder of the root name."
+        Send AssertFalse bGone "Without the data file it is not there."
+    End_Procedure
+
+    // A table in that folder is not found by its name alone: neither path names the folder.
+    { Published = True }
+    Procedure Test__UtilEmbeddedTableIsFound_A_Folder_In_Neither_Path_Is_Not_Looked_In
+        String sSub
+        Boolean bFound
+        Integer iVoid
+
+        Send _UseEmptyFilelist
+        Get _MakeSubFolder "Elsewhere" to sSub
+        Get _IsFoundWith (sSub + "\DUFEF2") "DUFEF2" to bFound
+        Move (vRemoveDirectory(sSub)) to iVoid
+        Send AssertFalse bFound "The data path and the open path are the folder above it."
+    End_Procedure
+
+    // A folder in the root name that does not start at a drive is one below the data path.
+    { Published = True }
+    Procedure Test__UtilEmbeddedTableIsFound_A_Folder_Below_The_Data_Path
+        String sSub
+        Boolean bFound
+        Integer iVoid
+
+        Send _UseEmptyFilelist
+        Get _MakeSubFolder "Below" to sSub
+        Set_Attribute DF_OPEN_PATH to ""
+        Get _IsFoundWith (sSub + "\DUFEF3") "Below\DUFEF3" to bFound
+        Move (vRemoveDirectory(sSub)) to iVoid
+        Send Assert bFound "Below\DUFEF3 is found from the data path."
+    End_Procedure
+
+    // The data path alone is enough: the open path does not name the folder.
+    { Published = True }
+    Procedure Test__UtilEmbeddedTableIsFound_In_The_Data_Path_Only
+        Boolean bFound
+
+        Send _UseEmptyFilelist
+        Set_Attribute DF_OPEN_PATH to (psFolder(Self) + "\NoSuchFolder")
+        Get _IsFoundWith (psFolder(Self) + "\DUFEF4") "DUFEF4" to bFound
+        Send Assert bFound "It is in the data path."
+    End_Procedure
+
+    // The open path alone is enough: each of its folders is looked in, and an empty one between them is passed over.
+    { Published = True }
+    Procedure Test__UtilEmbeddedTableIsFound_In_A_Later_Folder_Of_The_Open_Path_Only
+        String sSub
+        Boolean bFound bGone
+        Integer iVoid
+
+        Send _UseEmptyFilelist
+        Get _MakeSubFolder "OpenPath" to sSub
+        Set_Attribute DF_OPEN_PATH to (psFolder(Self) + "\NoSuchFolder; ;" + sSub)
+        Get _IsFoundWith (sSub + "\DUFEF5") "DUFEF5" to bFound
+        Get _UtilEmbeddedTableIsFound of ghoDbUpdateFunctionLibrary "DUFEF5" to bGone
+        Move (vRemoveDirectory(sSub)) to iVoid
+        Send Assert bFound "It is in the last folder of the open path."
+        Send AssertFalse bGone "Erased: every folder is looked in, and it is not there."
+    End_Procedure
+
     // ----- UtilColumnMakeIdentity -----
 
     // The part an embedded table can show, inside a restructure that is given up again: a column that is in no index
@@ -8301,6 +9034,38 @@ Class cDUFRecordingLibrary is a cDbUpdateFunctionLibrary
     Function UtilTableConvertFrom23Format Handle hTable Returns Boolean
         Set psConverted to (psConverted(Self) + String(hTable) + ",")
         Function_Return (hTable <> phFailingTable(Self))
+    End_Function
+End_Class
+
+// A library with an SQL driver and one table of the test's making. SqlColumnAddByTableName is not run: what it is given
+// is kept.
+Class cDUFColumnAddLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Boolean pbDriverIsThere True
+        Property Boolean pbColumnIsAdded True
+        Property String  psAdded ""
+    End_Procedure
+
+    Function psDriverID Returns String
+        Function_Return MSSQLDRV_ID
+    End_Function
+
+    // The real one loads the driver, which needs its client on the computer.
+    Function _SqlCheckCurrentDriver String sDriverID Returns Boolean
+        Function_Return (pbDriverIsThere(Self))
+    End_Function
+
+    // Table 501 is there, and no other.
+    Function UtilTableHandleToString Handle hTable Returns String
+        Function_Return (If(hTable = 501, "DUFADDT", ""))
+    End_Function
+
+    Function SqlColumnAddByTableName String sTableName String sColumnName Integer iDataType Integer iLen Integer iDec Boolean bInitVal String sColVal Returns Boolean
+        String sAdded
+        Move (sTableName + "|" + sColumnName + "|" + String(iDataType) + "|" + String(iLen) + "|" + String(iDec)) to sAdded
+        Set psAdded to (sAdded + "|" + If(bInitVal, "first value", "no first value") + "|" + sColVal)
+        Function_Return (pbColumnIsAdded(Self))
     End_Function
 End_Class
 
@@ -8519,6 +9284,71 @@ Object oDbUpdateFunctionLibrary_MoreTests5 is a cTestFixture
         Boolean bResult
         Get SqlColumnAdd of ghoDbUpdateFunctionLibrary 0 "NewColumn" DF_ASCII 20 0 False "" to bResult
         Send AssertFalse bResult "The embedded driver cannot add a SQL column."
+    End_Procedure
+
+    // The stand-in for SqlColumnAdd. The program's library stays the one there was.
+    Function _ColumnAddLibrary Returns Handle
+        Handle ho hoLibrary
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFColumnAddLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Function_Return ho
+    End_Function
+
+    // All seven parameters are handed on, with the name of the table; the answer is that of SqlColumnAddByTableName.
+    { Published = True }
+    Procedure Test_SqlColumnAdd_Hands_On_All_It_Is_Given
+        Handle ho
+        Boolean bAdded bFailed
+        String sAdded
+        Get _ColumnAddLibrary to ho
+        Get SqlColumnAdd of ho 501 "Price" DF_BCD_DUF 8 2 True "12.50" to bAdded
+        Get psAdded of ho to sAdded
+        Set pbColumnIsAdded of ho to False
+        Get SqlColumnAdd of ho 501 "Price" DF_BCD_DUF 8 2 True "12.50" to bFailed
+        Send Destroy of ho
+        Send AssertSAreEqual ("DUFADDT|Price|" + String(DF_BCD_DUF) + "|8|2|first value|12.50") sAdded "What it is given."
+        Send Assert bAdded "Added: True."
+        Send AssertFalse bFailed "Not added: False."
+    End_Procedure
+
+    // Each parameter after the length may be left out: no decimals, no first value, an empty first value.
+    { Published = True }
+    Procedure Test_SqlColumnAdd_The_Last_Parameters_May_Be_Left_Out
+        Handle ho
+        Boolean bResult
+        String sFour sFive sSix sType
+        Get _ColumnAddLibrary to ho
+        Get SqlColumnAdd of ho 501 "Note" DF_ASCII_DUF 30 to bResult
+        Get psAdded of ho to sFour
+        Get SqlColumnAdd of ho 501 "Note" DF_ASCII_DUF 30 4 to bResult
+        Get psAdded of ho to sFive
+        Get SqlColumnAdd of ho 501 "Note" DF_ASCII_DUF 30 4 True to bResult
+        Get psAdded of ho to sSix
+        Send Destroy of ho
+        Move (String(DF_ASCII_DUF)) to sType
+        Send AssertSAreEqual ("DUFADDT|Note|" + sType + "|30|0|no first value|") sFour "Up to the length."
+        Send AssertSAreEqual ("DUFADDT|Note|" + sType + "|30|4|no first value|") sFive "Up to the decimals."
+        Send AssertSAreEqual ("DUFADDT|Note|" + sType + "|30|4|first value|") sSix "All but the first value itself."
+    End_Procedure
+
+    // A table number without a table, and a driver that is not there: False, and no column is added.
+    { Published = True }
+    Procedure Test_SqlColumnAdd_Without_A_Table_Or_A_Driver_Is_False
+        Handle ho
+        Boolean bNoTable bNoDriver
+        String sNoTable sNoDriver
+        Get _ColumnAddLibrary to ho
+        Get SqlColumnAdd of ho 502 "Note" DF_ASCII_DUF 30 0 True "x" to bNoTable
+        Get psAdded of ho to sNoTable
+        Set pbDriverIsThere of ho to False
+        Get SqlColumnAdd of ho 501 "Note" DF_ASCII_DUF 30 0 True "x" to bNoDriver
+        Get psAdded of ho to sNoDriver
+        Send Destroy of ho
+        Send AssertFalse bNoTable "No table: False."
+        Send AssertSAreEqual "" sNoTable "No table: nothing added."
+        Send AssertFalse bNoDriver "No driver: False."
+        Send AssertSAreEqual "" sNoDriver "No driver: nothing added."
     End_Procedure
 
     // ----- SqlUtilFilelistRemoveDriverInfo -----
@@ -9091,6 +9921,34 @@ Object oDbUpdateFunctionLibrary_MoreTests5 is a cTestFixture
 
 End_Object
 
+// The library with the answers of the test before a table's revision is read: the login, the opening and the kind of
+// table. What was asked is kept, a "|" after each.
+Class cDUFConvert23Library is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Boolean pbLoggedIn True
+        Property String  psAsked ""
+    End_Procedure
+
+    Function AutoConnectionIDLogin Returns Boolean
+        Set psAsked to (psAsked(Self) + "login|")
+        Function_Return (pbLoggedIn(Self))
+    End_Function
+
+    // The table is said to be open, but it is not: to read its revision is an error.
+    Function OpenTableExclusive Handle hTable Returns Boolean
+        Set psAsked to (psAsked(Self) + "open|")
+        Function_Return True
+    End_Function
+
+    Function UtilTableIsAlias Handle hTable Returns Boolean
+        Boolean bAlias
+        Set psAsked to (psAsked(Self) + "alias|")
+        Forward Get UtilTableIsAlias hTable to bAlias
+        Function_Return bAlias
+    End_Function
+End_Class
+
 Object oDbUpdateFunctionLibrary_MoreTests4 is a cTestFixture
     Set psTestFixtureName to "cDbUpdateFunctionLibrary - stubs filled in"
 
@@ -9511,6 +10369,120 @@ Object oDbUpdateFunctionLibrary_MoreTests4 is a cTestFixture
         Send AssertIAreEqual 0 iResult ("No SQL type for a column of an embedded table." * _CaughtText(Self))
     End_Procedure
 
+    // Stands in for the SQL manager: the connection of a table, its statement, and a result with three columns. What is
+    // done to them is in psTrace, a "|" after each.
+    Object oTypeServer is a cObject
+        Property String  psTrace ""
+        Property Boolean pbNoConnection False
+        Property Boolean pbNoStatement False
+
+        Procedure AddTrace String sText
+            Set psTrace to (psTrace(Self) + sText + "|")
+        End_Procedure
+
+        Object oTypeConnection is a cObject
+            Object oTypeStatement is a cObject
+                Procedure SQLExecDirect String sStmt
+                    Send AddTrace of oTypeServer sStmt
+                End_Procedure
+                Function SQLStmtAttribute Integer iAttribute Returns String
+                    Function_Return (If(iAttribute = SQLSTMTATTRIB_COLUMNCOUNT, "3", ""))
+                End_Function
+                // Id, integer; Name, varchar; and Name once more, a date: the first of them counts.
+                Function SQLColAttribute Integer iColumn Integer iAttribute Returns String
+                    If (iAttribute = SQLCOLATTRIB_LABEL) Begin
+                        Function_Return (If(iColumn = 1, "Id", "Name"))
+                    End
+                    If (iAttribute = SQLCOLATTRIB_SQLTYPE) Begin
+                        Send AddTrace of oTypeServer ("type of" * String(iColumn))
+                        Function_Return (String(If(iColumn = 1, SQL_INTEGER, If(iColumn = 2, SQL_VARCHAR, SQL_TYPE_DATE))))
+                    End
+                    Function_Return ""
+                End_Function
+                Procedure SQLClose
+                    Send AddTrace of oTypeServer "close"
+                End_Procedure
+            End_Object
+
+            Function SQLOpen Returns Handle
+                If (pbNoStatement(oTypeServer)) Begin
+                    Function_Return 0
+                End
+                Function_Return (oTypeStatement(Self))
+            End_Function
+            Procedure SQLDisconnect
+                Send AddTrace of oTypeServer "disconnect"
+            End_Procedure
+        End_Object
+
+        Function SQLFileConnect Integer hTable Returns Handle
+            Send AddTrace ("connect" * String(hTable))
+            If (pbNoConnection(Self)) Begin
+                Function_Return 0
+            End
+            Function_Return (oTypeConnection(Self))
+        End_Function
+    End_Object
+
+    // The type of a column of table 501, "DUFTypes", on that server; and what was done there, in sTrace.
+    Function _TypeOnServer String sColumn String ByRef sTrace Returns Integer
+        Handle hoManager
+        Integer iType iErrors
+
+        Set psTrace of oTypeServer to ""
+        Get phoSQLManager of ghoDbUpdateFunctionLibrary to hoManager
+        Set phoSQLManager of ghoDbUpdateFunctionLibrary to (oTypeServer(Self))
+        Send _BeginCatch
+        Get SqlColumnType of ghoDbUpdateFunctionLibrary MSSQLDRV_ID 501 "DUFTypes" sColumn to iType
+        Get _EndCatch to iErrors
+        Set phoSQLManager of ghoDbUpdateFunctionLibrary to hoManager
+        Set pbNoConnection of oTypeServer to False
+        Set pbNoStatement  of oTypeServer to False
+        Get psTrace of oTypeServer to sTrace
+        Send AssertIAreEqual 0 iErrors ("No error." * _CaughtText(Self))
+        Function_Return iType
+    End_Function
+
+    { Published = True }
+    Procedure Test_SqlColumnType_Of_The_First_Column
+        String sTrace
+        Send AssertIAreEqual SQL_INTEGER (_TypeOnServer(Self, "Id", &sTrace)) "Id is an integer."
+        Send AssertSAreEqual "connect 501|select * from DUFTypes|type of 1|close|disconnect|" sTrace "One type is read; the statement and the connection are given back."
+    End_Procedure
+
+    // In any case, and the first column of that name: the loop ends there.
+    { Published = True }
+    Procedure Test_SqlColumnType_The_Name_In_Any_Case_And_The_First_Of_Two
+        String sTrace
+        Send AssertIAreEqual SQL_VARCHAR (_TypeOnServer(Self, "nAME", &sTrace)) "The second column, not the third."
+        Send Assert (sTrace contains "|type of 2|close|") ("Column 3 is not looked at:" * sTrace)
+    End_Procedure
+
+    { Published = True }
+    Procedure Test_SqlColumnType_A_Column_That_Is_Not_There_Is_0
+        String sTrace
+        Send AssertIAreEqual 0 (_TypeOnServer(Self, "Nam", &sTrace)) "No column of that name."
+        Send AssertSAreEqual "connect 501|select * from DUFTypes|close|disconnect|" sTrace "No type is read; both are given back."
+    End_Procedure
+
+    // The connection gives no statement: 0, and the connection is given back.
+    { Published = True }
+    Procedure Test_SqlColumnType_Without_A_Statement_Is_0
+        String sTrace
+        Set pbNoStatement of oTypeServer to True
+        Send AssertIAreEqual 0 (_TypeOnServer(Self, "Id", &sTrace)) "No type."
+        Send AssertSAreEqual "connect 501|disconnect|" sTrace "Only the connection is given back."
+    End_Procedure
+
+    // No connection: nothing is sent to object 0.
+    { Published = True }
+    Procedure Test_SqlColumnType_Without_A_Connection_Is_0
+        String sTrace
+        Set pbNoConnection of oTypeServer to True
+        Send AssertIAreEqual 0 (_TypeOnServer(Self, "Id", &sTrace)) "No type."
+        Send AssertSAreEqual "connect 501|" sTrace "Nothing more is done."
+    End_Procedure
+
     // *** SqlPreflightTablesOfFilelist ***
 
     { Published = True }
@@ -9529,6 +10501,76 @@ Object oDbUpdateFunctionLibrary_MoreTests4 is a cTestFixture
         Send AssertIAreEqual -1 (SearchArray(hFlexErrs, ahResult)) "FlexErrs is not: it stays embedded."
         Send AssertIAreEqual -1 (SearchArray(hAlias, ahResult)) "An alias is not."
         Send AssertIAreEqual -1 (SearchArray(0, ahResult)) "No empty slot."
+    End_Procedure
+
+    // Empties the test's copy of the Filelist.
+    Procedure _EmptyTheFilelist
+        Handle h
+        Close DF_ALL
+        Move 0 to h
+        Repeat
+            Get_Attribute DF_FILE_NEXT_USED of h to h
+            If (h > 0) Begin
+                Send _SetSlot h "" ""
+            End
+        Until (h = 0)
+    End_Procedure
+
+    Procedure _SetSlot Handle h String sRootName String sLogicalName
+        Set_Attribute DF_FILE_ROOT_NAME    of h to sRootName
+        Set_Attribute DF_FILE_LOGICAL_NAME of h to sLogicalName
+        Set_Attribute DF_FILE_DISPLAY_NAME of h to sLogicalName
+    End_Procedure
+
+    // The tables SqlPreflightTablesOfFilelist names, as "601,602,".
+    Function _PreflightTables Returns String
+        Handle[] ahTables
+        String sResult
+        Integer iItem
+        Get SqlPreflightTablesOfFilelist of ghoDbUpdateFunctionLibrary to ahTables
+        For iItem from 0 to (SizeOfArray(ahTables) - 1)
+            Move (sResult + String(ahTables[iItem]) + ",") to sResult
+        Loop
+        Function_Return sResult
+    End_Function
+
+    { Published = True }
+    Procedure Test_SqlPreflightTablesOfFilelist_An_Empty_Filelist_Has_None
+        Send _EmptyTheFilelist
+        Send AssertSAreEqual "" (_PreflightTables(Self)) "None."
+    End_Procedure
+
+    // In the order of the slots, the last one too; an .int file, a table of each driver and FlexErrs.dat are left out.
+    { Published = True }
+    Procedure Test_SqlPreflightTablesOfFilelist_In_The_Order_Of_The_Slots
+        Send _EmptyTheFilelist
+        Send _SetSlot 607 "DUFPre7"          "DUFPre7"
+        Send _SetSlot 601 "DUFPre1"          "DUFPre1"
+        Send _SetSlot 602 "DUFPre2.int"      "DUFPre2"
+        Send _SetSlot 603 "ODBC_DRV:DUFPre3" "DUFPre3"
+        Send _SetSlot 604 "DB2_DRV:DUFPre4"  "DUFPre4"
+        Send _SetSlot 605 "FLEXERRS.DAT"     "DUFPre5"
+        Send _SetSlot 606 "DUFPre6"          "DUFPre6"
+        Send AssertSAreEqual "601,606,607," (_PreflightTables(Self)) "The three embedded tables."
+    End_Procedure
+
+    // An entry whose root name no other entry has is no alias, whatever its logical name.
+    { Published = True }
+    Procedure Test_SqlPreflightTablesOfFilelist_An_Entry_With_Another_Name_Is_Read
+        Send _EmptyTheFilelist
+        Send _SetSlot 601 "DUFPreCust" "Customer"
+        Send AssertSAreEqual "601," (_PreflightTables(Self)) "The only entry of its table."
+    End_Procedure
+
+    // A table is read once: by the entry named like its root name, else by the lowest slot.
+    { Published = True }
+    Procedure Test_SqlPreflightTablesOfFilelist_A_Table_Of_Two_Entries_Is_Read_Once
+        Send _EmptyTheFilelist
+        Send _SetSlot 601 "DUFPreA" "FirstOfA"
+        Send _SetSlot 602 "DUFPreA" "DUFPreA"
+        Send _SetSlot 603 "DUFPreB" "FirstOfB"
+        Send _SetSlot 604 "DUFPreB" "SecondOfB"
+        Send AssertSAreEqual "602,603," (_PreflightTables(Self)) "DUFPreA by its own name, DUFPreB by its lowest slot."
     End_Procedure
 
     // *** SqlUtilConvertColumnTypesToSQL2008 ***
@@ -9800,6 +10842,53 @@ Object oDbUpdateFunctionLibrary_MoreTests4 is a cTestFixture
         Get UtilTableConvertFrom23Format of ghoDbUpdateFunctionLibrary hTable to bResult
         Get _EndCatch to iErrors
         Send Assert bResult "Nothing that opens: nothing to convert, True."
+    End_Procedure
+
+    // What UtilTableConvertFrom23Format asks about a table with the stand-in as library, then "true" or "false", and
+    // the errors. The table is not open: to read its revision would be an error.
+    Function _Asked23 Handle hTable Boolean bLoggedIn Returns String
+        Handle hoLibrary ho
+        Boolean bResult
+        Integer iErrors
+        String sAsked
+
+        // The stand-in makes itself the program's library: the one there was is put back at once.
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create (RefClass(cDUFConvert23Library)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Set psAsked    of ho to ""
+        Set pbLoggedIn of ho to bLoggedIn
+        Send _BeginCatch
+        Get UtilTableConvertFrom23Format of ho hTable to bResult
+        Get _EndCatch to iErrors
+        Get psAsked of ho to sAsked
+        Send Destroy of ho
+        Function_Return (sAsked + If(bResult, "true", "false") + _CaughtText(Self))
+    End_Function
+
+    // No login: the table is not opened, and there is nothing that failed.
+    { Published = True }
+    Procedure Test_UtilTableConvertFrom23Format_Without_A_Login_Opens_Nothing
+        Handle hTable
+        Get _MakeTable "DUFStub23L" 0 to hTable
+        Send AssertSAreEqual "login|true" (_Asked23(Self, hTable, False)) "It stops at the login."
+    End_Procedure
+
+    // An SQL table opens, and has no format to convert.
+    { Published = True }
+    Procedure Test_UtilTableConvertFrom23Format_An_SQL_Table_Is_Left_Alone
+        Handle hTable
+        Get _AddFilelistEntry "MSSQLDRV:DUFStub23Sql" "DUFStub23Sql" to hTable
+        Send AssertSAreEqual "login|open|true" (_Asked23(Self, hTable, True)) "It stops when the table is not an embedded one."
+    End_Procedure
+
+    // An alias: its master is the one to convert.
+    { Published = True }
+    Procedure Test_UtilTableConvertFrom23Format_An_Alias_Is_Left_Alone
+        Handle hTable hAlias
+        Get _MakeTable "DUFStub23A" 0 to hTable
+        Get _AddFilelistEntry "DUFStub23A" "DUFStub23Alias" to hAlias
+        Send AssertSAreEqual "login|open|alias|true" (_Asked23(Self, hAlias, True)) "It stops at the alias, without reading a revision."
     End_Procedure
 
 End_Object
@@ -13166,6 +14255,117 @@ Object oDbUpdateFunctionLibrary_MoreTests2 is a cTestFixture
         Send AssertIAreEqual DF_INDEX_TYPE_BATCH iTypeBefore "A batch index first."
         Send AssertIAreEqual DF_INDEX_TYPE_BATCH iTypeKept "Not asked: it stays one."
         Send AssertIAreEqual DF_INDEX_TYPE_ONLINE iTypeAfter "Asked: online."
+    End_Procedure
+
+    // ----- SetAllIndexesToBatch -----
+
+    // The indexes 1 to 3 of a table, as "1:online|2:none|3:batch|".
+    Function _IndexTypes Handle h Returns String
+        Integer iIndex iSegments iType
+        String sTypes
+        Open h
+        For iIndex from 1 to 3
+            Get_Attribute DF_INDEX_NUMBER_SEGMENTS of h iIndex to iSegments
+            If (iSegments = 0) Begin
+                Move (sTypes + String(iIndex) + ":none|") to sTypes
+            End
+            Else Begin
+                Get_Attribute DF_INDEX_TYPE of h iIndex to iType
+                Move (sTypes + String(iIndex) + ":" + If(iType = DF_INDEX_TYPE_BATCH, "batch|", "online|")) to sTypes
+            End
+        Loop
+        Close h
+        Function_Return sTypes
+    End_Function
+
+    // Every index becomes a batch index, and an online one again. A number without an index is passed over: no index is
+    // made of it.
+    { Published = True }
+    Procedure Test_SetAllIndexesToBatch_Changes_Every_Index_There_Is
+        Handle h
+        Integer iErrors
+        Boolean bIndex
+        String sBefore sBatch sOnline
+
+        Get _MakeTable "DUFSB1" DF_DATE to h
+        Send _BeginCatch
+        Get ApiIndexCreate of ghoDbUpdateFunctionLibrary h 3 1 3 to bIndex
+        Close DF_ALL
+        Get _IndexTypes h to sBefore
+        Send SetAllIndexesToBatch of ghoDbUpdateFunctionLibrary h True
+        Close DF_ALL
+        Get _IndexTypes h to sBatch
+        Send SetAllIndexesToBatch of ghoDbUpdateFunctionLibrary h False
+        Close DF_ALL
+        Get _IndexTypes h to sOnline
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "1:online|2:none|3:online|" sBefore "Indexes 1 and 3 before."
+        Send AssertSAreEqual "1:batch|2:none|3:batch|" sBatch "True: batch."
+        Send AssertSAreEqual "1:online|2:none|3:online|" sOnline "False: online."
+    End_Procedure
+
+    // A record saved while the index was a batch index is found by it when it is online again.
+    { Published = True }
+    Procedure Test_SetAllIndexesToBatch_Back_Online_The_Index_Has_Every_Record
+        Handle h
+        Integer iErrors
+
+        Get _MakeTable "DUFSB2" DF_DATE to h
+        Send _AddDates h 1 0 (DateSet(2024, 1, 1))
+        Send _BeginCatch
+        Send SetAllIndexesToBatch of ghoDbUpdateFunctionLibrary h True
+        Close DF_ALL
+        Send _AddDates h 2 0 (DateSet(2024, 2, 2))
+        Send SetAllIndexesToBatch of ghoDbUpdateFunctionLibrary h False
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "0|2024-1-1" (_DatesOf(Self, h, 1)) "The record from before."
+        Send AssertSAreEqual "0|2024-2-2" (_DatesOf(Self, h, 2)) "The record saved in between."
+    End_Procedure
+
+    // A table that is in use cannot be opened exclusively: its indexes stay as they are, and there is no error.
+    { Published = True }
+    Procedure Test_SetAllIndexesToBatch_A_Table_In_Use_Is_Left_As_It_Is
+        Handle h
+        Integer iErrors iCh
+        String sAfter
+
+        Get _MakeTable "DUFSB4" DF_DATE to h
+        // The data file is held open, as by another program.
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh (psFolder(Self) + "\DUFSB4.dat")
+        Send _BeginCatch
+        Send SetAllIndexesToBatch of ghoDbUpdateFunctionLibrary h True
+        Close DF_ALL
+        Get _EndCatch to iErrors
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Get _IndexTypes h to sAfter
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertSAreEqual "1:online|2:none|3:none|" sAfter "Index 1 is still online."
+    End_Procedure
+
+    // Table number 0, and an entry without a data file: nothing is done, and there is no error.
+    { Published = True }
+    Procedure Test_SetAllIndexesToBatch_Without_A_Table_Does_Nothing
+        Handle h
+        Integer iErrors
+        Boolean bOpen
+
+        Get _FreeSlot to h
+        Set_Attribute DF_FILE_ROOT_NAME    of h to "DUFSB3"
+        Set_Attribute DF_FILE_LOGICAL_NAME of h to "DUFSB3"
+        Set_Attribute DF_FILE_DISPLAY_NAME of h to "DUFSB3"
+        Send _BeginCatch
+        Send SetAllIndexesToBatch of ghoDbUpdateFunctionLibrary 0 True
+        Send SetAllIndexesToBatch of ghoDbUpdateFunctionLibrary h True
+        Get _IsOpen h to bOpen
+        Get _EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + _CaughtText(Self))
+        Send AssertFalse bOpen "No table is open."
+        Send AssertFalse (_UtilEmbeddedTableIsFound(ghoDbUpdateFunctionLibrary, "DUFSB3")) "No table was made."
     End_Procedure
 
     // ----- SqlUtilEnumerateServers: its other ways -----
