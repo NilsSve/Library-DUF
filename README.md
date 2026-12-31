@@ -39,6 +39,27 @@ These sections can be found in the `Developer5.chm` Help file located in the `/H
 
 The workspace also uses three other libraries from Nils Sve's GitHub page — DFAbout, RDCToolsLib and vwin32fh. As of the flattening described below, they are **no longer nested submodules of DUF**; they are separate sibling libraries. See the Dependencies section for why, and what a consuming application must do.
 
+## What is new in 1.0.16
+
+A release of corrections. Most of them were found by new unit tests: the test program now has more than 1,700 tests.
+No workspace needs to be changed.
+
+- **Indexes:** `ApiIndexCreate` makes the index under the number you ask for. `ApiIndexInsertSegment` and
+  `ApiIndexRemoveSegment` keep the case and direction of the segments they move, no longer give error 4099 next to a
+  date or number column, and answer False when the column or segment is not there. A temporary SQL index of a table
+  that is open exclusively is no longer lost.
+- **Tables and columns:** converting an embedded table to the DataFlex driver no longer replaces it by an empty one.
+  `ApiTableRemove` keeps the Filelist entry of a table the server does not drop. Moving a column keeps it in its
+  indexes. Renaming a column works for Oracle tables with a schema and for the MySQL types without a length.
+- **SQL databases:** `SqlDatabaseCreate` answers False when the MySQL or PostgreSQL script fails, and a quote in a
+  database name is allowed. The connection string follows the encrypt and certificate settings.
+- **Connection file:** a quoted value ends at the next quote, a connection ID is found in any letter case, and the
+  folders are taken from the Home folder.
+- **DUF SQL Repair Utility:** the repair stops when you cancel it or when a backup copy cannot be made. An entry whose
+  `.int` file is missing keeps its driver.
+- **DUFSQLConnections** no longer asks for a connection at start.
+- `CollectFilteredFiles` names the channel in every read, so it cannot read from another open file.
+
 ## What is new in 1.0.15
 
 DUF asks for RDCToolsLib under its new package name, `RDC-Tools-Library.sws`, from RDCToolsLib 1.0.24 on (`^1.0.24`).
@@ -517,11 +538,11 @@ vwin32fh come with it. A package brings the sources of DUF's programs, but no pr
 Add it with the version after a `#`:
 
 ```
-https://github.com/NilsSve/Library-DUF.git/RDC-DUF-Library.sws#1.0.15
+https://github.com/NilsSve/Library-DUF.git/RDC-DUF-Library.sws#1.0.16
 ```
 
 Each release has a version tag (`1.0.0`, `1.0.1`, `1.0.2`, `1.0.3`, `1.0.4`, `1.0.5`, `1.0.6`, `1.0.7`, `1.0.8`,
-`1.0.9`, `1.0.10`, `1.0.11`, `1.0.12`, `1.0.13`, `1.0.14`, ...), listed under Tags on GitHub. Without the `#` part
+`1.0.9`, `1.0.10`, `1.0.11`, `1.0.12`, `1.0.13`, `1.0.14`, `1.0.15`, ...), listed under Tags on GitHub. Without the `#` part
 the workspace gets a commit. A workspace that also names RDCToolsLib or DFAbout itself lists them before DUF, in a
 version DUF accepts: RDCToolsLib 1.0.24 or later, DFAbout 1.0.2 or later.
 
