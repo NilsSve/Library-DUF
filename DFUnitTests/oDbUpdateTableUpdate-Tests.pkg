@@ -60,6 +60,19 @@ Class cDUFTableCreateLibrary is a cDbUpdateFunctionLibrary
     End_Function
 End_Class
 
+// A library for a server that counts the logins instead of making them.
+Class cDUFLoginCountLibrary is a cDbUpdateFunctionLibrary
+    Procedure Construct_Object
+        Forward Send Construct_Object
+        Property Integer piLogins 0
+    End_Procedure
+
+    Function AutoConnectionIDLogin Returns Boolean
+        Set piLogins to (piLogins(Self) + 1)
+        Function_Return True
+    End_Function
+End_Class
+
 Object oDbUpdateTableUpdate_Tests is a cTestFixture
     Set psTestFixtureName to "ApiTableUpdate on embedded tables"
 
@@ -1510,6 +1523,292 @@ Object oDbUpdateTableUpdate_Tests is a cTestFixture
         Send Assert (iErrors > 0) "An error is reported."
         Send AssertSAreEqual "Name,Id" (IndexColumns(Self, 2)) "The index is as it was."
         Send AssertIAreEqual 2 (RecordCount(Self)) "Both records are there."
+    End_Procedure
+
+    // *** ApiIndexRemoveSegment ***
+
+    // Makes the base table, and index 2 of it with four segments that differ in case and direction.
+    Procedure _MakeFourSegmentIndex String sName
+        Handle h
+        Boolean bFirst bSecond
+        Integer iErrors
+
+        Send MakeBaseTable sName 5 True
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 2 1 2 DF_CASE_IGNORED DF_DESCENDING to bFirst
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 2 1 4 DF_CASE_USED DF_DESCENDING to bSecond
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Created case desc|Code up desc|Name case asc|Id case asc|" (_SegmentList(Self, h, 2)) "The index before."
+    End_Procedure
+
+    // The name in the first record by index 2; "" when none is found.
+    Function _FirstNameByIndex2 Handle h Returns String
+        String sName
+        Open h
+        Clear h
+        Vfind h 2 GE
+        If (Found) Begin
+            Get_Field_Value h 3 to sName
+        End
+        Close h
+        Function_Return (Trim(sName))
+    End_Function
+
+    // The first of four: each of the others moves one place down with its own case and direction. The other indexes stay.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_The_First_Segment
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send _MakeFourSegmentIndex "DUFTG01"
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 2 1 to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert bOK "Removed: True."
+        Send AssertSAreEqual "Code up desc|Name case asc|Id case asc|" (_SegmentList(Self, h, 2)) "Created is gone."
+        Send AssertSAreEqual "Id" (IndexColumns(Self, 1)) "Index 1 is as it was."
+        Send AssertSAreEqual "Created,Id" (IndexColumns(Self, 3)) "Index 3 is as it was."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "Both records are there."
+    End_Procedure
+
+    // The ones in front of it stay where they are, the ones after it move.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_A_Segment_In_The_Middle
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send _MakeFourSegmentIndex "DUFTG02"
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 2 2 to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert bOK "Removed: True."
+        Send AssertSAreEqual "Created case desc|Name case asc|Id case asc|" (_SegmentList(Self, h, 2)) "Code is gone."
+    End_Procedure
+
+    // Only the last segment moves.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_The_Segment_Before_The_Last
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send _MakeFourSegmentIndex "DUFTG03"
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 2 3 to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert bOK "Removed: True."
+        Send AssertSAreEqual "Created case desc|Code up desc|Id case asc|" (_SegmentList(Self, h, 2)) "Name is gone."
+    End_Procedure
+
+    // None of the others moves, and each keeps its case and direction.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_The_Last_Segment_Leaves_The_Others
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send _MakeFourSegmentIndex "DUFTG04"
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 2 4 to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert bOK "Removed: True."
+        Send AssertSAreEqual "Created case desc|Code up desc|Name case asc|" (_SegmentList(Self, h, 2)) "Id is gone."
+    End_Procedure
+
+    // The index is built again: the latest date came first, and without the date the first name does.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_The_Records_Are_Found_In_The_New_Order
+        Handle h
+        Boolean bInserted bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTG05" 5 True
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary h 2 1 4 DF_CASE_USED DF_DESCENDING to bInserted
+        Get EndCatch to iErrors
+        Send Assert bInserted ("The date is the first segment." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Bertil" (_FirstNameByIndex2(Self, h)) "The latest date is first."
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 2 1 to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert bOK "Removed: True."
+        Send AssertSAreEqual "Anna" (_FirstNameByIndex2(Self, h)) "The first name is first."
+    End_Procedure
+
+    // DataFlex takes no index of 0 segments (Delete_Index deletes one): an error and False, and the index stays.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_The_Only_Segment_Is_Not_Removed
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTG06" 5 True
+        Get phTable to h
+        Move True to bOK
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 1 1 to bOK
+        Get EndCatch to iErrors
+        Send Assert (iErrors > 0) "An error is reported."
+        Send AssertFalse bOK "Not removed: False."
+        Send AssertSAreEqual "Id" (IndexColumns(Self, 1)) "Index 1 is as it was."
+        Send AssertSAreEqual "Name,Id" (IndexColumns(Self, 2)) "Index 2 is as it was."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "Both records are there."
+    End_Procedure
+
+    // Segments are numbered from 1.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_Segment_0_Changes_Nothing
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTG07" 5 True
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 2 0 to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Name case asc|Id case asc|" (_SegmentList(Self, h, 2)) "The index is as it was."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "Both records are there."
+    End_Procedure
+
+    // Nor is there a segment -1.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_A_Segment_Below_0_Changes_Nothing
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTG08" 5 True
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 2 -1 to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Name case asc|Id case asc|" (_SegmentList(Self, h, 2)) "The index is as it was."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "Both records are there."
+    End_Procedure
+
+    // Index 2 has two segments: number 3 is the first that is not there.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_One_Past_The_Last_Segment_Changes_Nothing
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTG09" 5 True
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 2 3 to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertSAreEqual "Name case asc|Id case asc|" (_SegmentList(Self, h, 2)) "The index is as it was."
+        Send AssertIAreEqual 2 (RecordCount(Self)) "Both records are there."
+    End_Procedure
+
+    // No segment was removed: the answer must say so, as it does for an index that is not there.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_A_Segment_That_Is_Not_There_Is_False
+        Handle h
+        Boolean bZero bPast
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTG10" 5 True
+        Get phTable to h
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 2 0 to bZero
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 2 3 to bPast
+        Get EndCatch to iErrors
+        Send AssertFalse bZero "Segment 0: False."
+        Send AssertFalse bPast "Segment 3 of 2: False."
+    End_Procedure
+
+    // Nothing to remove a segment from.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_An_Index_That_Is_Not_There_Is_False
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Send MakeBaseTable "DUFTG11" 5 True
+        Get phTable to h
+        Move True to bOK
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 5 1 to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertFalse bOK "No index 5: False."
+        Send AssertSAreEqual "" (IndexColumns(Self, 5)) "There is no index 5 still."
+    End_Procedure
+
+    // Its files are not there: False, without an error.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_A_Table_That_Does_Not_Open_Is_False
+        Handle h
+        Boolean bOK
+        Integer iErrors
+
+        Get AddFilelistEntry "DUFTG12" "DUFTG12" to h
+        Move True to bOK
+        Send BeginCatch
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary h 1 1 to bOK
+        Get EndCatch to iErrors
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send AssertFalse bOK "The table does not open: False."
+    End_Procedure
+
+    // The login closes the open tables. A table that is closed, or open for others too, is logged in for; one this
+    // program has open exclusively is not.
+    { Published=True }
+    Procedure Test_ApiIndexRemoveSegment_Logs_In_Unless_The_Table_Is_Open_Exclusively
+        Handle ho hoLibrary h
+        Boolean bClosed bShared bExclusive
+        Integer iErrors iClosed iShared iExclusive
+
+        Send _MakeFourSegmentIndex "DUFTG13"
+        Get phTable to h
+        // The program's library stays the one there was.
+        Move ghoDbUpdateFunctionLibrary to hoLibrary
+        Get Create of (oLogHost(Self)) (RefClass(cDUFLoginCountLibrary)) to ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Send BeginCatch
+        Close h
+        Get ApiIndexRemoveSegment of ho h 2 4 to bClosed
+        Get piLogins of ho to iClosed
+        Close h
+        Open h
+        Set piLogins of ho to 0
+        Get ApiIndexRemoveSegment of ho h 2 3 to bShared
+        Get piLogins of ho to iShared
+        Close h
+        Open h Mode DF_EXCLUSIVE
+        Set piLogins of ho to 0
+        Get ApiIndexRemoveSegment of ho h 2 2 to bExclusive
+        Get piLogins of ho to iExclusive
+        Close h
+        Get EndCatch to iErrors
+        Send Destroy of ho
+        Move hoLibrary to ghoDbUpdateFunctionLibrary
+        Send AssertIAreEqual 0 iErrors ("No error." + psErrors(oErrors(Self)))
+        Send Assert (bClosed and bShared and bExclusive) "Each call answers True."
+        Send AssertIAreEqual 1 iClosed "Closed: one login."
+        Send AssertIAreEqual 1 iShared "Open, not exclusively: one login."
+        Send AssertIAreEqual 0 iExclusive "Open exclusively: no login."
+        Send AssertSAreEqual "Created case desc|" (_SegmentList(Self, h, 2)) "One segment is left after the three calls."
     End_Procedure
 
     // ApiTableRemove deletes the table and empties its Filelist slot.

@@ -6265,9 +6265,9 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             Set_Attribute DF_FILE_ALLOWED_STRUCTURE_CHANGES of hTable to ALL_TABLE_CHANGES_ALLOWED
         End
 
-        // Check to see if the index exists or not...
+        // Check to see if the index exists or not, and has the segment...
         Get_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex to iNumSegments
-        If (iNumSegments = 0) Begin
+        If (iNumSegments = 0 or iSegment < 1 or iSegment > iNumSegments) Begin
             Function_Return False
         End
 
@@ -6285,9 +6285,10 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                     Get_Attribute DF_INDEX_SEGMENT_CASE      of hTable iIndex (iCurSegment + 1) to iSegmentCase
                     Get_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex (iCurSegment + 1) to iSegmentDirection
                     Get_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex (iCurSegment + 1) to iSegmentColumn
-                    Set_Attribute DF_INDEX_SEGMENT_CASE      of hTable iIndex iCurSegment       to iSegmentCase
+                    // The column before the case: "ignore case" on the date or number column still there is error 4099.
                     Set_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex iCurSegment       to iSegmentDirection
                     Set_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex iCurSegment       to iSegmentColumn
+                    Set_Attribute DF_INDEX_SEGMENT_CASE      of hTable iIndex iCurSegment       to iSegmentCase
                 Loop
                 Set_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex to (iNumSegments - 1)
             End
@@ -6306,9 +6307,10 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
                        Get_Attribute DF_INDEX_SEGMENT_CASE      of hTable iIndex (iCurSegment + 1) to iSegmentCase
                        Get_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex (iCurSegment + 1) to iSegmentDirection
                        Get_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex (iCurSegment + 1) to iSegmentColumn
-                       Set_Attribute DF_INDEX_SEGMENT_CASE      of hTable iIndex iCurSegment       to iSegmentCase
+                       // The column before the case: "ignore case" on the date or number column still there is error 4099.
                        Set_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex iCurSegment       to iSegmentDirection
                        Set_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex iCurSegment       to iSegmentColumn
+                       Set_Attribute DF_INDEX_SEGMENT_CASE      of hTable iIndex iCurSegment       to iSegmentCase
                    Loop
                    Set_Attribute DF_INDEX_NUMBER_SEGMENTS of hTable iIndex to (iNumSegments - 1)
                End
@@ -6396,14 +6398,16 @@ Class cDbUpdateFunctionLibrary is a cBaseDbUpdateFuncLib
             Get_Attribute DF_INDEX_SEGMENT_CASE      of hTable iIndex (iCurSegment - 1) to iCase
             Get_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex (iCurSegment - 1) to iDirection
             Get_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex (iCurSegment - 1) to iColumn
-            Set_Attribute DF_INDEX_SEGMENT_CASE      of hTable iIndex iCurSegment       to iCase
+            // The column before the case: "ignore case" on the date or number column still there is error 4099.
             Set_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex iCurSegment       to iDirection
             Set_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex iCurSegment       to iColumn
+            Set_Attribute DF_INDEX_SEGMENT_CASE      of hTable iIndex iCurSegment       to iCase
             Decrement iCurSegment
         Loop
-        Set_Attribute DF_INDEX_SEGMENT_CASE          of hTable iIndex iSegment          to iSegmentCase
+        // The column before the case: "ignore case" on the date or number column still there is error 4099.
         Set_Attribute DF_INDEX_SEGMENT_DIRECTION     of hTable iIndex iSegment          to iSegmentDirection
         Set_Attribute DF_INDEX_SEGMENT_FIELD         of hTable iIndex iSegment          to iSegmentColumn
+        Set_Attribute DF_INDEX_SEGMENT_CASE          of hTable iIndex iSegment          to iSegmentCase
     End_Procedure
 
     // Is index iIndex of the table a temporary index of an SQL table (DF_INDEX_SQL_TYPE = DF_INDEX_TEMPORARY)?

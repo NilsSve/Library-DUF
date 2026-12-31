@@ -1193,6 +1193,124 @@ Object oSqlServer_Tests is a cTestFixture
         Send AssertSAreEqual sBefore (IndexesOnServer(Self, "DUFSEGC")) "The indexes on the server are as they were."
     End_Procedure
 
+    // One segment is removed from the index <table>_ID of a new table, that has the key "Id|Name DESC|" on the server.
+    Procedure _RemoveOnServer String sTable Integer iSegment String sKeyAfter
+        Handle hTable
+        Boolean bInserted bResult
+        String sErrors
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeTwoIndexTable sTable to hTable
+        Send CollectErrors
+        Get ApiIndexInsertSegment of ghoDbUpdateFunctionLibrary hTable 1 2 2 DF_CASE_USED DF_DESCENDING to bInserted
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send AssertSAreEqual "" sErrors "Prepared without an error."
+        Send AssertSAreEqual "Id|Name DESC|" (KeyOnServer(Self, sTable, sTable + "_ID")) "The key before."
+        Send CollectErrors
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary hTable 1 iSegment to bResult
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send AssertSAreEqual "" sErrors "No error."
+        Send Assert bResult "Removed: True."
+        Send AssertSAreEqual sKeyAfter (KeyOnServer(Self, sTable, sTable + "_ID")) "The key on the server."
+        Send AssertSAreEqual "Name|" (KeyOnServer(Self, sTable, sTable + "_NAME")) "The other index is as it was."
+    End_Procedure
+
+    // One segment is removed from a temporary index with the segments "2 desc|1 asc|0 desc|" (the columns' numbers), in
+    // a table that is open exclusively or not. sAfter is what it has then; "" when the index is gone and the answer False.
+    Procedure _RemoveFromTemporary String sTable Integer iSegment Boolean bExclusive String sAfter
+        Handle hTable
+        Boolean bResult
+        String sErrors sBefore sSegments
+        Integer iIndex iType iSegments iCurrent iColumn iDirection
+        If (Skipped(Self)) Begin
+            Procedure_Return
+        End
+        Get MakeTwoIndexTable sTable to hTable
+        Get IndexesOnServer sTable to sBefore
+        Send CollectErrors
+        If (bExclusive) Begin
+            Open hTable Mode DF_EXCLUSIVE
+        End
+        Else Begin
+            Open hTable
+        End
+        Move 5 to iIndex
+        Create_Index hTable at iIndex
+        Set_Attribute DF_INDEX_NUMBER_SEGMENTS   of hTable iIndex   to 3
+        Set_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex 1 to 2
+        Set_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex 1 to DF_DESCENDING
+        Set_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex 2 to 1
+        Set_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex 2 to DF_ASCENDING
+        Set_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex 3 to 0
+        Set_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex 3 to DF_DESCENDING
+        Get_Attribute DF_INDEX_SQL_TYPE          of hTable iIndex   to iType
+        Get ApiIndexRemoveSegment of ghoDbUpdateFunctionLibrary hTable iIndex iSegment to bResult
+        Get_Attribute DF_INDEX_NUMBER_SEGMENTS   of hTable iIndex   to iSegments
+        For iCurrent from 1 to iSegments
+            Get_Attribute DF_INDEX_SEGMENT_FIELD     of hTable iIndex iCurrent to iColumn
+            Get_Attribute DF_INDEX_SEGMENT_DIRECTION of hTable iIndex iCurrent to iDirection
+            Move (sSegments + String(iColumn) + If(iDirection = DF_DESCENDING, " desc", " asc") + "|") to sSegments
+        Loop
+        Close DF_ALL
+        Get CollectedErrors to sErrors
+        Send AssertSAreEqual "" sErrors "No error."
+        Send AssertIAreEqual DF_INDEX_TEMPORARY iType "The test's index is a temporary one."
+        Send AssertSAreEqual sAfter sSegments "The segments of the temporary index."
+        If (sAfter = "") Begin
+            Send AssertFalse bResult "No index any more: False."
+        End
+        Else If (iSegment >= 1 and iSegment <= 3) Begin
+            Send Assert bResult "Removed: True."
+        End
+        Send AssertSAreEqual sBefore (IndexesOnServer(Self, sTable)) "The indexes on the server are as they were."
+    End_Procedure
+
+    // An index of the server is changed there: the first segment goes, and the second takes its place with its direction.
+    { Published = True }
+    Procedure Test_ApiIndexRemoveSegment_The_First_Segment_On_The_Server
+        Send _RemoveOnServer "DUFSEGD" 1 "Name DESC|"
+    End_Procedure
+
+    // The last segment of an index of the server: the first one stays.
+    { Published = True }
+    Procedure Test_ApiIndexRemoveSegment_The_Last_Segment_On_The_Server
+        Send _RemoveOnServer "DUFSEGE" 2 "Id|"
+    End_Procedure
+
+    // The last segment of a temporary index: the others stay.
+    { Published = True }
+    Procedure Test_ApiIndexRemoveSegment_The_Last_Segment_Of_A_Temporary_Index
+        Send _RemoveFromTemporary "DUFSEGF" 3 True "2 desc|1 asc|"
+    End_Procedure
+
+    // The first of three: both others move, each with its direction.
+    { Published = True }
+    Procedure Test_ApiIndexRemoveSegment_The_First_Of_Three_Of_A_Temporary_Index
+        Send _RemoveFromTemporary "DUFSEGG" 1 True "1 asc|0 desc|"
+    End_Procedure
+
+    // A segment the temporary index does not have: the index stays as it is.
+    { Published = True }
+    Procedure Test_ApiIndexRemoveSegment_Past_The_End_Of_A_Temporary_Index_Changes_Nothing
+        Send _RemoveFromTemporary "DUFSEGH" 4 True "2 desc|1 asc|0 desc|"
+    End_Procedure
+
+    // Segments are numbered from 1.
+    { Published = True }
+    Procedure Test_ApiIndexRemoveSegment_Segment_0_Of_A_Temporary_Index_Changes_Nothing
+        Send _RemoveFromTemporary "DUFSEGI" 0 True "2 desc|1 asc|0 desc|"
+    End_Procedure
+
+    // A table that is not open exclusively is closed and opened again: its temporary index is gone then, and there is
+    // no segment to remove.
+    { Published = True }
+    Procedure Test_ApiIndexRemoveSegment_A_Temporary_Index_Of_A_Shared_Table_Is_False
+        Send _RemoveFromTemporary "DUFSEGJ" 1 False ""
+    End_Procedure
+
     // *** SqlUtilConvertColumnTypesToSQL2008 ***
 
     // The type of each column on the server, as "name:type(length)|"; -1 is max. A datetime2 without its length.
