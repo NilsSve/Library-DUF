@@ -1599,7 +1599,7 @@ Class cDUFFilelistRepair is a cObject
         Move (StrSplitToArray(sFilter, ",")) to asExt
         Direct_Input channel iCh ("dir:" * String(sPath))
         Repeat
-            Readln sLine
+            Readln channel iCh sLine
             Get ParseFileExtension sLine to sExt
             Move (SearchArray(sExt, asExt, Desktop, (RefFunc(DFSTRICMP)))) to iItem
             If (iItem <> -1) Begin
